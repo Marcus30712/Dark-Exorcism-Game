@@ -17,6 +17,12 @@ with sync_playwright() as p:
     pg.evaluate("for(let i=0;i<60*30;i++){G.P.hp=G.P.maxHp; if(typeof modal!=='undefined'&&modal){ if(G.queue) G.queue.length=0; show(null);} update(1/60);}")
     pg.wait_for_timeout(400); pg.screenshot(path=str(OUT / '02_fight.png'))
     pg.evaluate("G.xp=1e6; for(let i=0;i<30;i++) update(1/60);"); pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / '03_levelup.png'))
+    # 다른 막의 모습(막 번호만 옮겨 30초 진행)
+    for st in (1, 4, 6, 9):
+        pg.evaluate("newGame(Object.keys(CHARS)[0], null, 0, 'normal', 'normal', 7); show(null); G.stage=%d; if(typeof groundReset==='function')groundReset();" % st)
+        pg.evaluate("for(let i=0;i<60*25;i++){G.P.hp=G.P.maxHp; if(typeof modal!=='undefined'&&modal){ if(G.queue) G.queue.length=0; show(null);} update(1/60);}")
+        pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / ('04_stage%02d.png' % (st + 1))))
+    pg.evaluate("newGame(Object.keys(CHARS)[0], null, 0, 'normal', 'normal', 7); show(null); openHelp('title'); helpTab='foe'; renderHelp();"); pg.wait_for_timeout(400); pg.screenshot(path=str(OUT / '05_help_foe.png'))
     b.close()
 print('오류', len(errs)); [print('  ', e[:200]) for e in errs[:8]]
 sys.exit(1 if errs else 0)
