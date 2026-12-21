@@ -1,0 +1,20 @@
+"""막 보스 고유 공격을 진짜 브라우저에서 한 장씩 찍는다 (v0.7). 쓰는 법: python3 tests/browser/boss_kits.py 그림폴더"""
+import sys, pathlib
+from playwright.sync_api import sync_playwright
+root = pathlib.Path(__file__).resolve().parents[2]
+out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+SHOTS = [(0, 'dokchief', 'caneFlurry', 600), (1, 'gumiho', 'threeNames', 500), (2, 'gangcheol', 'huntHorn', 500), (3, 'imugi', 'straightPass', 1300),
+         (5, 'bulgasari', 'whistle', 400), (6, 'jiha', 'mountainEcho', 1500), (8, 'saja', 'turningHead', 900), (9, 'geuseunde', 'batSwarm', 900)]
+errs = []
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 640, "height": 400}); pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500)
+    for st, bid, sk, wait in SHOTS:
+        pg.evaluate("""([st,bid,sk])=>{meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=st;stageToast();
+          G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;spawnBoss(bid,false);const e=G.boss;e.x=G.P.x+70;e.y=G.P.y-30;e.hp=e.maxHp=1e12;e.ults=[];
+          e.act=sk;BSK[sk].start(e);document.querySelector('#toast').innerHTML='';}""", [st, bid, sk])
+        pg.wait_for_timeout(wait)
+        pg.screenshot(path=str(out / f"boss_{st+1:02d}_{bid}_{sk}.png"))
+        print(bid, sk, pg.evaluate("G.warns.length+G.ebul.length+G.ezones.length"))
+    b.close()
+print("오류", len(errs), errs[:2]); sys.exit(1 if errs else 0)
