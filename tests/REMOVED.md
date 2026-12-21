@@ -31,3 +31,13 @@
 | `elite2_fix`, `elite2_frame`, `vfx_table`, `ending`, `fuse_fair` | 설화·다른 직업을 보는 줄만 뺌 | 설화·다른 직업 없음 |
 | `tasks_v212` | 「일곱 퇴마사 모두 해금」 과업 줄만 뺌 | 퇴마사 1명 |
 | `ending` | 결말 뒤 「판의금부사 전갈」 창 → 「끝없는 밤 고르기」 창 | 2부로 가는 전갈 없음 |
+
+## v0.6 (막 이야기 팝업)
+
+지운 시험은 없다. 새 창 `story`가 생겨 다음을 맞췄다.
+
+| 시험 | 바꾼 것 | 까닭 |
+|---|---|---|
+| `tests/lib/tale_helpers.js`의 `autoPick`, `rng_det` | `story` 창이 뜨면 단추를 눌러 넘김 | 자동 진행이 새 창에서 멈추지 않게 |
+| `full_run` | 팝업이 19번(시작 10 + 끝 9) 뜨는지 **더** 확인 | 처음부터 끝까지 가는 시험이 팝업도 지나가게 |
+| `guide_clear`, `samjae_chest`, `timestep` | 맨 위에서 `meta.set.story=false` | 엔진만 보는 시험. 기대값은 그대로 |

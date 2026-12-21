@@ -246,6 +246,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   questPlan();
   dkPlan();
   if (mode === 'rush') rushStart();
+  openStory('start');
 }
 /* v19.9 효과 표 적용: {'+B.xpGain':0.2,'*M.eHp':1.15,'=M.noTteok':true} — 연산(+ * =)·대상(B 기본·M 판 규칙·P 퇴마사)·칸 */
 function applyFx(fx) {

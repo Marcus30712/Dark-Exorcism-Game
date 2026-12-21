@@ -1,3 +1,4 @@
+meta.set.story=false;   // v0.6: 막 이야기 팝업은 act_story·full_run 시험이 본다. 이 시험은 엔진만 본다.
 // 안내인 말과 끝난 뒤 남는 그림이 막 넘김·샛길 꺼짐에서 남지 않는다(v17.5)
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 // @include tests/lib/tale_helpers.js

@@ -1,3 +1,4 @@
+meta.set.story=false;   // v0.6: 막 이야기 팝업은 act_story·full_run 시험이 본다. 이 시험은 엔진만 본다.
 // v19.6: 삼재의 「강화 하나 더」는 막 끝 상자에만(길에서 줍는 상자는 하나) — 어려움+타로 세 장에서 4막에 거의 다 최대 레벨이 되던 문제
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 {
