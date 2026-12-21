@@ -298,17 +298,14 @@ const HATS = {
   wig: ['..HHHHHH..', '.HHHHHHHH.', '.HH....HH.'],
   mortar: ['.HHHHHHHH.', '...HHHH..h', '...HHHH..h'],
   grayhair: ['..........', '...HHHH...', '..HHHHHH..'],
-  tang: ['..........', '...HHHH...', '...HHHH...'],
-  flower: ['..hHHHHh..', '.HHHHHHHH.', '..........'],
-  gokkal: ['....H.....', '...HHH....', '..HHHHH...'],
   bicorne: ['....hh....', '..HHHHHH..', 'HHHHHHHHHH'],
-  helm: ['....hh....', '...HHHH...', '..HHHHHH..'],
-  crown: ['.h.h.h.h..', '.HHHHHHHH.', '..........'],
   hood: ['..HHHHHH..', '.HHHHHHHH.', '.HH....HH.'],
-  gache: ['.HHHHHHHH.', 'HHhHHHHhHH', '.HH....HH.'],
-  hwagwan: ['.hrhrhrh..', '.HHHHHHHH.', '..H....H..'],
-  jokduri: ['...hhh....', '..hHhHh...', '.HHHHHHHH.'],
-  paraengi: ['...HHHH...', 'h.HHHHHH.h', 'HHHHHHHHHH']
+  kerchief: ['..HHHHHH..', '.HHHHHHHH.', '.H......H.'],
+  flatcap: ['..........', '..HHHHHH..', '.HHHHHHh..'],
+  starhat: ['....hH....', '...HHHH...', '..HHHHHH..'],
+  wreath: ['..........', '..hHhHhH..', '..HHHHHH..'],
+  scarf: ['...HHHH...', '..HHHHHH..', '..HhHHhH..'],
+  buckle: ['...HHHH...', '...HhhH...', '.HHHHHHHH.']
 };
 const FACE = ['...ssss...', '...sksk...', '...ssss...'];
 const BODY = ['..AAAAAA..', '.AAATTAAA.', '.sAAAAAAs.', '..ALLLLA..', '..AAAAAA..', '..AA..AA..', '..kk..kk..'];
@@ -336,13 +333,6 @@ const ITEMS = {
     [10, 10, 'o'],
     [11, 10, 'n']
   ],
-  fan: [
-    [10, 6, 'y'],
-    [11, 6, 'y'],
-    [10, 7, 'y'],
-    [11, 7, 'r'],
-    [10, 8, 'n']
-  ],
   bell: [
     [10, 8, 'n'],
     [10, 9, 'y'],
@@ -360,14 +350,6 @@ const ITEMS = {
     [11, 9, 'o']
   ],
   staff: [[11, 0, 'y'], ...col(11, 1, 12, 'o')],
-  gourd: [
-    [10, 7, 'n'],
-    [10, 8, 'p'],
-    [10, 9, 'p'],
-    [11, 9, 'p'],
-    [10, 10, 'p'],
-    [11, 10, 'p']
-  ],
   cloth: [...col(11, 3, 12, 'w'), ...col(10, 4, 8, 'w')],
   gayageum: [
     [10, 7, 'o'],
@@ -397,7 +379,26 @@ const ITEMS = {
     [11, 10, 'y']
   ],
   jige: [...col(11, 2, 11, 'o'), [10, 4, 'o'], [10, 8, 'o'], [11, 12, 'o']],
-  mulmi: [...col(11, 0, 11, 'n'), [11, 12, 'x']]
+  mulmi: [...col(11, 0, 11, 'n'), [11, 12, 'x']],
+  wand: [[11, 3, 'w'], ...col(11, 4, 9, 'k')],
+  mug: [
+    [10, 8, 'o'],
+    [11, 8, 'o'],
+    [10, 9, 'o'],
+    [11, 9, 'w']
+  ],
+  scope: [
+    [10, 6, 'y'],
+    [11, 5, 'y'],
+    [10, 7, 'n'],
+    [10, 8, 'n']
+  ],
+  orb: [
+    [10, 8, 'c'],
+    [11, 8, 'c'],
+    [10, 9, 'c'],
+    [11, 9, 'w']
+  ]
 };
 const charCache = {};
 function charPal(L) {
@@ -486,35 +487,6 @@ function charGrid(L) {
 
 /* --- monster templates (A = main colour, B = secondary) --- */
 const TPL = {
-  wisp: ['...A...', '..AAA..', '.ABABA.', '.AAABA.', 'ABAwABA', 'ABwwwBA', '.AwwwA.', '..AAA..'],
-  blob: ['..AAAA..', '.AAAAAA.', 'AAwAAwAA', 'AArAArAA', 'AAAAAAAA', '.AAAAAA.', 'A.A..A.A'],
-  goblin: [
-    '....y.....',
-    '...AAA....',
-    '..AAAAAB..',
-    '..AwAwAB..',
-    '..AAAAA.B.',
-    '..ArrrA.B.',
-    '.AAAAAAA..',
-    '.A.AAA.A..',
-    '...AAA....',
-    '...A.A....',
-    '..kk.kk...'
-  ],
-  ghost: [
-    '..kkkk..',
-    '.kkkkkk.',
-    '.kAkkAk.',
-    '.kAAAAk.',
-    '.krAArk.',
-    '.kAAAAk.',
-    '.BBBBBB.',
-    'BBBBBBBB',
-    '.BBBBBB.',
-    '.BBBBBB.',
-    '..B.BB.B',
-    '.B..B...'
-  ],
   ghostHat: [
     '..kkkk..',
     '..krrk..',
@@ -528,140 +500,6 @@ const TPL = {
     '.BBBBBB.',
     '..B.BB.B',
     '.B..B...'
-  ],
-  egg: [
-    '..AAAA..',
-    '.AAAAAA.',
-    '.AAAAAA.',
-    '.AAAAAA.',
-    '..AAAA..',
-    '.BBBBBB.',
-    'BBBBBBBB',
-    'sBBBBBBs',
-    '.BB..BB.',
-    '.kk..kk.'
-  ],
-  fox: [
-    '.A.A........',
-    '.AAA......ww',
-    'AAkAA....wAw',
-    'AAAAAAAAAAA.',
-    '.AAAAAAAAA..',
-    '.AwwAAAAAA..',
-    '..A.A..A.A..',
-    '..k.k..k.k..'
-  ],
-  fox9: [
-    '.A.A......ww',
-    '.AAA.....wAw',
-    'AAkAA...wwAw',
-    'AAAAAAAAAAAw',
-    '.AAAAAAAAAww',
-    '.AwwAAAAAA..',
-    '..A.A..A.A..',
-    '..k.k..k.k..'
-  ],
-  dog: ['.A........', 'AAA.......', 'AkAA...A..', 'AAAAAAAAA.', '.AAAAAAAAA', '.ABAAAAAA.', '.A.A..A.A.', '.k.k..k.k.'],
-  dog3: [
-    '.A........',
-    'AAA.......',
-    'rkrA...A..',
-    'AAAAAAAAA.',
-    '.AAAAAAAAA',
-    '.ABAAAAAA.',
-    '.A.A..A.A.',
-    '.k.k..k.k.'
-  ],
-  tiger: [
-    '.A.A........',
-    '.AAA.....AA.',
-    'AkAkA...A...',
-    'AAwAAAAAA...',
-    '.AAAAAAAAA..',
-    '.ABABABABA..',
-    '.AAAAAAAAA..',
-    '.A.A...A.A..',
-    '.k.k...k.k..'
-  ],
-  rat: ['.A.A.....', 'AAAA.....', 'AkAAAAA..', 'AAAAAAAAB', '.k.k.k...'],
-  fishman: [
-    '..AAAA..',
-    '.AkAAkA.',
-    '.AAAAAA.',
-    '..AwwA..',
-    '.BBBBBB.',
-    'BABBBBAB',
-    '.BBBBBB.',
-    '..BBBB..',
-    '..B..B..',
-    '.B....B.',
-    'BB....BB'
-  ],
-  fish: ['....B.....', '.AAAAAA..B', 'AkAAAAAABB', 'AAAAAAAAAB', '.AwwwAA..B', '....B.....'],
-  bird: [
-    'A........A',
-    'AA......AA',
-    'AAA.ss.AAA',
-    '.AAsssAAA.',
-    '..AskksA..',
-    '...ArrA...',
-    '...A..A...',
-    '..k....k..'
-  ],
-  worm: ['..A..A..', '.AAAAAA.', 'AkABABAA', 'AAAAAAA.', '.A.A.A..'],
-  worm4: ['A.A..A.A', 'AAAAAAAA', 'kAkAAkAk', 'AAAAAAAA', '.ABABAB.', '..AAAA..'],
-  yaksha: [
-    '.y......y.',
-    '.yAAAAAAy.',
-    '..AwAAwA..',
-    '..AAAAAA..',
-    '..ArrrrA..',
-    '.AAAAAAAA.',
-    'AABBBBBBAA',
-    'A.BBBBBB.A',
-    'A.BBBBBB.A',
-    '..BBBBBB..',
-    '..AA..AA..',
-    '..AA..AA..',
-    '..kk..kk..'
-  ],
-  giant: [
-    '..AAAAAA..',
-    '.AAAAAAAA.',
-    '..AwAAwA..',
-    '..AAAAAA..',
-    '..ArrrrA..',
-    '.AAAAAAAA.',
-    'AABBBBBBAA',
-    'A.BBBBBB.A',
-    'A.BBBBBB.A',
-    '..BBBBBB..',
-    '..AA..AA..',
-    '..AA..AA..',
-    '..kk..kk..'
-  ],
-  pig: [
-    '.A........A.',
-    'AAAAAAAAAAA.',
-    'AkAAAAAAAAAA',
-    'AwwAAAAAAAAA',
-    'AAAAAAAAAAA.',
-    '.AAAAAAAAA..',
-    '.A.A...A.A..',
-    '.k.k...k.k..'
-  ],
-  beast: [
-    '..B......B..',
-    '.BAB....BAB.',
-    '.AAAAAAAAAA.',
-    'AArAAAAAArAA',
-    'AAAAAAAAAAAA',
-    'AwkwkwkwkwkA',
-    'AAAAAAAAAAAA',
-    'ABABABABABAA',
-    'AAAAAAAAAAAA',
-    '.AA.AAAA.AA.',
-    '.kk.k..k.kk.'
   ],
   reaper: [
     '...kkkk...x',
@@ -677,90 +515,6 @@ const TPL = {
     '..kkkkkk...',
     '..kk..kk...'
   ],
-  mask: [
-    '..AAAAAA..',
-    '.AAAAAAAA.',
-    'AAwkAAkwAA',
-    'AAAAAAAAAA',
-    'AAArrrrAAA',
-    '.AAAAAAAA.',
-    '..BBBBBB..',
-    '.BBBBBBBB.',
-    'BBBBBBBBBB',
-    '.BB....BB.',
-    '.kk....kk.'
-  ],
-  tall: [
-    '..kk..',
-    '.kkkk.',
-    '.kAAk.',
-    '.krrk.',
-    '.kkkk.',
-    '.BBBB.',
-    'BBBBBB',
-    '.BBBB.',
-    '.BBBB.',
-    '.BBBB.',
-    '.BBBB.',
-    '.BBBB.',
-    '.BBBB.',
-    '.B..B.',
-    '.B..B.',
-    '.k..k.'
-  ],
-  child: ['.kkkk.', 'kAAAAk', 'kArrAk', 'kAAAAk', '.BBBB.', 'BBBBBB', '.BBBB.', '.B..B.'],
-  heads3: [
-    '.y..y..y..y.',
-    'AAA.AAA.AAA.',
-    'AwA.AwA.AwA.',
-    'AAA.AAA.AAA.',
-    '.AAAAAAAAA..',
-    'AAABBBBBAAA.',
-    'A.BBBBBBB.A.',
-    'A.BBBBBBB.A.',
-    '..BBBBBBB...',
-    '..AA...AA...',
-    '..kk...kk...'
-  ],
-  eagle3: [
-    'A..A..A.....',
-    'Ay.Ay.Ay....',
-    'AAAAAAAA....',
-    '.AAAAAAAAA.A',
-    '..AAAAAAAAAA',
-    '...AAAAAA..A',
-    '.....AA.....',
-    '.....y......',
-    '....yyy.....'
-  ],
-  shadow: [
-    '..AAAA..',
-    '.AAAAAA.',
-    '.ArAArA.',
-    '.AAAAAA.',
-    'AAAAAAAA',
-    'AAAAAAAA',
-    'AAAAAAAA',
-    'AAAAAAAA',
-    'AAAAAAAA',
-    '.A.AA.A.'
-  ],
-  // v22.3 어둑시니: 쳐다볼수록 부풀어 오르는 둥근 어둠(금빛 눈·보랏빛 연기 C)
-  gloom: [
-    '...C...C....',
-    '....C.C..C..',
-    '...CCAAACC..',
-    '..CAAAAAAAC.',
-    '.CAAAAAAAAAC',
-    '.CAyyAAAyyAC',
-    'CAAAyAAAyAAC',
-    'CAAAAAAAAAAC',
-    'CAAACCCCAAAC',
-    '.CAAAAAAAAC.',
-    '..CCACACCC..',
-    '.C..C..C..C.'
-  ],
-  // v22.3 밤의 백작: 밤길을 막고 선 키 큰 그림자, 두 팔을 벌려 덮침(붉은 눈·팔 C)
   tallshade: [
     '.....AA.....',
     '....wwww....',
@@ -779,55 +533,6 @@ const TPL = {
     '.AACAAAACAA.',
     'A.A.AA.A.A.A'
   ],
-  // v22.3 강철이: 뿔과 구름 갈기의 용 머리 짐승, 번개 무늬(B)
-  stormbeast: [
-    '..y.y.........',
-    '..yyy..w.w....',
-    '.AAAAAwwwww...',
-    'AAArAAwwAAAA..',
-    'wAAAAAAAAAAAA.',
-    'kwkAAAAyAAAAww',
-    '..AAAAyyAAyAww',
-    '..AAAAAyAyyAAw',
-    '..AAAAAAAyAAA.',
-    '..AA.AA..AA.A.',
-    '..kk.kk..kk.k.'
-  ],
-  // v22.3 증기 인간: 길게 늘어진 코, 쇠바늘 돋은 등, 쇳빛 몸(B 어두운 쇠)
-  ironbeast: [
-    '.....k.k.k.k..',
-    '....kBkBkBkBk.',
-    '..BBAAAAAAAAAB',
-    '.BAwAAAAAAAAAA',
-    '.ArAAAAwAAAwAA',
-    'BAAAAAAAAAAAAk',
-    'BA.AAAAAAAAAA.',
-    'B..AAwAAAAwAA.',
-    'B..AAAAAAAAAA.',
-    'Bk.AAA.AA.AAA.',
-    '...kkk.kk.kkk.'
-  ],
-  bear: [
-    '.AA.......',
-    'AAAA......',
-    'AkAAA.....',
-    'AAAwAAAAA.',
-    '.AAAAAAAAA',
-    '.ABBBAAAAA',
-    '.AAAAAAAAA',
-    '.AA.AA.AA.',
-    '.kk.kk.kk.'
-  ],
-  serpent: [
-    '..AAAA....',
-    '.AwAAwA...',
-    'AAAAAAAA..',
-    '.ArrA.AA..',
-    '......AA..',
-    '.....AA...',
-    '....AA....',
-    '...AAAA...'
-  ],
   lady: [
     '...kkkk...',
     '..kkkkkk..',
@@ -843,7 +548,7 @@ const TPL = {
     'AAAAAAAAAA'
   ]
 };
-const LEFT_FACING = new Set(['fox', 'fox9', 'dog', 'dog3', 'tiger', 'rat', 'fish', 'pig', 'bear']);
+const LEFT_FACING = new Set(['rat', 'fox', 'fish']);
 
 const IR = {
   inkshot: ['......kk', '.....kxk', '....kxk.', '...kxk..', '..kkk...', '.kyk....', '.kk..b..', '....bbb.'],
@@ -905,14 +610,14 @@ const IR = {
   jeoul: ['...n....', '.xxnxx..', '.x.n.x..', 'xx.n.xx.', '...n....', '...n....', '.nnnnn..', '........'],
   hwagwan: ['.r.p.r..', 'rprprpr.', 'yyyyyyy.', 'y.....y.', '........', '........', '........', '........'],
   tteok: ['........', '..oooo..', '.oyoyoo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.', '........', '........'],
-  coin: ['..yyyy..', '.yyyyyy.', 'yyykkyyy', 'yyk..kyy', 'yyk..kyy', 'yyykkyyy', '.yyyyyy.', '..yyyy..'],
+  coin: ['..xxxx..', '.xwwwwx.', 'xwwxxwwx', 'xwxxxxwx', 'xwxxxxwx', 'xwwxxwwx', '.xwwwwx.', '..xxxx..'],
   chest: ['.yyyyyy.', 'yrrrrrry', 'yrrrrrry', 'yyyyyyyy', 'yrryyrry', 'yrrrrrry', 'yrrrrrry', 'yyyyyyyy'],
-  pouch: ['...yy...', '..rrrr..', '.rrrrrr.', 'rrryyrrr', 'rryrryrr', 'rrrrrrrr', '.rrrrrr.', '........'],
-  pot: ['..nnnn..', '.noooon.', 'noooooon', 'nonoonon', 'noooooon', 'noooooon', '.noooon.', '..nnnn..'],
+  pouch: ['...nn...', '..n..n..', '...oo...', '..oooo..', '.oooooo.', '.ooyyoo.', '.oooooo.', '..oooo..'],
+  pot: ['.nnnnnn.', 'noooooon', 'kkkkkkkk', 'noooooon', 'noooooon', 'kkkkkkkk', 'noooooon', '.nnnnnn.'],
   gukbap: ['........', '.wwwwww.', 'yywwwwyy', 'oooooooo', '.oooooo.', '..oooo..', '........', '........'],
   makgeolli: ['...nn...', '...yy...', '...oo...', '..oooo..', '..owwo..', '..owwo..', '..oooo..', '..oooo..'],
   santong: ['.wwwww..', '.wrwww..', '.wwwwwww', '.wwrwwkw', '.wwwwwww', '.wwwrwkw', '.wwwwwww', '...wwwww'],
-  bottari: ['...yy...', '..b..b..', '.bbbbbb.', 'bbwbbwbb', 'bbbbbbbb', 'bbbbbbbb', '.bbbbbb.', '........'],
+  bottari: ['........', '..nnnn..', '.n....n.', 'oooooooo', 'oooyyooo', 'oooooooo', 'oooooooo', '........'],
   moru: ['...xxx..', '...xxxn.', '......n.', '.......n', 'xxxxxxx.', '.kxxxxk.', '..xxxx..', '.xxxxxx.'], // v22.6 대장장이(모루와 망치)
   bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 유물상(진열 선반)
 };

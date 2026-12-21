@@ -332,7 +332,7 @@ function embInfo(src) {
     return {
       bg: {tiger: '#b0702e', bear: '#5a3e2a', falcon: '#3a5f9e'}[t] || '#2a2228',
       bd: '#efe6d2',
-      g: {tiger: 'T', bear: 'B', falcon: 'F'}[t] || '♞'
+      g: {tiger: 'D', bear: 'C', falcon: 'O'}[t] || '♞'
     };
   }
   const d = WD[src];
@@ -674,18 +674,8 @@ const SPR_UB = variants(
   ])
 ); // v19.0 붉은 옷 의병
 const SPR_YJ = variants(
-  mk([
-    '..kkkk..',
-    '.kkkkkk.',
-    '..ssss..',
-    '..skks..',
-    '..ssss..',
-    '.kkkkkk.',
-    'skrrrrks',
-    '.kkkkkk.',
-    '.kk..kk.',
-    '.kk..kk.'
-  ])
+  // 순경: 높은 투구와 남색 제복, 은단추
+  mk(['...BB...', '..BBBB..', '..BxxB..', '..ssss..', '..skks..', '.BBBBBB.', 'sBBxBBBs', '.BBxBBB.', '.BB..BB.', '.kk..kk.'])
 );
 const NAVY = variants(
   mk([
@@ -867,66 +857,45 @@ function drawWarn(w) {
 }
 /* v17.5 점성술 천막: 서낭나무(오색 천·금줄) + 돌무더기 + 허수아비 + 당 지기 할머니 */
 function shrineStatic(g, x, y) {
+  // 점성술 천막: 붉고 흰 줄무늬 천막, 금빛 술, 꼭대기의 별 깃발
   g.fillStyle = 'rgba(224,176,72,0.14)';
   g.beginPath();
   g.ellipse(x, y, 30, 20, 0, 0, TAU);
   g.fill();
-  g.fillStyle = '#4a3020';
-  g.fillRect(x + 7, y - 40, 4, 40);
-  g.fillRect(x + 3, y - 30, 5, 2);
-  g.fillRect(x + 11, y - 34, 6, 2);
-  g.fillStyle = '#1f4a34';
-  for (const [ox, oy, r] of [
-    [9, -44, 10],
-    [0, -40, 7],
-    [18, -40, 7],
-    [5, -50, 6],
-    [14, -50, 6]
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = i % 2 ? '#efe6d2' : '#7a2018';
+    g.fillRect(x - 16 + i * 4, y - 26, 4, 26);
+  }
+  g.fillStyle = '#7a2018';
+  g.beginPath();
+  g.moveTo(x, y - 48);
+  g.lineTo(x - 20, y - 26);
+  g.lineTo(x + 20, y - 26);
+  g.fill();
+  g.fillStyle = '#efe6d2';
+  for (const [l, r] of [
+    [-14, -8],
+    [-3, 3],
+    [8, 14]
   ]) {
     g.beginPath();
-    g.arc(x + ox, y + oy, r, 0, TAU);
+    g.moveTo(x, y - 48);
+    g.lineTo(x + l, y - 26);
+    g.lineTo(x + r, y - 26);
     g.fill();
   }
-  g.fillStyle = '#2f6b48';
-  for (const [ox, oy, r] of [
-    [7, -47, 5],
-    [15, -44, 4],
-    [2, -42, 3]
-  ]) {
-    g.beginPath();
-    g.arc(x + ox, y + oy, r, 0, TAU);
-    g.fill();
-  }
-  g.fillStyle = '#c8a860';
-  g.fillRect(x + 6, y - 22, 6, 1);
-  g.fillStyle = '#6a6458';
-  for (const [ox, oy, r] of [
-    [-6, 0, 5],
-    [4, 0, 5],
-    [-1, -5, 5],
-    [-3, -10, 4],
-    [1, -14, 3]
-  ]) {
-    g.beginPath();
-    g.arc(x - 4 + ox, y + oy, r, 0, TAU);
-    g.fill();
-  }
-  g.fillStyle = '#8a8478';
-  for (const [ox, oy] of [
-    [-8, -2],
-    [2, -3],
-    [-3, -8],
-    [0, -15]
-  ])
-    g.fillRect(x - 4 + ox, y + oy, 2, 1);
-  g.fillStyle = '#7a5a3a';
-  g.fillRect(x - 24, y - 20, 5, 20);
+  g.fillStyle = '#e0b048';
+  for (let i = -20; i < 20; i += 4) g.fillRect(x + i, y - 27, 2, 2);
   g.fillStyle = '#1a1418';
-  g.fillRect(x - 24, y - 21, 5, 2);
-  g.fillRect(x - 23, y - 16, 1, 1);
-  g.fillRect(x - 21, y - 16, 1, 1);
-  g.fillStyle = '#c23b2a';
-  g.fillRect(x - 23, y - 12, 3, 1);
+  g.fillRect(x - 5, y - 18, 10, 18);
+  g.fillStyle = '#3a1a4a';
+  g.fillRect(x - 5, y - 18, 3, 18);
+  g.fillStyle = '#4a3020';
+  g.fillRect(x - 1, y - 57, 1, 10);
+  g.fillStyle = '#1a2b4a';
+  g.fillRect(x, y - 57, 6, 4);
+  g.fillStyle = '#e0b048';
+  g.fillRect(x + 2, y - 56, 2, 2);
 }
 const guideCache = (w, h, fn) => {
   let c = null;
@@ -946,12 +915,9 @@ function drawShrine(s) {
     y = R(s.y),
     t = LOW ? 0 : G.time;
   b.drawImage(SHRINE_IMG(), x - 32, y - 62);
-  const cl = ['#3a6fd0', '#d04030', '#e0b048', '#efe6d2', '#3f9a5a'];
-  for (let i = 0; i < 5; i++) {
-    const sw = Math.round(Math.sin(t * 3 + i));
-    b.fillStyle = cl[i];
-    b.fillRect(x + 1 + i * 4 + sw, y - 34 + (i % 2) * 2, 2, 7 + (i % 3) * 2);
-  }
+  // 입구 옆 등불이 깜빡인다
+  b.fillStyle = Math.sin(t * 5) > 0 ? '#ffd880' : '#e0b048';
+  b.fillRect(x - 9, y - 16, 2, 3);
   drawGuideNpc('shrine', x, y, s.say);
   if (s.prog > 0) {
     b.strokeStyle = '#e0b048';

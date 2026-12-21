@@ -12,7 +12,7 @@
 <title>어둠 퇴마록 · DARK EXORCISM</title>
 <!-- Dark Exorcism (어둠 퇴마록) · Copyright © 2026 Marcus30712. All rights reserved. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&family=Silkscreen&family=IM+Fell+English+SC&display=swap">
 <style>
 /* Layout: full-screen pixel canvas under a thin HUD; menus are hanji sheets laid over the night scene. Single deliberate night look. */
 :root{
@@ -25,7 +25,6 @@
   color-scheme:dark;
 }
 [hidden]{display:none!important}
-html:lang(zh-CN){--f-disp:"Noto Serif SC","Song Myung","Noto Serif CJK SC",serif;--f-body:"Noto Sans SC","Gowun Dodum","PingFang SC","Microsoft YaHei",sans-serif}
 .langsw{display:flex;gap:6px;justify-content:center;margin:0 0 6px}.langsw .btn{min-width:72px}.langsw .btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 *,*::before,*::after{box-sizing:border-box}
 img{max-width:100%}
@@ -361,6 +360,16 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 .upg2 button{min-width:0 !important;padding:4px 8px !important;font:11px var(--f-pix) !important;background:#d9ccb0 !important;color:var(--sumi) !important}
 .upg2 button[aria-pressed="true"]{background:var(--red) !important;color:var(--hanji) !important}
 @media (prefers-reduced-motion:reduce){.achv{animation:none}.advpicks.nudge .card{animation:none}#toast div,#task div{animation-duration:3s}.ch{transition:none}}
+/* v0.4 고딕풍 화면 틀: 밤의 남색 바탕 · 빛바랜 양피지 · 짙은 밀랍 붉은색 · 둥근 봉인 · 카드 겹줄 테두리 */
+:root{--ink:#0d0f17;--panel:#191b27;--line:#343a4e;--hanji:#e8dfc8;--sumi:#1e1a1c;--dim:#a39b8a;--red:#9c1f26;--gold:#c9a24a;--f-latin:"IM Fell English SC","IM Fell English",Georgia,"Times New Roman",serif}
+.adv,.sheet,.hcard{position:relative}
+.ch,.card,.adv,.sheet,.hcard{background:linear-gradient(180deg,#efe7d2 0%,#e2d7bb 100%);box-shadow:0 0 0 1px #2a2218,4px 4px 0 #00000066}
+.ch::after,.card::after,.adv::after,.sheet::after,.hcard::after{content:"";position:absolute;inset:5px;border:1px solid #7a6a4a66;outline:1px solid #7a6a4a2e;outline-offset:2px;pointer-events:none}
+.seal{border-radius:50%;background:radial-gradient(circle at 35% 30%,#c8343c 0%,#9c1f26 55%,#6a1218 100%);box-shadow:inset 0 0 0 2px #00000026,1px 1px 0 #00000055}
+.btn{border:1px solid #5a0f14;letter-spacing:.04em}
+.btn.ghost{border-color:var(--line)}
+.eyebrow{font:13px var(--f-latin);letter-spacing:.42em}
+.screen h1{text-shadow:0 2px 0 #000,0 0 26px #9c1f2640}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>

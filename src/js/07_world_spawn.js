@@ -2497,12 +2497,12 @@ const SKY = {
     t: '바람을 다스리는 신',
     col: '#bfe8ff',
     rgb: '191,232,255',
-    look: lk('crown', '#dfeef8', {
-      H: '#efe6d2',
-      h: '#8fd3ff',
+    look: lk('wreath', '#dfeef8', {
+      H: '#e8d890',
+      h: '#7fd0a0',
       T: '#8fd3ff',
       L: '#3a6fd0',
-      item: 'fan',
+      item: 'wand',
       aura: '#bfe8ff'
     }),
     fx: [
@@ -2516,7 +2516,7 @@ const SKY = {
     t: '비를 다스리는 신',
     col: '#7fb0ff',
     rgb: '127,176,255',
-    look: lk('grayhair', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
+    look: lk('hood', '#3a5f9e', {H: '#5a8ac8', T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'orb', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
       {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
@@ -2528,7 +2528,7 @@ const SKY = {
     t: '구름을 다스리는 신',
     col: '#efe6d2',
     rgb: '239,230,210',
-    look: lk('hwagwan', '#efe6d2', {
+    look: lk('grayhair', '#efe6d2', {
       H: '#efe6d2',
       h: '#b0b8c8',
       T: '#b0b8c8',
@@ -2656,7 +2656,7 @@ function drawSky() {
   drawSpr(charSpr(god.look), g.x, g.y - 1 + Math.sin(G.time * 2) * 1.5, g.x > G.P.x);
   b.globalAlpha = 1;
 }
-const JW_LOOK = lk('tophat', '#4a5a7a', {T: '#e0b048', L: '#c23b2a', C: '#efe6d2', item: 'fan'});
+const JW_LOOK = lk('tophat', '#1c1c24', {H: '#1a1a22', h: '#c23b2a', T: '#efe6d2', L: '#c23b2a', C: '#7a2018', item: 'wand'});
 ESPR.jwclone = ESPR.jwshade = charSpr(JW_LOOK);
 /* 설화 소품 도트(흔적·규칙 소품·장면 그림) */
 const PROP = {
@@ -2941,7 +2941,7 @@ const PETSK = {
       const big = pt.lv >= 8,
         n = big ? 8 : 5;
       if (big) pt.white = n * 0.16 + 0.3;
-      toast(big ? _t('벵골 호랑이 · 흰 호랑이 현신') : _t('벵골 호랑이 · 밀림의 왕'));
+      toast(big ? _t('마스티프 · 유령 사냥개') : _t('마스티프 · 사냥 개시'));
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.16,
@@ -3003,7 +3003,7 @@ const PETSK = {
     u(pt) {
       const big = pt.lv >= 8,
         k = big ? 4 : 3;
-      toast(big ? _t('불곰 · 대지진') : _t('불곰 · 산 무너뜨리기'));
+      toast(big ? _t('검은 고양이 · 아홉 목숨') : _t('검은 고양이 · 한밤의 울음'));
       if (big) G.petGuard = 5;
       for (let i = 0; i < k; i++)
         qpush({
@@ -3072,7 +3072,7 @@ const PETSK = {
       if (!randomEnemy()) return false;
       const big = pt.lv >= 8,
         n = big ? 14 : 8;
-      toast(big ? _t('송골매 · 천리 송골매') : _t('송골매 · 송골매 폭풍'));
+      toast(big ? _t('올빼미 · 달 없는 밤') : _t('올빼미 · 밤 사냥'));
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.1,

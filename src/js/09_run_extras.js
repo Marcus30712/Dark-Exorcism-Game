@@ -487,7 +487,7 @@ const NPCS = {
     col: '#9a4a2a',
     n: '안주인 마사',
     role: '선술집 주인',
-    look: () => lk('hood', '#9a6a4a', {T: '#efe6d2', item: 'gourd'}),
+    look: () => lk('kerchief', '#7a4a3a', {H: '#efe6d2', T: '#efe6d2', L: '#efe6d2', item: 'mug'}),
     ks: {id: 'gukja', n: '주석 국자', d: '빵 회복량 +50%.'},
     lines: [
       {
@@ -560,7 +560,7 @@ const NPCS = {
     col: '#6a4a3a',
     n: '대장장이 휴',
     role: '명장',
-    look: () => lk('hood', '#5a4a3a', {T: '#3a3030', item: 'staff'}),
+    look: () => lk('flatcap', '#5a4a3a', {H: '#3a3030', h: '#1a1418', T: '#3a3030', L: '#6a4a2a', item: 'staff'}),
     ks: {id: 'mangchi', n: '작은 망치', d: '갈림길에 대장간이 꼭 나오고, 출정 10초 뒤 담금질 하나를 받는다.'},
     lines: [
       {r: {}, t: '…무기 가져와. 두드려 줄게. 갈림길에서 내 대장간 표시(⚒)를 보면 들러.'},
@@ -585,7 +585,7 @@ const NPCS = {
     col: '#7a2018',
     n: '늙은 점성술사',
     role: '카드 점술가',
-    look: () => lk('gokkal', '#efe6d2', {T: '#c23b2a', item: 'bell'}),
+    look: () => lk('scarf', '#3a2a4a', {H: '#6a3a7a', h: '#e0b048', T: '#c23b2a', L: '#e0b048', item: 'orb'}),
     ks: {id: 'handbell', n: '낡은 별 지도', d: '출정마다 카드 섞기 +2 · 물리기 +1.'},
     lines: [
       {r: {}, t: '카드 한번 섞어 볼까? 쯧, 패가 험하구나. 그래도 나가겠지. 다들 그래.'},
@@ -607,7 +607,7 @@ const NPCS = {
     col: '#2f6b5a',
     n: '천막의 별지기',
     role: '별지기',
-    look: () => lk('crown', '#2f6b5a', {T: '#e0b048', item: 'flag'}),
+    look: () => lk('starhat', '#1a2b4a', {H: '#1a2b4a', h: '#e0b048', T: '#e0b048', L: '#e0b048', item: 'scope'}),
     ks: {id: 'ocheon', n: '오색 리본', d: '점성술 천막 기도 시간 −40% · 성좌의 부름 게이지 30으로 시작.'},
     lines: [
       {r: {}, t: '(천막 꼭대기의 풍향계가 바람도 없이 돈다) …이 거리를 지키는 자가 또 하나 늘었구나.'},
