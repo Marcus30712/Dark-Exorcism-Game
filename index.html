@@ -1053,13 +1053,17 @@ function big(c, s) {
 
 /* --- character composer: hat + face + robe + held item, so every class tier has its own look --- */
 const HATS = {
-  gat: ['...HHHH...', '...HHHH...', 'HHHHHHHHHH'],
-  samo: ['...HHHH...', 'hH.HHHH.Hh', '...HHHH...'],
-  jeongja: ['..H.H.H...', '..HHHHH...', '..HHHHHH..'],
+  tophat: ['...HHHH...', '...HHHH...', '...hhhh...'],
+  deerstalker: ['...HHHH...', '..HHHHHH..', '.hHHHHHHh.'],
+  bowler: ['..........', '...HHHH...', '..HHHHHH..'],
+  custodian: ['....h.....', '...HHHH...', '...HhhH...'],
+  wig: ['..HHHHHH..', '.HHHHHHHH.', '.HH....HH.'],
+  mortar: ['.HHHHHHHH.', '...HHHH..h', '...HHHH..h'],
+  grayhair: ['..........', '...HHHH...', '..HHHHHH..'],
   tang: ['..........', '...HHHH...', '...HHHH...'],
   flower: ['..hHHHHh..', '.HHHHHHHH.', '..........'],
   gokkal: ['....H.....', '...HHH....', '..HHHHH...'],
-  jeonrip: ['....hh....', '..HHHHHH..', 'HHHHHHHHHH'],
+  bicorne: ['....hh....', '..HHHHHH..', 'HHHHHHHHHH'],
   helm: ['....hh....', '...HHHH...', '..HHHHHH..'],
   crown: ['.h.h.h.h..', '.HHHHHHHH.', '..........'],
   hood: ['..HHHHHH..', '.HHHHHHHH.', '.HH....HH.'],
@@ -1076,7 +1080,7 @@ const col = (x, y0, y1, c) => {
   return a;
 };
 const ITEMS = {
-  brush: [
+  pen: [
     [10, 6, 'k'],
     [10, 7, 'n'],
     [10, 8, 'n'],
@@ -1111,7 +1115,7 @@ const ITEMS = {
   sword: [...col(11, 2, 7, 'x'), [10, 8, 'y'], [11, 8, 'y'], [11, 9, 'n']],
   bow: [[10, 3, 'o'], ...col(11, 4, 9, 'o'), [10, 10, 'o'], ...col(10, 4, 9, 'w')],
   spear: [[11, 0, 'x'], [11, 1, 'x'], [11, 2, 'r'], ...col(11, 3, 12, 'n')],
-  mapae: [
+  lens: [
     [10, 8, 'y'],
     [11, 8, 'y'],
     [10, 9, 'y'],
@@ -1591,17 +1595,17 @@ const TPL = {
 const LEFT_FACING = new Set(['fox', 'fox9', 'dog', 'dog3', 'tiger', 'rat', 'fish', 'pig', 'bear']);
 
 const IR = {
-  meok: ['.....kk.', '....kyk.', '...kyk..', '..kkk...', '.kkkk...', 'kkkk....', '.kk..ww.', '.....ww.'],
+  inkshot: ['.....kk.', '....kyk.', '...kyk..', '..kkk...', '.kkkk...', 'kkkk....', '.kk..ww.', '.....ww.'],
   chim: ['.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.w.w.w..', '.y.y.y..'],
   bujeok: ['.yyyyyy.', '.yrrrry.', '.yyryyy.', '.yrrrry.', '.yyryyy.', '.yrryry.', '.yyyyyy.', '...yy...'],
   hwando: ['.......w', '......wx', '.....wx.', '....wx..', '.y.wx...', '..yx....', '.nyy....', 'n..y....'],
-  bangul: ['...nn...', '..yyyy..', '.yyyyyy.', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', '...kk...', '........'],
-  hwasal: ['.......x', '......xx', '.....x..', '....x...', '.w.x....', '.wx.....', 'www.....', '........'],
-  singijeon: ['......rr', '.....rrr', '....nrr.', '...nn...', '..nn....', '.yn.....', 'yyo.....', '.o......'],
-  yaktang: ['..oooo..', '.o....o.', '.gggggg.', 'ogwggwgo', 'oggggggo', 'oggggggo', '.oooooo.', '........'],
-  byeoru: ['........', '.kkkkkk.', 'kXXXXXXk', 'kXkkkkXk', 'kXkbbkXk', 'kXkkkkXk', 'kXXXXXXk', '.kkkkkk.'],
-  buchae: ['y.y.y.y.', '.yyyyyy.', '.ywywyw.', '..yyyy..', '..ywyw..', '...yy...', '...nn...', '...nn...'],
-  seochal: ['........', 'wwwwwwww', 'wkwwwwkw', 'wwkwwkww', 'wwwkkwww', 'wwwwwwww', 'wwwwrrww', '........'],
+  handbell: ['...nn...', '..yyyy..', '.yyyyyy.', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', '...kk...', '........'],
+  revolver: ['.......x', '......xx', '.....x..', '....x...', '.w.x....', '.wx.....', 'www.....', '........'],
+  congreve: ['......rr', '.....rrr', '....nrr.', '...nn...', '..nn....', '.yn.....', 'yyo.....', '.o......'],
+  reagent: ['..oooo..', '.o....o.', '.gggggg.', 'ogwggwgo', 'oggggggo', 'oggggggo', '.oooooo.', '........'],
+  watch: ['........', '.kkkkkk.', 'kXXXXXXk', 'kXkkkkXk', 'kXkbbkXk', 'kXkkkkXk', 'kXXXXXXk', '.kkkkkk.'],
+  umbrella: ['y.y.y.y.', '.yyyyyy.', '.ywywyw.', '..yyyy..', '..ywyw..', '...yy...', '...nn...', '...nn...'],
+  telegram: ['........', 'wwwwwwww', 'wkwwwwkw', 'wwkwwkww', 'wwwkkwww', 'wwwwwwww', 'wwwwrrww', '........'],
   buhang: ['........', '..xxxx..', '.x....x.', '.x....x.', '.xrrrrx.', '.xrrrrx.', '..xxxx..', '........'],
   jakdu: ['xxxxxxx.', 'xwwwwwx.', '.xxxxxxn', '......nn', '.....nn.', '....nn..', '........', '........'],
   hwanyak: ['........', '..nnnn..', '.nooonn.', 'nooyoonn', 'noooooon', '.nooonn.', '..nnnn..', '........'],
@@ -1611,17 +1615,17 @@ const IR = {
   pyeongon: ['.......n', '......n.', '.....n..', '....n...', '...x....', '..xxx...', '.xxxxx..', '..xxx...'],
   deungpae: ['..oooo..', '.oyyyyo.', 'oyyrryyo', 'oyrkkryo', 'oyyrryyo', '.oyyyyo.', '..oooo..', '........'],
   jincheon: ['....y...', '...y....', '..kk....', '.kXXkk..', 'kXXXXXk.', 'kXXXXXk.', '.kXXXk..', '..kkk...'],
-  insam: ['...gg...', '..g..g..', '...oo...', '..oooo..', '..oooo..', '.o.oo.o.', 'o..oo..o', '..o..o..'],
-  jipsin: ['........', '..yyyy..', '.yoyoyy.', 'yoyoyoyy', 'yyyyyyyy', '.oooooo.', '........', '........'],
-  gat: ['..kkkk..', '..kkkk..', '..kkkk..', 'kkkkkkkk', '.k....k.', '........', '........', '........'],
-  yundo: ['.oooooo.', 'oyyyyyyo', 'oyyryyyo', 'oyrrryyo', 'oyyrkyyo', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
-  seochaek: ['bbbbbbb.', 'bwwwwwb.', 'bwkkkwb.', 'bwwwwwb.', 'bwkkwwb.', 'bwwwwwb.', 'bbbbbbb.', '........'],
-  gapot: ['.r....r.', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', '.rrrrrr.', '........'],
-  hwayak: ['...kk...', '..nkkn..', '.nnnnnn.', 'nnnnnnnn', 'nnrrnnnn', 'nnnnnnnn', '.nnnnnn.', '........'],
-  horibyeong: ['...n....', '...oo...', '..oyyo..', '..oyyo..', '.oyyyyo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
-  yeonjeok: ['...gg...', '..gGGg..', '.gGGGGg.', 'gGGGGGGg', 'gGGGGGGg', '.gGGGGg.', '..gggg..', '........'],
-  hongpae: ['rrrrrrrr', 'rwwwwwwr', 'rwkkkkwr', 'rwwwwwwr', 'rwkkkwwr', 'rwwwwwwr', 'rrrrrrrr', '........'],
-  nakgwan: ['..nnnn..', '..nnnn..', '...nn...', '..rrrr..', '.rrwwrr.', '.rwrrwr.', '.rrrrrr.', '........'],
+  tonic: ['...gg...', '..g..g..', '...oo...', '..oooo..', '..oooo..', '.o.oo.o.', 'o..oo..o', '..o..o..'],
+  boots: ['........', '..yyyy..', '.yoyoyy.', 'yoyoyoyy', 'yyyyyyyy', '.oooooo.', '........', '........'],
+  tophat: ['..kkkk..', '..kkkk..', '..kkkk..', 'kkkkkkkk', '.k....k.', '........', '........', '........'],
+  compass: ['.oooooo.', 'oyyyyyyo', 'oyyryyyo', 'oyrrryyo', 'oyyrkyyo', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
+  tome: ['bbbbbbb.', 'bwwwwwb.', 'bwkkkwb.', 'bwwwwwb.', 'bwkkwwb.', 'bwwwwwb.', 'bbbbbbb.', '........'],
+  greatcoat: ['.r....r.', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', '.rrrrrr.', '........'],
+  powder: ['...kk...', '..nkkn..', '.nnnnnn.', 'nnnnnnnn', 'nnrrnnnn', 'nnnnnnnn', '.nnnnnn.', '........'],
+  hipflask: ['...n....', '...oo...', '..oyyo..', '..oyyo..', '.oyyyyo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
+  fob: ['...gg...', '..gGGg..', '.gGGGGg.', 'gGGGGGGg', 'gGGGGGGg', '.gGGGGg.', '..gggg..', '........'],
+  diploma: ['rrrrrrrr', 'rwwwwwwr', 'rwkkkkwr', 'rwwwwwwr', 'rwkkkwwr', 'rwwwwwwr', 'rrrrrrrr', '........'],
+  signet: ['..nnnn..', '..nnnn..', '...nn...', '..rrrr..', '.rrwwrr.', '.rwrrwr.', '.rrrrrr.', '........'],
   gamcho: ['.....g..', '....gg..', '...oo...', '..oo....', '.oo.....', 'oo......', 'o.......', '........'],
   nogyong: ['o..o..o.', 'o..o..o.', '.o.o.o..', '..ooo...', '...o....', '...o....', '..oo....', '........'],
   sahyang: ['...kk...', '..pkkp..', '.pppppp.', 'pppwpppp', 'pppppppp', '.pppppp.', '..pppp..', '........'],
@@ -1637,10 +1641,10 @@ const IR = {
   janggu: ['rrr..rrr', 'rwr..rwr', 'rwrrrrwr', 'rwr..rwr', 'rrr..rrr', '.n....n.', '........', '........'],
   norigae: ['...yy...', '..yrry..', '...yy...', '...rr...', '..rrrr..', '..rrrr..', '..r.r.r.', '.r..r..r'],
   binyeo: ['......yy', '.....yry', '....yy..', '...yy...', '..yy....', '.yy.....', 'yy......', '........'],
-  tuho: ['.......x', '......x.', '..ooox..', '.oyyyxo.', '.oyyyyo.', '.oyrryo.', '.oyyyyo.', '..oooo..'],
-  yut: ['.w..w...', '.wo.wo..', '.wo.wo.w', '.wo.wo.w', '.wo.wowo', '.wo.wowo', '.w..wowo', '......w.'],
-  yeon: ['.wwwwww.', 'wbwwwwbw', 'wwbwwbww', 'wwwrrwww', 'wwbwwbww', 'wbwwwwbw', '.wwwwww.', '...nn...'],
-  jegi: ['..r.p...', '..rbp...', '...rp.g.', '...rgg..', '..yyy...', '..ykky..', '..yyyy..', '........'],
+  skyrocket: ['.......x', '......x.', '..ooox..', '.oyyyxo.', '.oyyyyo.', '.oyrryo.', '.oyyyyo.', '..oooo..'],
+  dice: ['.w..w...', '.wo.wo..', '.wo.wo.w', '.wo.wo.w', '.wo.wowo', '.wo.wowo', '.w..wowo', '......w.'],
+  raven: ['.wwwwww.', 'wbwwwwbw', 'wwbwwbww', 'wwwrrwww', 'wwbwwbww', 'wbwwwwbw', '.wwwwww.', '...nn...'],
+  shuttle: ['..r.p...', '..rbp...', '...rp.g.', '...rgg..', '..yyy...', '..ykky..', '..yyyy..', '........'],
   jupan: ['oooooooo', 'o.y.k.yo', 'oooooooo', 'oy.k.y.o', 'oooooooo', 'o.k.y.ko', 'oooooooo', '........'],
   yeopjeon: ['..yyyy..', '.yykkyy.', '.yk..ky.', '.yykkyy.', '..yyyy..', '...rr...', '..r..r..', '........'],
   jige: ['o......o', 'o......o', 'oooooooo', 'o..nn..o', 'o.nnnn.o', 'oooooooo', 'o......o', 'o......o'],
@@ -2760,116 +2764,116 @@ const BOSS_HP = [700, 2000, 5000, 8000, 11500, 16000, 21500, 28000, 36000, 47000
 /* ======================= classes: 2 branches × 5 tiers ======================= */
 const lk = (hat, A, o = {}) => Object.assign({hat, A}, o);
 const CHARS = {
-  seonbi: {
-    name: '선비',
-    seal: '士',
-    start: 'meok',
+  professor: {
+    name: '교수',
+    seal: 'P',
+    start: 'inkshot',
     trait: '재사용 대기시간 −10%',
-    desc: '글 한 줄에 기를 싣는 유생. 가장 가까운 괴물에게 먹탄을 날린다.',
+    desc: '책과 펜으로 밤을 건너는 노학자. 가장 가까운 괴물에게 잉크 탄환을 날린다.',
     base: B => {
       B.cd = 0.9;
       B.maxHp = 90;
     },
-    look: lk('gat', '#efe6d2', {T: '#efe6d2', item: 'brush'}),
+    look: lk('tophat', '#34343f', {H: '#1a1a22', h: '#5a3a3a', T: '#e8e2d0', item: 'pen'}),
     branches: [
       {
-        name: '학문의 길',
+        name: '학회의 길',
         tiers: [
           {
-            name: '진사',
-            skill: 'cheonja',
+            name: '왕립학회 회원',
+            skill: 'latin',
             bonus: '투사체 +1',
             apply: B => {
               B.amount += 1;
             },
-            look: lk('gat', '#dfe6f0', {T: '#efe6d2', item: 'book'})
+            look: lk('tophat', '#2c3e5a', {H: '#1a1a22', h: '#3a5f9e', T: '#e8e2d0', item: 'book'})
           },
           {
-            name: '홍문관 교리',
-            skill: 'mukhyang',
+            name: '흠정 교수',
+            skill: 'lampring',
             bonus: '재사용 대기 −6%',
             apply: B => {
               B.cd *= 0.94;
             },
-            look: lk('samo', '#3a5f9e', {T: '#e0b048', item: 'book'})
+            look: lk('mortar', '#3a5f9e', {H: '#1a1a22', h: '#e0b048', T: '#e0b048', item: 'book'})
           },
           {
-            name: '대제학',
-            skill: 'hunmin',
+            name: '학장',
+            skill: 'alphabet',
             bonus: '공격력 +15%',
             apply: B => {
               B.might += 0.15;
             },
-            look: lk('samo', '#c23b2a', {T: '#e0b048', L: '#e0b048', item: 'brush'})
+            look: lk('mortar', '#7a2018', {H: '#1a1a22', h: '#e0b048', T: '#e0b048', L: '#e0b048', item: 'pen'})
           },
           {
-            name: '영의정',
-            skill: 'gyeongguk',
+            name: '왕립학회장',
+            skill: 'folio',
             bonus: '범위 +15%',
             apply: B => {
               B.area += 0.15;
             },
-            look: lk('samo', '#7a2018', {T: '#e0b048', L: '#e0b048', C: '#e0b048', item: 'book'})
+            look: lk('mortar', '#3a1a4a', {H: '#1a1a22', h: '#e0b048', T: '#e0b048', L: '#e0b048', C: '#e0b048', item: 'book'})
           },
           {
-            name: '성현',
-            skill: 'ilpil',
+            name: '현자',
+            skill: 'quill',
             bonus: '공격력 +20% · 재사용 −8%',
             apply: B => {
               B.might += 0.2;
               B.cd *= 0.92;
             },
-            look: lk('jeongja', '#efe6d2', {T: '#e0b048', L: '#3a5f9e', item: 'brush', aura: '#ffe3a0'})
+            look: lk('grayhair', '#efe6d2', {H: '#d8d8e0', T: '#e0b048', L: '#3a5f9e', item: 'pen', aura: '#ffe3a0'})
           }
         ]
       },
       {
-        name: '감찰의 길',
+        name: '탐정의 길',
         tiers: [
           {
-            name: '암행어사',
-            skill: 'mapae',
+            name: '사설 탐정',
+            skill: 'warrant',
             bonus: '이동 속도 +15%',
             apply: B => {
               B.spd += 0.15;
             },
-            look: lk('gat', '#a89c8a', {H: '#4a3a30', T: '#a89c8a', item: 'mapae'})
+            look: lk('deerstalker', '#8a7a5a', {H: '#6a5a3a', h: '#4a3a30', T: '#a89c8a', item: 'lens'})
           },
           {
-            name: '감찰 어사',
-            skill: 'yeokjol',
+            name: '경감',
+            skill: 'constable',
             bonus: '최대 체력 +30',
             apply: B => {
               B.maxHp += 30;
             },
-            look: lk('gat', '#5a6a7a', {T: '#efe6d2', item: 'mapae'})
+            look: lk('bowler', '#5a6a7a', {H: '#1a1a22', T: '#efe6d2', item: 'lens'})
           },
           {
-            name: '판의금부사',
-            skill: 'orat',
+            name: '총경',
+            skill: 'shackle',
             bonus: '치명타 +8%',
             apply: B => {
               B.crit += 0.08;
             },
-            look: lk('samo', '#2a2a3a', {T: '#c23b2a', item: 'staff'})
+            look: lk('custodian', '#1a2238', {H: '#1a2238', h: '#c0c0d0', T: '#c0c0d0', item: 'staff'})
           },
           {
-            name: '대사헌',
-            skill: 'tanhaek',
+            name: '치안판사',
+            skill: 'indict',
             bonus: '공격력 +15%',
             apply: B => {
               B.might += 0.15;
             },
-            look: lk('samo', '#3a1a2a', {T: '#e0b048', C: '#c23b2a', item: 'staff'})
+            look: lk('wig', '#1a1418', {H: '#e8e4d8', T: '#e8e4d8', C: '#c23b2a', item: 'staff'})
           },
           {
-            name: '도체찰사',
-            skill: 'eomyeong',
+            name: '경시총감',
+            skill: 'decree',
             bonus: '치명 피해 +30%',
             apply: B => {
               B.critDmg += 0.3;
             },
-            look: lk('jeonrip', '#1a2b4a', {h: '#e0b048', T: '#e0b048', C: '#c23b2a', item: 'sword', aura: '#ff8a6a'})
+            look: lk('bicorne', '#1a2b4a', {h: '#e0b048', T: '#e0b048', C: '#c23b2a', item: 'sword', aura: '#ff8a6a'})
           }
         ]
       }
@@ -2936,17 +2940,17 @@ const TIER_NAME = ['', '1차', '2차', '3차', '4차', '5차', '6차'];
 
 /* ======================= passives ======================= */
 const PD = {
-  insam: {name: '인삼', max: 5, desc: '최대 체력 +20'},
-  jipsin: {name: '짚신', max: 5, desc: '이동 속도 +8%'},
-  gat: {name: '넓은 갓', max: 5, desc: '공격 범위 +10%'},
-  yundo: {name: '윤도', max: 5, desc: '아이템 끌어오는 거리 +30%'},
-  seochaek: {name: '서책', max: 5, desc: '재사용 대기시간 −8%'},
-  gapot: {name: '두석린갑', max: 5, desc: '방어 +1'},
-  hwayak: {name: '화약', max: 5, desc: '공격력 +10%'},
-  horibyeong: {name: '호리병', max: 5, desc: '지속시간 +12% · 초당 회복 +0.1'},
-  yeonjeok: {name: '청자 연적', max: 5, job: 'seonbi', desc: '투사체 속도 +10% · 지속시간 +6%'},
-  hongpae: {name: '홍패', max: 5, job: 'seonbi', desc: '경험치 +8%'},
-  nakgwan: {name: '낙관', max: 5, job: 'seonbi', desc: '치명타 확률 +5%'},
+  tonic: {name: '강장제', max: 5, desc: '최대 체력 +20'},
+  boots: {name: '가죽 장화', max: 5, desc: '이동 속도 +8%'},
+  tophat: {name: '실크해트', max: 5, desc: '공격 범위 +10%'},
+  compass: {name: '나침반', max: 5, desc: '아이템 끌어오는 거리 +30%'},
+  tome: {name: '낡은 장서', max: 5, desc: '재사용 대기시간 −8%'},
+  greatcoat: {name: '두꺼운 외투', max: 5, desc: '방어 +1'},
+  powder: {name: '화약통', max: 5, desc: '공격력 +10%'},
+  hipflask: {name: '휴대용 술병', max: 5, desc: '지속시간 +12% · 초당 회복 +0.1'},
+  fob: {name: '은 시곗줄', max: 5, job: 'professor', desc: '투사체 속도 +10% · 지속시간 +6%'},
+  diploma: {name: '학위장', max: 5, job: 'professor', desc: '경험치 +8%'},
+  signet: {name: '인장 반지', max: 5, job: 'professor', desc: '치명타 확률 +5%'},
 };
 
 /* ======================= shrine gods (도감 「신」 갈래 + 민간 신앙) ======================= */
@@ -3069,21 +3073,21 @@ const CURSE_FX = [
 /* 능력치 = 기본 + Σ(유물 레벨 × 값) + Σ(축복 단계 × 값). '@'가 붙은 것은 신령 축복. 적힌 순서대로 더한다.
    cd(재사용 대기시간)만 곱: 기본 × Π(1 − 레벨 × 값) */
 const STATS = {
-  maxHp: {insam: 20, '@sansin': 25},
-  spd: {jipsin: 0.08 },
-  area: {gat: 0.1, '@seonghwang': 0.1 },
-  magnet: {yundo: 0.3 }, // ×28(끌어오는 거리 픽셀)
-  cd: {seochaek: 0.08, '@cheongryong': 0.07 },
-  armor: {gapot: 1, '@seongju': 1},
-  might: {hwayak: 0.1, '@baekho': 0.12 },
-  dur: {horibyeong: 0.12, yeonjeok: 0.06, '@seonghwang': 0.1},
-  regen: {horibyeong: 0.1, '@sansin': 0.3},
-  xpGain: {hongpae: 0.08, '@samsin': 0.12 },
-  crit: {nakgwan: 0.05, '@chilseong': 0.06 },
+  maxHp: {tonic: 20, '@sansin': 25},
+  spd: {boots: 0.08 },
+  area: {tophat: 0.1, '@seonghwang': 0.1 },
+  magnet: {compass: 0.3 }, // ×28(끌어오는 거리 픽셀)
+  cd: {tome: 0.08, '@cheongryong': 0.07 },
+  armor: {greatcoat: 1, '@seongju': 1},
+  might: {powder: 0.1, '@baekho': 0.12 },
+  dur: {hipflask: 0.12, fob: 0.06, '@seonghwang': 0.1},
+  regen: {hipflask: 0.1, '@sansin': 0.3},
+  xpGain: {diploma: 0.08, '@samsin': 0.12 },
+  crit: {signet: 0.05, '@chilseong': 0.06 },
   critDmg: {'@chilseong': 0.15 },
   healM: {},
   iframeB: {},
-  pspd: {yeonjeok: 0.1 }, // 최소 0.5
+  pspd: {fob: 0.1 }, // 최소 0.5
   drop: {'@jowang': 0.3},
   frzCh: {'@yong': 0.06},
   burnCh: {'@jujak': 0.08},
@@ -3106,9 +3110,9 @@ const TASKS = [
   T('b_imugi', '승천을 막다', '이무기 퇴치', 'boss_imugi', 1, {sk: 1}, '물리기 +1'),
   T('b_saja', '명부를 찢다', '저승사자 퇴치', 'boss_saja', 1, {bn: 1}, '봉인 +1'),
   T('b_bul', '쇠를 먹는 괴물', '불가사리 퇴치', 'boss_bulgasari', 1, {unlock: 'card:hongsu'}, '점괘 패 · 홍수'),
-  T('elite10', '엘리트 사냥꾼', '엘리트 10마리 퇴치', 'elites', 10, {unlock: 'w:singijeon'}, '신기전 해금'),
+  T('elite10', '엘리트 사냥꾼', '엘리트 10마리 퇴치', 'elites', 10, {unlock: 'w:congreve'}, '신기전 해금'),
   T('mid10', '중간 보스 사냥', '중간 보스 10마리 퇴치', 'mids', 10, {coins: 120}, '실링 120'),
-  T('tteok20', '빵 좋아하는 퇴마사', '빵 20개 먹기', 'tteok', 20, {unlock: 'w:yaktang'}, '약탕 해금'),
+  T('tteok20', '빵 좋아하는 퇴마사', '빵 20개 먹기', 'tteok', 20, {unlock: 'w:reagent'}, '약탕 해금'),
   T('pot30', '옹기 깨기', '옹기 30개 깨기', 'pots', 30, {coins: 40}, '실링 40'),
   T('shrine5', '기도하는 손', '성황당에서 5번 기도', 'shrines', 5, {unlock: 'card:samjae'}, '점괘 패 · 삼재'),
   T('shrine20', '신령의 벗', '성황당에서 20번 기도', 'shrines', 20, {rr: 1}, '산통 흔들기 +1'),
@@ -3116,8 +3120,8 @@ const TASKS = [
   T('evo1', '첫 진화', '무기 하나를 진화', 'evo', 1, {coins: 50}, '실링 50'),
   T('evo6', '진화의 대가', '서로 다른 무기 6종 진화', 'evo', 6, {bn: 1}, '봉인 +1'),
   T('lv30', '깊어진 수련', '한 출정에서 레벨 30 도달', 'maxLevel', 30, {sk: 1}, '물리기 +1'),
-  T('t_seonbi', '선비 1차 전직', '선비로 1차 전직', 'tier_seonbi', 1, {unlock: 'w:seochal'}, '서찰 해금'),
-  T('t5_seonbi', '성현이 되다', '선비로 5차 전직', 'tier_seonbi', 5, {coins: 150}, '실링 150'),
+  T('t_professor', '선비 1차 전직', '선비로 1차 전직', 'tier_professor', 1, {unlock: 'w:telegram'}, '서찰 해금'),
+  T('t5_professor', '성현이 되다', '선비로 5차 전직', 'tier_professor', 5, {coins: 150}, '실링 150'),
   T('pet10', '짐승과 한 몸', '펫 레벨 10 달성', 'petLv', 10, {coins: 120}, '실링 120'),
   T('dogam30', '괴물 도감 절반', '괴물 30종 만나기', 'codex', 30, {coins: 100}, '실링 100'),
   T('dogam58', '괴물 도감 완성', '괴물 68종 모두 만나기', 'codex', 68, {coins: 300}, '실링 300'), // v19.5 58 → 68(막별 새 엘리트 10). 아이디는 그대로, 이미 이룬 저장은 그대로
@@ -3144,7 +3148,6 @@ const TASKS = [
   T('ks3', '정 많은 퇴마사', '정표 3개 받기', 'ksN', 3, {coins: 150}, '실링 150'),
   T('k50000', '백귀야행을 끊다', '괴물 50,000마리 퇴치', 'kills', 50000, {coins: 500}, '실링 500'),
   T('allchar', '여섯 퇴마사', '퇴마사 여섯 해금', 'charN', 6, {coins: 300}, '실링 300'),
-  T('allchar7', '일곱 퇴마사', '퇴마사 일곱 모두 해금', 'charN', 7, {coins: 300}, '실링 300'), // v21.2 백정
   T('runs30', '서른 번의 밤', '출정 30번', 'runs', 30, {rr: 1}, '산통 흔들기 +1'),
   T('combo1000', '천 번의 칼끝', '연격 1,000 잇기', 'comboMax', 1000, {coins: 200}, '실링 200'),
   T('loop3', '세 바퀴의 밤', '끝없는 밤 3바퀴 들어서기', 'bestLoop', 3, {coins: 400}, '실링 400'),
@@ -3154,8 +3157,6 @@ const TASKS = [
   T('dk10', '도깨비의 단골', '도깨비 샛길에 10번 들기', 'dkIn', 10, {coins: 200}, '실링 200'),
   T('lv100', '백 번의 깨달음', '한 출정에서 레벨 100 도달', 'maxLevel', 100, {coins: 300}, '실링 300'),
   T('curse10', '액막이의 끝', '액운 10에서 제10막 완주', 'curseClear', 10, {coins: 1000}, '실링 1000'),
-  T('t_frag1', '이야기의 실마리', '설화 흔적을 조사해 설화 조각 얻기', 'fragN', 1, {coins: 30}, '실링 30'),
-  T('t_tale1', '옛이야기 한 편', '설화 출정 한 편 끝맺기', 'taleN', 1, {coins: 100}, '실링 100'),
   T('t_ending', '새벽의 이야기', '제10막을 평정하고 본편 결말 보기', 'ending', 1, {coins: 100}, '실링 100'),
   // v21.2 흉괘·성난 엘리트
   T('h_one', '흉한 점괘', '흉괘를 한 장 이상 얹고 제10막 평정', 'hyungClear', 1, {coins: 150}, '실링 150'),
@@ -3175,7 +3176,7 @@ const TASKS = [
 const MAXKEYS = new Set([
   'maxStage',
   'maxLevel',
-  'tier_seonbi',
+  'tier_professor',
   'curseClear',
   'petLv',
   'ult',
@@ -3361,9 +3362,9 @@ const AWK_STATIC = new Set([
   'pansori',
   'ssanggeom',
   'geomseon',
-  'mukhyang',
-  'gyeongguk',
-  'yeokjol',
+  'lampring',
+  'folio',
+  'constable',
   'godok',
   'gut',
   'jakduchum',
@@ -3436,7 +3437,7 @@ function runW(w, dt, P) {
   }
 }
 const ULT = {
-  seonbi: {n: '천지개벽 필법', g: '開', d: '24초마다 하늘에서 글자 아홉이 괴물 위로 떨어진다.'},
+  professor: {n: '대강의', g: 'Ω', d: '24초마다 하늘에서 글자 아홉이 괴물 위로 떨어진다.'},
 };
 function castUlt() {
   const P = G.P,
@@ -3448,7 +3449,7 @@ function castUlt() {
   toastUlt(className(), u.n);
   flash('255,230,160', 0.25);
   snd(220, 0.5, 'sawtooth', 0.05);
-  if (G.cid === 'seonbi') {
+  if (G.cid === 'professor') {
     for (let i = 0; i < 9; i++) {
       const tg = randomEnemy();
       warn({
@@ -3884,21 +3885,21 @@ function bolt(x, y, r, dmg) {
   G.fx.push({t: 'bolt', x, y, life: 0.18, max: 0.18, seed: vrand() * 99});
 }
 const L5 = (w, a) => a[w.lv - 1];
-const HANJA = '天地玄黃宇宙洪荒日月盈昃辰宿列張寒來暑往秋收冬藏';
-const JAMO = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ';
+const LATIN = 'VERITASLUXSAPIENTIASCIENTIA';
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LAW = '經國大典吏戶禮兵刑工';
 
 const WD = {
   /* ===== 선비 전용 ===== */
-  meok: {
-    name: '먹탄',
+  inkshot: {
+    name: '잉크 탄환',
     type: 'w',
-    job: 'seonbi',
+    job: 'professor',
     max: 5,
-    evo: 'seochaek',
-    evoName: '일필휘지',
-    evoDesc: '붓끝에서 사방으로 먹탄이 쏟아진다. 끝없이 관통한다.',
-    desc: ['가장 가까운 괴물에게 먹탄을 쏜다.', '피해 +20%', '먹탄 +1', '관통 +1, 연사 빨라짐', '먹탄 +1, 피해 +25%'],
+    evo: 'tome',
+    evoName: '만년필 폭풍',
+    evoDesc: '펜촉에서 사방으로 잉크가 쏟아진다. 끝없이 관통한다.',
+    desc: ['가장 가까운 괴물에게 잉크 탄환을 쏜다.', '피해 +20%', '탄환 +1', '관통 +1, 연사 빨라짐', '탄환 +1, 피해 +25%'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -3918,20 +3919,20 @@ const WD = {
       w.t = L5(w, [1.1, 1.0, 1.0, 0.88, 0.85]) * P.cd;
     }
   },
-  byeoru: {
-    name: '벼루',
+  watch: {
+    name: '회중시계',
     type: 'w',
-    job: 'seonbi',
+    job: 'professor',
     max: 5,
-    evo: 'yeonjeok',
-    evoName: '용연',
-    evoDesc: '용이 새겨진 벼루 네 개가 크게 날아갔다가 돌아온다.',
+    evo: 'fob',
+    evoName: '자정의 종소리',
+    evoDesc: '은 회중시계 네 개가 크게 날아갔다가 돌아온다.',
     desc: [
-      '무거운 벼루를 던진다. 멀리 갔다가 되돌아오며 두 번 벤다.',
+      '묵직한 회중시계를 줄째 던진다. 멀리 갔다가 되돌아오며 두 번 친다.',
       '피해 +20%',
-      '벼루 +1',
+      '시계 +1',
       '크기 +, 피해 +',
-      '벼루 +1'
+      '시계 +1'
     ],
     upd(w, dt, P) {
       w.t -= dt;
@@ -3950,16 +3951,16 @@ const WD = {
       w.t = (w.evo ? 1.4 : L5(w, [1.8, 1.7, 1.7, 1.6, 1.5])) * P.cd;
     }
   },
-  buchae: {
-    name: '합죽선',
+  umbrella: {
+    name: '박쥐우산',
     type: 'w',
-    job: 'seonbi',
+    job: 'professor',
     max: 5,
-    evo: 'nakgwan',
-    evoName: '태극선',
-    evoDesc: '태극 부채를 휘두르면 사방으로 회오리가 일어 괴물을 날려 버린다.',
+    evo: 'signet',
+    evoName: '폭풍우 우산',
+    evoDesc: '우산을 휘두르면 사방으로 회오리가 일어 괴물을 날려 버린다.',
     desc: [
-      '부채를 부쳐 앞쪽 괴물을 밀쳐 내는 바람을 일으킨다.',
+      '우산을 펼쳐 앞쪽 괴물을 밀쳐 내는 바람을 일으킨다.',
       '바람 +1',
       '피해 +, 밀쳐 내는 힘 +',
       '범위 +',
@@ -3980,16 +3981,16 @@ const WD = {
       w.t = (w.evo ? 1.1 : L5(w, [1.5, 1.5, 1.4, 1.4, 1.2])) * P.cd;
     }
   },
-  seochal: {
-    name: '서찰',
+  telegram: {
+    name: '전보',
     type: 'w',
-    job: 'seonbi',
+    job: 'professor',
     lock: 1,
     max: 5,
-    evo: 'hongpae',
-    evoName: '교지',
-    evoDesc: '왕의 교지가 날아가 괴물을 끝까지 쫓아 꿰뚫는다.',
-    desc: ['봉한 서찰이 괴물을 끝까지 쫓아가 맞힌다.', '서찰 +1', '피해 +20%', '서찰 +1', '서찰 +1, 빨라짐'],
+    evo: 'diploma',
+    evoName: '긴급 전보',
+    evoDesc: '긴급 전보가 날아가 괴물을 끝까지 쫓아 꿰뚫는다.',
+    desc: ['접은 전보가 괴물을 끝까지 쫓아가 맞힌다.', '전보 +1', '피해 +20%', '전보 +1', '전보 +1, 빨라짐'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4003,19 +4004,19 @@ const WD = {
     }
   },
   /* ===== 공용 ===== */
-  tuho: {
-    name: '투호',
+  skyrocket: {
+    name: '폭죽 로켓',
     type: 'w',
     max: 5,
-    evo: 'gat',
-    evoName: '백발백중 투호',
-    evoDesc: '항아리를 겨눈 화살 여덟 대가 괴물 무리 위로 떨어져 크게 터진다.',
+    evo: 'tophat',
+    evoName: '불꽃놀이 대단원',
+    evoDesc: '폭죽 로켓 여덟 발이 괴물 무리 위로 떨어져 크게 터진다.',
     desc: [
-      '투호 화살을 높이 던져 괴물 위로 떨어뜨린다. 떨어진 자리가 터진다.',
-      '화살 +1',
+      '폭죽 로켓을 높이 쏘아 괴물 위로 떨어뜨린다. 떨어진 자리가 터진다.',
+      '로켓 +1',
       '범위 +',
       '피해 +',
-      '화살 +2, 빨라짐'
+      '로켓 +2, 빨라짐'
     ],
     upd(w, dt, P) {
       w.t -= dt;
@@ -4038,19 +4039,19 @@ const WD = {
       w.t = (w.evo ? 1.8 : L5(w, [2.4, 2.3, 2.3, 2.2, 2])) * P.cd;
     }
   },
-  yut: {
-    name: '윷',
+  dice: {
+    name: '주사위',
     type: 'w',
     max: 5,
-    evo: 'seochaek',
-    evoName: '윷판 모',
-    evoDesc: '던질 때마다 걸 이상이 나오고, 모가 나오면 둘레가 크게 터진다.',
+    evo: 'tome',
+    evoName: '행운의 주사위',
+    evoDesc: '던질 때마다 셋 이상이 나오고, 다섯이 나오면 둘레가 크게 터진다.',
     desc: [
-      '윷가락을 던져 나온 끗수(도·개·걸·윷·모)만큼 윷가락이 괴물에게 날아간다. 모가 나오면 둘레가 터진다.',
-      '윷가락 +1',
+      '주사위를 던져 나온 눈(하나~다섯)만큼 주사위가 괴물에게 날아간다. 다섯이 나오면 둘레가 터진다.',
+      '주사위 +1',
       '피해 +',
       '관통 +1',
-      '윷가락 +1, 빨라짐'
+      '주사위 +1, 빨라짐'
     ],
     upd(w, dt, P) {
       w.t -= dt;
@@ -4064,7 +4065,7 @@ const WD = {
       for (let i = 0; i < n; i++) {
         const tg = randomEnemy(180);
         const a = tg ? Math.atan2(tg.y - P.y, tg.x - P.x) + rnd(-0.15, 0.15) : rand() * TAU;
-        shoot(P.x, P.y - 4, a, 220 * P.pspd, 'yut', dmg, pr, 0.9, 3);
+        shoot(P.x, P.y - 4, a, 220 * P.pspd, 'dice', dmg, pr, 0.9, 3);
       }
       if (k === 5) pulseRing(P.x, P.y, (w.evo ? 80 : 60) * P.area, dmg * 2.5, '#e0b048', 80);
       if (G.fx.length < CAP.n)
@@ -4072,14 +4073,14 @@ const WD = {
       w.t = (w.evo ? 1.3 : L5(w, [1.8, 1.8, 1.7, 1.7, 1.5])) * P.cd;
     }
   },
-  yeon: {
-    name: '방패연',
+  raven: {
+    name: '까마귀',
     type: 'w',
     max: 5,
-    evo: 'jipsin',
-    evoName: '가오리연 떼',
-    evoDesc: '연 여섯이 하늘을 누비며 괴물에게 내리꽂힌다.',
-    desc: ['방패연이 하늘을 날다 괴물에게 내리꽂힌다.', '연 +1', '피해 +', '빨라짐', '연 +1, 피해 +'],
+    evo: 'boots',
+    evoName: '까마귀 떼',
+    evoDesc: '까마귀 여섯이 하늘을 누비며 괴물에게 내리꽂힌다.',
+    desc: ['길든 까마귀가 하늘을 날다 괴물에게 내리꽂힌다.', '까마귀 +1', '피해 +', '빨라짐', '까마귀 +1, 피해 +'],
     upd(w, dt, P) {
       summon(
         w,
@@ -4090,17 +4091,17 @@ const WD = {
       );
     }
   },
-  jegi: {
-    name: '제기',
+  shuttle: {
+    name: '셔틀콕',
     type: 'w',
     max: 5,
-    evo: 'gapot',
-    evoName: '천 번 제기차기',
-    evoDesc: '제기 셋이 괴물 머리 위를 여덟 번씩 튀어 다닌다.',
+    evo: 'greatcoat',
+    evoName: '천 번의 랠리',
+    evoDesc: '셔틀콕 셋이 괴물 머리 위를 여덟 번씩 튀어 다닌다.',
     desc: [
-      '제기를 차 올리면 괴물 머리 위에서 튀어 가까운 괴물로 옮겨 간다.',
+      '셔틀콕을 쳐 올리면 괴물 머리 위에서 튀어 가까운 괴물로 옮겨 간다.',
       '튕김 +2',
-      '제기 +1',
+      '셔틀콕 +1',
       '피해 +',
       '튕김 +2, 빨라짐'
     ],
@@ -4113,19 +4114,19 @@ const WD = {
       for (let i = 0; i < n; i++) {
         const tg = nearest(P.x, P.y, 200);
         const a = tg ? Math.atan2(tg.y - P.y, tg.x - P.x) + (i - (n - 1) / 2) * 0.3 : rand() * TAU;
-        shoot(P.x, P.y - 4, a, 180 * P.pspd, 'jegi', dmg, 1, 1.5, 3, {bounces: bn});
+        shoot(P.x, P.y - 4, a, 180 * P.pspd, 'shuttle', dmg, 1, 1.5, 3, {bounces: bn});
       }
       w.t = (w.evo ? 1.2 : L5(w, [1.7, 1.6, 1.6, 1.5, 1.3])) * P.cd;
     }
   },
-  bangul: {
-    name: '방울',
+  handbell: {
+    name: '은종',
     type: 'w',
     max: 5,
-    evo: 'jipsin',
-    evoName: '대신방울',
-    evoDesc: '방울 소리가 넓게 퍼지고, 소리 안의 괴물은 걸음이 느려진다.',
-    desc: ['방울 소리가 주위 괴물에게 계속 피해를 준다.', '범위 +15%', '피해 +1, 빨라짐', '범위 +15%', '피해 +2'],
+    evo: 'boots',
+    evoName: '조종',
+    evoDesc: '종소리가 넓게 퍼지고, 소리 안의 괴물은 걸음이 느려진다.',
+    desc: ['은종 소리가 주위 괴물에게 계속 피해를 준다.', '범위 +15%', '피해 +1, 빨라짐', '범위 +15%', '피해 +2'],
     upd(w, dt, P) {
       w.R = (w.evo ? 58 : L5(w, [26, 30, 30, 35, 35])) * P.area;
       w.t -= dt;
@@ -4139,14 +4140,14 @@ const WD = {
       w.pulse = 0.2;
     }
   },
-  hwasal: {
-    name: '각궁',
+  revolver: {
+    name: '리볼버',
     type: 'w',
     max: 5,
-    evo: 'yundo',
-    evoName: '편전',
-    evoDesc: '짧고 매서운 애기살이 쉴 새 없이 날아간다.',
-    desc: ['화면 안 괴물을 골라 관통하는 화살을 쏜다.', '화살 +1', '관통 +1, 피해 +', '화살 +1', '빨라짐, 관통 +1'],
+    evo: 'compass',
+    evoName: '은 탄환',
+    evoDesc: '짧고 매서운 은 탄환이 쉴 새 없이 날아간다.',
+    desc: ['화면 안 괴물을 골라 관통하는 총알을 쏜다.', '총알 +1', '관통 +1, 피해 +', '총알 +1', '빨라짐, 관통 +1'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4161,15 +4162,15 @@ const WD = {
       w.t = (w.evo ? 0.28 : L5(w, [1.2, 1.1, 1.05, 0.95, 0.8])) * P.cd;
     }
   },
-  singijeon: {
-    name: '신기전',
+  congreve: {
+    name: '콩그리브 로켓',
     type: 'w',
     lock: 1,
     max: 5,
-    evo: 'hwayak',
-    evoName: '화차',
-    evoDesc: '수레에 꽂힌 신기전이 한꺼번에 불을 뿜는다.',
-    desc: ['괴물을 쫓아가 터지는 불화살을 쏜다.', '폭발 범위 +10%', '불화살 +1', '피해 +15%', '불화살 +1, 빨라짐'],
+    evo: 'powder',
+    evoName: '로켓 포대',
+    evoDesc: '받침대에 꽂힌 로켓이 한꺼번에 불을 뿜는다.',
+    desc: ['괴물을 쫓아가 터지는 로켓을 쏜다.', '폭발 범위 +10%', '로켓 +1', '피해 +15%', '로켓 +1, 빨라짐'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4184,15 +4185,15 @@ const WD = {
       w.t = (w.evo ? 1.2 : L5(w, [2.2, 2.1, 2.0, 1.9, 1.6])) * P.cd;
     }
   },
-  yaktang: {
-    name: '약탕',
+  reagent: {
+    name: '시약 플라스크',
     type: 'w',
     lock: 1,
     max: 5,
-    evo: 'horibyeong',
-    evoName: '십전대보탕',
-    evoDesc: '끓는 약탕이 괴물을 녹이고, 그 위에 선 나는 기운을 되찾는다.',
-    desc: ['쓴 약탕을 뿌려 그 자리의 괴물을 녹인다.', '범위 +10%', '웅덩이 +1', '피해 +, 지속 +', '웅덩이 +1, 빨라짐'],
+    evo: 'hipflask',
+    evoName: '만병통치약',
+    evoDesc: '끓는 영약이 괴물을 녹이고, 그 위에 선 나는 기운을 되찾는다.',
+    desc: ['시약을 뿌려 그 자리의 괴물을 녹인다.', '범위 +10%', '웅덩이 +1', '피해 +, 지속 +', '웅덩이 +1, 빨라짐'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4218,14 +4219,14 @@ const WD = {
 
   /* ===== 전직 기술 (40) ===== */
   // 선비 · 학문
-  cheonja: {
-    name: '천자문',
+  latin: {
+    name: '라틴어 구절',
     type: 'c',
-    g: '天',
+    g: 'L',
     col: '#2c4a7a',
     max: 5,
     desc: [
-      '하늘에서 천자문의 글자가 떨어져 괴물을 내리친다.',
+      '하늘에서 라틴어 글자가 떨어져 괴물을 내리친다.',
       '글자 +1, 피해 +',
       '글자 +1',
       '글자 +1, 빨라짐',
@@ -4234,18 +4235,18 @@ const WD = {
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
-      rainGlyph(L5(w, [3, 4, 5, 6, 8]) + P.amount, L5(w, [26, 32, 36, 42, 52]) * P.might, 14 * P.area, HANJA);
+      rainGlyph(L5(w, [3, 4, 5, 6, 8]) + P.amount, L5(w, [26, 32, 36, 42, 52]) * P.might, 14 * P.area, LATIN);
       w.t = L5(w, [1.6, 1.5, 1.4, 1.25, 1.1]) * P.cd;
     }
   },
-  mukhyang: {
-    name: '묵향 결계',
+  lampring: {
+    name: '등불의 원',
     type: 'c',
-    g: '墨',
+    g: 'O',
     col: '#2a2228',
     max: 5,
     desc: [
-      '먹 향이 몸 주위에 결계를 쳐서 안에 든 괴물을 느리게 하고 계속 깎는다.',
+      '등불 빛이 몸 주위에 원을 그려 안에 든 괴물을 느리게 하고 계속 깎는다.',
       '범위 +',
       '피해 +',
       '범위 +',
@@ -4274,33 +4275,33 @@ const WD = {
       w.z.dmg = L5(w, [6, 6, 9, 9, 12]) * P.might;
     }
   },
-  hunmin: {
-    name: '훈민정음',
+  alphabet: {
+    name: '알파벳 스물여섯 자',
     type: 'c',
-    g: '訓',
+    g: 'A',
     col: '#c8402c',
     max: 5,
-    desc: ['스물여덟 글자가 화면 가득 쏟아져 모든 괴물을 내리친다.', '피해 +', '빨라짐', '피해 +', '빨라짐, 피해 +25%'],
+    desc: ['스물여섯 글자가 화면 가득 쏟아져 모든 괴물을 내리친다.', '피해 +', '빨라짐', '피해 +', '빨라짐, 피해 +25%'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
       toast(_t('훈민정음'), 'big');
-      rainGlyph(28, L5(w, [60, 75, 75, 90, 110]) * P.might, 18 * P.area, JAMO, true);
+      rainGlyph(28, L5(w, [60, 75, 75, 90, 110]) * P.might, 18 * P.area, ALPHA, true);
       w.t = L5(w, [13, 13, 11, 11, 9]) * P.cd;
     }
   },
-  gyeongguk: {
-    name: '경국대전',
+  folio: {
+    name: '백과사전 낱장',
     type: 'c',
-    g: '典',
+    g: 'E',
     col: '#7a2018',
     max: 5,
     desc: [
-      '법전의 조문이 몸 둘레를 넓게 돌며 닿는 괴물을 다스린다.',
-      '조문 +1',
+      '백과사전의 낱장이 몸 둘레를 넓게 돌며 닿는 괴물을 벤다.',
+      '낱장 +1',
       '피해 +',
-      '조문 +1, 빨라짐',
-      '조문 +2, 피해 +25%'
+      '낱장 +1, 빨라짐',
+      '낱장 +2, 피해 +25%'
     ],
     upd(w, dt, P) {
       orbit(
@@ -4315,18 +4316,18 @@ const WD = {
       );
     }
   },
-  ilpil: {
-    name: '대일필',
+  quill: {
+    name: '거대한 깃펜',
     type: 'c',
-    g: '筆',
+    g: 'Q',
     col: '#1a1418',
     max: 5,
     desc: [
-      '커다란 붓이 화면을 가로질러 한 획을 긋는다. 먹이 지나간 자리는 괴물을 늦춘다.',
+      '커다란 깃펜이 화면을 가로질러 한 줄을 긋는다. 잉크가 지나간 자리는 괴물을 늦춘다.',
       '피해 +',
-      '획이 굵어진다',
+      '줄이 굵어진다',
       '빨라짐',
-      '두 획을 긋는다'
+      '두 줄을 긋는다'
     ],
     upd(w, dt, P) {
       w.t -= dt;
@@ -4358,14 +4359,14 @@ const WD = {
     }
   },
   // 선비 · 감찰
-  mapae: {
-    name: '마패 출두',
+  warrant: {
+    name: '수색 영장',
     type: 'c',
-    g: '牌',
+    g: 'W',
     col: '#9a6a10',
     max: 5,
     desc: [
-      '마패를 들어 화면 안 모든 괴물을 내리치고 얼어붙게 한다.',
+      '영장을 치켜들어 화면 안 모든 괴물을 내리치고 얼어붙게 한다.',
       '피해 +',
       '얼리는 시간 +',
       '빨라짐',
@@ -4381,34 +4382,34 @@ const WD = {
       w.t = L5(w, [14, 13, 12, 10.5, 9]) * P.cd;
     }
   },
-  yeokjol: {
-    name: '역졸 소환',
+  constable: {
+    name: '순경 호출',
     type: 'c',
-    g: '卒',
+    g: 'C',
     col: '#7a2018',
     max: 5,
     desc: [
-      '어사를 따르는 역졸들이 달려 나와 괴물을 몽둥이로 친다.',
-      '역졸 +1',
+      '호루라기 소리에 순경들이 달려 나와 괴물을 곤봉으로 친다.',
+      '순경 +1',
       '피해 +',
-      '역졸 +1',
-      '역졸 +1, 피해 +25%'
+      '순경 +1',
+      '순경 +1, 피해 +25%'
     ],
     upd(w, dt, P) {
-      summon(w, L5(w, [2, 3, 3, 4, 5]) + P.amount, L5(w, [18, 18, 24, 24, 30]) * P.might, 'yeokjol', 120);
+      summon(w, L5(w, [2, 3, 3, 4, 5]) + P.amount, L5(w, [18, 18, 24, 24, 30]) * P.might, 'constable', 120);
     }
   },
-  orat: {
-    name: '오랏줄',
+  shackle: {
+    name: '쇠사슬 수갑',
     type: 'c',
-    g: '縛',
+    g: 'S',
     col: '#4a3a30',
     max: 5,
     desc: [
-      '붉은 오랏줄이 괴물에서 괴물로 옮겨 가며 묶고 친다.',
-      '줄이 옮겨 가는 수 +2',
+      '쇠사슬 수갑이 괴물에서 괴물로 옮겨 가며 묶고 친다.',
+      '사슬이 옮겨 가는 수 +2',
       '피해 +',
-      '줄 +1',
+      '사슬 +1',
       '묶는 시간 +, 피해 +25%'
     ],
     upd(w, dt, P) {
@@ -4429,18 +4430,18 @@ const WD = {
       w.t = L5(w, [2.2, 2.1, 2.0, 1.9, 1.7]) * P.cd;
     }
   },
-  tanhaek: {
-    name: '탄핵 상소',
+  indict: {
+    name: '기소장',
     type: 'c',
-    g: '劾',
+    g: 'I',
     col: '#3a1a2a',
     max: 5,
     desc: [
-      '화면에서 가장 강한 괴물을 탄핵한다. 큰 피해를 주고, 5초 동안 그 괴물이 받는 피해가 50% 늘어난다.',
+      '화면에서 가장 강한 괴물을 기소한다. 큰 피해를 주고, 5초 동안 그 괴물이 받는 피해가 50% 늘어난다.',
       '피해 +',
       '빨라짐',
       '피해 +',
-      '두 마리를 탄핵한다'
+      '두 마리를 기소한다'
     ],
     upd(w, dt, P) {
       w.t -= dt;
@@ -4457,14 +4458,14 @@ const WD = {
       w.t = L5(w, [3, 3, 2.6, 2.6, 2.4]) * P.cd;
     }
   },
-  eomyeong: {
-    name: '어명',
+  decree: {
+    name: '왕실 칙령',
     type: 'c',
-    g: '命',
+    g: 'R',
     col: '#c23b2a',
     max: 5,
     desc: [
-      '어명이 떨어지면 화면 안 괴물이 최대 체력의 40%를 잃는다. 보스는 3%.',
+      '칙령이 떨어지면 화면 안 괴물이 최대 체력의 40%를 잃는다. 보스는 3%.',
       '비율 +5%',
       '빨라짐',
       '비율 +5%',
@@ -4546,7 +4547,7 @@ const UPG = [
   }
 ];
 const JOBTASK = {
-  seonbi: ['문방사우의 힘', '성현의 반열', '도체찰사의 마패', '먹이 마르기 전에', '선비의 새벽'],
+  professor: ['서재의 힘', '현자의 반열', '경시총감의 영장', '잉크가 마르기 전에', '교수의 새벽'],
 };
 // prettier-ignore
 const jong=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172?c%28:0;},euro=w=>w+(jong(w)===0||jong(w)===8?'로':'으로'),eul=w=>w+(jong(w)?'을':'를'); //i18n-skip 조사 고르기(번역하지 않음)
@@ -4619,8 +4620,8 @@ const ENDING = {
     }
   ],
   epi: {
-    seonbi:
-      '붓을 꺾으려다 그만두었다. 마지막 장을 덮으며, 이야기를 적는 일이 퇴마의 끝이 아니라 시작이라는 것을 알았다. 그는 서당을 열고, 아이들에게 글보다 옛이야기를 먼저 가르쳤다.',
+    professor:
+      '펜을 내려놓으려다 그만두었다. 마지막 장을 덮으며, 이야기를 적는 일이 퇴마의 끝이 아니라 시작이라는 것을 알았다. 그는 강의실로 돌아가, 학생들에게 공식보다 옛이야기를 먼저 들려주었다.',
   }
 };
 /* 설화 막 규칙: start(막 시작) · tick(매 프레임) · ready(보스가 나와도 되는가) · hud(위쪽 진행 글). 동작은 아래 TALE_RULE_FN에서 붙인다 */
@@ -4782,7 +4783,7 @@ function applyPerf() {
 }
 applyPerf();
 if (!meta.unl) {
-  meta.unl = ['char:seonbi', 'card:gilil', 'card:hyungnyeon'];
+  meta.unl = ['char:professor', 'card:gilil', 'card:hyungnyeon'];
 }
 meta.extra = meta.extra || {rr: 0, sk: 0, bn: 0};
 meta.anom = meta.anom || {};
@@ -5093,8 +5094,8 @@ const unlocked = k => meta.unl.includes(k);
 /* v12.1: 예전 저장에서 저절로 열린 퇴마사는 잠그고, 과업으로 연 퇴마사만 남긴다 */
 if ((meta.saveVer || 0) < 12) {
   const had = meta.unl.filter(k => k.startsWith('char:')).length;
-  meta.unl = meta.unl.filter(k => !k.startsWith('char:') || k === 'char:seonbi');
-  if (!meta.unl.includes('char:seonbi')) meta.unl.unshift('char:seonbi');
+  meta.unl = meta.unl.filter(k => !k.startsWith('char:') || k === 'char:professor');
+  if (!meta.unl.includes('char:professor')) meta.unl.unshift('char:professor');
   for (const t of TASKS)
     if (meta.done.includes(t.id) && t.rw.unlock && t.rw.unlock.startsWith('char:') && !meta.unl.includes(t.rw.unlock))
       meta.unl.push(t.rw.unlock);
@@ -5474,13 +5475,13 @@ function recompute() {
 const FDMG = () => (30 + 20 * G.stage) * G.P.might;
 const FUSE = [
   {
-    id: 'f_pilryeok',
-    a: 'meok',
-    b: 'seochal',
-    job: 'seonbi',
-    n: '필력 교지',
+    id: 'f_extra',
+    a: 'inkshot',
+    b: 'telegram',
+    job: 'professor',
+    n: '신문 호외',
     cd: 6,
-    d: '6초마다 왕명을 담은 교지 여덟 장이 괴물을 끝까지 쫓아 꿰뚫는다.',
+    d: '6초마다 막 찍은 호외 여덟 장이 괴물을 끝까지 쫓아 꿰뚫는다.',
     fx(P) {
       const D = FDMG();
       for (let i = 0; i < 8; i++) {
@@ -5490,13 +5491,13 @@ const FUSE = [
     }
   },
   {
-    id: 'f_yongyeon',
-    a: 'byeoru',
-    b: 'buchae',
-    job: 'seonbi',
-    n: '용연 태극',
+    id: 'f_clock',
+    a: 'watch',
+    b: 'umbrella',
+    job: 'professor',
+    n: '폭풍의 시계탑',
     cd: 5,
-    d: '5초마다 용연에서 먹 회오리가 크게 일어 괴물을 밀어내고 벤다.',
+    d: '5초마다 시계에서 회오리가 크게 일어 괴물을 밀어내고 벤다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -5513,12 +5514,12 @@ const FUSE = [
     }
   },
   {
-    id: 'f_singihwa',
-    a: 'hwasal',
-    b: 'singijeon',
-    n: '신기 화살비',
+    id: 'f_volley',
+    a: 'revolver',
+    b: 'congreve',
+    n: '일제 사격',
     cd: 5,
-    d: '5초마다 불화살 여섯 발이 하늘에서 괴물 위로 떨어진다.',
+    d: '5초마다 로켓 여섯 발이 하늘에서 괴물 위로 떨어진다.',
     fx(P) {
       const D = FDMG() * 2;
       for (let i = 0; i < 6; i++) {
@@ -5536,13 +5537,13 @@ const FUSE = [
     }
   },
   {
-    id: 'f_yakbang',
-    a: 'bangul',
-    b: 'yaktang',
-    n: '약방울',
+    id: 'f_chime',
+    a: 'handbell',
+    b: 'reagent',
+    n: '약종상의 종',
     cd: 6,
     dm: 1 / 1.2,
-    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 방울 소리가 퍼져 괴물을 늦추고 체력 3%를 되찾는다.',
+    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 종소리가 퍼져 괴물을 늦추고 체력 3%를 되찾는다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -5674,7 +5675,7 @@ const SEALS = {
       P.cd *= 0.85;
     }
   },
-  yeon: {
+  raven: {
     g: '連',
     n: '이음',
     d: '이 무기 투사체 +1',
@@ -5706,10 +5707,10 @@ function sealSlots(w) {
   return d.fuse ? 4 : w.evo ? 2 : 1;
 }
 const SEAL_OFF = {
-  'meok': 'jil',
-  'meok*': 'jil',
-  'seochal': 'gwang',
-  'seochal*': 'gwang',
+  'inkshot': 'jil',
+  'inkshot*': 'jil',
+  'telegram': 'gwang',
+  'telegram*': 'gwang',
   'chim': 'gwang',
   'chim*': 'gwang',
   'buhang': 'gwang',
@@ -5719,56 +5720,56 @@ const SEAL_OFF = {
   'bujeok*': 'sok jil',
   'singal': 'gwang',
   'singal*': 'gwang',
-  'bara': 'yeon jil',
-  'bara*': 'yeon jil',
-  'myeongdu': 'sok yeon jil',
-  'myeongdu*': 'sok yeon jil',
-  'hwando': 'yeon jil',
-  'hwando*': 'yeon jil',
-  'pyeongon': 'yeon jil',
-  'pyeongon*': 'yeon jil',
-  'deungpae': 'sok yeon jil',
-  'deungpae*': 'sok yeon jil',
+  'bara': 'raven jil',
+  'bara*': 'raven jil',
+  'myeongdu': 'sok raven jil',
+  'myeongdu*': 'sok raven jil',
+  'hwando': 'raven jil',
+  'hwando*': 'raven jil',
+  'pyeongon': 'raven jil',
+  'pyeongon*': 'raven jil',
+  'deungpae': 'sok raven jil',
+  'deungpae*': 'sok raven jil',
   'jincheon': 'jil',
   'jincheon*': 'jil',
   'gayageum': 'gwang',
   'gayageum*': 'gwang',
   'geommu': 'jil',
   'geommu*': 'jil',
-  'buchaechum': 'yeon jil',
-  'buchaechum*': 'yeon jil',
-  'janggu': 'yeon jil',
-  'janggu*': 'yeon jil',
+  'buchaechum': 'raven jil',
+  'buchaechum*': 'raven jil',
+  'janggu': 'raven jil',
+  'janggu*': 'raven jil',
   'jupan': 'gwang',
   'jupan*': 'gwang',
   'yeopjeon': 'gwang',
   'yeopjeon*': 'gwang',
-  'doe': 'yeon jil',
-  'doe*': 'yeon jil',
-  'jige': 'yeon jil',
-  'jige*': 'yeon jil',
-  'tuho': 'jil',
-  'tuho*': 'jil',
-  'yut': 'gwang',
-  'yeon': 'gwang sok jil',
-  'yeon*': 'gwang sok jil',
-  'jegi': 'gwang',
-  'jegi*': 'gwang',
-  'bangul': 'yeon jil',
-  'bangul*': 'yeon jil',
-  'hwasal': 'gwang',
-  'hwasal*': 'gwang',
-  'singijeon': 'jil',
-  'singijeon*': 'jil',
-  'yaktang': 'jil',
-  'yaktang*': 'jil',
-  'f_ilwolbara': 'yeon jil',
-  'f_ssangryong': 'yeon jil',
+  'doe': 'raven jil',
+  'doe*': 'raven jil',
+  'jige': 'raven jil',
+  'jige*': 'raven jil',
+  'skyrocket': 'jil',
+  'skyrocket*': 'jil',
+  'dice': 'gwang',
+  'raven': 'gwang sok jil',
+  'raven*': 'gwang sok jil',
+  'shuttle': 'gwang',
+  'shuttle*': 'gwang',
+  'handbell': 'raven jil',
+  'handbell*': 'raven jil',
+  'revolver': 'gwang',
+  'revolver*': 'gwang',
+  'congreve': 'jil',
+  'congreve*': 'jil',
+  'reagent': 'jil',
+  'reagent*': 'jil',
+  'f_ilwolbara': 'raven jil',
+  'f_ssangryong': 'raven jil',
   'f_cheolbyeok': 'jil',
   'f_hwagwanmu': 'jil',
-  'f_yakbang': 'jil',
+  'f_chime': 'jil',
   'f_cheonnyang': 'gwang',
-  'f_hanjim': 'yeon jil'
+  'f_hanjim': 'raven jil'
 };
 function sealOk(w, k) {
   const o = SEAL_OFF[WD[w.id].fuse ? w.id : w.id + (w.evo ? '*' : '')];
@@ -6346,11 +6347,11 @@ const ANOM = [
   {id: 'mirror', n: '좌우가 바뀐 것', g: '鏡', d: '거울에 비친 듯 좌우가 뒤집혀 있다.'}
 ];
 const STORY = {
-  seonbi: [
-    '붓을 꺾고 길을 나선 날, 서책 사이에서 떨어진 부적 한 장이 시작이었다.',
-    '과거 시험장에서 본 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
+  professor: [
+    '강단을 내려와 길을 나선 날, 장서 사이에서 떨어진 낡은 쪽지 한 장이 시작이었다.',
+    '해부학 강의실 창에 비친 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
     '스승은 말했다. 글은 마음을 담는 그릇이고, 괴물은 비어 있는 그릇에 깃든다고.',
-    '마지막 괴이를 적어 넣자 퇴마록이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
+    '마지막 괴이를 적어 넣자 수첩이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
   ],
 };
 const STORY_AT = [2, 5, 8, 12];
@@ -9298,7 +9299,7 @@ function updProjs(dt, P) {
         aoe(p.x, p.y, p.boom * G.P.area, p.dmg * 0.4, 10);
         G._dg = 0;
       }
-      if (p.kind === 'pill' || p.kind === 'coin' || p.kind === 'jegi') {
+      if (p.kind === 'pill' || p.kind === 'coin' || p.kind === 'shuttle') {
         if (p.boom) aoe(p.x, p.y, p.boom, p.dmg * 0.6, 20);
         let nx = null;
         if (p.bounces-- > 0) {
@@ -9569,7 +9570,7 @@ const SKY = {
     t: '비를 다스리는 신',
     col: '#7fb0ff',
     rgb: '127,176,255',
-    look: lk('jeongja', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
+    look: lk('grayhair', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
       {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
@@ -9709,7 +9710,7 @@ function drawSky() {
   drawSpr(charSpr(god.look), g.x, g.y - 1 + Math.sin(G.time * 2) * 1.5, g.x > G.P.x);
   b.globalAlpha = 1;
 }
-const JW_LOOK = lk('gat', '#4a5a7a', {T: '#e0b048', L: '#c23b2a', C: '#efe6d2', item: 'fan'});
+const JW_LOOK = lk('tophat', '#4a5a7a', {T: '#e0b048', L: '#c23b2a', C: '#efe6d2', item: 'fan'});
 ESPR.jwclone = ESPR.jwshade = charSpr(JW_LOOK);
 /* 설화 소품 도트(흔적·규칙 소품·장면 그림) */
 const PROP = {
@@ -9855,10 +9856,10 @@ function updJW(dt) {
   G.jwBuff = Math.max(0, G.jwBuff - dt);
   const r = P.hp / P.maxHp;
   if (r <= 0.2 && J.cd20 <= 0 && P.hp > 0) {
-    J.cd20 = M.jw20 * (G.ks === 'buchae' ? 0.75 : 1);
+    J.cd20 = M.jw20 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('20');
   } else if (r <= 0.5 && J.cd50 <= 0 && P.hp > 0) {
-    J.cd50 = M.jw50 * (G.ks === 'buchae' ? 0.75 : 1);
+    J.cd50 = M.jw50 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('50');
   }
   const h = G.helper;
@@ -12156,7 +12157,7 @@ const NPCS = {
     n: '도사 전우치',
     role: '떠돌이 도사',
     look: () => JW_LOOK,
-    ks: {id: 'buchae', n: '도술 부채', d: '전우치가 25% 더 자주 돕는다.'},
+    ks: {id: 'umbrella', n: '도술 부채', d: '전우치가 25% 더 자주 돕는다.'},
     lines: [
       {
         r: {},
@@ -12216,7 +12217,7 @@ const NPCS = {
     n: '무녀 할멈',
     role: '산통 점쟁이',
     look: () => lk('gokkal', '#efe6d2', {T: '#c23b2a', item: 'bell'}),
-    ks: {id: 'bangul', n: '방울 한 쌍', d: '출정마다 산통 흔들기 +2 · 물리기 +1.'},
+    ks: {id: 'handbell', n: '방울 한 쌍', d: '출정마다 산통 흔들기 +2 · 물리기 +1.'},
     lines: [
       {r: {}, t: '산통 한번 흔들어 볼까? 쯧, 괘가 험하구나. 그래도 나가겠지. 다들 그래.'},
       {r: {runs: 2}, t: '점괘 패는 운명을 바꾸는 게 아니라 운명을 고르는 게야. 오늘 밤 어떤 짐을 질지 미리 아는 거지.'},
@@ -12452,7 +12453,7 @@ function ksOnce() {
   const k = G.ks;
   if (!k || G.ksGot[k]) return;
   G.ksGot[k] = 1;
-  if (k === 'bangul') {
+  if (k === 'handbell') {
     G.rr += 2;
     G.sk += 1;
   }
@@ -13357,7 +13358,7 @@ const TASK_IC = {
   shrine5: ['seal', '神', '#2f6b5a'],
   shrine20: ['seal', '神', '#9a6a10'],
   tav100: ['icon', 'makgeolli'],
-  evo1: ['icon', 'meok'],
+  evo1: ['icon', 'inkshot'],
   evo6: ['seal', '進', '#3a5f9e'],
   evo12: ['seal', '進', '#9a6a10'],
   lv30: ['seal', '卅', '#3a5f9e'],
@@ -14374,7 +14375,7 @@ const TAV_ICON = {
   mul: 'santong',
   bottari: 'bottari',
   jeonghwa: 'jeonghwasu',
-  injang: 'nakgwan',
+  injang: 'signet',
   smith: 'moru',
   pmerch: 'bopan'
 };
@@ -15559,8 +15560,8 @@ function helpImgs() {
   const H = HELPIMG,
     sp = s => (s && s.n ? hpix(s.n) : ''),
     ic = k => (ICS[k] ? hpix(ICS[k]) : '');
-  H.hero = sp(charSpr(CHARS.seonbi.look));
-  H.tier = sp(charSpr(CHARS.seonbi.branches[0].tiers[0].look));
+  H.hero = sp(charSpr(CHARS.professor.look));
+  H.tier = sp(charSpr(CHARS.professor.branches[0].tiers[0].look));
   H.jw = sp(charSpr(JW_LOOK));
   H.boss = sp(ESPR.dokchief);
   H.tiger = sp(PSPR.tiger);
@@ -15576,12 +15577,12 @@ function helpImgs() {
     'makgeolli',
     'santong',
     'bottari',
-    'meok',
-    'seochaek',
+    'inkshot',
+    'tome',
     'deungpae'
   ])
     H[k] = ic(k);
-  H.evo = ICON.meok || H.meok;
+  H.evo = ICON.inkshot || H.inkshot;
   H.ban = hseal('封', '#5a2a50');
   H.btns = hseal('停', '#3a3a48');
   H.status = hseal('狀', '#2f4a7a');
@@ -15812,7 +15813,7 @@ function renderHelp() {
         I.evo,
         _t(
           '진화 조건: 무기 최대 레벨(5) + 짝 유물 보유 + 보물상자. 카드 아래 「진화 짝」을 보고 유물을 같이 모으자. (예: {p}먹탄 + {p2}서책 → {evoName})',
-          {p: inl(I.meok), p2: inl(I.seochaek), evoName: WD.meok.evoName}
+          {p: inl(I.inkshot), p2: inl(I.tome), evoName: WD.inkshot.evoName}
         )
       ) +
         r(I.ban, _t('원치 않는 무기나 유물이 계속 나오면 <b>봉인</b>으로 그 판에서 지워 버리자.')) +
@@ -18422,7 +18423,7 @@ function drawSpirit(s) {
     b.fillRect(x + (s.fx > 0 ? 3 : -4), y - 9 + (Math.sin(s.ph * 3) > 0 ? 0 : 2), 1, 8);
     return;
   } // v19.0 홍의 의병
-  if (s.look === 'yeokjol' || s.look === 'navy') {
+  if (s.look === 'constable' || s.look === 'navy') {
     drawSpr(s.look === 'navy' ? NAVY : SPR_YJ, x, y + 4, s.fx < 0, false);
     b.fillStyle = s.look === 'navy' ? '#8a8494' : '#8a5a2b';
     if (s.look === 'navy') b.fillRect(x + (s.fx > 0 ? 3 : -4), y - 10, 1, 12);
@@ -19168,7 +19169,7 @@ function render() {
   fxLayer(() => {
     for (const z of G.zones) drawZone(z);
     for (const w of wAll())
-      if (w.id === 'bangul' && w.R) {
+      if (w.id === 'handbell' && w.R) {
         w.pulse = (w.pulse || 0) - 0.016;
         b.globalAlpha = w.evo ? 0.85 : 0.55;
         pxRing(P.x, P.y - 3, w.R, w.R * 0.8, '#e0b048', G.time * 8, 5, 3);
@@ -19180,7 +19181,7 @@ function render() {
           b.fill();
         }
         b.globalAlpha = 1;
-        emblem('bangul', P.x + w.R * 0.71, P.y - 3 - w.R * 0.57, 0.7);
+        emblem('handbell', P.x + w.R * 0.71, P.y - 3 - w.R * 0.57, 0.7);
       }
   });
   drawDeumeu(b);
@@ -19587,7 +19588,7 @@ function render() {
           } else b.fillRect(0, -1, 1, 2);
           b.restore();
           break;
-        case 'yut':
+        case 'dice':
           b.save();
           b.translate(x, y);
           b.rotate(a + G.time * 12);
@@ -19598,7 +19599,7 @@ function render() {
           b.fillRect(1, -1, 1, 1);
           b.restore();
           break;
-        case 'jegi': {
+        case 'shuttle': {
           const bob = Math.round(Math.sin(G.time * 20 + x) * 1);
           b.fillStyle = '#e0b048';
           b.fillRect(x - 1, y + bob, 3, 2);
@@ -20175,7 +20176,7 @@ function labList() {
     const d = WD[wid];
     if (!d.evo || d.type !== 'w') continue;
     const p = PD[d.evo];
-    const cid = d.job || Object.keys(CHARS).find(c => !p.job || jobHas(p, c)) || 'seonbi';
+    const cid = d.job || Object.keys(CHARS).find(c => !p.job || jobHas(p, c)) || 'professor';
     out.push({wid, pid: d.evo, cid});
   }
   return out;

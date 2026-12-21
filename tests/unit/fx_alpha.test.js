@@ -16,7 +16,7 @@ for(const k of ['fillRect','fill','stroke','drawImage','fillText'])b[k]=rec(k);
 
 function scene(fxA){
  meta.set.fxA=fxA;
- newGame('seonbi','gilil',0,'normal');
+ newGame('professor','gilil',0,'normal');
  const P=G.P;
  G.enemies.length=0;G.projs.length=0;G.fx.length=0;G.ebul.length=0;G.zones.length=0;
  G.projs.push({x:P.x+20,y:P.y,vx:1,vy:0,kind:'ink',r:3,life:1,hit:new Set()});
@@ -48,10 +48,10 @@ function scene(fxA){
  ok(!Object.getOwnPropertyDescriptor(b,'globalAlpha'),'그린 뒤 붓에 덧씌운 것이 남으면 안 됨');}
 
 // 5) 장판 위 기술 아이콘도 같은 진하기, 보스 장판 표식은 언제나 또렷하게
-{meta.set.fxA=0.4;EMQ.length=0;emblem('meok',10,10,1);emblem('boss',10,10,1);
+{meta.set.fxA=0.4;EMQ.length=0;emblem('inkshot',10,10,1);emblem('boss',10,10,1);
  ok(Math.abs(EMQ[3]-0.4)<1e-9,'흐리게: 내 장판 아이콘의 진하기는 0.4여야 함 (지금 '+EMQ[3]+')');
  ok(EMQ[7]===1,'흐리게: 보스 장판 표식은 1이어야 함 (지금 '+EMQ[7]+')');
- meta.set.fxA=1;EMQ.length=0;emblem('meok',10,10,1);
+ meta.set.fxA=1;EMQ.length=0;emblem('inkshot',10,10,1);
  ok(EMQ[3]===1,'진하게: 내 장판 아이콘은 1이어야 함');}
 
 console.log(fails.length?'FAIL | '+fails.join(' | '):'PASS fx_alpha');

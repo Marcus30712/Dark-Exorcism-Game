@@ -1,6 +1,6 @@
 // v19.4 작업 2: 1막 객귀(들러붙어 느리게) · 2막 죽통 나그네(대통 여인 소환) — 설계 3장 시작값
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
-const set=(st)=>{newGame('seonbi',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.P.hp=G.P.maxHp=1e9;};
+const set=(st)=>{newGame('professor',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.P.hp=G.P.maxHp=1e9;};
 const run=(sec,each)=>{for(let i=0;i<Math.round(sec*60);i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;G.spawnT=999;if(each)each(i);update(1/60);}};
 ok(STAGES[0].elite2==='gaekgwi'&&STAGES[1].elite2==='juktong','1·2막 elite2');ok(EN.gaekgwi.hp===115,'객귀 체력 115(v19.5 균형: 기존 엘리트보다 너무 빨리 잡힘)');
 ok(typeof playerMoveMul==='function','playerMoveMul');
@@ -20,7 +20,7 @@ if(EN.gaekgwi&&typeof playerMoveMul==='function'){
  // 역마살과 겹치면 곱
  set(0);G.P.slowT=5;G.P.clingT=2;ok(Math.abs(playerMoveMul()-0.6*0.65)<1e-9,'느려짐·들러붙음은 곱');
  // 판이 끝나면 원래대로
- G.P.clingT=2;newGame('seonbi',null,0,'normal');ok(Math.abs(playerMoveMul()-1)<1e-9,'새 판에서 1');
+ G.P.clingT=2;newGame('professor',null,0,'normal');ok(Math.abs(playerMoveMul()-1)<1e-9,'새 판에서 1');
 }
 if(EN.juktong){
  // ② 죽통 나그네: 8초마다 둘, 동시 ≤ 4, 여인 체력 = 그 막 일반 괴물 평균 ×2, 보조물

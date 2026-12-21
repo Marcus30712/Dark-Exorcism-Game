@@ -13,7 +13,7 @@ out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/tavern_full'); ou
 fails = []
 def ok(c, m):
     if not c: fails.append(m)
-SETUP = """(mode)=>{const full=mode==='full';newGame('seonbi',[],0,'normal');G.queue.length=0;show(null);G.coins=2000;
+SETUP = """(mode)=>{const full=mode==='full';newGame('professor',[],0,'normal');G.queue.length=0;show(null);G.coins=2000;
  const WW=Object.keys(WD).filter(k=>WD[k].type==='w'&&!WD[k].fuse&&!WD[k].job&&WD[k].evo);
  G.weapons.length=0;for(const k in G.passives)delete G.passives[k];
  let n=0;for(const id in PD){if(PD[id].job||n>=P_SLOTS)continue;G.passives[id]=PD[id].max;n++;}

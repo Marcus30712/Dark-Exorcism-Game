@@ -1,6 +1,6 @@
 // 이야기 장면 창: 쪽을 차례로 넘기고 끝나면 한 번만 이어 간다. 열린 직후 0.5초 누름은 무시. 떠 있는 동안 보상 창은 기다린다.
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
-newGame('seonbi','gilil',0,'normal');show(null);
+newGame('professor','gilil',0,'normal');show(null);
 let doneN=0;
 openScene([{eye:'설화 조각 1/3',title:'가',t:'첫 쪽',art:'jw'},{title:'나',t:'둘째 쪽',art:'en:gumiho'},{title:'다',t:'셋째 쪽',art:'prop:scroll',foot:'설화 출정이 열렸다'}],()=>{doneN++;});
 ok(modal==='scene','장면 창이 열려야 함');

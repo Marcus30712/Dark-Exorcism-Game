@@ -526,7 +526,7 @@ const NPCS = {
     n: '도사 전우치',
     role: '떠돌이 도사',
     look: () => JW_LOOK,
-    ks: {id: 'buchae', n: '도술 부채', d: '전우치가 25% 더 자주 돕는다.'},
+    ks: {id: 'umbrella', n: '도술 부채', d: '전우치가 25% 더 자주 돕는다.'},
     lines: [
       {
         r: {},
@@ -586,7 +586,7 @@ const NPCS = {
     n: '무녀 할멈',
     role: '산통 점쟁이',
     look: () => lk('gokkal', '#efe6d2', {T: '#c23b2a', item: 'bell'}),
-    ks: {id: 'bangul', n: '방울 한 쌍', d: '출정마다 산통 흔들기 +2 · 물리기 +1.'},
+    ks: {id: 'handbell', n: '방울 한 쌍', d: '출정마다 산통 흔들기 +2 · 물리기 +1.'},
     lines: [
       {r: {}, t: '산통 한번 흔들어 볼까? 쯧, 괘가 험하구나. 그래도 나가겠지. 다들 그래.'},
       {r: {runs: 2}, t: '점괘 패는 운명을 바꾸는 게 아니라 운명을 고르는 게야. 오늘 밤 어떤 짐을 질지 미리 아는 거지.'},
@@ -822,7 +822,7 @@ function ksOnce() {
   const k = G.ks;
   if (!k || G.ksGot[k]) return;
   G.ksGot[k] = 1;
-  if (k === 'bangul') {
+  if (k === 'handbell') {
     G.rr += 2;
     G.sk += 1;
   }

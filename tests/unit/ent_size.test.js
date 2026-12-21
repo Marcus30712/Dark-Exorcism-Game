@@ -15,12 +15,12 @@ ok(W===W1&&H===H1&&S===S1,'보이는 넓이·화면 배율은 그대로');
 meta.set.perf='low';applyPerf();resize();ok(!hdOn()&&buf.width===W,'절약 모드면 2배 정밀 꺼짐');meta.set.perf='auto';applyPerf();resize();
 setEnt(2);entOff=true;resize();ok(!hdOn()&&buf.width===W,'느려짐으로 끈 상태면 꺼짐');entOff=false;resize();
 // 그리기 시작에 2배 변환
-let tf=null;const st0=b.setTransform;b.setTransform=(...a)=>{if(!tf)tf=a;};newGame('seonbi','gilil',0,'normal');step(0.1);render();ok(tf&&tf[0]===2&&tf[3]===2,'2배 정밀이면 그리기 판에 2배 변환 ('+JSON.stringify(tf)+')');
+let tf=null;const st0=b.setTransform;b.setTransform=(...a)=>{if(!tf)tf=a;};newGame('professor','gilil',0,'normal');step(0.1);render();ok(tf&&tf[0]===2&&tf[3]===2,'2배 정밀이면 그리기 판에 2배 변환 ('+JSON.stringify(tf)+')');
 setEnt(1);tf=null;render();ok(tf&&tf[0]===1,'기본이면 1배 변환');b.setTransform=st0;
 // --- 작업 3: 그림 배율 ---
 const rec=[];const di0=b.drawImage;b.drawImage=function(...a){rec.push(a);};
 let __sd=1;const __mr=Math.random;Math.random=()=>{__sd=(__sd*1103515245+12345)%2147483648;return __sd/2147483648;};
-function frameAt(k,setup){__sd=7;setEnt(k);newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);god();G.enemies.length=0;G.items.length=0;G.projs&&(G.projs.length=0);setup();rec.length=0;render();return rec.slice();}
+function frameAt(k,setup){__sd=7;setEnt(k);newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);god();G.enemies.length=0;G.items.length=0;G.projs&&(G.projs.length=0);setup();rec.length=0;render();return rec.slice();}
 const ps=()=>heroFrames(playerLook()).stand; // v22.4 퇴마사는 움직임 그림(heroFrames, 양옆 한 칸 여유)으로 그림
 // v18.6: 그림 다듬기를 켜면 그림 둘레에 테두리 1칸(pad)이 붙어 그리는 폭이 (w+2pad)×배율. 몸 크기 w는 그대로
 const wOf=(calls,imgs)=>{const c=calls.find(a=>imgs.includes(a[0])&&a.length>=5);return c?c[3]:null;};
@@ -37,12 +37,12 @@ const bid='gumiho';for(const k of [1,2]){const c=frameAt(k,()=>{G.st=STAGE_T+1;G
 {let inI=false;const dI=drawImugi;drawImugi=e=>{inI=true;try{return dI(e);}finally{inI=false;}};const fr0=b.fillRect;b.fillRect=function(...a){if(inI)rec.push(['fr',...a]);};const pick=k=>frameAt(k,()=>{G.stage=3;spawnBoss('imugi',false);G.boss.x=G.P.x+40;G.boss.y=G.P.y;}).filter(a=>a[0]==='fr').map(a=>a.slice(1).join(',')).join('|');
  const p1=pick(1);ok(p1===pick(2)&&p1.length>200,'이무기 보스는 그대로');b.fillRect=fr0;drawImugi=dI;}
 // 보스의 분신(천년 환영)도 보스처럼 1.5배까지: 보스와 분신의 크기 비율이 기본과 2배에서 같다
-{const ratio=k=>{setEnt(k);newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);god();G.st=STAGE_T+1;G.midDone=true;spawnBoss('gumiho',false);const B=G.boss;BSK.clones.start(B);BSK.clones.tick(B,0.01);const c=G.enemies.find(e=>e.clone);return c?(c.sc*entK(c))/(B.sc*entK(B)):NaN;};
+{const ratio=k=>{setEnt(k);newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);god();G.st=STAGE_T+1;G.midDone=true;spawnBoss('gumiho',false);const B=G.boss;BSK.clones.start(B);BSK.clones.tick(B,0.01);const c=G.enemies.find(e=>e.clone);return c?(c.sc*entK(c))/(B.sc*entK(B)):NaN;};
  const r1=ratio(1),r2=ratio(2);ok(Math.abs(r1-r2)<1e-6,'분신/보스 크기 비율이 그대로 (기본 '+r1.toFixed(2)+', 2배 '+r2.toFixed(2)+')');}
 // 아이템은 그대로
 {const pick=k=>frameAt(k,()=>{dropItem('coin',G.P.x+20,G.P.y);}).filter(a=>a[0]===ICS.coin).map(a=>a.length+':'+(a[3]||'')).join('|');ok(pick(1)===pick(2)&&pick(1).length>0,'아이템 그림 크기 그대로 ('+pick(1)+' / '+pick(2)+')');}
 // 판정은 그대로
-{setEnt(1);newGame('seonbi','gilil',0,'normal');const r1=G.P.r;spawnEnemy(nid,0,0);const er1=G.enemies[0].r;setEnt(2);newGame('seonbi','gilil',0,'normal');spawnEnemy(nid,0,0);
+{setEnt(1);newGame('professor','gilil',0,'normal');const r1=G.P.r;spawnEnemy(nid,0,0);const er1=G.enemies[0].r;setEnt(2);newGame('professor','gilil',0,'normal');spawnEnemy(nid,0,0);
  ok(G.P.r===r1&&G.enemies[0].r===er1,'맞는 범위 값 그대로');
  G.queue.length=0;show(null);G.P.iframe=0;const hp=G.P.hp;const e=G.enemies[0];e.x=G.P.x+G.P.r+e.r+1;e.y=G.P.y;e.spd=0;e.vx=0;
  for(let i=0;i<3;i++){e.x=G.P.x+G.P.r+e.r+1;e.y=G.P.y;update(1/60);}ok(G.P.hp===hp,'그림이 겹쳐 보여도 판정 거리 밖이면 맞지 않음');}

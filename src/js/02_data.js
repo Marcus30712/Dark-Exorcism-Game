@@ -985,116 +985,116 @@ const BOSS_HP = [700, 2000, 5000, 8000, 11500, 16000, 21500, 28000, 36000, 47000
 /* ======================= classes: 2 branches × 5 tiers ======================= */
 const lk = (hat, A, o = {}) => Object.assign({hat, A}, o);
 const CHARS = {
-  seonbi: {
-    name: '선비',
-    seal: '士',
-    start: 'meok',
+  professor: {
+    name: '교수',
+    seal: 'P',
+    start: 'inkshot',
     trait: '재사용 대기시간 −10%',
-    desc: '글 한 줄에 기를 싣는 유생. 가장 가까운 괴물에게 먹탄을 날린다.',
+    desc: '책과 펜으로 밤을 건너는 노학자. 가장 가까운 괴물에게 잉크 탄환을 날린다.',
     base: B => {
       B.cd = 0.9;
       B.maxHp = 90;
     },
-    look: lk('gat', '#efe6d2', {T: '#efe6d2', item: 'brush'}),
+    look: lk('tophat', '#34343f', {H: '#1a1a22', h: '#5a3a3a', T: '#e8e2d0', item: 'pen'}),
     branches: [
       {
-        name: '학문의 길',
+        name: '학회의 길',
         tiers: [
           {
-            name: '진사',
-            skill: 'cheonja',
+            name: '왕립학회 회원',
+            skill: 'latin',
             bonus: '투사체 +1',
             apply: B => {
               B.amount += 1;
             },
-            look: lk('gat', '#dfe6f0', {T: '#efe6d2', item: 'book'})
+            look: lk('tophat', '#2c3e5a', {H: '#1a1a22', h: '#3a5f9e', T: '#e8e2d0', item: 'book'})
           },
           {
-            name: '홍문관 교리',
-            skill: 'mukhyang',
+            name: '흠정 교수',
+            skill: 'lampring',
             bonus: '재사용 대기 −6%',
             apply: B => {
               B.cd *= 0.94;
             },
-            look: lk('samo', '#3a5f9e', {T: '#e0b048', item: 'book'})
+            look: lk('mortar', '#3a5f9e', {H: '#1a1a22', h: '#e0b048', T: '#e0b048', item: 'book'})
           },
           {
-            name: '대제학',
-            skill: 'hunmin',
+            name: '학장',
+            skill: 'alphabet',
             bonus: '공격력 +15%',
             apply: B => {
               B.might += 0.15;
             },
-            look: lk('samo', '#c23b2a', {T: '#e0b048', L: '#e0b048', item: 'brush'})
+            look: lk('mortar', '#7a2018', {H: '#1a1a22', h: '#e0b048', T: '#e0b048', L: '#e0b048', item: 'pen'})
           },
           {
-            name: '영의정',
-            skill: 'gyeongguk',
+            name: '왕립학회장',
+            skill: 'folio',
             bonus: '범위 +15%',
             apply: B => {
               B.area += 0.15;
             },
-            look: lk('samo', '#7a2018', {T: '#e0b048', L: '#e0b048', C: '#e0b048', item: 'book'})
+            look: lk('mortar', '#3a1a4a', {H: '#1a1a22', h: '#e0b048', T: '#e0b048', L: '#e0b048', C: '#e0b048', item: 'book'})
           },
           {
-            name: '성현',
-            skill: 'ilpil',
+            name: '현자',
+            skill: 'quill',
             bonus: '공격력 +20% · 재사용 −8%',
             apply: B => {
               B.might += 0.2;
               B.cd *= 0.92;
             },
-            look: lk('jeongja', '#efe6d2', {T: '#e0b048', L: '#3a5f9e', item: 'brush', aura: '#ffe3a0'})
+            look: lk('grayhair', '#efe6d2', {H: '#d8d8e0', T: '#e0b048', L: '#3a5f9e', item: 'pen', aura: '#ffe3a0'})
           }
         ]
       },
       {
-        name: '감찰의 길',
+        name: '탐정의 길',
         tiers: [
           {
-            name: '암행어사',
-            skill: 'mapae',
+            name: '사설 탐정',
+            skill: 'warrant',
             bonus: '이동 속도 +15%',
             apply: B => {
               B.spd += 0.15;
             },
-            look: lk('gat', '#a89c8a', {H: '#4a3a30', T: '#a89c8a', item: 'mapae'})
+            look: lk('deerstalker', '#8a7a5a', {H: '#6a5a3a', h: '#4a3a30', T: '#a89c8a', item: 'lens'})
           },
           {
-            name: '감찰 어사',
-            skill: 'yeokjol',
+            name: '경감',
+            skill: 'constable',
             bonus: '최대 체력 +30',
             apply: B => {
               B.maxHp += 30;
             },
-            look: lk('gat', '#5a6a7a', {T: '#efe6d2', item: 'mapae'})
+            look: lk('bowler', '#5a6a7a', {H: '#1a1a22', T: '#efe6d2', item: 'lens'})
           },
           {
-            name: '판의금부사',
-            skill: 'orat',
+            name: '총경',
+            skill: 'shackle',
             bonus: '치명타 +8%',
             apply: B => {
               B.crit += 0.08;
             },
-            look: lk('samo', '#2a2a3a', {T: '#c23b2a', item: 'staff'})
+            look: lk('custodian', '#1a2238', {H: '#1a2238', h: '#c0c0d0', T: '#c0c0d0', item: 'staff'})
           },
           {
-            name: '대사헌',
-            skill: 'tanhaek',
+            name: '치안판사',
+            skill: 'indict',
             bonus: '공격력 +15%',
             apply: B => {
               B.might += 0.15;
             },
-            look: lk('samo', '#3a1a2a', {T: '#e0b048', C: '#c23b2a', item: 'staff'})
+            look: lk('wig', '#1a1418', {H: '#e8e4d8', T: '#e8e4d8', C: '#c23b2a', item: 'staff'})
           },
           {
-            name: '도체찰사',
-            skill: 'eomyeong',
+            name: '경시총감',
+            skill: 'decree',
             bonus: '치명 피해 +30%',
             apply: B => {
               B.critDmg += 0.3;
             },
-            look: lk('jeonrip', '#1a2b4a', {h: '#e0b048', T: '#e0b048', C: '#c23b2a', item: 'sword', aura: '#ff8a6a'})
+            look: lk('bicorne', '#1a2b4a', {h: '#e0b048', T: '#e0b048', C: '#c23b2a', item: 'sword', aura: '#ff8a6a'})
           }
         ]
       }
@@ -1161,17 +1161,17 @@ const TIER_NAME = ['', '1차', '2차', '3차', '4차', '5차', '6차'];
 
 /* ======================= passives ======================= */
 const PD = {
-  insam: {name: '인삼', max: 5, desc: '최대 체력 +20'},
-  jipsin: {name: '짚신', max: 5, desc: '이동 속도 +8%'},
-  gat: {name: '넓은 갓', max: 5, desc: '공격 범위 +10%'},
-  yundo: {name: '윤도', max: 5, desc: '아이템 끌어오는 거리 +30%'},
-  seochaek: {name: '서책', max: 5, desc: '재사용 대기시간 −8%'},
-  gapot: {name: '두석린갑', max: 5, desc: '방어 +1'},
-  hwayak: {name: '화약', max: 5, desc: '공격력 +10%'},
-  horibyeong: {name: '호리병', max: 5, desc: '지속시간 +12% · 초당 회복 +0.1'},
-  yeonjeok: {name: '청자 연적', max: 5, job: 'seonbi', desc: '투사체 속도 +10% · 지속시간 +6%'},
-  hongpae: {name: '홍패', max: 5, job: 'seonbi', desc: '경험치 +8%'},
-  nakgwan: {name: '낙관', max: 5, job: 'seonbi', desc: '치명타 확률 +5%'},
+  tonic: {name: '강장제', max: 5, desc: '최대 체력 +20'},
+  boots: {name: '가죽 장화', max: 5, desc: '이동 속도 +8%'},
+  tophat: {name: '실크해트', max: 5, desc: '공격 범위 +10%'},
+  compass: {name: '나침반', max: 5, desc: '아이템 끌어오는 거리 +30%'},
+  tome: {name: '낡은 장서', max: 5, desc: '재사용 대기시간 −8%'},
+  greatcoat: {name: '두꺼운 외투', max: 5, desc: '방어 +1'},
+  powder: {name: '화약통', max: 5, desc: '공격력 +10%'},
+  hipflask: {name: '휴대용 술병', max: 5, desc: '지속시간 +12% · 초당 회복 +0.1'},
+  fob: {name: '은 시곗줄', max: 5, job: 'professor', desc: '투사체 속도 +10% · 지속시간 +6%'},
+  diploma: {name: '학위장', max: 5, job: 'professor', desc: '경험치 +8%'},
+  signet: {name: '인장 반지', max: 5, job: 'professor', desc: '치명타 확률 +5%'},
 };
 
 /* ======================= shrine gods (도감 「신」 갈래 + 민간 신앙) ======================= */
@@ -1294,21 +1294,21 @@ const CURSE_FX = [
 /* 능력치 = 기본 + Σ(유물 레벨 × 값) + Σ(축복 단계 × 값). '@'가 붙은 것은 신령 축복. 적힌 순서대로 더한다.
    cd(재사용 대기시간)만 곱: 기본 × Π(1 − 레벨 × 값) */
 const STATS = {
-  maxHp: {insam: 20, '@sansin': 25},
-  spd: {jipsin: 0.08 },
-  area: {gat: 0.1, '@seonghwang': 0.1 },
-  magnet: {yundo: 0.3 }, // ×28(끌어오는 거리 픽셀)
-  cd: {seochaek: 0.08, '@cheongryong': 0.07 },
-  armor: {gapot: 1, '@seongju': 1},
-  might: {hwayak: 0.1, '@baekho': 0.12 },
-  dur: {horibyeong: 0.12, yeonjeok: 0.06, '@seonghwang': 0.1},
-  regen: {horibyeong: 0.1, '@sansin': 0.3},
-  xpGain: {hongpae: 0.08, '@samsin': 0.12 },
-  crit: {nakgwan: 0.05, '@chilseong': 0.06 },
+  maxHp: {tonic: 20, '@sansin': 25},
+  spd: {boots: 0.08 },
+  area: {tophat: 0.1, '@seonghwang': 0.1 },
+  magnet: {compass: 0.3 }, // ×28(끌어오는 거리 픽셀)
+  cd: {tome: 0.08, '@cheongryong': 0.07 },
+  armor: {greatcoat: 1, '@seongju': 1},
+  might: {powder: 0.1, '@baekho': 0.12 },
+  dur: {hipflask: 0.12, fob: 0.06, '@seonghwang': 0.1},
+  regen: {hipflask: 0.1, '@sansin': 0.3},
+  xpGain: {diploma: 0.08, '@samsin': 0.12 },
+  crit: {signet: 0.05, '@chilseong': 0.06 },
   critDmg: {'@chilseong': 0.15 },
   healM: {},
   iframeB: {},
-  pspd: {yeonjeok: 0.1 }, // 최소 0.5
+  pspd: {fob: 0.1 }, // 최소 0.5
   drop: {'@jowang': 0.3},
   frzCh: {'@yong': 0.06},
   burnCh: {'@jujak': 0.08},
@@ -1331,9 +1331,9 @@ const TASKS = [
   T('b_imugi', '승천을 막다', '이무기 퇴치', 'boss_imugi', 1, {sk: 1}, '물리기 +1'),
   T('b_saja', '명부를 찢다', '저승사자 퇴치', 'boss_saja', 1, {bn: 1}, '봉인 +1'),
   T('b_bul', '쇠를 먹는 괴물', '불가사리 퇴치', 'boss_bulgasari', 1, {unlock: 'card:hongsu'}, '점괘 패 · 홍수'),
-  T('elite10', '엘리트 사냥꾼', '엘리트 10마리 퇴치', 'elites', 10, {unlock: 'w:singijeon'}, '신기전 해금'),
+  T('elite10', '엘리트 사냥꾼', '엘리트 10마리 퇴치', 'elites', 10, {unlock: 'w:congreve'}, '신기전 해금'),
   T('mid10', '중간 보스 사냥', '중간 보스 10마리 퇴치', 'mids', 10, {coins: 120}, '실링 120'),
-  T('tteok20', '빵 좋아하는 퇴마사', '빵 20개 먹기', 'tteok', 20, {unlock: 'w:yaktang'}, '약탕 해금'),
+  T('tteok20', '빵 좋아하는 퇴마사', '빵 20개 먹기', 'tteok', 20, {unlock: 'w:reagent'}, '약탕 해금'),
   T('pot30', '옹기 깨기', '옹기 30개 깨기', 'pots', 30, {coins: 40}, '실링 40'),
   T('shrine5', '기도하는 손', '성황당에서 5번 기도', 'shrines', 5, {unlock: 'card:samjae'}, '점괘 패 · 삼재'),
   T('shrine20', '신령의 벗', '성황당에서 20번 기도', 'shrines', 20, {rr: 1}, '산통 흔들기 +1'),
@@ -1341,8 +1341,8 @@ const TASKS = [
   T('evo1', '첫 진화', '무기 하나를 진화', 'evo', 1, {coins: 50}, '실링 50'),
   T('evo6', '진화의 대가', '서로 다른 무기 6종 진화', 'evo', 6, {bn: 1}, '봉인 +1'),
   T('lv30', '깊어진 수련', '한 출정에서 레벨 30 도달', 'maxLevel', 30, {sk: 1}, '물리기 +1'),
-  T('t_seonbi', '선비 1차 전직', '선비로 1차 전직', 'tier_seonbi', 1, {unlock: 'w:seochal'}, '서찰 해금'),
-  T('t5_seonbi', '성현이 되다', '선비로 5차 전직', 'tier_seonbi', 5, {coins: 150}, '실링 150'),
+  T('t_professor', '선비 1차 전직', '선비로 1차 전직', 'tier_professor', 1, {unlock: 'w:telegram'}, '서찰 해금'),
+  T('t5_professor', '성현이 되다', '선비로 5차 전직', 'tier_professor', 5, {coins: 150}, '실링 150'),
   T('pet10', '짐승과 한 몸', '펫 레벨 10 달성', 'petLv', 10, {coins: 120}, '실링 120'),
   T('dogam30', '괴물 도감 절반', '괴물 30종 만나기', 'codex', 30, {coins: 100}, '실링 100'),
   T('dogam58', '괴물 도감 완성', '괴물 68종 모두 만나기', 'codex', 68, {coins: 300}, '실링 300'), // v19.5 58 → 68(막별 새 엘리트 10). 아이디는 그대로, 이미 이룬 저장은 그대로
@@ -1369,7 +1369,6 @@ const TASKS = [
   T('ks3', '정 많은 퇴마사', '정표 3개 받기', 'ksN', 3, {coins: 150}, '실링 150'),
   T('k50000', '백귀야행을 끊다', '괴물 50,000마리 퇴치', 'kills', 50000, {coins: 500}, '실링 500'),
   T('allchar', '여섯 퇴마사', '퇴마사 여섯 해금', 'charN', 6, {coins: 300}, '실링 300'),
-  T('allchar7', '일곱 퇴마사', '퇴마사 일곱 모두 해금', 'charN', 7, {coins: 300}, '실링 300'), // v21.2 백정
   T('runs30', '서른 번의 밤', '출정 30번', 'runs', 30, {rr: 1}, '산통 흔들기 +1'),
   T('combo1000', '천 번의 칼끝', '연격 1,000 잇기', 'comboMax', 1000, {coins: 200}, '실링 200'),
   T('loop3', '세 바퀴의 밤', '끝없는 밤 3바퀴 들어서기', 'bestLoop', 3, {coins: 400}, '실링 400'),
@@ -1379,8 +1378,6 @@ const TASKS = [
   T('dk10', '도깨비의 단골', '도깨비 샛길에 10번 들기', 'dkIn', 10, {coins: 200}, '실링 200'),
   T('lv100', '백 번의 깨달음', '한 출정에서 레벨 100 도달', 'maxLevel', 100, {coins: 300}, '실링 300'),
   T('curse10', '액막이의 끝', '액운 10에서 제10막 완주', 'curseClear', 10, {coins: 1000}, '실링 1000'),
-  T('t_frag1', '이야기의 실마리', '설화 흔적을 조사해 설화 조각 얻기', 'fragN', 1, {coins: 30}, '실링 30'),
-  T('t_tale1', '옛이야기 한 편', '설화 출정 한 편 끝맺기', 'taleN', 1, {coins: 100}, '실링 100'),
   T('t_ending', '새벽의 이야기', '제10막을 평정하고 본편 결말 보기', 'ending', 1, {coins: 100}, '실링 100'),
   // v21.2 흉괘·성난 엘리트
   T('h_one', '흉한 점괘', '흉괘를 한 장 이상 얹고 제10막 평정', 'hyungClear', 1, {coins: 150}, '실링 150'),
@@ -1400,7 +1397,7 @@ const TASKS = [
 const MAXKEYS = new Set([
   'maxStage',
   'maxLevel',
-  'tier_seonbi',
+  'tier_professor',
   'curseClear',
   'petLv',
   'ult',

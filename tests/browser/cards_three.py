@@ -15,7 +15,7 @@ with sync_playwright() as p:
     for vname, vopt in (('pc', dict(viewport={'width': 1280, 'height': 720})), ('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2))):
         ctx = br.new_context(**vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
-        pg.evaluate("()=>{for(const id in CARDS)if(!meta.unl.includes('card:'+id))meta.unl.push('card:'+id);saveMeta();selChar='seonbi';prep.mode='normal';prep.cards=[];openPrep();}")
+        pg.evaluate("()=>{for(const id in CARDS)if(!meta.unl.includes('card:'+id))meta.unl.push('card:'+id);saveMeta();selChar='professor';prep.mode='normal';prep.cards=[];openPrep();}")
         pg.wait_for_timeout(200)
         btn = lambda name: pg.locator('#paeList button', has=pg.locator('b', has_text=name)).first
         for n in ('길일', '역마살', '홍수'):

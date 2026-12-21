@@ -2,7 +2,7 @@
 INIT = "window.requestAnimationFrame=()=>0;"
 # v20.3.1: 데우기는 진행(update)을 직접 — 옛 판이 실제로 한 그대로(첫 장면 0.05초, 그 뒤 0.016초). frame()으로 데우면
 # 장면 길이를 진행으로 바꾸는 방식(v20.2 조각·v20.3 1/60초 고정)에 따라 괴물 자리가 달라져 옛 판과 비교할 수 없었음
-SCENE = """(o)=>{show(null);meta.set.vfx=o.v;meta.set.perf=o.perf||'high';applyPerf();newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.stage=o.st;G.P.hp=G.P.maxHp=1e9;
+SCENE = """(o)=>{show(null);meta.set.vfx=o.v;meta.set.perf=o.perf||'high';applyPerf();newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.stage=o.st;G.P.hp=G.P.maxHp=1e9;
  let s=11;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};const P=G.P,st=curStg();
  for(let i=0;i<o.n;i++){const a=i*2.399,d=40+(i%9)*14;spawnEnemy(st.early[i%st.early.length],P.x+Math.cos(a)*d,P.y+Math.sin(a)*d*0.8);}
  for(let i=0;i<5;i++)spawnPot();for(const e of G.enemies.filter(e=>e.prop).slice(0,3))kill(e);for(let i=0;i<6;i++)kill(G.enemies.find(e=>!e.prop&&!e.dead));

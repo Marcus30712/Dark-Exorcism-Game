@@ -18,7 +18,7 @@ if(want==='rescue'){
   ok(localStorage.getItem(SAVE_BROKEN)===null,'빈 저장은 -broken 칸에 옮기지 않음');
   ok(notes('백업')===0,'오류 기록에 남기지 않음');
 }else if(want==='none'){
-  ok(meta.coins===0&&meta.unl.length&&meta.unl[0]==='char:seonbi','새 저장으로 시작');
+  ok(meta.coins===0&&meta.unl.length&&meta.unl[0]==='char:professor','새 저장으로 시작');
   ok(/"vol$/.test(localStorage.getItem(SAVE_BROKEN)||''),'깨진 원본은 -broken 칸에 그대로');
   ok(notes('백업 없음')===1,'오류 기록에 한 건 ('+notes('백업 없음')+')');
   ok(saveRescue==='none','시작 화면 안내 표시 ('+saveRescue+')');

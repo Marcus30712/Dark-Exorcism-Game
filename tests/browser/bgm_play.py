@@ -54,7 +54,7 @@ with sync_playwright() as p:
         else: pg.mouse.click(640, 700)
         s = wait(pg, lambda s: s['playing'] == 'hub' and s['level'] > 0.05, 4)
         ok(s['playing'] == 'hub' and s['level'] > 0.05, f'{tag}: 터치 뒤 본부 곡 ({s})')
-        pg.evaluate("()=>{newGame('seonbi',[],0,'normal');G.queue.length=0;show(null);}")
+        pg.evaluate("()=>{newGame('professor',[],0,'normal');G.queue.length=0;show(null);}")
         # 새 곡은 0에서 커져야 함(처음부터 크게 나오면 안 됨) — 바뀌는 2.5초 동안 자주 재어 목표를 넘는지
         mx = 0; tg = 0
         for _ in range(25):
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     ctx.route('**/fonts.g*/**', lambda r: r.abort())
     pg = ctx.new_page(); pg.goto(URL); pg.wait_for_timeout(800); pg.touchscreen.tap(195, 700)
     wait(pg, lambda s: s['playing'] == 'hub', 4)
-    pg.evaluate("()=>{muted=true;newGame('seonbi',[],0,'normal');G.queue.length=0;show(null);}")
+    pg.evaluate("()=>{muted=true;newGame('professor',[],0,'normal');G.queue.length=0;show(null);}")
     mx = 0; seen = False
     for _ in range(30):   # 본부 곡이 0.3초 동안 줄어드는 것은 빼고, 새 곡(s01)만
         q = pg.evaluate(ST)
@@ -122,7 +122,7 @@ with sync_playwright() as p:
         if case == 'zero':
             pg.evaluate("()=>{meta.set.bgm=0;saveMeta()}"); reqs.clear(); pg.reload(); pg.wait_for_timeout(800)
         pg.touchscreen.tap(195, 700); pg.wait_for_timeout(600)
-        pg.evaluate("()=>{newGame('seonbi',[],0,'normal');G.queue.length=0;show(null);}"); pg.wait_for_timeout(2500)
+        pg.evaluate("()=>{newGame('professor',[],0,'normal');G.queue.length=0;show(null);}"); pg.wait_for_timeout(2500)
         if case == 'zero':
             ok(not reqs, f'배경음 0: 음악 파일을 받지 않음 ({reqs[:2]})')
         else:

@@ -28,10 +28,10 @@ if(typeof heroGrids==='function'){
     if(ink(F.leanF)!==ink(F.stand))bad.push(n+' 기울 때 칸이 잘림');
   }
   ok(bad.length===0,'차림 그림: '+bad.slice(0,6).join(' · ')+(bad.length>6?' 외 '+(bad.length-6):''));
-  const Fr=heroFrames(CHARS.seonbi.look);ok(Fr.walk.length===4&&Fr.stand.n&&Fr.leanB.f,'heroFrames 그림(뒤집기 포함)');
-  ok(heroFrames(CHARS.seonbi.look)===Fr,'같은 차림은 한 번만 만듦(저장)');
+  const Fr=heroFrames(CHARS.professor.look);ok(Fr.walk.length===4&&Fr.stand.n&&Fr.leanB.f,'heroFrames 그림(뒤집기 포함)');
+  ok(heroFrames(CHARS.professor.look)===Fr,'같은 차림은 한 번만 만듦(저장)');
   // 상태: 방향 바꿈·맞음·레벨업·빠름
-  newGame('seonbi','gilil',0,'normal','normal');show(null);const P=G.P;
+  newGame('professor','gilil',0,'normal','normal');show(null);const P=G.P;
   meta.set.shake=true;
   keys.KeyD=true;update(STEP);keys.KeyD=false;keys.KeyA=true;update(STEP);keys.KeyA=false;
   ok(P.face<0&&P.turnT>0,'방향 바꾸면 turnT (지금 '+P.turnT+')');

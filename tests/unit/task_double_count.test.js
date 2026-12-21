@@ -2,7 +2,7 @@
 // 괴물 600마리만 잡았는데 「손에 익은 퇴마」(1,000마리)가 이뤄지면 실패.
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 meta.stats={};meta.done=[];
-newGame('seonbi','gilil',0,'normal');
+newGame('professor','gilil',0,'normal');
 G.rs.kills=600;G.kills=600;
 endGame(false);
 ok(meta.stats.kills===600,'저장된 처치 수는 600이어야 함 (지금: '+meta.stats.kills+')');

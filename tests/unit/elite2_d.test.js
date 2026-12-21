@@ -1,6 +1,6 @@
 // v19.5 작업 2: 8막 바닷속 큰 메기(밀물·썰물) · 9막 삼두구미(한 번 다시 일어남) — 설계 3장
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
-const set=(st)=>{newGame('seonbi',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
+const set=(st)=>{newGame('professor',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
 const run=(sec,each)=>{for(let i=0;i<Math.round(sec*60);i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;G.spawnT=999;G.potT=999;if(each)each(i);update(1/60);}};
 {
 for(const [id,st] of [['keunmegi',7],['samdugumi',8]]){ok(STAGES[st].elite2===id,(st+1)+'막 elite2 '+id);ok(ESPR2[id]&&ESPR2[id].length===3&&ESPR2[id].every(v=>v.w===12&&v.hgt===16),id+' 세 장 12×16');}

@@ -29,7 +29,7 @@ with sync_playwright() as p:
         o = pg.evaluate(OVER)
         if o: fails.append(f'{vname} ① 넘침 {o}')
         for st, id_ in enumerate(NEW):
-            r = pg.evaluate("""(o)=>{show(null);newGame('seonbi',null,0,'normal');G.queue.length=0;show(null);G.stage=o.st;G.midDone=true;G.mid=null;G.P.hp=G.P.maxHp=1e9;spawnElite();
+            r = pg.evaluate("""(o)=>{show(null);newGame('professor',null,0,'normal');G.queue.length=0;show(null);G.stage=o.st;G.midDone=true;G.mid=null;G.P.hp=G.P.maxHp=1e9;spawnElite();
               const e=G.enemies.find(x=>x.elite);e.x=G.P.x+50;e.y=G.P.y;let t=window.__t||300000,acts=new Set();   /* frame()은 앞 시각보다 커야 시간이 흐름 — 판마다 이어 씀 */for(let i=0;i<60*9;i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;frame(t+=16);if(e.eact)acts.add(e.eact);if(G.P.clingT>0)acts.add('clung');}window.__t=t;
               const ecl=G.eclipse>0;return {kind:e.kind,ecl,acts:[...acts],kids:(e.kids||[]).length,toast:document.querySelector('#toast').innerText,ref:REFINE_ERR.length};}""", {'st': st})
             pg.screenshot(path=str(OUT / f'{vname}_{st+1}_{id_}.png'))

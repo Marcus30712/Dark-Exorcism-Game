@@ -29,3 +29,4 @@
 | `songaksi_shoot` | 쏘는 요괴 막 목록에서 11·15막 뺌 | 2부 없음 |
 | `arch_empty` | 주인공 백정 → 선비 | 백정 없음 |
 | `elite2_fix`, `elite2_frame`, `vfx_table`, `ending`, `fuse_fair` | 설화·다른 직업을 보는 줄만 뺌 | 설화·다른 직업 없음 |
+| `tasks_v212` | 「일곱 퇴마사 모두 해금」 과업 줄만 뺌 | 퇴마사 1명 |

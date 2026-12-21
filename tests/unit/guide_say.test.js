@@ -1,7 +1,7 @@
 // 장소 안내인(v17.5): 세 장소마다 나타날 때·가까이·머무는 동안·끝(샛길은 꺼져 갈 때) 각 한 번만 말하고, 문구는 표 안에서만 나온다
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 // @include tests/lib/tale_helpers.js
-const setup=()=>{newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);god();G.mods.eCnt=0;G.enemies=[];G.shrineN=2;G.anomAt=undefined;G.dkAt=undefined;G.guideLog=[];};
+const setup=()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);god();G.mods.eCnt=0;G.enemies=[];G.shrineN=2;G.anomAt=undefined;G.dkAt=undefined;G.guideLog=[];};
 const logOf=(k,m)=>G.guideLog.filter(e=>e.kind===k&&e.m===m);
 const inList=(k,m)=>logOf(k,m).every(e=>GUIDE[k].lines[m].some(t=>e.txt===t.replace('{n}',e.n||'')));
 const walkTo=(o,d)=>{G.P.x=o.x-d;G.P.y=o.y;};

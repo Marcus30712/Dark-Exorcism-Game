@@ -7,7 +7,7 @@ ok(Object.keys(H).length===7,'흉괘 7장 ('+Object.keys(H).length+')');
 for(const id in H)ok(H[id].n&&H[id].d&&H[id].fx,'흉괘 '+id+' 이름·설명·효과');
 ok(typeof hyungList==='function'&&hyungList(['yangin','yangin','x','gongmang','gosin','wonjin']).join()==='yangin,gongmang,gosin','hyungList: 겹침·없는 것 거르고 세 장');
 ok(typeof hyungList==='function'&&hyungList('gilil').length===0&&hyungList(null).length===0,'hyungList: 점괘 패·빈 값은 흉괘 아님');
-const ng=c=>newGame('seonbi',c,0,'normal','normal',7);
+const ng=c=>newGame('professor',c,0,'normal','normal',7);
 // 점괘 패와 흉괘가 섞여 와도 나뉨 · 실링·효과
 ng([]);const coin0=G.mods.coin,dmg0=G.mods.dmgIn,ch0=G.mods.choice,heal0=G.P.healM,bul0=G.mods.eBul;
 ng(['gilil','yangin','gongmang']);
@@ -49,7 +49,7 @@ ng(['yangin']);recordClear();ok(meta.stats.hyungClear===2,'더 적게 깨도 줄
 if(fails.length){console.log('FAIL hyung\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS hyung');
 // 검토 지적: 흉괘 실링 보너스가 결과 화면의 보상(막·처치·평정 보너스)에도 붙어야 함 — 줍는 실링은 이미 G.mods.coin
 {const f=[];const ok2=(c,m)=>{if(!c)f.push(m);};
- const run=c=>{newGame('seonbi',c,0,'normal','normal',7);G.coins=0;G.kills=250;G.stage=4;return typeof runEarned==='function'?runEarned(true):NaN;};
+ const run=c=>{newGame('professor',c,0,'normal','normal',7);G.coins=0;G.kills=250;G.stage=4;return typeof runEarned==='function'?runEarned(true):NaN;};
  const a=run([]),b=run(['yangin','gosin','gongmang']);
  ok2(Math.abs(b/a-Math.pow(1.15,3))<0.02,'결과 보상도 흉괘 ×1.15³ ('+a+' → '+b+')');
  if(f.length){console.log('FAIL hyung(보상)\n  '+f.join('\n  '));process.exitCode=1;}}

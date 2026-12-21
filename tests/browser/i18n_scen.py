@@ -9,7 +9,7 @@ RICH = """()=>{meta.coins=5000;meta.unl=[...new Set([...(meta.unl||[]),...Object
 SNAP = """(name)=>{const vis=[...document.querySelectorAll('.screen')].filter(s=>!s.hidden).map(s=>s.id);
  const pick=sel=>{const e=document.querySelector(sel);return e&&!e.hidden?e.innerText:'';};
  return {screens:vis,overlay:pick('#overlay'),hud:pick('#hud'),toast:pick('#toast')+pick('#task'),canvas:window.__txt.slice(0,80)};}"""
-G0 = "newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;"
+G0 = "newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;"
 SCEN = [
  ('title', "renderTitle();show('title');"), ('prep', "openPrep();"),
  *[(f'help_{k}', f"openHelp('title');helpTab='{k}';renderHelp();") for k in ['basic','class','pet','weapon','item','rule','foe','tip']],
@@ -24,5 +24,5 @@ SCEN = [
  ('ult', G0+"G.P.lvl=74;G.P.tier=5;G.P.branch=0;openUlt();"), ('endless', G0+"openEndless();"),
  ('over_lose', G0+"G.time=300;G.kills=420;endGame(false);"), ('over_win', G0+"G.stage=9;G.time=1500;endGame(true);"),
  ('guide', G0+"const P=G.P;G.shrine={x:P.x-40,y:P.y-20,prog:0,need:3.5};guideSay('shrine',G.shrine,'appear');G.anom={id:'flip',x:P.x+40,y:P.y,prog:0,need:2.5,t:0};guideSay('anom',G.anom,'near');for(let i=0;i<3;i++)frame(100000+i*16);"),
- ('tale', "taleStart('woochi');"), ('rush', "newGame('seonbi','gilil',0,'normal','rush');"),
+ ('tale', "taleStart('woochi');"), ('rush', "newGame('professor','gilil',0,'normal','rush');"),
 ]

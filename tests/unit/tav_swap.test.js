@@ -6,10 +6,10 @@ const S=TAVERN.find(t=>t.id==='smith'),M=TAVERN.find(t=>t.id==='pmerch');
 ok(S&&M,'선술집에 대장장이·유물상');
 ok(typeof swapOutW==='function'&&typeof swapInW==='function'&&typeof doSwapW==='function'&&typeof swapOutP==='function'&&typeof swapInP==='function'&&typeof doSwapP==='function'&&typeof openSwap==='function','바꾸기 함수들');
 if(S&&M&&typeof openSwap==='function'){
-  newGame('seonbi','gilil',0,'normal','normal');show(null);
+  newGame('professor','gilil',0,'normal','normal');show(null);
   G.stage=8;G.tavBuy={};ok(tavPrice(S)===Math.round(30*(1+8*0.3))&&tavPrice(M)===Math.round(25*(1+8*0.3)),'값: 기본 30·25 × (1+0.3×막) (지금 '+tavPrice(S)+'·'+tavPrice(M)+')');
   // 무기 만들기: 시작 무기(먹탄) + 일반 무기 둘 + 진화 무기(인장)
-  const start=CHARS.seonbi.start;
+  const start=CHARS.professor.start;
   const others=Object.keys(WD).filter(id=>WD[id].type==='w'&&!WD[id].fuse&&jobOk(WD[id])&&wUnlocked(id)&&id!==start);
   ok(others.length>=6,'일반 무기 넉넉함');
   addWeapon(others[0]);addWeapon(others[1]);addWeapon(others[2]);

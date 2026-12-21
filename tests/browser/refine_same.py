@@ -53,7 +53,7 @@ with sync_playwright() as p:
     br = p.chromium.launch(); ctx = br.new_context(viewport={'width': 1280, 'height': 720}); ctx.add_init_script(INIT); ctx.route('**/fonts.g*/**', lambda r: r.abort())
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(new).resolve())); pg.wait_for_timeout(400)
     # 검토 지적(중요): 실제로 테두리가 칠해졌는지(여백 줄에 불투명 칸이 있음) · 다듬기 오류 0 · 뒤집힌 그림은 뒤집은 뒤 다듬음(아래·오른쪽이 어두움)
-    chk = pg.evaluate("""()=>{meta.set.refine='on';const HERO=charSpr(CHARS.seonbi.look),L=[HERO,...Object.values(ESPR),...Object.values(PSPR)];let ring0=0,flipBad=0,lined=0;
+    chk = pg.evaluate("""()=>{meta.set.refine='on';const HERO=charSpr(CHARS.professor.look),L=[HERO,...Object.values(ESPR),...Object.values(PSPR)];let ring0=0,flipBad=0,lined=0;
      const px=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
      for(const s of L){const c=s.ref.n,d=px(c),W=c.width,H=c.height,r=px(s.raw.n),w0=s.raw.n.width;let edgeLit=0,outl=0;
       /* 테두리 칸 = 다듬은 그림에서 불투명인데 원래 그림(1칸 옮긴 자리)에서는 빈칸 · 짙지 않은 가장자리 칸이 있는 그림은 테두리가 1칸 이상 있어야 함 */

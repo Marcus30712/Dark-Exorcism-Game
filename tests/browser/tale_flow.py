@@ -52,7 +52,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(650); press('#sceneNext'); n += 1; pg.wait_for_timeout(150)
             return n
         # 1) 본편 설화 흔적 (세 번째 조각)
-        pg.evaluate("()=>{meta.tale.frag.woochi=2;meta.tale.done={};saveMeta();newGame('seonbi','gilil',0,'normal');G.queue.length=0;G.traceId='woochi';spawnTrace();G.P.iframe=1e9;G.P.hp=G.P.maxHp=1e7;}")
+        pg.evaluate("()=>{meta.tale.frag.woochi=2;meta.tale.done={};saveMeta();newGame('professor','gilil',0,'normal');G.queue.length=0;G.traceId='woochi';spawnTrace();G.P.iframe=1e9;G.P.hp=G.P.maxHp=1e7;}")
         pg.wait_for_timeout(300)
         st = pg.evaluate("()=>({tr:!!G.trace,id:G.trace&&G.trace.id})")
         ok(st['tr'] and st['id'] == 'woochi', f"{tag}: 금빛 흔적이 생겨야 함 ({st})")
@@ -72,7 +72,7 @@ with sync_playwright() as p:
             if pg.evaluate("()=>modal") == 'over': break
             pg.wait_for_timeout(100)
         # 2) 설화 목록 세 모양
-        pg.evaluate("()=>{meta.tale.frag={woochi:3,jiha:1,bari:3};meta.tale.done={bari:{best:221,n:1}};saveMeta();show('title');selChar='seonbi';openPrep();}")
+        pg.evaluate("()=>{meta.tale.frag={woochi:3,jiha:1,bari:3};meta.tale.done={bari:{best:221,n:1}};saveMeta();show('title');selChar='professor';openPrep();}")
         pg.wait_for_timeout(300)
         pg.locator('#modeChips button', has_text='설화 출정').click(); pg.wait_for_timeout(300)
         st = pg.evaluate("""()=>({w:!$('#tale-woochi').disabled,j:$('#tale-jiha').disabled,b:$('#tale-bari').textContent,
@@ -83,7 +83,7 @@ with sync_playwright() as p:
         # 3) 전우치전 한 판
         pg.locator('#tale-woochi').click(); pg.wait_for_timeout(200); press('#goBtn'); pg.wait_for_timeout(500)
         st = pg.evaluate("()=>({modal,cid:G.cid,lvl:G.P.lvl,tier:G.P.tier,mode:G.mode})")
-        ok(st['modal'] == 'scene' and st['cid'] == 'seonbi' and st['lvl'] == 12 and st['tier'] == 1 and st['mode'] == 'tale', f"{tag}: 설화 시작 ({st})")
+        ok(st['modal'] == 'scene' and st['cid'] == 'professor' and st['lvl'] == 12 and st['tier'] == 1 and st['mode'] == 'tale', f"{tag}: 설화 시작 ({st})")
         shot('tale_intro'); scene_through()
         pg.evaluate("()=>{G.P.hp=G.P.maxHp=1e7;G.P.iframe=1e9;}")
         seen = []
@@ -106,12 +106,12 @@ with sync_playwright() as p:
         for _ in range(40):
             if pg.evaluate("()=>modal") == 'over': break
             pg.wait_for_timeout(100)
-        st = pg.evaluate("()=>({modal,done:meta.tale.done.woochi,skin:meta.tale.skin.seonbi,title:$('#overTitle').textContent})")
+        st = pg.evaluate("()=>({modal,done:meta.tale.done.woochi,skin:meta.tale.skin.professor,title:$('#overTitle').textContent})")
         ok(st['modal'] == 'over' and st['done'] and st['done']['n'] == 1 and st['skin'] == 'jjok', f"{tag}: 완주 → 결과 화면·기록·빛깔 ({st}, 장면 {seen})")
         ok('2막' in seen[0] and '3막' in seen[1] and '끝맺음' in seen[2], f"{tag}: 막 사이 장면 순서 ({seen})")
         shot('tale_over')
         # 4) 본편 결말: 한 번에 한 쪽
-        pg.evaluate("()=>{meta.ending={seen:false,epi:[]};newGame('seonbi','gilil',0,'normal');G.queue.length=0;openEnding(()=>{window.__endDone=(window.__endDone||0)+1;});}")
+        pg.evaluate("()=>{meta.ending={seen:false,epi:[]};newGame('professor','gilil',0,'normal');G.queue.length=0;openEnding(()=>{window.__endDone=(window.__endDone||0)+1;});}")
         pg.wait_for_timeout(650); shot('ending1')
         idx = []
         for k in range(5):
@@ -132,7 +132,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(400)
         st = pg.evaluate("()=>({done:window.__endDone||0,seen:meta.ending.seen,epi:meta.ending.epi})")
         ok(idx == [1, 2, 3, 4, -1] and st['done'] == 1, f"{tag}: 결말 다섯 쪽이 한 번에 한 쪽씩 ({idx}, {st})")
-        ok(st['seen'] and st['epi'] == ['seonbi'], f"{tag}: 결말 본 기록 ({st})")
+        ok(st['seen'] and st['epi'] == ['professor'], f"{tag}: 결말 본 기록 ({st})")
         # 6) 설화록
         pg.evaluate("()=>{endGame(false);}")
         for _ in range(40):

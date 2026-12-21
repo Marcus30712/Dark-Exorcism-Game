@@ -19,7 +19,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(game)); pg.wait_for_timeout(400); return ctx, pg, errs
     for mob in (False, True):
         ctx, pg, errs = page(mob)
-        pg.evaluate("()=>{newGame('seonbi','gilil',0,'normal');G.queue.length=0;window.__n=0;const a=applyOpt;applyOpt=function(o){window.__n++;return a(o);};G.queue.push('lvl');openLevel();}")
+        pg.evaluate("()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;window.__n=0;const a=applyOpt;applyOpt=function(o){window.__n++;return a(o);};G.queue.push('lvl');openLevel();}")
         pg.wait_for_timeout(700)
         b = pg.locator('#luCards button').first.bounding_box(); x, y = b['x'] + b['width']/2, b['y'] + b['height']/2
         tap = pg.touchscreen.tap if mob else pg.mouse.click
@@ -28,7 +28,7 @@ with sync_playwright() as p:
         ok(st['n'] == 1 and st['modal'] == 'levelup', f"{'휴대폰' if mob else 'PC'}: 0.25초 만의 두 번째 누름은 무시해야 함 ({st})")
         ok(not errs, f"오류 {errs}"); ctx.close()
     ctx, pg, errs = page(True); cdp = ctx.new_cdp_session(pg); T = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': pts})
-    pg.evaluate("()=>{newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;}")
+    pg.evaluate("()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;}")
     T('touchStart', [tp(200, 700, 1)]); T('touchMove', [tp(260, 700, 1)]); pg.wait_for_timeout(300)
     pg.evaluate("()=>{openLevel();}"); pg.wait_for_timeout(700)
     b = pg.locator('#luCards button').first.bounding_box(); x2, y2 = b['x'] + b['width']/2, b['y'] + b['height']/2

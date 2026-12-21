@@ -13,7 +13,7 @@ out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/hyung_prep'); out
 fails = []
 def ok(c, m):
     if not c: fails.append(m)
-OPEN = "(c)=>{meta.stats.clears=c;saveMeta();selChar='seonbi';prep.mode='normal';prep.cards=[];prep.hyung=[];openPrep();}"
+OPEN = "(c)=>{meta.stats.clears=c;saveMeta();selChar='professor';prep.mode='normal';prep.cards=[];prep.hyung=[];openPrep();}"
 LUM = """()=>{const c=document.querySelector('canvas');const x=c.getContext('2d');const w=c.width,h=c.height;
  const px=(a,b)=>{const d=x.getImageData(a,b,1,1).data;return d[0]+d[1]+d[2];};
  return {mid:px(w>>1,h>>1),corner:(px(4,4)+px(w-5,4)+px(4,h-5)+px(w-5,h-5))/4};}"""

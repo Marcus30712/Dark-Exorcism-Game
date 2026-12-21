@@ -14,7 +14,7 @@ if(typeof STAGE_VFX!=='undefined'){
  const GK=['road','leaf','gravel','puddle','crack','dry','drift','sand','rift','bakseok'];
  STAGE_VFX.forEach((v,i)=>{ok(v.ground&&GK.includes(v.ground.k)&&Array.isArray(v.ground.c)&&v.ground.c.length>=2&&v.ground.c.every(c=>/^#[0-9a-f]{6}$/i.test(c)),`${i+1}막 ground 무늬(${v.ground&&v.ground.k})`);});
  // 밤의 깊이: 설정·막·새벽
- meta.set.vfx='on';newGame('seonbi','gilil',0,'normal');G.queue.length=0;
+ meta.set.vfx='on';newGame('professor','gilil',0,'normal');G.queue.length=0;
  G.stage=0;const n1=vfxNight();G.stage=8;const n9=vfxNight();ok(n1>0&&n9>n1,'켬: 1막 '+n1+' < 9막 '+n9);
  meta.set.vfx='soft';const s9=vfxNight();ok(s9>0&&s9<n9,'약하게는 켬보다 옅음 '+s9);
  meta.set.vfx='off';ok(vfxNight()===0&&vfxLevel()==='off','끔이면 어둠 0');

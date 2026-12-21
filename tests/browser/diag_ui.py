@@ -23,7 +23,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{openSettings('title');}"); pg.wait_for_timeout(200)
         st = pg.evaluate("()=>({n:$('#diagN').textContent,cp:$('#diagCopy').disabled,cl:$('#diagClear').disabled,tx:$('#diagText').value})")
         ok(st['n'] == '기록 없음' and st['cp'] and st['cl'] and st['tx'] == '', f"{tag}: 처음 상태 {st}")
-        pg.evaluate("()=>{show('title');newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);window.__r=render;render=function(){throw new Error('화면 시험 오류');};}")
+        pg.evaluate("()=>{show('title');newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);window.__r=render;render=function(){throw new Error('화면 시험 오류');};}")
         pg.wait_for_timeout(800)
         pg.evaluate("()=>{render=window.__r;endGame(false);}"); pg.wait_for_timeout(900)
         pg.evaluate("()=>{openSettings('title');}"); pg.wait_for_timeout(200)

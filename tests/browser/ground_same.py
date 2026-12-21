@@ -12,7 +12,7 @@ if not old:
     tmp = pathlib.Path(tempfile.mkdtemp()) / 'v183.html'
     tmp.write_text(subprocess.run(['git', '-C', str(ROOT), 'show', '618165f:index.html'], capture_output=True, text=True, check=True).stdout, encoding='utf8'); old = str(tmp)
 # 바닥만: 괴물·물건·장애물·효과 없이 바닥 그리기만 부른다(buf를 PNG로)
-SNAP = """(o)=>{meta.set.vfx=o.v;meta.set.perf=o.perf;applyPerf();show(null);newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.stage=o.st;
+SNAP = """(o)=>{meta.set.vfx=o.v;meta.set.perf=o.perf;applyPerf();show(null);newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.stage=o.st;
  const cx=o.x,cy=o.y;const hk=buf.width>W?2:1;b.setTransform(hk,0,0,hk,0,0);b.imageSmoothingEnabled=false;
  for(let i=0;i<8;i++)drawGround(cx,cy);return buf.toDataURL('image/png');}"""
 def shots(path, v, perf):
@@ -33,7 +33,7 @@ for v, perf in (('off', 'high'), ('on', 'low')):
         if x.size != y.size or ImageChops.difference(x, y).getbbox():
             fails.append(f'{v}/{perf} {i//2+1}막 자리{i%2}: 옛 판과 다름 {ImageChops.difference(x, y).getbbox() if x.size == y.size else "크기"}')
 # 켬: 같은 세상 자리를 조각 경계가 다른 두 카메라에서 그려 겹친 부분이 한 점도 다르지 않아야 한다(가로·세로 경계 모두, 이음매·잘림 없음)
-PAIR = """(o)=>{meta.set.vfx='on';meta.set.perf='high';applyPerf();show(null);newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.stage=o.st;
+PAIR = """(o)=>{meta.set.vfx='on';meta.set.perf='high';applyPerf();show(null);newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.stage=o.st;
  const hk=buf.width>W?2:1,shot=(cx,cy)=>{b.setTransform(hk,0,0,hk,0,0);b.imageSmoothingEnabled=false;for(let i=0;i<60;i++)drawGround(cx,cy);return buf.toDataURL('image/png');};
  return {a:shot(o.x,o.y),b:shot(o.x+o.dx,o.y+o.dy),hk};}"""
 import base64

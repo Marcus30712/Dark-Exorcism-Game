@@ -12,7 +12,7 @@ game = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / 'index.html')
 OUT = ROOT / 'tests' / 'browser' / 'out' / 'tier6'; OUT.mkdir(parents=True, exist_ok=True)
 fails = []; errs = []
 OVER = "()=>{const o=[];for(const e of document.querySelectorAll('body *')){const r=e.getBoundingClientRect();if(r.width&&e.offsetParent!==null&&(r.right>innerWidth+1||r.left<-1))o.push(e.tagName+'.'+e.className);}return o.slice(0,5);}"
-T5 = "()=>{show(null);newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);const P=G.P;P.hp=P.maxHp=1e9;P.branch=0;P.tier=5;P.lvl=60;G.queue.length=0;openAdv();return {eye:$('#advEye').textContent,title:$('#advTitle').textContent,txt:$('#advCards').innerText,picks:advPick.length};}"
+T5 = "()=>{show(null);newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);const P=G.P;P.hp=P.maxHp=1e9;P.branch=0;P.tier=5;P.lvl=60;G.queue.length=0;openAdv();return {eye:$('#advEye').textContent,title:$('#advTitle').textContent,txt:$('#advCards').innerText,picks:advPick.length};}"
 with sync_playwright() as p:
     br = p.chromium.launch()
     for vname, vopt in (('pc', dict(viewport={'width': 1280, 'height': 720})), ('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2))):
@@ -27,7 +27,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{advPick[0]();openStatus();}"); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / f'{vname}_status6.png'))
         st = pg.evaluate("()=>$('#stHead').innerText")
         if '성현 → 다산 정약용' not in st: fails.append(f'{vname} ② 상태창 줄기 {st[:160]}')
-        pg.evaluate("()=>{show(null);newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.P.lvl=10;openAdv();}"); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / f'{vname}_adv1.png'))
+        pg.evaluate("()=>{show(null);newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.P.lvl=10;openAdv();}"); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / f'{vname}_adv1.png'))
         t1 = pg.evaluate("()=>$('#advCards').innerText")
         if '다산 정약용' not in t1 or '어사 박문수' not in t1: fails.append(f'{vname} ③ 갈래 줄기 끝 6차 {t1[:200]}')
         pg.evaluate("()=>{show(null);openHelp('title');helpTab='class';renderHelp();}"); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / f'{vname}_help.png'), full_page=True)

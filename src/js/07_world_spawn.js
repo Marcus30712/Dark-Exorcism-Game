@@ -2245,7 +2245,7 @@ function updProjs(dt, P) {
         aoe(p.x, p.y, p.boom * G.P.area, p.dmg * 0.4, 10);
         G._dg = 0;
       }
-      if (p.kind === 'pill' || p.kind === 'coin' || p.kind === 'jegi') {
+      if (p.kind === 'pill' || p.kind === 'coin' || p.kind === 'shuttle') {
         if (p.boom) aoe(p.x, p.y, p.boom, p.dmg * 0.6, 20);
         let nx = null;
         if (p.bounces-- > 0) {
@@ -2516,7 +2516,7 @@ const SKY = {
     t: '비를 다스리는 신',
     col: '#7fb0ff',
     rgb: '127,176,255',
-    look: lk('jeongja', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
+    look: lk('grayhair', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
       {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
@@ -2656,7 +2656,7 @@ function drawSky() {
   drawSpr(charSpr(god.look), g.x, g.y - 1 + Math.sin(G.time * 2) * 1.5, g.x > G.P.x);
   b.globalAlpha = 1;
 }
-const JW_LOOK = lk('gat', '#4a5a7a', {T: '#e0b048', L: '#c23b2a', C: '#efe6d2', item: 'fan'});
+const JW_LOOK = lk('tophat', '#4a5a7a', {T: '#e0b048', L: '#c23b2a', C: '#efe6d2', item: 'fan'});
 ESPR.jwclone = ESPR.jwshade = charSpr(JW_LOOK);
 /* 설화 소품 도트(흔적·규칙 소품·장면 그림) */
 const PROP = {
@@ -2802,10 +2802,10 @@ function updJW(dt) {
   G.jwBuff = Math.max(0, G.jwBuff - dt);
   const r = P.hp / P.maxHp;
   if (r <= 0.2 && J.cd20 <= 0 && P.hp > 0) {
-    J.cd20 = M.jw20 * (G.ks === 'buchae' ? 0.75 : 1);
+    J.cd20 = M.jw20 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('20');
   } else if (r <= 0.5 && J.cd50 <= 0 && P.hp > 0) {
-    J.cd50 = M.jw50 * (G.ks === 'buchae' ? 0.75 : 1);
+    J.cd50 = M.jw50 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('50');
   }
   const h = G.helper;

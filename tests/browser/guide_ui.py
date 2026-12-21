@@ -13,7 +13,7 @@ old = sys.argv[3] if len(sys.argv) > 3 else None
 fails = []
 def ok(c, m):
     if not c: fails.append(m)
-NEAR = """()=>{newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;G.P.iframe=1e9;G.mods.eCnt=0;G.enemies=[];G.shrineN=2;G.anomAt=undefined;G.dkAt=undefined;
+NEAR = """()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;G.P.iframe=1e9;G.mods.eCnt=0;G.enemies=[];G.shrineN=2;G.anomAt=undefined;G.dkAt=undefined;
  const P=G.P;G.shrine={x:P.x-55,y:P.y-30,prog:0,need:3.5};G.anom={id:'flip',x:P.x+50,y:P.y-5,prog:0,need:2.5,t:0};G.dk={x:P.x-10,y:P.y+50,prog:0,need:1.2,life:45};
  guideSay('shrine',G.shrine,'appear');guideSay('anom',G.anom,'appear');guideSay('dk',G.dk,'appear');for(const o of [G.shrine,G.anom,G.dk])o.say.t=99;}"""
 FAR = """()=>{const P=G.P;for(const o of [G.shrine,G.anom,G.dk]){o.say=null;}G.shrine.x=P.x-900;G.anom.x=P.x+900;G.anom.y=P.y-300;G.dk.y=P.y+700;
@@ -21,7 +21,7 @@ FAR = """()=>{const P=G.P;for(const o of [G.shrine,G.anom,G.dk]){o.say=null;}G.s
 HEAD = "()=>{const k=S*DPR,P=G.P,px=(P.x-RCX)*k,py=(P.y-RCY)*k,hh=20*entK()*k,hw=8*entK()*k;return {x:px-hw,y:py-hh,w:2*hw,h:hh,vw:W*k,vh:H*k,dpr:DPR}}"
 def inter(a, b): return a['x'] < b['x'] + b['w'] and a['x'] + a['w'] > b['x'] and a['y'] < b['y'] + b['h'] and a['y'] + a['h'] > b['y']
 PERF = """()=>{const t0=performance.now();for(let i=0;i<120;i++){render();blit();drawEmblems();if(typeof drawGuideUI==='function')drawGuideUI();}return (performance.now()-t0)/120;}"""
-SETUP_PERF = """()=>{newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;G.shrineN=2;G.anomAt=undefined;G.dkAt=undefined;const P=G.P;
+SETUP_PERF = """()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;G.shrineN=2;G.anomAt=undefined;G.dkAt=undefined;const P=G.P;
  for(let i=0;i<120;i++)spawnEnemy(curStg().early[i%curStg().early.length],P.x+Math.cos(i)*120,P.y+Math.sin(i)*90);
  G.shrine={x:P.x-55,y:P.y-30,prog:1,need:3.5};G.anom={id:'flip',x:P.x+50,y:P.y-5,prog:0,need:2.5,t:0};G.dk={x:P.x-10,y:P.y+50,prog:0,need:1.2,life:45};
  if(typeof guideSay==='function'){guideSay('shrine',G.shrine,'appear');guideSay('anom',G.anom,'appear');guideSay('dk',G.dk,'appear');for(const o of [G.shrine,G.anom,G.dk])if(o.say)o.say.t=99;}}"""

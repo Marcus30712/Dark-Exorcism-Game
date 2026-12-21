@@ -50,7 +50,7 @@ const UPG = [
   }
 ];
 const JOBTASK = {
-  seonbi: ['문방사우의 힘', '성현의 반열', '도체찰사의 마패', '먹이 마르기 전에', '선비의 새벽'],
+  professor: ['서재의 힘', '현자의 반열', '경시총감의 영장', '잉크가 마르기 전에', '교수의 새벽'],
 };
 // prettier-ignore
 const jong=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172?c%28:0;},euro=w=>w+(jong(w)===0||jong(w)===8?'로':'으로'),eul=w=>w+(jong(w)?'을':'를'); //i18n-skip 조사 고르기(번역하지 않음)
@@ -123,8 +123,8 @@ const ENDING = {
     }
   ],
   epi: {
-    seonbi:
-      '붓을 꺾으려다 그만두었다. 마지막 장을 덮으며, 이야기를 적는 일이 퇴마의 끝이 아니라 시작이라는 것을 알았다. 그는 서당을 열고, 아이들에게 글보다 옛이야기를 먼저 가르쳤다.',
+    professor:
+      '펜을 내려놓으려다 그만두었다. 마지막 장을 덮으며, 이야기를 적는 일이 퇴마의 끝이 아니라 시작이라는 것을 알았다. 그는 강의실로 돌아가, 학생들에게 공식보다 옛이야기를 먼저 들려주었다.',
   }
 };
 /* 설화 막 규칙: start(막 시작) · tick(매 프레임) · ready(보스가 나와도 되는가) · hud(위쪽 진행 글). 동작은 아래 TALE_RULE_FN에서 붙인다 */
@@ -286,7 +286,7 @@ function applyPerf() {
 }
 applyPerf();
 if (!meta.unl) {
-  meta.unl = ['char:seonbi', 'card:gilil', 'card:hyungnyeon'];
+  meta.unl = ['char:professor', 'card:gilil', 'card:hyungnyeon'];
 }
 meta.extra = meta.extra || {rr: 0, sk: 0, bn: 0};
 meta.anom = meta.anom || {};
@@ -597,8 +597,8 @@ const unlocked = k => meta.unl.includes(k);
 /* v12.1: 예전 저장에서 저절로 열린 퇴마사는 잠그고, 과업으로 연 퇴마사만 남긴다 */
 if ((meta.saveVer || 0) < 12) {
   const had = meta.unl.filter(k => k.startsWith('char:')).length;
-  meta.unl = meta.unl.filter(k => !k.startsWith('char:') || k === 'char:seonbi');
-  if (!meta.unl.includes('char:seonbi')) meta.unl.unshift('char:seonbi');
+  meta.unl = meta.unl.filter(k => !k.startsWith('char:') || k === 'char:professor');
+  if (!meta.unl.includes('char:professor')) meta.unl.unshift('char:professor');
   for (const t of TASKS)
     if (meta.done.includes(t.id) && t.rw.unlock && t.rw.unlock.startsWith('char:') && !meta.unl.includes(t.rw.unlock))
       meta.unl.push(t.rw.unlock);

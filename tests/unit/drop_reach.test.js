@@ -2,7 +2,7 @@
 // 1) 닿을 수 있다: 장애물 한가운데·가장자리에 떨어뜨려도, 퇴마사가 그 자리로 가면(장애물에 밀려난 자리) 주울 거리(8) 안에 든다
 // 2) 보인다: 떨어진 물건·경험치 구슬은 장애물 그림보다 나중에(위에) 그린다
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
-newGame('seonbi','gilil',0,'normal');G.queue.length=0;G.P.hp=G.P.maxHp=1e9;
+newGame('professor','gilil',0,'normal');G.queue.length=0;G.P.hp=G.P.maxHp=1e9;
 const obs=[];for(let tx=-12;tx<=12&&obs.length<12;tx++)for(let ty=-12;ty<=12&&obs.length<12;ty++){const o=obstAt(tx,ty);if(o)obs.push(o);}
 ok(obs.length>=6,'시험할 장애물 '+obs.length);
 let bad=[];

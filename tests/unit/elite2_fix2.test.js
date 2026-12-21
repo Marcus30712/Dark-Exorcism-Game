@@ -1,6 +1,6 @@
 // v19.5 새 검토자 지적(중요 3 · 사소) — 고치기 전에 실패해야 함
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
-const set=(st)=>{newGame('seonbi',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
+const set=(st)=>{newGame('professor',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
 const run=(sec,each)=>{for(let i=0;i<Math.round(sec*60);i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;G.spawnT=999;G.potT=999;if(each)each(i);update(1/60);}};
 {
 // ① 중요: 다시 일어난 삼두구미가 얼어 있어도 0.8초 뒤 무적이 풀림

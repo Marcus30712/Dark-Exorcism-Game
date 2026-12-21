@@ -588,7 +588,7 @@ function drawSpirit(s) {
     b.fillRect(x + (s.fx > 0 ? 3 : -4), y - 9 + (Math.sin(s.ph * 3) > 0 ? 0 : 2), 1, 8);
     return;
   } // v19.0 홍의 의병
-  if (s.look === 'yeokjol' || s.look === 'navy') {
+  if (s.look === 'constable' || s.look === 'navy') {
     drawSpr(s.look === 'navy' ? NAVY : SPR_YJ, x, y + 4, s.fx < 0, false);
     b.fillStyle = s.look === 'navy' ? '#8a8494' : '#8a5a2b';
     if (s.look === 'navy') b.fillRect(x + (s.fx > 0 ? 3 : -4), y - 10, 1, 12);
@@ -1334,7 +1334,7 @@ function render() {
   fxLayer(() => {
     for (const z of G.zones) drawZone(z);
     for (const w of wAll())
-      if (w.id === 'bangul' && w.R) {
+      if (w.id === 'handbell' && w.R) {
         w.pulse = (w.pulse || 0) - 0.016;
         b.globalAlpha = w.evo ? 0.85 : 0.55;
         pxRing(P.x, P.y - 3, w.R, w.R * 0.8, '#e0b048', G.time * 8, 5, 3);
@@ -1346,7 +1346,7 @@ function render() {
           b.fill();
         }
         b.globalAlpha = 1;
-        emblem('bangul', P.x + w.R * 0.71, P.y - 3 - w.R * 0.57, 0.7);
+        emblem('handbell', P.x + w.R * 0.71, P.y - 3 - w.R * 0.57, 0.7);
       }
   });
   drawDeumeu(b);
@@ -1753,7 +1753,7 @@ function render() {
           } else b.fillRect(0, -1, 1, 2);
           b.restore();
           break;
-        case 'yut':
+        case 'dice':
           b.save();
           b.translate(x, y);
           b.rotate(a + G.time * 12);
@@ -1764,7 +1764,7 @@ function render() {
           b.fillRect(1, -1, 1, 1);
           b.restore();
           break;
-        case 'jegi': {
+        case 'shuttle': {
           const bob = Math.round(Math.sin(G.time * 20 + x) * 1);
           b.fillStyle = '#e0b048';
           b.fillRect(x - 1, y + bob, 3, 2);
@@ -2341,7 +2341,7 @@ function labList() {
     const d = WD[wid];
     if (!d.evo || d.type !== 'w') continue;
     const p = PD[d.evo];
-    const cid = d.job || Object.keys(CHARS).find(c => !p.job || jobHas(p, c)) || 'seonbi';
+    const cid = d.job || Object.keys(CHARS).find(c => !p.job || jobHas(p, c)) || 'professor';
     out.push({wid, pid: d.evo, cid});
   }
   return out;

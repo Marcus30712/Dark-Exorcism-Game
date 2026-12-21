@@ -2,7 +2,7 @@
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const TV=id=>TAVERN.find(t=>t.id===id);
 const WW=Object.keys(WD).filter(k=>WD[k].type==='w'&&!WD[k].fuse&&!WD[k].job&&WD[k].evo);
-const fresh=()=>{newGame('seonbi',[],0,'normal','normal',7);G.queue.length=0;show(null);G.weapons.length=0;for(const k in G.passives)delete G.passives[k];G.tavBuy={};G.coins=1000;};
+const fresh=()=>{newGame('professor',[],0,'normal','normal',7);G.queue.length=0;show(null);G.weapons.length=0;for(const k in G.passives)delete G.passives[k];G.tavBuy={};G.coins=1000;};
 const fillPass=()=>{let n=0;for(const id in PD){if(PD[id].job||n>=P_SLOTS)continue;G.passives[id]=PD[id].max;n++;}};
 const why=id=>typeof tavWhy==='function'?tavWhy(TV(id)):'(tavWhy 없음)';
 ok(typeof tavWhy==='function','tavWhy 있음');ok(typeof tavBuy==='function','tavBuy 있음');

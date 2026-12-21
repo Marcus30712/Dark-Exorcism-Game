@@ -1,6 +1,6 @@
 // v19.4 새 검토자 지적(심각 1 · 중요 5) — 고치기 전에 실패해야 함
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
-const set=(st,mode)=>{newGame('seonbi',null,0,'normal',mode||'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
+const set=(st,mode)=>{newGame('professor',null,0,'normal',mode||'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
 const step=(n,each)=>{for(let i=0;i<n;i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;G.spawnT=999;G.potT=999;if(each)each(i);update(1/60);}};
 {   /* 전역 이름(b·c·d 등)과 겹치지 않게 한 묶음 안에 */
 // ① 심각: 실제처럼(무적을 지우지 않고) 서 있어도 객귀가 실제로 들러붙는다(5초 안)

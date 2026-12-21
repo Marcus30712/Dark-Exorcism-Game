@@ -1,7 +1,7 @@
 // v0.1 저장 분리: 조선퇴마록 저장이 같은 브라우저에 있어도 읽지도 바꾸지도 않는다. 조선판 저장 코드(JTM1:)는 따로 안내한다.
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 // 하네스가 게임을 부르기 전에 넣을 수 없으므로, 여기서 넣고 저장·불러오기를 다시 돌린다
-const J={'joseon-toema-v1':JSON.stringify({coins:777,unl:['char:seonbi','char:mudang'],saveVer:99}),'joseon-toema-v1-bak':'{"coins":776}','joseon-toema-diag':'[{"k":"x"}]'};
+const J={'joseon-toema-v1':JSON.stringify({coins:777,unl:['char:professor','char:mudang'],saveVer:99}),'joseon-toema-v1-bak':'{"coins":776}','joseon-toema-diag':'[{"k":"x"}]'};
 for(const k in J)localStorage.setItem(k,J[k]);
 const coins0=meta.coins;
 saveMeta();

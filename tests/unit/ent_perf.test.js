@@ -4,7 +4,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const toasts=[];const t0=toast;toast=(m,...a)=>{toasts.push(m);return t0(m,...a);};
 function slow(sec){for(let i=0;i<sec*25;i++)perfWatch(40);}
 meta.set.perf='auto';autoLow=false;applyPerf();meta.set.ent=2;entOff=false;resize();
-newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);
+newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);
 ok(hdOn(),'처음엔 2배 정밀 켜짐');
 slow(4);
 ok(entOff===true&&!hdOn()&&LOW===false,'느려지면 먼저 크기를 끔, 절약 모드는 아직 아님 (entOff '+entOff+', LOW '+LOW+')');

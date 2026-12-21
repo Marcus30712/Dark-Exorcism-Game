@@ -3,8 +3,8 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const eq9=(a,b)=>Math.abs(a-b)<1e-9;
 {
 // ---- 작업 1: 진화 Lv · 숙련의 힘은 실행 순간에만 붙음(한계 돌파와 같은 자리) ----
-newGame('seonbi',[],0,'normal');G.queue.length=0;show(null);
-const wid=Object.keys(WD).find(k=>WD[k].type==='w'&&!WD[k].fuse&&k!==CHARS.seonbi.start&&!WD[k].job),cid=Object.keys(WD).find(k=>WD[k].type==='c');
+newGame('professor',[],0,'normal');G.queue.length=0;show(null);
+const wid=Object.keys(WD).find(k=>WD[k].type==='w'&&!WD[k].fuse&&k!==CHARS.professor.start&&!WD[k].job),cid=Object.keys(WD).find(k=>WD[k].type==='c');
 const peek=(w)=>{const P=G.P,d=WD[w.id],u=d.upd;let seen=null;d.upd=()=>{seen={m:P.might,c:P.cd};};try{runW(w,1/60,P);}finally{d.upd=u;}return seen;};
 const base={m:G.P.might,c:G.P.cd};
 const w0=peek({id:wid,lv:5,evo:true,ev2:0,t:0}),w3=peek({id:wid,lv:5,evo:true,ev2:3,t:0}),w5=peek({id:wid,lv:5,evo:true,ev2:5,t:0});
@@ -20,7 +20,7 @@ ok(typeof EV2_MAX!=='undefined'&&EV2_MAX===5&&typeof MAS_MAX!=='undefined'&&MAS_
 {
 // ---- 작업 2: 칸 · 선택지 · 상자 ----
 const W=Object.keys(WD).filter(k=>WD[k].type==='w'&&!WD[k].fuse&&!WD[k].job&&WD[k].evo),Pk=Object.keys(PD).filter(k=>!PD[k].job);
-const fresh=(lvl)=>{newGame('seonbi',[],0,'normal','normal',7);G.queue.length=0;show(null);G.weapons.length=0;for(const k in G.passives)delete G.passives[k];G.P.lvl=lvl||10;};
+const fresh=(lvl)=>{newGame('professor',[],0,'normal','normal',7);G.queue.length=0;show(null);G.weapons.length=0;for(const k in G.passives)delete G.passives[k];G.P.lvl=lvl||10;};
 const hands=(n)=>{const all=[];for(let i=0;i<(n||200);i++)all.push(...genOptions());return all;};
 const has=(H,k,id)=>H.some(o=>o.k===k&&(id===undefined||o.id===id));
 const mkW=(id,lv,o)=>({id,lv,evo:false,t:0.2,on:false,pos:[],...(o||{})});
@@ -64,7 +64,7 @@ ok(typeof STAGE_CHEST!=='undefined'&&STAGE_CHEST===2,'막 끝 상자 강화 2');
 {
 // ---- 작업 5 생존 보강: 진화 Lv·숙련이 1 오를 때마다 최대 체력 +6·초당 회복 +0.075(합공으로 줄지 않음 · 5-3 맞춤 1.5배) ----
 const W=Object.keys(WD).filter(k=>WD[k].type==='w'&&!WD[k].fuse&&!WD[k].job&&WD[k].evo),C=Object.keys(WD).find(k=>WD[k].type==='c');
-newGame('seonbi',[],0,'normal','normal',7);G.queue.length=0;show(null);G.weapons.length=0;for(const k in G.passives)delete G.passives[k];recompute();
+newGame('professor',[],0,'normal','normal',7);G.queue.length=0;show(null);G.weapons.length=0;for(const k in G.passives)delete G.passives[k];recompute();
 const h0=G.P.maxHp,r0=G.P.regen;
 ok(typeof TRAIN_HP!=='undefined'&&TRAIN_HP===6&&typeof TRAIN_REGEN!=='undefined'&&eq9(TRAIN_REGEN,0.075),'TRAIN_HP 6 · TRAIN_REGEN 0.075');
 const id=W[0];G.weapons.push({id,lv:5,evo:false,t:0.2,on:false,pos:[]});G.passives[WD[id].evo]=1;recompute();const h1=G.P.maxHp,r1=G.P.regen;

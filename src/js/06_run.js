@@ -325,13 +325,13 @@ function recompute() {
 const FDMG = () => (30 + 20 * G.stage) * G.P.might;
 const FUSE = [
   {
-    id: 'f_pilryeok',
-    a: 'meok',
-    b: 'seochal',
-    job: 'seonbi',
-    n: '필력 교지',
+    id: 'f_extra',
+    a: 'inkshot',
+    b: 'telegram',
+    job: 'professor',
+    n: '신문 호외',
     cd: 6,
-    d: '6초마다 왕명을 담은 교지 여덟 장이 괴물을 끝까지 쫓아 꿰뚫는다.',
+    d: '6초마다 막 찍은 호외 여덟 장이 괴물을 끝까지 쫓아 꿰뚫는다.',
     fx(P) {
       const D = FDMG();
       for (let i = 0; i < 8; i++) {
@@ -341,13 +341,13 @@ const FUSE = [
     }
   },
   {
-    id: 'f_yongyeon',
-    a: 'byeoru',
-    b: 'buchae',
-    job: 'seonbi',
-    n: '용연 태극',
+    id: 'f_clock',
+    a: 'watch',
+    b: 'umbrella',
+    job: 'professor',
+    n: '폭풍의 시계탑',
     cd: 5,
-    d: '5초마다 용연에서 먹 회오리가 크게 일어 괴물을 밀어내고 벤다.',
+    d: '5초마다 시계에서 회오리가 크게 일어 괴물을 밀어내고 벤다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -364,12 +364,12 @@ const FUSE = [
     }
   },
   {
-    id: 'f_singihwa',
-    a: 'hwasal',
-    b: 'singijeon',
-    n: '신기 화살비',
+    id: 'f_volley',
+    a: 'revolver',
+    b: 'congreve',
+    n: '일제 사격',
     cd: 5,
-    d: '5초마다 불화살 여섯 발이 하늘에서 괴물 위로 떨어진다.',
+    d: '5초마다 로켓 여섯 발이 하늘에서 괴물 위로 떨어진다.',
     fx(P) {
       const D = FDMG() * 2;
       for (let i = 0; i < 6; i++) {
@@ -387,13 +387,13 @@ const FUSE = [
     }
   },
   {
-    id: 'f_yakbang',
-    a: 'bangul',
-    b: 'yaktang',
-    n: '약방울',
+    id: 'f_chime',
+    a: 'handbell',
+    b: 'reagent',
+    n: '약종상의 종',
     cd: 6,
     dm: 1 / 1.2,
-    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 방울 소리가 퍼져 괴물을 늦추고 체력 3%를 되찾는다.',
+    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 종소리가 퍼져 괴물을 늦추고 체력 3%를 되찾는다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -525,7 +525,7 @@ const SEALS = {
       P.cd *= 0.85;
     }
   },
-  yeon: {
+  raven: {
     g: '連',
     n: '이음',
     d: '이 무기 투사체 +1',
@@ -557,10 +557,10 @@ function sealSlots(w) {
   return d.fuse ? 4 : w.evo ? 2 : 1;
 }
 const SEAL_OFF = {
-  'meok': 'jil',
-  'meok*': 'jil',
-  'seochal': 'gwang',
-  'seochal*': 'gwang',
+  'inkshot': 'jil',
+  'inkshot*': 'jil',
+  'telegram': 'gwang',
+  'telegram*': 'gwang',
   'chim': 'gwang',
   'chim*': 'gwang',
   'buhang': 'gwang',
@@ -570,56 +570,56 @@ const SEAL_OFF = {
   'bujeok*': 'sok jil',
   'singal': 'gwang',
   'singal*': 'gwang',
-  'bara': 'yeon jil',
-  'bara*': 'yeon jil',
-  'myeongdu': 'sok yeon jil',
-  'myeongdu*': 'sok yeon jil',
-  'hwando': 'yeon jil',
-  'hwando*': 'yeon jil',
-  'pyeongon': 'yeon jil',
-  'pyeongon*': 'yeon jil',
-  'deungpae': 'sok yeon jil',
-  'deungpae*': 'sok yeon jil',
+  'bara': 'raven jil',
+  'bara*': 'raven jil',
+  'myeongdu': 'sok raven jil',
+  'myeongdu*': 'sok raven jil',
+  'hwando': 'raven jil',
+  'hwando*': 'raven jil',
+  'pyeongon': 'raven jil',
+  'pyeongon*': 'raven jil',
+  'deungpae': 'sok raven jil',
+  'deungpae*': 'sok raven jil',
   'jincheon': 'jil',
   'jincheon*': 'jil',
   'gayageum': 'gwang',
   'gayageum*': 'gwang',
   'geommu': 'jil',
   'geommu*': 'jil',
-  'buchaechum': 'yeon jil',
-  'buchaechum*': 'yeon jil',
-  'janggu': 'yeon jil',
-  'janggu*': 'yeon jil',
+  'buchaechum': 'raven jil',
+  'buchaechum*': 'raven jil',
+  'janggu': 'raven jil',
+  'janggu*': 'raven jil',
   'jupan': 'gwang',
   'jupan*': 'gwang',
   'yeopjeon': 'gwang',
   'yeopjeon*': 'gwang',
-  'doe': 'yeon jil',
-  'doe*': 'yeon jil',
-  'jige': 'yeon jil',
-  'jige*': 'yeon jil',
-  'tuho': 'jil',
-  'tuho*': 'jil',
-  'yut': 'gwang',
-  'yeon': 'gwang sok jil',
-  'yeon*': 'gwang sok jil',
-  'jegi': 'gwang',
-  'jegi*': 'gwang',
-  'bangul': 'yeon jil',
-  'bangul*': 'yeon jil',
-  'hwasal': 'gwang',
-  'hwasal*': 'gwang',
-  'singijeon': 'jil',
-  'singijeon*': 'jil',
-  'yaktang': 'jil',
-  'yaktang*': 'jil',
-  'f_ilwolbara': 'yeon jil',
-  'f_ssangryong': 'yeon jil',
+  'doe': 'raven jil',
+  'doe*': 'raven jil',
+  'jige': 'raven jil',
+  'jige*': 'raven jil',
+  'skyrocket': 'jil',
+  'skyrocket*': 'jil',
+  'dice': 'gwang',
+  'raven': 'gwang sok jil',
+  'raven*': 'gwang sok jil',
+  'shuttle': 'gwang',
+  'shuttle*': 'gwang',
+  'handbell': 'raven jil',
+  'handbell*': 'raven jil',
+  'revolver': 'gwang',
+  'revolver*': 'gwang',
+  'congreve': 'jil',
+  'congreve*': 'jil',
+  'reagent': 'jil',
+  'reagent*': 'jil',
+  'f_ilwolbara': 'raven jil',
+  'f_ssangryong': 'raven jil',
   'f_cheolbyeok': 'jil',
   'f_hwagwanmu': 'jil',
-  'f_yakbang': 'jil',
+  'f_chime': 'jil',
   'f_cheonnyang': 'gwang',
-  'f_hanjim': 'yeon jil'
+  'f_hanjim': 'raven jil'
 };
 function sealOk(w, k) {
   const o = SEAL_OFF[WD[w.id].fuse ? w.id : w.id + (w.evo ? '*' : '')];
@@ -1197,11 +1197,11 @@ const ANOM = [
   {id: 'mirror', n: '좌우가 바뀐 것', g: '鏡', d: '거울에 비친 듯 좌우가 뒤집혀 있다.'}
 ];
 const STORY = {
-  seonbi: [
-    '붓을 꺾고 길을 나선 날, 서책 사이에서 떨어진 부적 한 장이 시작이었다.',
-    '과거 시험장에서 본 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
+  professor: [
+    '강단을 내려와 길을 나선 날, 장서 사이에서 떨어진 낡은 쪽지 한 장이 시작이었다.',
+    '해부학 강의실 창에 비친 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
     '스승은 말했다. 글은 마음을 담는 그릇이고, 괴물은 비어 있는 그릇에 깃든다고.',
-    '마지막 괴이를 적어 넣자 퇴마록이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
+    '마지막 괴이를 적어 넣자 수첩이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
   ],
 };
 const STORY_AT = [2, 5, 8, 12];

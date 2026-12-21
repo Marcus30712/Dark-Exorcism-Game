@@ -19,7 +19,7 @@ function run(seed,opts){
   const pn=performance.now;let wall=0;performance.now=()=>(wall+=opts.step);
   meta.set.perf=opts.low?'low':'high';autoLow=false;applyPerf();document.hidden=!opts.draw;
   try{
-    newGame('seonbi',['gilil'],2,'normal','normal',seed);
+    newGame('professor',['gilil'],2,'normal','normal',seed);
     let t=1000;last=t;
     for(let i=0;i<30*90&&!G.over;i++){
       if(modal){if(!pick())break;continue;}
@@ -45,7 +45,7 @@ function runFps(seed,fps,sec){
   meta=JSON.parse(META0);meta.set.perf='high';autoLow=false;applyPerf();document.hidden=true;
   const u0=update,N=sec*60;let k=0;update=d=>{if(k>=N)return;G.P.hp=G.P.maxHp;G.P.x=Math.sin(k/80)*60;G.P.y=Math.cos(k/110)*40;k++;return u0(d);};   // v20.6: 정확히 N번 진행에서 멈춰 비교(예전에는 장면 끝에서 멈춰, 10fps는 한 장면에 진행이 6번이라 60초를 최대 5번 넘겨 진행함 — 그 사이 처치가 나면 달라 보였음)
   try{
-    newGame('seonbi',['gilil'],2,'normal','normal',seed);let t=1000;last=t;
+    newGame('professor',['gilil'],2,'normal','normal',seed);let t=1000;last=t;
     for(let i=0;i<fps*sec*3&&k<N&&!G.over;i++){if(modal){if(!pick())break;continue;}t+=1000/fps;frame(t);}
     return {kills:G.kills,lvl:G.P.lvl,weapons:G.weapons.map(w=>w.id).join(','),x:Math.round(G.P.x*1000),y:Math.round(G.P.y*1000),en:G.enemies.length,next:rand(),steps:k};
   }finally{update=u0;document.hidden=false;}}
@@ -53,7 +53,7 @@ function runFps(seed,fps,sec){
  const same=F.every(([,o])=>key(o)===key(F[2][1]));
  ok(same,'같은 씨앗·같은 조작 → fps가 달라도 같은 판: '+F.map(([f,o])=>`${f}fps 처치 ${o.kills}·Lv ${o.lvl}·진행 ${o.steps}`).join(' / '));}
 // 씨앗을 주지 않으면 판마다 새 씨앗
-newGame('seonbi',[],0,'normal','normal');const s1=G.seed;newGame('seonbi',[],0,'normal','normal');
+newGame('professor',[],0,'normal','normal');const s1=G.seed;newGame('professor',[],0,'normal','normal');
 ok(Number.isInteger(s1)&&s1!==G.seed,'씨앗 없이 시작하면 판마다 다른 씨앗 ('+s1+', '+G.seed+')');
 console.log(fails.length?'FAIL rng_det | '+fails.join(' | '):'PASS rng_det');
 if(fails.length)process.exitCode=1;

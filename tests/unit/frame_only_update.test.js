@@ -1,7 +1,7 @@
 // v20.3: 게임 상태는 진행(update) 안에서만 바뀐다 — 진행이 없는 장면(144Hz에서 1/60초가 아직 안 찬 장면)은 그리기만 한다
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 {
-newGame('seonbi',[],0,'normal','normal',7);G.queue.length=0;show(null);document.hidden=true;
+newGame('professor',[],0,'normal','normal',7);G.queue.length=0;show(null);document.hidden=true;
 let t=1000;last=t;for(let i=0;i<60;i++){if(modal){pickOpt&&modal==='levelup'?pickOpt(0):show(null);}G.P.hp=G.P.maxHp;t+=1000/60;frame(t);}
 if(modal)show(null);
 const snap=()=>JSON.stringify({t:G.time,e:G.enemies.slice(0,5).map(e=>[Math.round(e.x*1e4),Math.round(e.y*1e4)]),k:G.kills});

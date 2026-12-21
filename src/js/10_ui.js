@@ -181,7 +181,7 @@ const TASK_IC = {
   shrine5: ['seal', '神', '#2f6b5a'],
   shrine20: ['seal', '神', '#9a6a10'],
   tav100: ['icon', 'makgeolli'],
-  evo1: ['icon', 'meok'],
+  evo1: ['icon', 'inkshot'],
   evo6: ['seal', '進', '#3a5f9e'],
   evo12: ['seal', '進', '#9a6a10'],
   lv30: ['seal', '卅', '#3a5f9e'],
@@ -1198,7 +1198,7 @@ const TAV_ICON = {
   mul: 'santong',
   bottari: 'bottari',
   jeonghwa: 'jeonghwasu',
-  injang: 'nakgwan',
+  injang: 'signet',
   smith: 'moru',
   pmerch: 'bopan'
 };
@@ -2383,8 +2383,8 @@ function helpImgs() {
   const H = HELPIMG,
     sp = s => (s && s.n ? hpix(s.n) : ''),
     ic = k => (ICS[k] ? hpix(ICS[k]) : '');
-  H.hero = sp(charSpr(CHARS.seonbi.look));
-  H.tier = sp(charSpr(CHARS.seonbi.branches[0].tiers[0].look));
+  H.hero = sp(charSpr(CHARS.professor.look));
+  H.tier = sp(charSpr(CHARS.professor.branches[0].tiers[0].look));
   H.jw = sp(charSpr(JW_LOOK));
   H.boss = sp(ESPR.dokchief);
   H.tiger = sp(PSPR.tiger);
@@ -2400,12 +2400,12 @@ function helpImgs() {
     'makgeolli',
     'santong',
     'bottari',
-    'meok',
-    'seochaek',
+    'inkshot',
+    'tome',
     'deungpae'
   ])
     H[k] = ic(k);
-  H.evo = ICON.meok || H.meok;
+  H.evo = ICON.inkshot || H.inkshot;
   H.ban = hseal('封', '#5a2a50');
   H.btns = hseal('停', '#3a3a48');
   H.status = hseal('狀', '#2f4a7a');
@@ -2636,7 +2636,7 @@ function renderHelp() {
         I.evo,
         _t(
           '진화 조건: 무기 최대 레벨(5) + 짝 유물 보유 + 보물상자. 카드 아래 「진화 짝」을 보고 유물을 같이 모으자. (예: {p}먹탄 + {p2}서책 → {evoName})',
-          {p: inl(I.meok), p2: inl(I.seochaek), evoName: WD.meok.evoName}
+          {p: inl(I.inkshot), p2: inl(I.tome), evoName: WD.inkshot.evoName}
         )
       ) +
         r(I.ban, _t('원치 않는 무기나 유물이 계속 나오면 <b>봉인</b>으로 그 판에서 지워 버리자.')) +

@@ -27,7 +27,7 @@ with sync_playwright() as p:
     # 1) 휴대폰: 이동 손가락을 누른 채 탭
     ctx, pg, errs = page(True); cdp = ctx.new_cdp_session(pg)
     T = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': pts})
-    pg.evaluate("()=>{newGame('seonbi','gilil',0,'normal');}"); pg.wait_for_timeout(200)
+    pg.evaluate("()=>{newGame('professor','gilil',0,'normal');}"); pg.wait_for_timeout(200)
     pg.evaluate(COUNT)
     T('touchStart', [tp(200, 700, 1)]); T('touchMove', [tp(230, 690, 1)]); pg.wait_for_timeout(150)
     pg.evaluate("()=>{G.P.lvl=10;openAdv();}"); pg.wait_for_timeout(700)
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     # 2) 한 번 누르면 한 번만: 레벨업 카드 (휴대폰 탭, PC 클릭)
     for mob in (True, False):
         ctx, pg, errs = page(mob)
-        pg.evaluate("()=>{newGame('seonbi','gilil',0,'normal');}"); pg.evaluate(COUNT)
+        pg.evaluate("()=>{newGame('professor','gilil',0,'normal');}"); pg.evaluate(COUNT)
         pg.evaluate("()=>{G.queue.length=0;openLevel();}"); pg.wait_for_timeout(700)
         b = pg.locator('#luCards button').first.bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
         if mob: pg.touchscreen.tap(x, y)
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     # 3) 2~5차: 고르는 칸 전체가 눌림, 누르면 전직
     for mob in (True, False):
         ctx, pg, errs = page(mob)
-        pg.evaluate("()=>{newGame('seonbi','gilil',0,'normal');G.P.lvl=10;openAdv();grantTier(0);pickPet('tiger');G.P.lvl=20;openAdv();}")
+        pg.evaluate("()=>{newGame('professor','gilil',0,'normal');G.P.lvl=10;openAdv();grantTier(0);pickPet('tiger');G.P.lvl=20;openAdv();}")
         pg.wait_for_timeout(700)
         n = pg.locator('#advCards .advpick').count()
         ok(n == 3, f"2차 전직: 고르는 칸이 셋이어야 함 (지금 {n})")
