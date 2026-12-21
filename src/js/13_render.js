@@ -549,24 +549,18 @@ function drawSpirit(s) {
   const x = R(s.x),
     y = R(s.y + Math.sin(s.ph) * 2);
   if (s.look === 'kite') {
-    const t = G.time * 3 + s.id * 7;
-    b.save();
-    b.translate(x, y - 8);
-    b.rotate(Math.sin(t) * 0.3);
-    b.fillStyle = '#efe6d2';
-    b.fillRect(-4, -5, 8, 10);
-    b.fillStyle = '#c23b2a';
-    b.fillRect(-1, -1, 2, 2);
-    b.fillStyle = '#3a5f9e';
-    b.fillRect(-4, -5, 8, 1);
-    b.fillRect(-4, 4, 8, 1);
-    b.restore();
-    b.strokeStyle = 'rgba(239,230,210,0.5)';
-    b.lineWidth = 1;
-    b.beginPath();
-    b.moveTo(x, y - 3);
-    b.lineTo(x + Math.sin(t) * 4, y + 6);
-    b.stroke();
+    // 까마귀: 검은 몸 + 퍼덕이는 날개 + 노란 부리
+    const t = G.time * 9 + s.id * 7,
+      up = Math.sin(t) > 0,
+      dir = s.fx < 0 ? -1 : 1;
+    b.fillStyle = '#1a1418';
+    b.fillRect(x - 2, y - 9, 5, 3);
+    b.fillRect(x - 5, y - (up ? 11 : 8), 3, 2);
+    b.fillRect(x + 3, y - (up ? 11 : 8), 3, 2);
+    b.fillStyle = '#3a3540';
+    b.fillRect(x - 1, y - 9, 2, 1);
+    b.fillStyle = '#e0b048';
+    b.fillRect(x + (dir > 0 ? 3 : -3), y - 8, 1, 1);
     return;
   }
   if (s.look === 'porter' || s.look === 'peddler') {
@@ -1667,14 +1661,15 @@ function render() {
           b.stroke();
           break;
         case 'arrow':
-          b.strokeStyle = '#c9a06a';
+          // 리볼버 총알: 짧은 은빛 꼬리 + 밝은 탄두
+          b.strokeStyle = '#8a8494';
           b.lineWidth = 1;
           b.beginPath();
-          b.moveTo(x - Math.cos(a) * 6, y - Math.sin(a) * 6);
+          b.moveTo(x - Math.cos(a) * 4, y - Math.sin(a) * 4);
           b.lineTo(x, y);
           b.stroke();
-          b.fillStyle = '#efe6d2';
-          b.fillRect(x, y, 1, 1);
+          b.fillStyle = '#ffe9a0';
+          b.fillRect(x - 1, y - 1, 2, 2);
           break;
         case 'rocket':
           b.fillStyle = '#ffb04a';
@@ -1717,10 +1712,20 @@ function render() {
             b.restore();
             break;
           }
-          b.fillStyle = '#2a2830';
-          b.fillRect(-s, -s * 0.6, s * 2, s * 1.2);
-          b.fillStyle = '#14121a';
-          b.fillRect(-s + 1, -s * 0.6 + 1, s, s * 1.2 - 2);
+          // 회중시계: 은빛 테 + 흰 문자판 + 바늘, 꼭지에 금빛 용두
+          b.fillStyle = '#8a8494';
+          b.beginPath();
+          b.arc(0, 0, s, 0, TAU);
+          b.fill();
+          b.fillStyle = '#efe6d2';
+          b.beginPath();
+          b.arc(0, 0, Math.max(1, s - 1.5), 0, TAU);
+          b.fill();
+          b.fillStyle = '#1a1418';
+          b.fillRect(0, -Math.max(1, s - 2), 1, Math.max(1, s - 2));
+          b.fillRect(0, 0, Math.max(1, s - 3), 1);
+          b.fillStyle = '#e0b048';
+          b.fillRect(-1, -s - 2, 2, 2);
           b.restore();
           break;
         }
@@ -1754,23 +1759,23 @@ function render() {
           b.save();
           b.translate(x, y);
           b.rotate(a + G.time * 12);
+          // 주사위: 흰 정육면체에 눈 둘
           b.fillStyle = '#efe6d2';
-          b.fillRect(-4, -1, 8, 2);
-          b.fillStyle = '#4a3a30';
-          b.fillRect(-2, -1, 1, 1);
-          b.fillRect(1, -1, 1, 1);
+          b.fillRect(-2, -2, 5, 5);
+          b.fillStyle = '#1a1418';
+          b.fillRect(-1, -1, 1, 1);
+          b.fillRect(1, 1, 1, 1);
           b.restore();
           break;
         case 'shuttle': {
           const bob = Math.round(Math.sin(G.time * 20 + x) * 1);
-          b.fillStyle = '#e0b048';
+          // 셔틀콕: 코르크 머리 + 흰 깃
+          b.fillStyle = '#b0702e';
           b.fillRect(x - 1, y + bob, 3, 2);
-          b.fillStyle = '#c23b2a';
-          b.fillRect(x - 1, y - 3 + bob, 1, 3);
-          b.fillStyle = '#3a5f9e';
-          b.fillRect(x, y - 4 + bob, 1, 4);
-          b.fillStyle = '#3f9a5a';
-          b.fillRect(x + 1, y - 3 + bob, 1, 3);
+          b.fillStyle = '#efe6d2';
+          b.fillRect(x - 2, y - 4 + bob, 1, 4);
+          b.fillRect(x, y - 5 + bob, 1, 5);
+          b.fillRect(x + 2, y - 4 + bob, 1, 4);
           break;
         }
         case 'bead':
