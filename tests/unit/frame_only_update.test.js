@@ -9,7 +9,7 @@ const s0=snap();let ups=0,rn=0;const u0=update,R0=RNG;update=d=>{ups++;return u0
 try{t+=1000/144;frame(t);}finally{update=u0;RNG=R0;document.hidden=false;}
 ok(rn===0,'진행이 없는 장면은 판 난수를 쓰지 않음 ('+rn+'번)');
 ok(ups===0,'1/144초 장면 하나에서는 진행이 없음 (진행 '+ups+'번)');
-ok(snap()===s0,'진행이 없으면 게임 상태(시간·요괴 자리·처치)가 그대로');
+ok(snap()===s0,'진행이 없으면 게임 상태(시간·괴물 자리·처치)가 그대로');
 // 장면 시각이 앞 장면보다 이르면(탭으로 돌아올 때 생길 수 있음) 진행하지 않음 — 예전에는 음수 길이로 진행해 게임 시간이 거꾸로 감
 {document.hidden=true;const s1=snap(),tm=G.time;let neg=0;const u1=update;update=d=>{if(d<=0)neg++;return u1(d);};try{frame(last-5);}finally{update=u1;document.hidden=false;}
  ok(neg===0&&G.time>=tm,'음수 길이 장면에서 진행 없음 (음수 진행 '+neg+'번, 시간 '+tm.toFixed(4)+' → '+G.time.toFixed(4)+')');}

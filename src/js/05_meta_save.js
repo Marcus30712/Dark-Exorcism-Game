@@ -28,7 +28,7 @@ const UPG = [
     id: 'xp',
     name: '총명',
     desc: '경험치 획득 +10%',
-    b: {name: '재물운', desc: '출정 뒤 받는 엽전 +8%'},
+    b: {name: '재물운', desc: '출정 뒤 받는 실링 +8%'},
     max: 5,
     cost: l => 40 + l * 35
   },
@@ -59,7 +59,7 @@ for (const cid in JOBTASK) {
     N = JOBTASK[cid],
     sw = WD[C.start];
   TASKS.push(
-    T('j_k_' + cid, N[0], `${euro(C.name)} 요괴 3,000마리 퇴치`, 'kills_' + cid, 3000, {coins: 120}, '엽전 120'),
+    T('j_k_' + cid, N[0], `${euro(C.name)} 괴물 3,000마리 퇴치`, 'kills_' + cid, 3000, {coins: 120}, '실링 120'),
     T(
       'j_b0_' + cid,
       N[1],
@@ -67,7 +67,7 @@ for (const cid in JOBTASK) {
       'br0_' + cid,
       5,
       {coins: 200},
-      '엽전 200'
+      '실링 200'
     ),
     T(
       'j_b1_' + cid,
@@ -76,7 +76,7 @@ for (const cid in JOBTASK) {
       'br1_' + cid,
       5,
       {coins: 200},
-      '엽전 200'
+      '실링 200'
     ),
     ...[0, 1]
       .filter(b => C.branches[b].tiers.length > 5)
@@ -88,11 +88,11 @@ for (const cid in JOBTASK) {
           'br' + b + '_' + cid,
           6,
           {coins: 300},
-          '엽전 300'
+          '실링 300'
         )
       ), // v19.0 6차
-    T('j_e_' + cid, N[3], `${eul(sw.name)} ${euro(sw.evoName)} 진화`, 'evo:' + C.start, 1, {coins: 100}, '엽전 100'),
-    T('j_c_' + cid, N[4], `${euro(C.name)} 제10막 평정`, 'clear_' + cid, 1, {coins: 300}, '엽전 300')
+    T('j_e_' + cid, N[3], `${eul(sw.name)} ${euro(sw.evoName)} 진화`, 'evo:' + C.start, 1, {coins: 100}, '실링 100'),
+    T('j_c_' + cid, N[4], `${euro(C.name)} 제10막 평정`, 'clear_' + cid, 1, {coins: 300}, '실링 300')
   );
 }
 /* ======================= 설화 출정 (v17) ======================= */
@@ -114,12 +114,12 @@ const ENDING = {
     {
       title: '퇴마록이 펼쳐지다',
       art: 'prop:scroll',
-      t: '퇴마록이 저절로 펼쳐졌다. 지난밤 물리친 요괴의 이름이 한 줄씩 적혀 있었다. 이름이 적힌 그림자는 더는 사람을 덮치지 않고, 책장 속으로 돌아가 조용히 누웠다.'
+      t: '퇴마록이 저절로 펼쳐졌다. 지난밤 물리친 괴물의 이름이 한 줄씩 적혀 있었다. 이름이 적힌 그림자는 더는 사람을 덮치지 않고, 책장 속으로 돌아가 조용히 누웠다.'
     },
     {
       title: '새벽',
       art: 'prop:dawn',
-      t: '동이 텄다. 저잣거리에 첫 장이 서고, 주막 굴뚝에서 국밥 김이 올랐다. 누군가 아이를 무릎에 앉히고 입을 열었다. "옛날 옛적, 요괴가 들끓던 조선 팔도에……"'
+      t: '동이 텄다. 저잣거리에 첫 장이 서고, 선술집 굴뚝에서 국밥 김이 올랐다. 누군가 아이를 무릎에 앉히고 입을 열었다. "옛날 옛적, 괴물이 들끓던 조선 팔도에……"'
     }
   ],
   epi: {
@@ -249,11 +249,11 @@ function metaSetDefaults(set) {
 }
 meta.set = metaSetDefaults(meta.set);
 /* 설정 값 바로잡기: 고를 수 있는 값이 아니면 기본으로 */
-/* v17.1 2배 정밀 그리기: 캐릭터·요괴 크기가 기본이 아니고, 절약 모드가 아니고, 느려짐으로 끄지 않았을 때 */
+/* v17.1 2배 정밀 그리기: 캐릭터·괴물 크기가 기본이 아니고, 절약 모드가 아니고, 느려짐으로 끄지 않았을 때 */
 function hdOn() {
   return meta.set.ent > 1 && !LOW && !entOff;
 }
-/* v17.1 그림 배율: 플레이어·펫·전우치(인자 없음)·요괴는 설정값, 보스는 1.5배까지, 따로 그리는 큰 보스는 1배. 판정(r)은 건드리지 않는다 */
+/* v17.1 그림 배율: 플레이어·펫·전우치(인자 없음)·괴물은 설정값, 보스는 1.5배까지, 따로 그리는 큰 보스는 1배. 판정(r)은 건드리지 않는다 */
 function entK(e) {
   if (!hdOn()) return 1;
   const k = meta.set.ent;
@@ -274,7 +274,7 @@ function normSet() {
   if (typeof t.apTalk !== 'boolean') t.apTalk = true; // v22.5
 }
 normSet();
-let entOff = false; // v17.1 느려짐 감지가 이번 실행에서 캐릭터·요괴 크기를 끈 상태(저장값은 그대로)
+let entOff = false; // v17.1 느려짐 감지가 이번 실행에서 캐릭터·괴물 크기를 끈 상태(저장값은 그대로)
 let LOW = false,
   autoLow = false;
 const CAP = {p: 420, n: 240, e: 300};
@@ -291,7 +291,7 @@ if (!meta.unl) {
 meta.extra = meta.extra || {rr: 0, sk: 0, bn: 0};
 meta.anom = meta.anom || {};
 meta.upB = meta.upB || {};
-/* v17.4 조합 시험장: 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·엽전·과업이 남지 않음). */
+/* v17.4 조합 시험장: 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·실링·과업이 남지 않음). */
 let LAB = false;
 try {
   LAB = /[?&]combo\b/.test(location.search);

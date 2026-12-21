@@ -1,11 +1,11 @@
-// 캐릭터·요괴 크기(v17.1): 설정 값 · 2배 정밀 그리기 판 · 그림 배율. (SAVE를 주면 그 저장으로 시작)
+// 캐릭터·괴물 크기(v17.1): 설정 값 · 2배 정밀 그리기 판 · 그림 배율. (SAVE를 주면 그 저장으로 시작)
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 // @include tests/lib/tale_helpers.js
 // --- 작업 1: 설정 값 ---
 ok(meta.set.ent===1,'옛 저장·엉뚱한 값이면 ent=1 (지금 '+JSON.stringify(meta.set.ent)+')');
 const fix=v=>{meta.set.ent=v;normSet();return meta.set.ent;};
 ok(fix(3)===1&&fix(0)===1&&fix('2')===1&&fix(1.5)===1&&fix(2)===2,'1·2 말고는 1로(1.5배는 2026-10-20 결정으로 뺌)');
-openSettings('title');const se=$('#setEnt');ok(typeof se.onchange==='function','설정 화면에 캐릭터·요괴 크기 고르기');
+openSettings('title');const se=$('#setEnt');ok(typeof se.onchange==='function','설정 화면에 캐릭터·괴물 크기 고르기');
 entOff=true;se.value='2';se.onchange({target:se});ok(meta.set.ent===2&&entOff===false,'2를 고르면 ent=2, 느려짐으로 꺼 둔 것도 풀림');
 // --- 작업 2: 2배 정밀 그리기 판 ---
 const setEnt=v=>{meta.set.ent=v;entOff=false;resize();};
@@ -27,11 +27,11 @@ const wOf=(calls,imgs)=>{const c=calls.find(a=>imgs.includes(a[0])&&a.length>=5)
 const heroImgs=()=>{const F=heroFrames(playerLook());return [F.stand,...F.walk,F.breathe,F.leanF,F.leanB].flatMap(s=>[s.n,s.f,s.h,s.hf]);};
 // 플레이어
 for(const k of [1,2]){const c=frameAt(k,()=>{});const w=wOf(c,heroImgs());ok(Math.abs(w-(ps().w+2*(ps().pad||0))*k)<1e-6,`플레이어 그림 폭 ×${k} (지금 ${w} / 기본 ${ps().w})`);}
-// 일반 요괴·보스·이무기
+// 일반 괴물·보스·이무기
 const nid=Object.keys(EN).find(id=>EN[id].c==='n'&&ESPR[id]);
 const eImgs=id=>{const s=ESPR[id];return [s.n,s.f,s.h,s.hf];};
 for(const k of [1,2]){const c=frameAt(k,()=>{spawnEnemy(nid,G.P.x+30,G.P.y);});const e=G.enemies[0];const w=wOf(c,eImgs(e.spr||nid));
- ok(Math.abs(w-(ESPR[e.spr||nid].w+2*(ESPR[e.spr||nid].pad||0))*e.sc*k)<1e-6,`요괴 그림 폭 ×${k} (지금 ${w})`);}
+ ok(Math.abs(w-(ESPR[e.spr||nid].w+2*(ESPR[e.spr||nid].pad||0))*e.sc*k)<1e-6,`괴물 그림 폭 ×${k} (지금 ${w})`);}
 const bid='gumiho';for(const k of [1,2]){const c=frameAt(k,()=>{G.st=STAGE_T+1;G.midDone=true;spawnBoss(bid,false);G.boss.x=G.P.x+40;G.boss.y=G.P.y;});const e=G.boss;const w=wOf(c,eImgs(e.spr||e.kind));
  ok(Math.abs(w-(ESPR[e.spr||e.kind].w+2*(ESPR[e.spr||e.kind].pad||0))*e.sc*(k===2?1.5:1))<1e-6,`보스는 2배를 골라도 1.5배 (k ${k}, 지금 ${w})`);}
 {let inI=false;const dI=drawImugi;drawImugi=e=>{inI=true;try{return dI(e);}finally{inI=false;}};const fr0=b.fillRect;b.fillRect=function(...a){if(inI)rec.push(['fr',...a]);};const pick=k=>frameAt(k,()=>{G.stage=3;spawnBoss('imugi',false);G.boss.x=G.P.x+40;G.boss.y=G.P.y;}).filter(a=>a[0]==='fr').map(a=>a.slice(1).join(',')).join('|');

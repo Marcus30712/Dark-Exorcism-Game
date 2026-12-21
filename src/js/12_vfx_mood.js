@@ -1,9 +1,9 @@
 /* ======================= 분위기 층 (v18.2~) =======================
    v18.3: 흔들리는 풀(vfxGrass, 바닥 뒤) · 막별 날씨(vfxWeather, 어둠 다음·빛 번짐 전)
    v18.4: 바닥 무늬(vfxGroundChunks: 128px 바닥 조각을 미리 구워 덮음, drawGround가 부름)
-   보기만 하는 효과: 막이 갈수록 깊어지는 밤, 막별 어둠 색, 빛나는 물건, 요괴 탄·경고 장판의 빛, 잔해.
+   보기만 하는 효과: 막이 갈수록 깊어지는 밤, 막별 어둠 색, 빛나는 물건, 괴물 탄·경고 장판의 빛, 잔해.
    게임 규칙·맞는 범위는 건드리지 않는다. 설계: docs/specs/2026-11-01-분위기-층.md
-   - 엔진이 부르는 곳: 바닥 뒤 vfxGround(cx,cy) · 피해 숫자·요괴 탄 직전 vfxLight(cx,cy) · kill 안 vfxDebris(e) · bossDown 10막 G.dawnT
+   - 엔진이 부르는 곳: 바닥 뒤 vfxGround(cx,cy) · 피해 숫자·괴물 탄 직전 vfxLight(cx,cy) · kill 안 vfxDebris(e) · bossDown 10막 G.dawnT
    - 무거운 그림은 미리 굽는다: 어둠(화면 크기·밤 단계가 바뀔 때만), 빛 번짐(색마다 한 장), 새벽빛 */
 // night: 어둠 세기(0~1) · tint: 어둠 색(막의 색감) · lamp: 빛나는 물건 · dawn: 막 보스 뒤 새벽
 const STAGE_VFX = [
@@ -115,7 +115,7 @@ const VFX_LAMP = {
   snow: {float: 10, c: '220,235,255', r: 12},
   neokbul: {float: 12, c: '140,200,255', r: 16}
 };
-let VFX_WARN_UP = false; // 밤이면 보스 경고 장판을 어둠 위(요괴 위)에 그린다: 어둠에 묻히지 않게
+let VFX_WARN_UP = false; // 밤이면 보스 경고 장판을 어둠 위(괴물 위)에 그린다: 어둠에 묻히지 않게
 const VFXS = {
   chunks: new Map(),
   chunkSi: -1,
@@ -549,7 +549,7 @@ function vfxGroundChunks(cx, cy) {
   while (M.size > cap) M.delete(M.keys().next().value); // 보이는 조각은 방금 맨 뒤로 옮겼으니 앞쪽(오래된 것)만 버린다
   return true;
 }
-// 잔해: 요괴·옹기를 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
+// 잔해: 괴물·옹기를 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
 function vfxDebris(e) {
   const lv = vfxLevel();
   if (lv === 'off' || !e) return;
@@ -585,7 +585,7 @@ function vfxEachLamp(cx, cy, f) {
     for (let tx = Math.floor(cx / T) - 1; tx <= Math.floor((cx + W) / T) + 1; tx++)
       if (vfxLampAt(tx, ty)) f(tx * T + 40, ty * T + 50, tx);
 }
-// 빛 목록(화면 좌표). 퇴마사가 맨 앞이라 상한에 잘리지 않는다. 요괴 탄·경고 장판은 어둠 속에서 스스로 빛난다
+// 빛 목록(화면 좌표). 퇴마사가 맨 앞이라 상한에 잘리지 않는다. 괴물 탄·경고 장판은 어둠 속에서 스스로 빛난다
 function vfxLights(cx, cy) {
   const P = G.P,
     out = [],
@@ -702,7 +702,7 @@ function vfxGround(cx, cy) {
   }
   b.globalAlpha = 1;
 }
-// 세상 그림 뒤, 피해 숫자·요괴 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
+// 세상 그림 뒤, 피해 숫자·괴물 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
 function vfxLight(cx, cy) {
   const lv = vfxLevel();
   if (lv === 'off' || !G) return;
@@ -752,8 +752,8 @@ function vfxLight(cx, cy) {
   if (LOW) {
     b.restore();
     return;
-  } // 절약 모드: 미리 구운 어둠 한 장만(요괴 탄·경고·숫자는 어둠 위에 그리므로 그대로 잘 보임)
-  vfxWeather(cx, cy, lv === 'soft' ? 0.5 : 1); // v18.3 날씨: 어둠 위, 빛 번짐·요괴 탄·경고·숫자 아래
+  } // 절약 모드: 미리 구운 어둠 한 장만(괴물 탄·경고·숫자는 어둠 위에 그리므로 그대로 잘 보임)
+  vfxWeather(cx, cy, lv === 'soft' ? 0.5 : 1); // v18.3 날씨: 어둠 위, 빛 번짐·괴물 탄·경고·숫자 아래
   b.globalCompositeOperation = 'lighter';
   const soft = lv === 'soft' ? 0.6 : 1;
   for (const l of vfxLights(cx, cy)) {

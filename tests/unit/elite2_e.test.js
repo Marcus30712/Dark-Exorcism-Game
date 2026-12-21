@@ -14,8 +14,8 @@ if(EN.hwama){
  const rr=Math.random;Math.random=()=>0.5;   /* 피해 흔들림(×0.9~1.1)을 고정 */
  e.inv=false;const h0=e.hp;hurt(e,100,0,0,0,true);const wet=h0-e.hp;e.x=G.P.x+600;e.y=G.P.y;run(0.5,()=>{e.x=G.P.x+600;e.y=G.P.y;});   /* 두 드므 모두에서 멀리 */e.inv=false;const h1=e.hp;hurt(e,100,0,0,0,true);const dry=h1-e.hp;Math.random=rr;
  ok(wet>0&&dry>0&&wet/dry>1.3&&wet/dry<1.7,'드므 곁 받는 피해 ×1.5 ('+(wet/dry).toFixed(2)+')');
- // 다른 요괴는 드므 곁이어도 ×1
- const o=spawnEnemy(curStg().early[0],d.x+5,d.y);o.hp=o.maxHp=1e6;o.wetT=0.2;const r2=Math.random;Math.random=()=>0.5;const ho=o.hp;hurt(o,100,0,0,0,true);Math.random=r2;   /* 젖음 표시를 일부러 붙여도 화마가 아니면 ×1 */const od=ho-o.hp;ok(Math.abs(od-100)<1.5,'다른 요괴는 드므 영향 없음 '+od);
+ // 다른 괴물은 드므 곁이어도 ×1
+ const o=spawnEnemy(curStg().early[0],d.x+5,d.y);o.hp=o.maxHp=1e6;o.wetT=0.2;const r2=Math.random;Math.random=()=>0.5;const ho=o.hp;hurt(o,100,0,0,0,true);Math.random=r2;   /* 젖음 표시를 일부러 붙여도 화마가 아니면 ×1 */const od=ho-o.hp;ok(Math.abs(od-100)<1.5,'다른 괴물은 드므 영향 없음 '+od);
  // 쓰러지면 드므·장판 사라짐, 막이 바뀌면 드므 없음
  for(const z of G.ezones)z.__old=1;kill(e);run(2.5);ok(!(G.deumeu&&G.deumeu.length),'화마가 쓰러지면 드므 사라짐');ok(!G.ezones.some(z=>z.kind==='fire'&&z.owner===e&&!z.__old),'쓰러진 뒤 새 장판 없음');   /* 검토 지적: 예전 검사는 늘 참이었음 */
  set(8);G.deumeu=[{x:0,y:0}];nextStage();ok(!(G.deumeu&&G.deumeu.length),'막이 바뀌면 드므 없음');

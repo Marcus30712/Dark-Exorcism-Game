@@ -23,7 +23,7 @@ if(EN.gaekgwi&&typeof playerMoveMul==='function'){
  G.P.clingT=2;newGame('seonbi',null,0,'normal');ok(Math.abs(playerMoveMul()-1)<1e-9,'새 판에서 1');
 }
 if(EN.juktong){
- // ② 죽통 나그네: 8초마다 둘, 동시 ≤ 4, 여인 체력 = 그 막 일반 요괴 평균 ×2, 보조물
+ // ② 죽통 나그네: 8초마다 둘, 동시 ≤ 4, 여인 체력 = 그 막 일반 괴물 평균 ×2, 보조물
  set(1);spawnElite();const e=G.enemies.find(x=>x.elite);ok(e&&e.kind==='juktong','2막 중간 보스 뒤 죽통 나그네');
  e.x=G.P.x+80;e.y=G.P.y;e.inv=true;G.weapons.length=0;let mx=0,warned=0,first=-1;
  run(40,i=>{const n=G.enemies.filter(x=>x.kind==='juknyeo'&&!x.dead).length;mx=Math.max(mx,n);if(n&&first<0)first=i/60;if(G.warns.length)warned++;e.x=G.P.x+80;e.y=G.P.y;});

@@ -1,4 +1,4 @@
-// 분위기 층 개수 상한(v18.2): 요괴를 많이 쓰러뜨려도 잔해가 끝없이 쌓이지 않고, 빛 개수도 상한을 지킨다. 끔이면 잔해 0
+// 분위기 층 개수 상한(v18.2): 괴물을 많이 쓰러뜨려도 잔해가 끝없이 쌓이지 않고, 빛 개수도 상한을 지킨다. 끔이면 잔해 0
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const ready=typeof vfxDebris==='function'&&typeof vfxLights==='function'&&typeof VFXS!=='undefined';
 ok(ready,'vfxDebris·vfxLights·VFXS가 있음');
@@ -11,7 +11,7 @@ if(ready){
  for(let i=0;i<500;i++)G.ebul.push({x:G.P.x+(i%40)*3-60,y:G.P.y+Math.floor(i/40)*3-20,vx:0,vy:0,r:2,dmg:1,life:5});
  for(let i=0;i<200;i++)G.gems.push({x:G.P.x+i%20,y:G.P.y,v:1,mag:false});
  const cx=G.P.x-W/2,cy=G.P.y-H/2;const L=vfxLights(cx,cy);ok(L.length>0&&L.length<=45,'빛 상한 45: '+L.length);
- ok(L.some(l=>l.kind==='ebul'),'요괴 탄이 빛 목록에 들어감');ok(L[0].kind==='hero','퇴마사 빛이 맨 앞(잘리지 않음)');
+ ok(L.some(l=>l.kind==='ebul'),'괴물 탄이 빛 목록에 들어감');ok(L[0].kind==='hero','퇴마사 빛이 맨 앞(잘리지 않음)');
  LOW=true;ok(vfxLights(cx,cy).length<=15,'절약 모드 빛 상한 15');LOW=false;
  G.warns.push({x:G.P.x,y:G.P.y,r:30,t:0.5,max:1});ok(vfxLights(cx,cy).some(l=>l.kind==='warn'),'보스 경고 장판이 빛 목록에 들어감');
 }

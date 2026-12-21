@@ -60,7 +60,7 @@ with sync_playwright() as p:
             ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page(); pg.goto('file://' + str(pathlib.Path(f).resolve())); pg.wait_for_timeout(400)
             pg.evaluate(SETUP_PERF); pg.wait_for_timeout(300)
             v = sorted(pg.evaluate(PERF) for _ in range(5)); res[tag] = v[2]; ctx.close()
-        print(f"그리기 시간(휴대폰 화질 3배, 요괴 120, 세 장소) 중앙값: v17.4 {res['old']:.2f}ms → 새 판 {res['new']:.2f}ms")
+        print(f"그리기 시간(휴대폰 화질 3배, 괴물 120, 세 장소) 중앙값: v17.4 {res['old']:.2f}ms → 새 판 {res['new']:.2f}ms")
     br.close()
 if fails: print(f'FAIL guide_ui ({len(fails)})\n  ' + '\n  '.join(fails[:20])); sys.exit(1)
 print('PASS guide_ui')

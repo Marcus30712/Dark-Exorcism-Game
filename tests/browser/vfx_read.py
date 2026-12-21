@@ -1,6 +1,6 @@
 """분위기 층이 잘 보여야 할 것을 가리지 않는지(v18.2, Playwright)
 사용: python3 tests/browser/vfx_read.py [게임.html]
-제1·5·9·10막 × 휴대폰·PC에서 같은 장면을 분위기 효과 끔/켬으로 그리고, 요괴 탄·경고 장판·피해 숫자 자리(가까이·화면 가장자리)의
+제1·5·9·10막 × 휴대폰·PC에서 같은 장면을 분위기 효과 끔/켬으로 그리고, 괴물 탄·경고 장판·피해 숫자 자리(가까이·화면 가장자리)의
 가장 밝은 점이 끈 때의 85% 이상인지 본다. 페이지 오류 0."""
 import sys, pathlib
 from playwright.sync_api import sync_playwright

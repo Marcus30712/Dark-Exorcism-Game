@@ -389,7 +389,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <div class="langsw" id="langSw" role="group" aria-label="Language" hidden></div>
     <h1>어둠 <em>퇴마</em>록</h1>
     <div class="eyebrow">DARK EXORCISM</div>
-    <p class="lede">해가 지면 요괴가 몰려온다. 한양 저잣거리에서 근정전까지 열 개의 막을 버텨라.</p>
+    <p class="lede">해가 지면 괴물이 몰려온다. 한양 저잣거리에서 근정전까지 열 개의 막을 버텨라.</p>
     <p class="hint mig" id="migNote" hidden>업데이트 안내: 이제 퇴마사는 퇴마록 과업을 이뤄야 열립니다. 예전 저장에서 저절로 열렸던 퇴마사는 다시 잠그고, 이미 이룬 과업으로 열린 퇴마사는 그대로 두었습니다. 완전히 새로 하려면 설정 → 「처음부터 다시」.</p>
     <p class="hint mig" id="rescueBak" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없어, 마지막으로 제대로 저장된 진행으로 이어 갑니다.</p>
     <p class="hint mig" id="rescueNone" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없고 백업도 없어 처음부터 시작합니다. 저장 코드를 복사해 둔 것이 있다면 설정 → 「저장 코드」에서 불러오세요.</p>
@@ -407,7 +407,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     </div>
     <p class="coinline" id="titleCoins"></p>
     <p class="ver" id="verTag">v0.1</p>
-    <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 성황당에 머물러 기도하면 신령이 축복을 내립니다.<br>막 사이 주막에서 엽전을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 도사 전우치가 돕습니다.<br>처음에는 선비만 출정할 수 있습니다. 퇴마록 과업을 이루면 다른 퇴마사가 열립니다.</p>
+    <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 성황당에 머물러 기도하면 신령이 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 도사 전우치가 돕습니다.<br>처음에는 선비만 출정할 수 있습니다. 퇴마록 과업을 이루면 다른 퇴마사가 열립니다.</p>
   </section>
 
   <section class="screen" id="prep" hidden>
@@ -451,7 +451,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     </div>
     <div class="panel" id="panHyung">
       <h3 id="hyungHead">흉괘</h3>
-      <p id="hyungDesc">나쁜 일만 일어나는 흉한 점괘입니다. 세 장까지 더 얹을 수 있고, 한 장마다 엽전을 15% 더 얻습니다.</p>
+      <p id="hyungDesc">나쁜 일만 일어나는 흉한 점괘입니다. 세 장까지 더 얹을 수 있고, 한 장마다 실링을 15% 더 얻습니다.</p>
       <div class="pae" id="hyungList"></div>
     </div>
     <div class="row">
@@ -469,7 +469,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button id="skBtn">물리기 <span id="skN"></span> <kbd>X</kbd></button>
       <button id="bnBtn" aria-pressed="false">봉인 <span id="bnN"></span> <kbd>B</kbd></button>
     </div>
-    <p class="hint" id="luHint">산통 흔들기는 선택지를 새로 뽑고, 물리기는 엽전 5닢을 받고 넘깁니다. 봉인을 켜고 카드를 누르면 그 항목이 이번 출정에서 다시 나오지 않습니다.</p>
+    <p class="hint" id="luHint">산통 흔들기는 선택지를 새로 뽑고, 물리기는 5실링을 받고 넘깁니다. 봉인을 켜고 카드를 누르면 그 항목이 이번 출정에서 다시 나오지 않습니다.</p>
   </section>
 
   <section class="screen" id="adv" hidden>
@@ -510,7 +510,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
   <section class="screen" id="lab" hidden>
     <div class="eyebrow">COMBO LAB · 개발용</div>
     <h2>조합 시험장</h2>
-    <p class="hint">무기와 진화 짝 보패를 골라 바로 시작합니다. 「상자 진화」는 무기 최대 레벨 + 짝 보패를 들고 보물상자 앞에서, 「카드 보기」는 짝 보패 카드가 나온 레벨업 창에서 시작합니다. 받는 피해가 없고, <b>이 주소에서는 아무것도 저장되지 않습니다.</b></p>
+    <p class="hint">무기와 진화 짝 유물을 골라 바로 시작합니다. 「상자 진화」는 무기 최대 레벨 + 짝 유물을 들고 보물상자 앞에서, 「카드 보기」는 짝 유물 카드가 나온 레벨업 창에서 시작합니다. 받는 피해가 없고, <b>이 주소에서는 아무것도 저장되지 않습니다.</b></p>
     <div class="sheet"><div class="lablist" id="labList"></div></div>
     <div class="row"><button class="btn ghost" id="labBack">돌아가기</button></div>
   </section>
@@ -536,7 +536,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <div class="sthead" id="stHead"></div>
     <div class="tabs" role="tablist">
       <button role="tab" id="tabStW" aria-selected="true">무기·기술</button>
-      <button role="tab" id="tabStP" aria-selected="false">보패·축복</button>
+      <button role="tab" id="tabStP" aria-selected="false">유물·축복</button>
       <button role="tab" id="tabStS" aria-selected="false">능력치</button>
       <button role="tab" id="tabStA" aria-selected="false" hidden>견습</button>
     </div>
@@ -573,7 +573,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
   <section class="screen" id="shop" hidden>
     <div class="eyebrow">TRAINING HALL</div>
     <h2>수련 도장</h2>
-    <p class="lede">엽전으로 수련을 쌓는다. 수련마다 갑·을 두 가지 길이 있고, 쌓은 단계는 그대로 둔 채 언제든 길을 바꿀 수 있다.</p>
+    <p class="lede">실링으로 수련을 쌓는다. 수련마다 갑·을 두 가지 길이 있고, 쌓은 단계는 그대로 둔 채 언제든 길을 바꿀 수 있다.</p>
     <p class="coinline" id="shopCoins"></p>
     <div class="shop" id="shopList"></div>
     <div class="row"><button class="btn ghost" id="shopBack">돌아가기</button></div>
@@ -608,7 +608,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <h2>퇴마록</h2>
     <div class="tabs" role="tablist">
       <button role="tab" id="tabTask" aria-selected="true">과업</button>
-      <button role="tab" id="tabDogam" aria-selected="false">요괴 도감</button>
+      <button role="tab" id="tabDogam" aria-selected="false">괴물 도감</button>
       <button role="tab" id="tabAnom" aria-selected="false">괴이록</button>
       <button role="tab" id="tabTale" aria-selected="false">설화록</button>
     </div>
@@ -637,7 +637,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <label>견습 말풍선 <input type="checkbox" id="setApTalk"></label>
       <label>화면 번쩍임 <input type="checkbox" id="setFlash"></label>
       <label>내 기술 효과 진하기
-        <select id="setFxA"><option value="1">진하게</option><option value="0.7">보통 (70%)</option><option value="0.4">흐리게 (40%) · 요괴 탄이 잘 보임</option></select>
+        <select id="setFxA"><option value="1">진하게</option><option value="0.7">보통 (70%)</option><option value="0.4">흐리게 (40%) · 괴물 탄이 잘 보임</option></select>
       </label>
       <label>도트 크기
         <select id="setScale"><option value="big">크게 (가까이 보기)</option><option value="mid">보통</option><option value="small">작게 (넓게 보기)</option></select>
@@ -648,7 +648,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <label>그림 다듬기
         <select id="setRefine"><option value="on">켬</option><option value="off">끔</option></select>
       </label>
-      <label>캐릭터·요괴 크기
+      <label>캐릭터·괴물 크기
         <select id="setEnt"><option value="1">기본</option><option value="2">2배</option></select>
       </label>
       <p class="hint" id="setEntNote">보이는 넓이는 그대로 두고 그림만 키웁니다. 맞는 범위는 바뀌지 않습니다. 성능 모드가 자동이면 느려질 때 저절로 기본으로 돌아갑니다.</p>
@@ -674,7 +674,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <textarea id="diagText" readonly rows="4" aria-label="오류 기록"></textarea>
       <div class="row"><button class="btn ghost small" id="diagCopy">복사</button><button class="btn ghost small" id="diagClear">지우기</button></div></div>
     <details class="diagbox savecode"><summary class="hint">저장 코드로 옮기기 (파일을 못 쓸 때)</summary><p class="hint"><b>저장 코드</b> · <span id="saveCodeN"></span></p>
-      <p class="hint">진행(엽전·과업·해금·설정)을 글자 한 줄로 옮깁니다. 복사해 두면 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 할 수 있습니다.</p>
+      <p class="hint">진행(실링·과업·해금·설정)을 글자 한 줄로 옮깁니다. 복사해 두면 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 할 수 있습니다.</p>
       <textarea id="saveCodeText" rows="3" aria-label="저장 코드" placeholder="저장 코드를 여기에 붙여넣기"></textarea>
       <div class="row"><button class="btn ghost small" id="saveCodeCopy">복사</button><button class="btn ghost small" id="saveCodeLoad">불러오기</button><button class="btn ghost small" id="saveCodeUndo" hidden>불러오기 전으로</button></div></details>
     <p class="hint">설정은 이 브라우저에 저장됩니다.</p>
@@ -686,7 +686,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-/* v20.1 씨앗 난수: 판의 일(요괴·드롭·선택지·피해)은 rand()·rnd(), 보이기만 하는 것(그리기·소리·잔상)은 vrand()·vrnd().
+/* v20.1 씨앗 난수: 판의 일(괴물·드롭·선택지·피해)은 rand()·rnd(), 보이기만 하는 것(그리기·소리·잔상)은 vrand()·vrnd().
    newGame이 씨앗(G.seed)으로 판 난수를 새로 만든다. 같은 씨앗이면 그리기·기기 빠르기·절약 모드와 상관없이 같은 판.
    시험이 Math.random을 바꿔 두면 rand()도 그것을 따른다(옛 시험이 난수를 고정하던 방식 그대로). */
 const NATIVE_RANDOM = Math.random;
@@ -799,7 +799,7 @@ function mk(rows, pal = PAL) {
 }
 /* v18.6 그림 다듬기(설계 docs/specs/2026-11-02-그림-다듬기.md): 둘레 1칸 여백 · 바깥 빈칸에만 테두리 · 안에 갇힌 빈칸과 1칸 골목은 비움.
    v20.5부터 테두리·가장자리 색은 색조 이동(아래 hueShift): 위·왼쪽 가장자리는 밝게, 아래·오른쪽은 어둡게, 짙은 칸·한 칸 무늬는 그대로 */
-const REFINE_RIM = [122, 100, 108]; // v18.6.1 검은 요괴 테두리: 붉은 기 도는 밝은 회색(밤 바닥 위에서 보이게)
+const REFINE_RIM = [122, 100, 108]; // v18.6.1 검은 괴물 테두리: 붉은 기 도는 밝은 회색(밤 바닥 위에서 보이게)
 /* v20.5 은은한 색조 이동(설계 docs/specs/2026-11-03-그림-다듬기-v20.5.md · 생각은 github.com/mankidev/codixel(MIT)의
    hueRamp·selout·rimLight에서 빌리고 코드는 새로 씀): 밝게 할수록 노랑(50°) 쪽, 어둡게 할수록 파랑(250°) 쪽으로 조금 돌리고 채도를 줄인다 */
 const REFINE_LIT = 0.1, // 빛 받는 가장자리(위·왼쪽) 밝기 +
@@ -879,7 +879,7 @@ function refinePix(src, w, h) {
       nOp++;
       if (0.2126 * src[i * 4] + 0.7152 * src[i * 4 + 1] + 0.0722 * src[i * 4 + 2] < 60) nDk++;
     }
-  const darkSpr = nOp > 0 && nDk > nOp * 0.6; // 몸의 60% 넘게 짙으면 검은 요괴
+  const darkSpr = nOp > 0 && nDk > nOp * 0.6; // 몸의 60% 넘게 짙으면 검은 괴물
   const st = [];
   for (let i = 0; i < W; i++) {
     st.push(i, (H - 1) * W + i);
@@ -939,7 +939,7 @@ function refinePix(src, w, h) {
             res[p + 3] = 255;
           }
           continue;
-        } // 짙은 색에만 닿으면 테두리 없음(갓·눈처럼 이미 짙은 가장자리가 두꺼워져 뭉개지지 않게). 단 검은 요괴는 밝은 테두리
+        } // 짙은 색에만 닿으면 테두리 없음(갓·눈처럼 이미 짙은 가장자리가 두꺼워져 뭉개지지 않게). 단 검은 괴물은 밝은 테두리
         const oc = hueShift([r / n, g / n, bb / n], -0.4, lit ? REFINE_OUT_LIT : REFINE_OUT_SHADE);
         res[p] = oc[0];
         res[p + 1] = oc[1];
@@ -1659,7 +1659,7 @@ const IR = {
   santong: ['..y.y...', '..y.y.y.', '.nnnnnn.', '.nooooon', '.nooooon', '.nooooon', '.nnnnnn.', '........'],
   bottari: ['...yy...', '..b..b..', '.bbbbbb.', 'bbwbbwbb', 'bbbbbbbb', 'bbbbbbbb', '.bbbbbb.', '........'],
   moru: ['...xxx..', '...xxxn.', '......n.', '.......n', 'xxxxxxx.', '.kxxxxk.', '..xxxx..', '.xxxxxx.'], // v22.6 대장장이(모루와 망치)
-  bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 보패상(진열 선반)
+  bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 유물상(진열 선반)
 };
 const ICS = {},
   ICON = {};
@@ -1774,8 +1774,8 @@ function wIcon(w) {
   return (SHIELD_ICON[k] = big(c, 2));
 }
 /* ======================= monsters =======================
-   v22.7 이름과 유래는 공개 자료(src)를 따른다. 대조표: docs/specs/2026-12-03-요괴-출처-정리.md
-   참고 문헌: 고성배, 『한국 요괴 도감』(위즈덤하우스, 2019) */
+   v22.7 이름과 유래는 공개 자료(src)를 따른다. 대조표: docs/specs/2026-12-03-괴물-출처-정리.md
+   참고 문헌: 고성배, 『한국 괴물 도감』(위즈덤하우스, 2019) */
 // c: n 일반 · e 엘리트 · m 중간 보스 · b 막 보스
 const EN = {
   gwihwa: {
@@ -1869,7 +1869,7 @@ const EN = {
     r: 5,
     xp: 3,
     d: '산에서 내려온 굶주린 승냥이.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   changgwi: {
     n: '창귀',
@@ -1902,7 +1902,7 @@ const EN = {
     xp: 3,
     ai: 'charge',
     d: '눈이 셋 달린 개. 멈칫한 뒤 돌진한다.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   ieoin: {
     n: '갯도깨비',
@@ -1918,7 +1918,7 @@ const EN = {
     xp: 3,
     ai: 'leap',
     d: '물고기 탈을 쓴 듯한 갯가의 도깨비. 뛰어오르며 다가온다.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   geumhyeol: {
     n: '금비늘',
@@ -1935,7 +1935,7 @@ const EN = {
     ai: 'zig',
     fly: 1,
     d: '허공을 헤엄치는 금빛 물고기.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   ineo: {
     n: '인어',
@@ -2032,7 +2032,7 @@ const EN = {
     ai: 'split',
     sc: 1.4,
     d: '쓰러지면 황충 두 마리로 갈라진다.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   golsaeng: {
     n: '독침벌레',
@@ -2049,7 +2049,7 @@ const EN = {
     ai: 'shoot',
     sc: 1.4,
     d: '뼈빛 벌레. 독침을 뱉는다.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   jomagu: {
     n: '조마구',
@@ -2065,7 +2065,7 @@ const EN = {
     xp: 2,
     ai: 'swarm',
     sc: 0.8,
-    d: '작고 날랜 산속 요괴.',
+    d: '작고 날랜 산속 괴물.',
     src: '한국민족문화대백과사전 「주둥이 닷 발 꽁지 닷 발」(조마구 설화)'
   },
   baekduyacha: {
@@ -2081,7 +2081,7 @@ const EN = {
     r: 6,
     xp: 4,
     d: '눈 덮인 산의 야차.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   geumgang: {
     n: '금강야차',
@@ -2130,7 +2130,7 @@ const EN = {
     ai: 'shoot',
     fly: 1,
     d: '바다 위를 나는 새. 깃털을 날린다.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   mamyeongjo: {
     n: '밤울음새',
@@ -2147,7 +2147,7 @@ const EN = {
     ai: 'charge',
     fly: 1,
     d: '밤에 우는 새. 내리꽂힌다.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   honjwi: {
     n: '혼쥐',
@@ -2279,7 +2279,7 @@ const EN = {
     A: '#efe6d2',
     B: '#4a4552',
     d: '지붕보다 키가 큰 귀신.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   sadu: {
     n: '네머리 지네',
@@ -2289,7 +2289,7 @@ const EN = {
     A: '#7a2018',
     B: '#c23b2a',
     d: '머리가 넷인 지네.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   daein: {
     n: '대인',
@@ -2370,7 +2370,7 @@ const EN = {
     A: '#c86a4a',
     B: '#7a2018',
     d: '집채만 한 새우.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   yeommae: {
     n: '염매',
@@ -2400,7 +2400,7 @@ const EN = {
     A: '#dfe6f0',
     B: '#8fd3ff',
     d: '눈 덮인 산에 산다는 흰 괴수.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   bulgae: {
     n: '불개',
@@ -2442,7 +2442,7 @@ const EN = {
     B: '#6a4a30',
     pal: {y: '#ffd76a', r: '#1a1418'},
     d: '도깨비들의 우두머리. 방망이로 금을 쏟아 낸다.',
-    src: '게임에서 지은 요괴'
+    src: '게임에서 지은 괴물'
   },
   jwclone: {
     n: '전우치의 분신',
@@ -2452,7 +2452,7 @@ const EN = {
     A: '#4a5a7a',
     tale: 1,
     d: '도술이 저 혼자 걸어 나온 그림자.',
-    src: '게임에서 지은 요괴(전우치는 고전소설 『전우치전』의 인물)'
+    src: '게임에서 지은 괴물(전우치는 고전소설 『전우치전』의 인물)'
   },
   jwshade: {
     n: '도술 그림자',
@@ -2469,7 +2469,7 @@ const EN = {
     ai: 'shoot',
     tale: 1,
     d: '전우치의 모습을 흉내 내는 그림자.',
-    src: '게임에서 지은 요괴(전우치는 고전소설 『전우치전』의 인물)'
+    src: '게임에서 지은 괴물(전우치는 고전소설 『전우치전』의 인물)'
   },
   gumiho: {
     n: '구미호',
@@ -2581,16 +2581,16 @@ const PETS = {
     d: '앞장서 달려들어 할퀴는 산군. 몇 마리에 큰 피해를 몰아준다.',
     sk: {
       a: [
-        {lv: 1, n: '할퀴기', d: '가까운 요괴에게 달려들어 할퀸다.'},
-        {lv: 5, n: '범 발톱 연격', d: '요괴 셋을 차례로 덮쳐 할퀸다.'}
+        {lv: 1, n: '할퀴기', d: '가까운 괴물에게 달려들어 할퀸다.'},
+        {lv: 5, n: '범 발톱 연격', d: '괴물 셋을 차례로 덮쳐 할퀸다.'}
       ],
       h: [
-        {lv: 2, n: '포효', d: '포효로 둘레의 요괴를 1.5초 얼어붙게 한다.'},
+        {lv: 2, n: '포효', d: '포효로 둘레의 괴물을 1.5초 얼어붙게 한다.'},
         {lv: 6, n: '산을 울리는 포효', d: '더 넓게, 2.5초 동안 얼어붙게 한다.'}
       ],
       u: [
-        {lv: 4, n: '산군 강림', d: '화면의 요괴 다섯을 차례로 덮친다.'},
-        {lv: 8, n: '백호 현신', d: '흰 범으로 변해 요괴 여덟을 덮친다.'}
+        {lv: 4, n: '산군 강림', d: '화면의 괴물 다섯을 차례로 덮친다.'},
+        {lv: 8, n: '백호 현신', d: '흰 범으로 변해 괴물 여덟을 덮친다.'}
       ]
     }
   },
@@ -2598,14 +2598,14 @@ const PETS = {
     n: '반달곰',
     kind: '곰',
     col: '#6a4a30',
-    d: '곁을 지키는 우직한 짐승. 요괴를 끌어모아 붙잡고 땅을 울린다.',
+    d: '곁을 지키는 우직한 짐승. 괴물을 끌어모아 붙잡고 땅을 울린다.',
     sk: {
       a: [
-        {lv: 1, n: '앞발치기', d: '곁에 다가온 요괴를 앞발로 쳐서 날려 버린다.'},
+        {lv: 1, n: '앞발치기', d: '곁에 다가온 괴물을 앞발로 쳐서 날려 버린다.'},
         {lv: 5, n: '곰발 내려치기', d: '더 넓게, 더 세게 내려친다.'}
       ],
       h: [
-        {lv: 2, n: '움켜쥐기', d: '둘레의 요괴를 끌어당겨 2초 붙잡는다.'},
+        {lv: 2, n: '움켜쥐기', d: '둘레의 괴물을 끌어당겨 2초 붙잡는다.'},
         {lv: 6, n: '곰의 품', d: '더 넓게 끌어당겨 3초 붙잡는다.'}
       ],
       u: [
@@ -2618,14 +2618,14 @@ const PETS = {
     n: '해동청',
     kind: '매',
     col: '#8a8494',
-    d: '하늘을 도는 사냥매. 멀리 있는 요괴를 내리꽂아 잡고 바람으로 묶는다.',
+    d: '하늘을 도는 사냥매. 멀리 있는 괴물을 내리꽂아 잡고 바람으로 묶는다.',
     sk: {
       a: [
-        {lv: 1, n: '급강하', d: '요괴 하나에게 내리꽂힌다.'},
-        {lv: 5, n: '세 번 급강하', d: '요괴 셋에게 차례로 내리꽂힌다.'}
+        {lv: 1, n: '급강하', d: '괴물 하나에게 내리꽂힌다.'},
+        {lv: 5, n: '세 번 급강하', d: '괴물 셋에게 차례로 내리꽂힌다.'}
       ],
       h: [
-        {lv: 2, n: '날개 회오리', d: '요괴 무리 위에 회오리를 일으켜 3초 붙잡는다.'},
+        {lv: 2, n: '날개 회오리', d: '괴물 무리 위에 회오리를 일으켜 3초 붙잡는다.'},
         {lv: 6, n: '해동청 회오리', d: '더 큰 회오리로 4초 붙잡는다.'}
       ],
       u: [
@@ -2765,7 +2765,7 @@ const CHARS = {
     seal: '士',
     start: 'meok',
     trait: '재사용 대기시간 −10%',
-    desc: '글 한 줄에 기를 싣는 유생. 가장 가까운 요괴에게 먹탄을 날린다.',
+    desc: '글 한 줄에 기를 싣는 유생. 가장 가까운 괴물에게 먹탄을 날린다.',
     base: B => {
       B.cd = 0.9;
       B.maxHp = 90;
@@ -2953,24 +2953,24 @@ const PD = {
 const BLESS = {
   sansin: {n: '산신', g: '山', col: '#2f6b5a', d: '최대 체력 +25 · 초당 회복 +0.3'},
   seonghwang: {n: '성황신', g: '城', col: '#7a2018', d: '범위 +10% · 지속시간 +10%'},
-  eopsin: {n: '업신', g: '業', col: '#9a6a10', d: '엽전을 주울 때마다 1닢 더'},
-  samsin: {n: '삼신', g: '産', col: '#c23b2a', d: '경험치 +12% · 떡 회복 +50%'},
-  yong: {n: '용', g: '龍', col: '#2c4a7a', d: '공격이 요괴를 얼릴 확률 +6%'},
+  eopsin: {n: '업신', g: '業', col: '#9a6a10', d: '실링을 주울 때마다 1실링 더'},
+  samsin: {n: '삼신', g: '産', col: '#c23b2a', d: '경험치 +12% · 빵 회복 +50%'},
+  yong: {n: '용', g: '龍', col: '#2c4a7a', d: '공격이 괴물을 얼릴 확률 +6%'},
   baekho: {n: '백호', g: '虎', col: '#8a8494', d: '공격력 +12%'},
   cheongryong: {n: '청룡', g: '靑', col: '#1d4d42', d: '재사용 대기 −7%'},
   jujak: {n: '주작', g: '朱', col: '#d04030', d: '공격이 화상을 입힐 확률 +8%'},
   hyeonmu: {n: '현무', g: '玄', col: '#1a1418', d: '일정 시간마다 피해 한 번을 막는 등껍질 (12초, 단계마다 3초 단축)'},
-  jowang: {n: '조왕신', g: '竈', col: '#b0702e', d: '떡·엽전·복주머니 드롭 +30%'},
+  jowang: {n: '조왕신', g: '竈', col: '#b0702e', d: '빵·실링·복주머니 드롭 +30%'},
   chilseong: {n: '칠성신', g: '七', col: '#3a5f9e', d: '치명타 +6% · 치명 피해 +15%'},
   seongju: {n: '성주신', g: '主', col: '#4a3a30', d: '방어 +1 · 받는 피해 −8%'}
 };
 
 /* ======================= fortune cards & curse levels ======================= */
 const CARDS = {
-  gilil: {n: '길일', d: '경험치 +20%. 요괴가 15% 더 많이 나온다.', fx: {'+B.xpGain': 0.2, '*M.eCnt': 1.15}},
-  hyungnyeon: {n: '흉년', d: '떡이 나오지 않는다. 엽전을 두 배로 얻는다.', fx: {'=M.noTteok': true, '*M.coin': 2}},
+  gilil: {n: '길일', d: '경험치 +20%. 괴물이 15% 더 많이 나온다.', fx: {'+B.xpGain': 0.2, '*M.eCnt': 1.15}},
+  hyungnyeon: {n: '흉년', d: '빵이 나오지 않는다. 실링을 두 배로 얻는다.', fx: {'=M.noTteok': true, '*M.coin': 2}},
   yeokma: {n: '역마살', d: '이동 속도 +25%. 최대 체력 −20%.', fx: {'+B.spd': 0.25, '*B.maxHp': 0.8}},
-  dohwa: {n: '도화살', d: '끌어오는 거리 두 배. 요괴 이동 속도 +10%.', fx: {'*B.magnet': 2, '*M.eSpd': 1.1}},
+  dohwa: {n: '도화살', d: '끌어오는 거리 두 배. 괴물 이동 속도 +10%.', fx: {'*B.magnet': 2, '*M.eSpd': 1.1}},
   hongsu: {n: '홍수', d: '범위 +25%. 투사체 속도 −20%.', fx: {'+B.area': 0.25, '+B.pspd': -0.2}},
   baekhosal: {n: '백호살', d: '치명타 +15%. 받는 피해 +20%.', fx: {'+B.crit': 0.15, '*M.dmgIn': 1.2}},
   samjae: {
@@ -2979,24 +2979,24 @@ const CARDS = {
     fx: {'*M.elite': 2, '=M.chestPlus': 1}
   },
   cheoneul: {n: '천을귀인', d: '쓰러져도 한 번 되살아난다. 공격력 −10%.', fx: {'+P.revive': 1, '+B.might': -0.1}},
-  jangwon: {n: '장원급제', d: '레벨업 선택지 +1. 요괴 체력 +15%.', fx: {'+M.choice': 1, '*M.eHp': 1.15}},
+  jangwon: {n: '장원급제', d: '레벨업 선택지 +1. 괴물 체력 +15%.', fx: {'+M.choice': 1, '*M.eHp': 1.15}},
   munchang: {
     n: '문창성',
     d: '전직 기술이 25% 더 자주 발동한다. 최대 체력 −10%.',
     fx: {'*M.cls': 1.25, '*B.maxHp': 0.9}
   },
-  cheonsal: {n: '천살', d: '요괴 체력 +30%. 경험치 +40%.', fx: {'*M.eHp': 1.3, '+B.xpGain': 0.4}}
+  cheonsal: {n: '천살', d: '괴물 체력 +30%. 경험치 +40%.', fx: {'*M.eHp': 1.3, '+B.xpGain': 0.4}}
 };
-/* v21.2 흉괘(凶卦): 나쁜 효과만 있는 패. 점괘 패와 따로 세 칸, 한 장마다 엽전 ×HYUNG_COIN. 제10막을 한 번 깨야 열린다.
+/* v21.2 흉괘(凶卦): 나쁜 효과만 있는 패. 점괘 패와 따로 세 칸, 한 장마다 실링 ×HYUNG_COIN. 제10막을 한 번 깨야 열린다.
    이름은 민간 사주의 신살 이름을 빌렸고 효과는 그 뜻을 옮긴 각색(설계 docs/specs/2026-11-17-흉괘-패.md) */
 const HYUNG_MAX = 3,
   HYUNG_COIN = 1.15;
 const HYUNG = {
-  sangmun: {n: '상문살', d: '쓰러진 요괴 다섯에 하나꼴로 그 자리에 원혼 불꽃이 터진다.', fx: {'=M.sangmun': 0.2}},
+  sangmun: {n: '상문살', d: '쓰러진 괴물 다섯에 하나꼴로 그 자리에 원혼 불꽃이 터진다.', fx: {'=M.sangmun': 0.2}},
   gongmang: {n: '공망', d: '레벨업 선택지가 하나 줄어든다.', fx: {'+M.choice': -1}},
   gosin: {n: '고신살', d: '모든 회복량이 절반.', fx: {'*B.healM': 0.5}},
   wonjin: {n: '원진살', d: '엘리트 체력 +60%, 이동 속도 +15%.', fx: {'*M.eliteHp': 1.6, '*M.eliteSpd': 1.15}},
-  hyeonchim: {n: '현침살', d: '요괴 탄의 속도와 피해 +30%.', fx: {'*M.eBul': 1.3}},
+  hyeonchim: {n: '현침살', d: '괴물 탄의 속도와 피해 +30%.', fx: {'*M.eBul': 1.3}},
   gwimun: {n: '귀문관살', d: '시야가 좁아진다. 퇴마사 둘레 밖이 어둡다.', fx: {'=M.gwimun': true}},
   yangin: {n: '양인살', d: '받는 피해 +30%.', fx: {'*M.dmgIn': 1.3}}
 };
@@ -3013,7 +3013,7 @@ const DIFFS = {
       '=M.jw50': 30,
       '=M.jw20': 60
     },
-    d: '요괴 체력 −30%, 받는 피해 −30%. 보스는 정해진 순서대로 기술을 쓰고 기술 사이 쉬는 틈이 길다. 중간 보스가 있는 동안 엘리트가 나오지 않는다. 엘리트 −30%. 전우치가 더 자주 온다. 출정 뒤 엽전 −30%.'
+    d: '괴물 체력 −30%, 받는 피해 −30%. 보스는 정해진 순서대로 기술을 쓰고 기술 사이 쉬는 틈이 길다. 중간 보스가 있는 동안 엘리트가 나오지 않는다. 엘리트 −30%. 전우치가 더 자주 온다. 출정 뒤 실링 −30%.'
   },
   normal: {
     n: '보통',
@@ -3035,18 +3035,18 @@ const DIFFS = {
       '=M.jw50': 60,
       '=M.jw20': 120
     },
-    d: '요괴 체력 +35%, 받는 피해 +25%. 보스마다 다른 보스의 기술 두 가지를 무작위로 빌려 와 섞어 쓰고, 기술 사이 틈이 짧다. 중간 보스도 필살기를 쓰며 엘리트를 거느리고 나온다. 엘리트 +20%. 전우치가 드물게 온다. 출정 뒤 엽전 +30%.'
+    d: '괴물 체력 +35%, 받는 피해 +25%. 보스마다 다른 보스의 기술 두 가지를 무작위로 빌려 와 섞어 쓰고, 기술 사이 틈이 짧다. 중간 보스도 필살기를 쓰며 엘리트를 거느리고 나온다. 엘리트 +20%. 전우치가 드물게 온다. 출정 뒤 실링 +30%.'
   }
 };
 const CURSES = [
   '',
-  '요괴 체력 +25%',
-  '요괴 이동 속도 +10%',
+  '괴물 체력 +25%',
+  '괴물 이동 속도 +10%',
   '엘리트가 두 배로 나온다',
   '보스 체력 +35%',
-  '떡 회복량이 절반',
-  '요괴가 25% 더 많이 나온다',
-  '요괴 탄 속도·피해 +20%',
+  '빵 회복량이 절반',
+  '괴물이 25% 더 많이 나온다',
+  '괴물 탄 속도·피해 +20%',
   '중간 보스도 필살기를 쓴다',
   '시작 최대 체력 −20%',
   '막 보스가 필살기를 한 번 더 쓴다'
@@ -3066,7 +3066,7 @@ const CURSE_FX = [
   {'*B.maxHp': 0.8},
   {'=M.extraUlt': true}
 ]; // CURSES와 같은 자리
-/* 능력치 = 기본 + Σ(보패 레벨 × 값) + Σ(축복 단계 × 값). '@'가 붙은 것은 신령 축복. 적힌 순서대로 더한다.
+/* 능력치 = 기본 + Σ(유물 레벨 × 값) + Σ(축복 단계 × 값). '@'가 붙은 것은 신령 축복. 적힌 순서대로 더한다.
    cd(재사용 대기시간)만 곱: 기본 × Π(1 − 레벨 × 값) */
 const STATS = {
   maxHp: {insam: 20, '@sansin': 25},
@@ -3094,72 +3094,72 @@ const STATS = {
 /* ======================= tasks (과업) ======================= */
 const T = (id, n, d, key, need, rw, rwText) => ({id, n, d, key, need, rw, rwText});
 const TASKS = [
-  T('k100', '첫 퇴마', '요괴 100마리 퇴치', 'kills', 100, {coins: 20}, '엽전 20'),
-  T('k5000', '이름난 퇴마사', '요괴 5,000마리 퇴치', 'kills', 5000, {rr: 1}, '산통 흔들기 +1'),
-  T('k20000', '요괴의 천적', '요괴 20,000마리 퇴치', 'kills', 20000, {unlock: 'card:cheonsal'}, '점괘 패 · 천살'),
+  T('k100', '첫 퇴마', '괴물 100마리 퇴치', 'kills', 100, {coins: 20}, '실링 20'),
+  T('k5000', '이름난 퇴마사', '괴물 5,000마리 퇴치', 'kills', 5000, {rr: 1}, '산통 흔들기 +1'),
+  T('k20000', '괴물의 천적', '괴물 20,000마리 퇴치', 'kills', 20000, {unlock: 'card:cheonsal'}, '점괘 패 · 천살'),
   T('s2', '첫 고개를 넘다', '제2막 도달', 'maxStage', 2, {unlock: 'card:yeokma'}, '점괘 패 · 역마살'),
   T('s5', '절반의 밤', '제5막 도달', 'maxStage', 5, {unlock: 'card:baekhosal'}, '점괘 패 · 백호살'),
-  T('s8', '먼 바닷가', '제8막 도달', 'maxStage', 8, {coins: 200}, '엽전 200'),
+  T('s8', '먼 바닷가', '제8막 도달', 'maxStage', 8, {coins: 200}, '실링 200'),
   T('clear', '새벽을 맞다', '제10막 그슨대 퇴치', 'clears', 1, {unlock: 'card:cheoneul'}, '점괘 패 · 천을귀인, 액운 1'),
-  T('b_dok', '도깨비 방망이', '대장 도깨비 퇴치', 'boss_dokchief', 1, {coins: 30}, '엽전 30'),
+  T('b_dok', '도깨비 방망이', '대장 도깨비 퇴치', 'boss_dokchief', 1, {coins: 30}, '실링 30'),
   T('b_fox', '여우 사냥', '구미호 퇴치', 'boss_gumiho', 1, {unlock: 'card:dohwa'}, '점괘 패 · 도화살'),
   T('b_imugi', '승천을 막다', '이무기 퇴치', 'boss_imugi', 1, {sk: 1}, '물리기 +1'),
   T('b_saja', '명부를 찢다', '저승사자 퇴치', 'boss_saja', 1, {bn: 1}, '봉인 +1'),
   T('b_bul', '쇠를 먹는 괴물', '불가사리 퇴치', 'boss_bulgasari', 1, {unlock: 'card:hongsu'}, '점괘 패 · 홍수'),
   T('elite10', '엘리트 사냥꾼', '엘리트 10마리 퇴치', 'elites', 10, {unlock: 'w:singijeon'}, '신기전 해금'),
-  T('mid10', '중간 보스 사냥', '중간 보스 10마리 퇴치', 'mids', 10, {coins: 120}, '엽전 120'),
-  T('tteok20', '떡 좋아하는 퇴마사', '떡 20개 먹기', 'tteok', 20, {unlock: 'w:yaktang'}, '약탕 해금'),
-  T('pot30', '옹기 깨기', '옹기 30개 깨기', 'pots', 30, {coins: 40}, '엽전 40'),
+  T('mid10', '중간 보스 사냥', '중간 보스 10마리 퇴치', 'mids', 10, {coins: 120}, '실링 120'),
+  T('tteok20', '빵 좋아하는 퇴마사', '빵 20개 먹기', 'tteok', 20, {unlock: 'w:yaktang'}, '약탕 해금'),
+  T('pot30', '옹기 깨기', '옹기 30개 깨기', 'pots', 30, {coins: 40}, '실링 40'),
   T('shrine5', '기도하는 손', '성황당에서 5번 기도', 'shrines', 5, {unlock: 'card:samjae'}, '점괘 패 · 삼재'),
   T('shrine20', '신령의 벗', '성황당에서 20번 기도', 'shrines', 20, {rr: 1}, '산통 흔들기 +1'),
-  T('tav100', '주막 단골', '주막에서 엽전 100닢 쓰기', 'tavern', 100, {unlock: 'card:jangwon'}, '점괘 패 · 장원급제'),
-  T('evo1', '첫 진화', '무기 하나를 진화', 'evo', 1, {coins: 50}, '엽전 50'),
+  T('tav100', '선술집 단골', '선술집에서 100실링 쓰기', 'tavern', 100, {unlock: 'card:jangwon'}, '점괘 패 · 장원급제'),
+  T('evo1', '첫 진화', '무기 하나를 진화', 'evo', 1, {coins: 50}, '실링 50'),
   T('evo6', '진화의 대가', '서로 다른 무기 6종 진화', 'evo', 6, {bn: 1}, '봉인 +1'),
   T('lv30', '깊어진 수련', '한 출정에서 레벨 30 도달', 'maxLevel', 30, {sk: 1}, '물리기 +1'),
   T('t_seonbi', '선비 1차 전직', '선비로 1차 전직', 'tier_seonbi', 1, {unlock: 'w:seochal'}, '서찰 해금'),
-  T('t5_seonbi', '성현이 되다', '선비로 5차 전직', 'tier_seonbi', 5, {coins: 150}, '엽전 150'),
-  T('pet10', '짐승과 한 몸', '펫 레벨 10 달성', 'petLv', 10, {coins: 120}, '엽전 120'),
-  T('dogam30', '요괴 도감 절반', '요괴 30종 만나기', 'codex', 30, {coins: 100}, '엽전 100'),
-  T('dogam58', '요괴 도감 완성', '요괴 68종 모두 만나기', 'codex', 68, {coins: 300}, '엽전 300'), // v19.5 58 → 68(막별 새 엘리트 10). 아이디는 그대로, 이미 이룬 저장은 그대로
-  T('elite2_all', '요괴 사냥꾼', '막별 새 엘리트 10종 모두 퇴치', 'elite2Kinds', 10, {coins: 300}, '엽전 300'),
-  T('curse5', '액운을 이기다', '액운 5에서 제10막 완주', 'curseClear', 5, {coins: 500}, '엽전 500'),
-  T('awk1', '첫 깨달음', '오의 각성 1번', 'awkTot', 1, {coins: 60}, '엽전 60'),
-  T('ult1', '궁극에 이르다', '궁극 오의 깨치기', 'ult', 1, {coins: 150}, '엽전 150'),
-  T('duo1', '두 신의 가호', '쌍신 축복 받기', 'duo', 1, {coins: 80}, '엽전 80'),
+  T('t5_seonbi', '성현이 되다', '선비로 5차 전직', 'tier_seonbi', 5, {coins: 150}, '실링 150'),
+  T('pet10', '짐승과 한 몸', '펫 레벨 10 달성', 'petLv', 10, {coins: 120}, '실링 120'),
+  T('dogam30', '괴물 도감 절반', '괴물 30종 만나기', 'codex', 30, {coins: 100}, '실링 100'),
+  T('dogam58', '괴물 도감 완성', '괴물 68종 모두 만나기', 'codex', 68, {coins: 300}, '실링 300'), // v19.5 58 → 68(막별 새 엘리트 10). 아이디는 그대로, 이미 이룬 저장은 그대로
+  T('elite2_all', '괴물 사냥꾼', '막별 새 엘리트 10종 모두 퇴치', 'elite2Kinds', 10, {coins: 300}, '실링 300'),
+  T('curse5', '액운을 이기다', '액운 5에서 제10막 완주', 'curseClear', 5, {coins: 500}, '실링 500'),
+  T('awk1', '첫 깨달음', '오의 각성 1번', 'awkTot', 1, {coins: 60}, '실링 60'),
+  T('ult1', '궁극에 이르다', '궁극 오의 깨치기', 'ult', 1, {coins: 150}, '실링 150'),
+  T('duo1', '두 신의 가호', '쌍신 축복 받기', 'duo', 1, {coins: 80}, '실링 80'),
   T('call30', '신이 내리다', '신내림 30번 쓰기', 'calls', 30, {rr: 1}, '산통 흔들기 +1'),
-  T('fuse1', '두 무기가 하나로', '합공 1번', 'fuse', 1, {coins: 100}, '엽전 100'),
-  T('seal10', '인장 장인', '인장 10개 새기기', 'seals', 10, {coins: 60}, '엽전 60'),
-  T('graze100', '스치는 바람', '요괴 탄 100번 스치기', 'graze', 100, {sk: 1}, '물리기 +1'),
-  T('loop1', '끝없는 밤', '끝없는 밤으로 들어서기', 'bestLoop', 1, {coins: 200}, '엽전 200'),
-  T('rush1', '원정길에 오르다', '퇴마 원정 보스 3마리 쓰러뜨리기', 'rushRounds', 3, {coins: 80}, '엽전 80'),
-  T('rush10', '열 번의 원정', '퇴마 원정 완주', 'rushClear', 1, {coins: 300}, '엽전 300'),
-  T('var100', '변종 사냥꾼', '변종 요괴 100마리 퇴치', 'variants', 100, {rr: 1}, '산통 흔들기 +1'),
-  T('anom6', '괴이 탐문', '괴이 6종 조사', 'anomKinds', 6, {coins: 120}, '엽전 120'),
+  T('fuse1', '두 무기가 하나로', '합공 1번', 'fuse', 1, {coins: 100}, '실링 100'),
+  T('seal10', '인장 장인', '인장 10개 새기기', 'seals', 10, {coins: 60}, '실링 60'),
+  T('graze100', '스치는 바람', '괴물 탄 100번 스치기', 'graze', 100, {sk: 1}, '물리기 +1'),
+  T('loop1', '끝없는 밤', '끝없는 밤으로 들어서기', 'bestLoop', 1, {coins: 200}, '실링 200'),
+  T('rush1', '원정길에 오르다', '퇴마 원정 보스 3마리 쓰러뜨리기', 'rushRounds', 3, {coins: 80}, '실링 80'),
+  T('rush10', '열 번의 원정', '퇴마 원정 완주', 'rushClear', 1, {coins: 300}, '실링 300'),
+  T('var100', '변종 사냥꾼', '변종 괴물 100마리 퇴치', 'variants', 100, {rr: 1}, '산통 흔들기 +1'),
+  T('anom6', '괴이 탐문', '괴이 6종 조사', 'anomKinds', 6, {coins: 120}, '실링 120'),
   T('anom12', '괴이록 완성', '괴이 12종 모두 조사', 'anomKinds', 12, {bn: 1}, '봉인 +1'),
-  T('temper1', '명장의 손', '담금질 1번', 'temper', 1, {coins: 60}, '엽전 60'),
+  T('temper1', '명장의 손', '담금질 1번', 'temper', 1, {coins: 60}, '실링 60'),
   T('temper10', '버릇을 바꾸다', '담금질 10번', 'temper', 10, {bn: 1}, '봉인 +1'),
-  T('dk1', '도깨비와 거래', '도깨비 샛길에 들기', 'dkIn', 1, {coins: 60}, '엽전 60'),
+  T('dk1', '도깨비와 거래', '도깨비 샛길에 들기', 'dkIn', 1, {coins: 60}, '실링 60'),
   T('quest10', '의뢰 해결사', '막 의뢰 10번 완료', 'quests', 10, {rr: 1}, '산통 흔들기 +1'),
   T('combo300', '끊이지 않는 칼', '연격 300 잇기', 'comboMax', 300, {sk: 1}, '물리기 +1'),
-  T('ks3', '정 많은 퇴마사', '정표 3개 받기', 'ksN', 3, {coins: 150}, '엽전 150'),
-  T('k50000', '백귀야행을 끊다', '요괴 50,000마리 퇴치', 'kills', 50000, {coins: 500}, '엽전 500'),
-  T('allchar', '여섯 퇴마사', '퇴마사 여섯 해금', 'charN', 6, {coins: 300}, '엽전 300'),
-  T('allchar7', '일곱 퇴마사', '퇴마사 일곱 모두 해금', 'charN', 7, {coins: 300}, '엽전 300'), // v21.2 백정
+  T('ks3', '정 많은 퇴마사', '정표 3개 받기', 'ksN', 3, {coins: 150}, '실링 150'),
+  T('k50000', '백귀야행을 끊다', '괴물 50,000마리 퇴치', 'kills', 50000, {coins: 500}, '실링 500'),
+  T('allchar', '여섯 퇴마사', '퇴마사 여섯 해금', 'charN', 6, {coins: 300}, '실링 300'),
+  T('allchar7', '일곱 퇴마사', '퇴마사 일곱 모두 해금', 'charN', 7, {coins: 300}, '실링 300'), // v21.2 백정
   T('runs30', '서른 번의 밤', '출정 30번', 'runs', 30, {rr: 1}, '산통 흔들기 +1'),
-  T('combo1000', '천 번의 칼끝', '연격 1,000 잇기', 'comboMax', 1000, {coins: 200}, '엽전 200'),
-  T('loop3', '세 바퀴의 밤', '끝없는 밤 3바퀴 들어서기', 'bestLoop', 3, {coins: 400}, '엽전 400'),
-  T('quest30', '마을의 해결사', '막 의뢰 30번 완료', 'quests', 30, {coins: 250}, '엽전 250'),
-  T('graze1000', '바람을 걷는 자', '요괴 탄 1,000번 스치기', 'graze', 1000, {coins: 200}, '엽전 200'),
+  T('combo1000', '천 번의 칼끝', '연격 1,000 잇기', 'comboMax', 1000, {coins: 200}, '실링 200'),
+  T('loop3', '세 바퀴의 밤', '끝없는 밤 3바퀴 들어서기', 'bestLoop', 3, {coins: 400}, '실링 400'),
+  T('quest30', '마을의 해결사', '막 의뢰 30번 완료', 'quests', 30, {coins: 250}, '실링 250'),
+  T('graze1000', '바람을 걷는 자', '괴물 탄 1,000번 스치기', 'graze', 1000, {coins: 200}, '실링 200'),
   T('evo12', '열두 가지 진화', '서로 다른 무기 12종 진화', 'evo', 12, {bn: 1}, '봉인 +1'),
-  T('dk10', '도깨비의 단골', '도깨비 샛길에 10번 들기', 'dkIn', 10, {coins: 200}, '엽전 200'),
-  T('lv100', '백 번의 깨달음', '한 출정에서 레벨 100 도달', 'maxLevel', 100, {coins: 300}, '엽전 300'),
-  T('curse10', '액막이의 끝', '액운 10에서 제10막 완주', 'curseClear', 10, {coins: 1000}, '엽전 1000'),
-  T('t_frag1', '이야기의 실마리', '설화 흔적을 조사해 설화 조각 얻기', 'fragN', 1, {coins: 30}, '엽전 30'),
-  T('t_tale1', '옛이야기 한 편', '설화 출정 한 편 끝맺기', 'taleN', 1, {coins: 100}, '엽전 100'),
-  T('t_ending', '새벽의 이야기', '제10막을 평정하고 본편 결말 보기', 'ending', 1, {coins: 100}, '엽전 100'),
+  T('dk10', '도깨비의 단골', '도깨비 샛길에 10번 들기', 'dkIn', 10, {coins: 200}, '실링 200'),
+  T('lv100', '백 번의 깨달음', '한 출정에서 레벨 100 도달', 'maxLevel', 100, {coins: 300}, '실링 300'),
+  T('curse10', '액막이의 끝', '액운 10에서 제10막 완주', 'curseClear', 10, {coins: 1000}, '실링 1000'),
+  T('t_frag1', '이야기의 실마리', '설화 흔적을 조사해 설화 조각 얻기', 'fragN', 1, {coins: 30}, '실링 30'),
+  T('t_tale1', '옛이야기 한 편', '설화 출정 한 편 끝맺기', 'taleN', 1, {coins: 100}, '실링 100'),
+  T('t_ending', '새벽의 이야기', '제10막을 평정하고 본편 결말 보기', 'ending', 1, {coins: 100}, '실링 100'),
   // v21.2 흉괘·성난 엘리트
-  T('h_one', '흉한 점괘', '흉괘를 한 장 이상 얹고 제10막 평정', 'hyungClear', 1, {coins: 150}, '엽전 150'),
-  T('h_three', '삼흉을 견디다', '흉괘 세 장을 얹고 제10막 평정', 'hyungClear', 3, {coins: 500}, '엽전 500'),
+  T('h_one', '흉한 점괘', '흉괘를 한 장 이상 얹고 제10막 평정', 'hyungClear', 1, {coins: 150}, '실링 150'),
+  T('h_three', '삼흉을 견디다', '흉괘 세 장을 얹고 제10막 평정', 'hyungClear', 3, {coins: 500}, '실링 500'),
   T(
     'h_all',
     '일곱 흉살을 넘다',
@@ -3167,10 +3167,10 @@ const TASKS = [
     'hyungKinds',
     7,
     {coins: 700},
-    '엽전 700'
+    '실링 700'
   ),
-  T('rage10', '성난 요괴 잠재우기', '성난 엘리트 10마리 퇴치', 'rageKills', 10, {coins: 100}, '엽전 100'),
-  T('rage50', '노여움을 거두다', '성난 엘리트 50마리 퇴치', 'rageKills', 50, {coins: 300}, '엽전 300')
+  T('rage10', '성난 괴물 잠재우기', '성난 엘리트 10마리 퇴치', 'rageKills', 10, {coins: 100}, '실링 100'),
+  T('rage50', '노여움을 거두다', '성난 엘리트 50마리 퇴치', 'rageKills', 50, {coins: 300}, '실링 300')
 ];
 const MAXKEYS = new Set([
   'maxStage',
@@ -3338,7 +3338,7 @@ const EV2_MAX = 5,
   MAS_MAX = 3,
   EV2_STEP = 0.1, // 진화 Lv마다 피해 +10%(+15%는 앞 막만 쉬워지고 끝까지 버틴 판은 늘지 않아 되돌림)
   MAS_STEP = 0.1, // 숙련마다 피해 +10%
-  TRAIN_HP = 6, // v20.6 생존 보강: 진화 Lv·숙련이 1 오를 때마다 최대 체력 +6·초당 회복 +0.075(보패 4칸으로 생존 보패가 밀려난 만큼. 1배 +4는 끝까지 21/48, 1.5배 28, 2배 29 → 작은 쪽)
+  TRAIN_HP = 6, // v20.6 생존 보강: 진화 Lv·숙련이 1 오를 때마다 최대 체력 +6·초당 회복 +0.075(유물 4칸으로 생존 유물이 밀려난 만큼. 1배 +4는 끝까지 21/48, 1.5배 28, 2배 29 → 작은 쪽)
   TRAIN_REGEN = 0.075;
 /* 진화 Lv·숙련이 실제로 오른 횟수를 판 안에서 셈 — 합공으로 무기가 합쳐져도 줄지 않음 */
 function trainUp() {
@@ -3436,7 +3436,7 @@ function runW(w, dt, P) {
   }
 }
 const ULT = {
-  seonbi: {n: '천지개벽 필법', g: '開', d: '24초마다 하늘에서 글자 아홉이 요괴 위로 떨어진다.'},
+  seonbi: {n: '천지개벽 필법', g: '開', d: '24초마다 하늘에서 글자 아홉이 괴물 위로 떨어진다.'},
 };
 function castUlt() {
   const P = G.P,
@@ -3546,18 +3546,18 @@ function openUlt() {
 
 /* ---- 신내림 ---- */
 const CALL = {
-  none: {n: '퇴마 일갈', g: '退', d: '둘레 요괴를 크게 밀어내며 벤다.'},
-  sansin: {n: '산군 포효', g: '山', d: '체력 30% 회복, 큰 포효로 요괴를 날려 보낸다.'},
+  none: {n: '퇴마 일갈', g: '退', d: '둘레 괴물을 크게 밀어내며 벤다.'},
+  sansin: {n: '산군 포효', g: '山', d: '체력 30% 회복, 큰 포효로 괴물을 날려 보낸다.'},
   seonghwang: {n: '성황 결계', g: '城', d: '6초 동안 몸 둘레에 강한 결계가 따라다닌다.'},
-  eopsin: {n: '업신 재물비', g: '業', d: '떨어진 구슬을 모두 끌어오고 엽전 15닢을 뿌린다.'},
+  eopsin: {n: '업신 재물비', g: '業', d: '떨어진 구슬을 모두 끌어오고 15실링을 뿌린다.'},
   samsin: {n: '삼신 점지', g: '産', d: '체력 50% 회복, 레벨업까지 필요한 경험치의 절반을 얻는다.'},
-  yong: {n: '용왕 한파', g: '龍', d: '화면 안 요괴를 3.5초 동안 얼리고 피해를 준다.'},
-  baekho: {n: '백호 질주', g: '虎', d: '백호가 화면을 휩쓸어 모든 요괴에게 큰 피해.'},
+  yong: {n: '용왕 한파', g: '龍', d: '화면 안 괴물을 3.5초 동안 얼리고 피해를 준다.'},
+  baekho: {n: '백호 질주', g: '虎', d: '백호가 화면을 휩쓸어 모든 괴물에게 큰 피해.'},
   cheongryong: {n: '청룡 승천', g: '靑', d: '8초 동안 재사용 대기 −50%, 벼락 여섯.'},
-  jujak: {n: '주작 화우', g: '朱', d: '불비 열둘이 떨어져 요괴를 태운다.'},
+  jujak: {n: '주작 화우', g: '朱', d: '불비 열둘이 떨어져 괴물을 태운다.'},
   hyeonmu: {n: '현무 철갑', g: '玄', d: '5초 동안 어떤 피해도 받지 않는다.'},
-  jowang: {n: '조왕 잔칫상', g: '竈', d: '떡 다섯을 차리고 체력 20%를 회복한다.'},
-  chilseong: {n: '칠성 낙성', g: '七', d: '가장 튼튼한 요괴 일곱에게 별이 떨어진다.'},
+  jowang: {n: '조왕 잔칫상', g: '竈', d: '빵 다섯을 차리고 체력 20%를 회복한다.'},
+  chilseong: {n: '칠성 낙성', g: '七', d: '가장 튼튼한 괴물 일곱에게 별이 떨어진다.'},
   seongju: {n: '성주 수호', g: '主', d: '8초 동안 받는 피해 −70%, 둘레를 밀어낸다.'}
 };
 function callGod() {
@@ -3735,11 +3735,11 @@ const DUO = {
   yongho: {a: 'cheongryong', b: 'baekho', n: '용호상박', d: '공격이 8% 확률로 벼락 발톱을 내리친다.'},
   suhwa: {a: 'jujak', b: 'hyeonmu', n: '수화상제', d: '등껍질이 피해를 막으면 둘레에 불길이 터진다. 등껍질 대기 −3초.'},
   sancheon: {a: 'sansin', b: 'seonghwang', n: '산천정기', d: '체력이 80% 이상이면 공격력 +25%.'},
-  bokrok: {a: 'eopsin', b: 'jowang', n: '복록', d: '엽전을 주울 때 4% 확률로 떡, 2% 확률로 복주머니가 나온다.'},
-  chilyong: {a: 'chilseong', b: 'yong', n: '칠성용궁', d: '얼어 있는 요괴에게는 반드시 치명타.'},
+  bokrok: {a: 'eopsin', b: 'jowang', n: '복록', d: '실링을 주울 때 4% 확률로 빵, 2% 확률로 복주머니가 나온다.'},
+  chilyong: {a: 'chilseong', b: 'yong', n: '칠성용궁', d: '얼어 있는 괴물에게는 반드시 치명타.'},
   gataek: {a: 'samsin', b: 'seongju', n: '가택평안', d: '레벨이 오를 때마다 체력 15 회복 · 최대 체력 +2.'},
-  maenghwa: {a: 'baekho', b: 'jujak', n: '맹화호', d: '화상 입은 요괴가 쓰러지면 불꽃이 터져 둘레를 태운다.'},
-  bukhae: {a: 'yong', b: 'hyeonmu', n: '북해빙벽', d: '얼어 있는 요괴가 쓰러지면 얼음이 터져 둘레 요괴를 얼린다.'}
+  maenghwa: {a: 'baekho', b: 'jujak', n: '맹화호', d: '화상 입은 괴물이 쓰러지면 불꽃이 터져 둘레를 태운다.'},
+  bukhae: {a: 'yong', b: 'hyeonmu', n: '북해빙벽', d: '얼어 있는 괴물이 쓰러지면 얼음이 터져 둘레 괴물을 얼린다.'}
 };
 const duoG = id => BLESS[DUO[id].a].g + BLESS[DUO[id].b].g;
 function duoOn(id) {
@@ -3749,7 +3749,7 @@ function duoOn(id) {
 /* ---- 갈림길 ---- */
 const PATHS = {
   chest: {s: '상자', n: '보물 창고', g: '寶', d: '다음 막을 평정하면 보물 상자를 하나 더 연다.'},
-  coins: {s: '엽전', n: '장터 길', g: '錢', d: '다음 막을 평정하면 엽전을 받는다.'},
+  coins: {s: '실링', n: '장터 길', g: '錢', d: '다음 막을 평정하면 실링을 받는다.'},
   bless: {s: '축복', n: '신령의 사당', g: '神', d: '다음 막을 평정하면 신령 축복을 하나 고른다.'},
   spring: {s: '약수', n: '약수터', g: '泉', d: '다음 막을 평정하면 최대 체력 +15, 체력을 모두 채운다.'},
   xp: {s: '수련', n: '수련터', g: '修', d: '다음 막을 평정하면 곧바로 두 번 레벨업한다.'},
@@ -3770,7 +3770,7 @@ function openPath() {
     'CROSSROADS',
     _t('{sub} 가는 갈림길', {sub: n.sub}),
     _t(
-      '길마다 끝에 기다리는 보상이 보입니다. 보상은 다음 막을 평정한 뒤에 받습니다. 험로는 요괴가 더 질기지만 보상이 두 배입니다.'
+      '길마다 끝에 기다리는 보상이 보입니다. 보상은 다음 막을 평정한 뒤에 받습니다. 험로는 괴물이 더 질기지만 보상이 두 배입니다.'
     ),
     ids.map((id, i) => {
       const pth = PATHS[id],
@@ -3782,8 +3782,8 @@ function openPath() {
         name: pth.n,
         desc:
           pth.d +
-          (id === 'coins' ? _t(' ({p}닢)', {p: pathCoins()}) : '') +
-          (hard ? _t(' 요괴 체력 +30% · 수 +15%.') : ''),
+          (id === 'coins' ? _t(' ({p}실링)', {p: pathCoins()}) : '') +
+          (hard ? _t(' 괴물 체력 +30% · 수 +15%.') : ''),
         f: () => {
           G.path = {id, hard};
           nextStage();
@@ -3824,7 +3824,7 @@ function claimPath(cb) {
         return;
       case 'coins':
         G.coins += pathCoins();
-        toast(_t('장터 길 · 엽전 {p}닢', {p: pathCoins()}));
+        toast(_t('장터 길 · {p}실링', {p: pathCoins()}));
         break;
       case 'spring':
         G.base.maxHp += 15;
@@ -3898,7 +3898,7 @@ const WD = {
     evo: 'seochaek',
     evoName: '일필휘지',
     evoDesc: '붓끝에서 사방으로 먹탄이 쏟아진다. 끝없이 관통한다.',
-    desc: ['가장 가까운 요괴에게 먹탄을 쏜다.', '피해 +20%', '먹탄 +1', '관통 +1, 연사 빨라짐', '먹탄 +1, 피해 +25%'],
+    desc: ['가장 가까운 괴물에게 먹탄을 쏜다.', '피해 +20%', '먹탄 +1', '관통 +1, 연사 빨라짐', '먹탄 +1, 피해 +25%'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -3957,9 +3957,9 @@ const WD = {
     max: 5,
     evo: 'nakgwan',
     evoName: '태극선',
-    evoDesc: '태극 부채를 휘두르면 사방으로 회오리가 일어 요괴를 날려 버린다.',
+    evoDesc: '태극 부채를 휘두르면 사방으로 회오리가 일어 괴물을 날려 버린다.',
     desc: [
-      '부채를 부쳐 앞쪽 요괴를 밀쳐 내는 바람을 일으킨다.',
+      '부채를 부쳐 앞쪽 괴물을 밀쳐 내는 바람을 일으킨다.',
       '바람 +1',
       '피해 +, 밀쳐 내는 힘 +',
       '범위 +',
@@ -3988,8 +3988,8 @@ const WD = {
     max: 5,
     evo: 'hongpae',
     evoName: '교지',
-    evoDesc: '왕의 교지가 날아가 요괴를 끝까지 쫓아 꿰뚫는다.',
-    desc: ['봉한 서찰이 요괴를 끝까지 쫓아가 맞힌다.', '서찰 +1', '피해 +20%', '서찰 +1', '서찰 +1, 빨라짐'],
+    evoDesc: '왕의 교지가 날아가 괴물을 끝까지 쫓아 꿰뚫는다.',
+    desc: ['봉한 서찰이 괴물을 끝까지 쫓아가 맞힌다.', '서찰 +1', '피해 +20%', '서찰 +1', '서찰 +1, 빨라짐'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4009,9 +4009,9 @@ const WD = {
     max: 5,
     evo: 'gat',
     evoName: '백발백중 투호',
-    evoDesc: '항아리를 겨눈 화살 여덟 대가 요괴 무리 위로 떨어져 크게 터진다.',
+    evoDesc: '항아리를 겨눈 화살 여덟 대가 괴물 무리 위로 떨어져 크게 터진다.',
     desc: [
-      '투호 화살을 높이 던져 요괴 위로 떨어뜨린다. 떨어진 자리가 터진다.',
+      '투호 화살을 높이 던져 괴물 위로 떨어뜨린다. 떨어진 자리가 터진다.',
       '화살 +1',
       '범위 +',
       '피해 +',
@@ -4046,7 +4046,7 @@ const WD = {
     evoName: '윷판 모',
     evoDesc: '던질 때마다 걸 이상이 나오고, 모가 나오면 둘레가 크게 터진다.',
     desc: [
-      '윷가락을 던져 나온 끗수(도·개·걸·윷·모)만큼 윷가락이 요괴에게 날아간다. 모가 나오면 둘레가 터진다.',
+      '윷가락을 던져 나온 끗수(도·개·걸·윷·모)만큼 윷가락이 괴물에게 날아간다. 모가 나오면 둘레가 터진다.',
       '윷가락 +1',
       '피해 +',
       '관통 +1',
@@ -4078,8 +4078,8 @@ const WD = {
     max: 5,
     evo: 'jipsin',
     evoName: '가오리연 떼',
-    evoDesc: '연 여섯이 하늘을 누비며 요괴에게 내리꽂힌다.',
-    desc: ['방패연이 하늘을 날다 요괴에게 내리꽂힌다.', '연 +1', '피해 +', '빨라짐', '연 +1, 피해 +'],
+    evoDesc: '연 여섯이 하늘을 누비며 괴물에게 내리꽂힌다.',
+    desc: ['방패연이 하늘을 날다 괴물에게 내리꽂힌다.', '연 +1', '피해 +', '빨라짐', '연 +1, 피해 +'],
     upd(w, dt, P) {
       summon(
         w,
@@ -4096,9 +4096,9 @@ const WD = {
     max: 5,
     evo: 'gapot',
     evoName: '천 번 제기차기',
-    evoDesc: '제기 셋이 요괴 머리 위를 여덟 번씩 튀어 다닌다.',
+    evoDesc: '제기 셋이 괴물 머리 위를 여덟 번씩 튀어 다닌다.',
     desc: [
-      '제기를 차 올리면 요괴 머리 위에서 튀어 가까운 요괴로 옮겨 간다.',
+      '제기를 차 올리면 괴물 머리 위에서 튀어 가까운 괴물로 옮겨 간다.',
       '튕김 +2',
       '제기 +1',
       '피해 +',
@@ -4124,8 +4124,8 @@ const WD = {
     max: 5,
     evo: 'jipsin',
     evoName: '대신방울',
-    evoDesc: '방울 소리가 넓게 퍼지고, 소리 안의 요괴는 걸음이 느려진다.',
-    desc: ['방울 소리가 주위 요괴에게 계속 피해를 준다.', '범위 +15%', '피해 +1, 빨라짐', '범위 +15%', '피해 +2'],
+    evoDesc: '방울 소리가 넓게 퍼지고, 소리 안의 괴물은 걸음이 느려진다.',
+    desc: ['방울 소리가 주위 괴물에게 계속 피해를 준다.', '범위 +15%', '피해 +1, 빨라짐', '범위 +15%', '피해 +2'],
     upd(w, dt, P) {
       w.R = (w.evo ? 58 : L5(w, [26, 30, 30, 35, 35])) * P.area;
       w.t -= dt;
@@ -4146,7 +4146,7 @@ const WD = {
     evo: 'yundo',
     evoName: '편전',
     evoDesc: '짧고 매서운 애기살이 쉴 새 없이 날아간다.',
-    desc: ['화면 안 요괴를 골라 관통하는 화살을 쏜다.', '화살 +1', '관통 +1, 피해 +', '화살 +1', '빨라짐, 관통 +1'],
+    desc: ['화면 안 괴물을 골라 관통하는 화살을 쏜다.', '화살 +1', '관통 +1, 피해 +', '화살 +1', '빨라짐, 관통 +1'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4169,7 +4169,7 @@ const WD = {
     evo: 'hwayak',
     evoName: '화차',
     evoDesc: '수레에 꽂힌 신기전이 한꺼번에 불을 뿜는다.',
-    desc: ['요괴를 쫓아가 터지는 불화살을 쏜다.', '폭발 범위 +10%', '불화살 +1', '피해 +15%', '불화살 +1, 빨라짐'],
+    desc: ['괴물을 쫓아가 터지는 불화살을 쏜다.', '폭발 범위 +10%', '불화살 +1', '피해 +15%', '불화살 +1, 빨라짐'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4191,8 +4191,8 @@ const WD = {
     max: 5,
     evo: 'horibyeong',
     evoName: '십전대보탕',
-    evoDesc: '끓는 약탕이 요괴를 녹이고, 그 위에 선 나는 기운을 되찾는다.',
-    desc: ['쓴 약탕을 뿌려 그 자리의 요괴를 녹인다.', '범위 +10%', '웅덩이 +1', '피해 +, 지속 +', '웅덩이 +1, 빨라짐'],
+    evoDesc: '끓는 약탕이 괴물을 녹이고, 그 위에 선 나는 기운을 되찾는다.',
+    desc: ['쓴 약탕을 뿌려 그 자리의 괴물을 녹인다.', '범위 +10%', '웅덩이 +1', '피해 +, 지속 +', '웅덩이 +1, 빨라짐'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4225,7 +4225,7 @@ const WD = {
     col: '#2c4a7a',
     max: 5,
     desc: [
-      '하늘에서 천자문의 글자가 떨어져 요괴를 내리친다.',
+      '하늘에서 천자문의 글자가 떨어져 괴물을 내리친다.',
       '글자 +1, 피해 +',
       '글자 +1',
       '글자 +1, 빨라짐',
@@ -4245,7 +4245,7 @@ const WD = {
     col: '#2a2228',
     max: 5,
     desc: [
-      '먹 향이 몸 주위에 결계를 쳐서 안에 든 요괴를 느리게 하고 계속 깎는다.',
+      '먹 향이 몸 주위에 결계를 쳐서 안에 든 괴물을 느리게 하고 계속 깎는다.',
       '범위 +',
       '피해 +',
       '범위 +',
@@ -4280,7 +4280,7 @@ const WD = {
     g: '訓',
     col: '#c8402c',
     max: 5,
-    desc: ['스물여덟 글자가 화면 가득 쏟아져 모든 요괴를 내리친다.', '피해 +', '빨라짐', '피해 +', '빨라짐, 피해 +25%'],
+    desc: ['스물여덟 글자가 화면 가득 쏟아져 모든 괴물을 내리친다.', '피해 +', '빨라짐', '피해 +', '빨라짐, 피해 +25%'],
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
@@ -4296,7 +4296,7 @@ const WD = {
     col: '#7a2018',
     max: 5,
     desc: [
-      '법전의 조문이 몸 둘레를 넓게 돌며 닿는 요괴를 다스린다.',
+      '법전의 조문이 몸 둘레를 넓게 돌며 닿는 괴물을 다스린다.',
       '조문 +1',
       '피해 +',
       '조문 +1, 빨라짐',
@@ -4322,7 +4322,7 @@ const WD = {
     col: '#1a1418',
     max: 5,
     desc: [
-      '커다란 붓이 화면을 가로질러 한 획을 긋는다. 먹이 지나간 자리는 요괴를 늦춘다.',
+      '커다란 붓이 화면을 가로질러 한 획을 긋는다. 먹이 지나간 자리는 괴물을 늦춘다.',
       '피해 +',
       '획이 굵어진다',
       '빨라짐',
@@ -4365,7 +4365,7 @@ const WD = {
     col: '#9a6a10',
     max: 5,
     desc: [
-      '마패를 들어 화면 안 모든 요괴를 내리치고 얼어붙게 한다.',
+      '마패를 들어 화면 안 모든 괴물을 내리치고 얼어붙게 한다.',
       '피해 +',
       '얼리는 시간 +',
       '빨라짐',
@@ -4388,7 +4388,7 @@ const WD = {
     col: '#7a2018',
     max: 5,
     desc: [
-      '어사를 따르는 역졸들이 달려 나와 요괴를 몽둥이로 친다.',
+      '어사를 따르는 역졸들이 달려 나와 괴물을 몽둥이로 친다.',
       '역졸 +1',
       '피해 +',
       '역졸 +1',
@@ -4405,7 +4405,7 @@ const WD = {
     col: '#4a3a30',
     max: 5,
     desc: [
-      '붉은 오랏줄이 요괴에서 요괴로 옮겨 가며 묶고 친다.',
+      '붉은 오랏줄이 괴물에서 괴물로 옮겨 가며 묶고 친다.',
       '줄이 옮겨 가는 수 +2',
       '피해 +',
       '줄 +1',
@@ -4436,7 +4436,7 @@ const WD = {
     col: '#3a1a2a',
     max: 5,
     desc: [
-      '화면에서 가장 강한 요괴를 탄핵한다. 큰 피해를 주고, 5초 동안 그 요괴가 받는 피해가 50% 늘어난다.',
+      '화면에서 가장 강한 괴물을 탄핵한다. 큰 피해를 주고, 5초 동안 그 괴물이 받는 피해가 50% 늘어난다.',
       '피해 +',
       '빨라짐',
       '피해 +',
@@ -4464,7 +4464,7 @@ const WD = {
     col: '#c23b2a',
     max: 5,
     desc: [
-      '어명이 떨어지면 화면 안 요괴가 최대 체력의 40%를 잃는다. 보스는 3%.',
+      '어명이 떨어지면 화면 안 괴물이 최대 체력의 40%를 잃는다. 보스는 3%.',
       '비율 +5%',
       '빨라짐',
       '비율 +5%',
@@ -4524,7 +4524,7 @@ const UPG = [
     id: 'xp',
     name: '총명',
     desc: '경험치 획득 +10%',
-    b: {name: '재물운', desc: '출정 뒤 받는 엽전 +8%'},
+    b: {name: '재물운', desc: '출정 뒤 받는 실링 +8%'},
     max: 5,
     cost: l => 40 + l * 35
   },
@@ -4555,7 +4555,7 @@ for (const cid in JOBTASK) {
     N = JOBTASK[cid],
     sw = WD[C.start];
   TASKS.push(
-    T('j_k_' + cid, N[0], `${euro(C.name)} 요괴 3,000마리 퇴치`, 'kills_' + cid, 3000, {coins: 120}, '엽전 120'),
+    T('j_k_' + cid, N[0], `${euro(C.name)} 괴물 3,000마리 퇴치`, 'kills_' + cid, 3000, {coins: 120}, '실링 120'),
     T(
       'j_b0_' + cid,
       N[1],
@@ -4563,7 +4563,7 @@ for (const cid in JOBTASK) {
       'br0_' + cid,
       5,
       {coins: 200},
-      '엽전 200'
+      '실링 200'
     ),
     T(
       'j_b1_' + cid,
@@ -4572,7 +4572,7 @@ for (const cid in JOBTASK) {
       'br1_' + cid,
       5,
       {coins: 200},
-      '엽전 200'
+      '실링 200'
     ),
     ...[0, 1]
       .filter(b => C.branches[b].tiers.length > 5)
@@ -4584,11 +4584,11 @@ for (const cid in JOBTASK) {
           'br' + b + '_' + cid,
           6,
           {coins: 300},
-          '엽전 300'
+          '실링 300'
         )
       ), // v19.0 6차
-    T('j_e_' + cid, N[3], `${eul(sw.name)} ${euro(sw.evoName)} 진화`, 'evo:' + C.start, 1, {coins: 100}, '엽전 100'),
-    T('j_c_' + cid, N[4], `${euro(C.name)} 제10막 평정`, 'clear_' + cid, 1, {coins: 300}, '엽전 300')
+    T('j_e_' + cid, N[3], `${eul(sw.name)} ${euro(sw.evoName)} 진화`, 'evo:' + C.start, 1, {coins: 100}, '실링 100'),
+    T('j_c_' + cid, N[4], `${euro(C.name)} 제10막 평정`, 'clear_' + cid, 1, {coins: 300}, '실링 300')
   );
 }
 /* ======================= 설화 출정 (v17) ======================= */
@@ -4610,12 +4610,12 @@ const ENDING = {
     {
       title: '퇴마록이 펼쳐지다',
       art: 'prop:scroll',
-      t: '퇴마록이 저절로 펼쳐졌다. 지난밤 물리친 요괴의 이름이 한 줄씩 적혀 있었다. 이름이 적힌 그림자는 더는 사람을 덮치지 않고, 책장 속으로 돌아가 조용히 누웠다.'
+      t: '퇴마록이 저절로 펼쳐졌다. 지난밤 물리친 괴물의 이름이 한 줄씩 적혀 있었다. 이름이 적힌 그림자는 더는 사람을 덮치지 않고, 책장 속으로 돌아가 조용히 누웠다.'
     },
     {
       title: '새벽',
       art: 'prop:dawn',
-      t: '동이 텄다. 저잣거리에 첫 장이 서고, 주막 굴뚝에서 국밥 김이 올랐다. 누군가 아이를 무릎에 앉히고 입을 열었다. "옛날 옛적, 요괴가 들끓던 조선 팔도에……"'
+      t: '동이 텄다. 저잣거리에 첫 장이 서고, 선술집 굴뚝에서 국밥 김이 올랐다. 누군가 아이를 무릎에 앉히고 입을 열었다. "옛날 옛적, 괴물이 들끓던 조선 팔도에……"'
     }
   ],
   epi: {
@@ -4745,11 +4745,11 @@ function metaSetDefaults(set) {
 }
 meta.set = metaSetDefaults(meta.set);
 /* 설정 값 바로잡기: 고를 수 있는 값이 아니면 기본으로 */
-/* v17.1 2배 정밀 그리기: 캐릭터·요괴 크기가 기본이 아니고, 절약 모드가 아니고, 느려짐으로 끄지 않았을 때 */
+/* v17.1 2배 정밀 그리기: 캐릭터·괴물 크기가 기본이 아니고, 절약 모드가 아니고, 느려짐으로 끄지 않았을 때 */
 function hdOn() {
   return meta.set.ent > 1 && !LOW && !entOff;
 }
-/* v17.1 그림 배율: 플레이어·펫·전우치(인자 없음)·요괴는 설정값, 보스는 1.5배까지, 따로 그리는 큰 보스는 1배. 판정(r)은 건드리지 않는다 */
+/* v17.1 그림 배율: 플레이어·펫·전우치(인자 없음)·괴물은 설정값, 보스는 1.5배까지, 따로 그리는 큰 보스는 1배. 판정(r)은 건드리지 않는다 */
 function entK(e) {
   if (!hdOn()) return 1;
   const k = meta.set.ent;
@@ -4770,7 +4770,7 @@ function normSet() {
   if (typeof t.apTalk !== 'boolean') t.apTalk = true; // v22.5
 }
 normSet();
-let entOff = false; // v17.1 느려짐 감지가 이번 실행에서 캐릭터·요괴 크기를 끈 상태(저장값은 그대로)
+let entOff = false; // v17.1 느려짐 감지가 이번 실행에서 캐릭터·괴물 크기를 끈 상태(저장값은 그대로)
 let LOW = false,
   autoLow = false;
 const CAP = {p: 420, n: 240, e: 300};
@@ -4787,7 +4787,7 @@ if (!meta.unl) {
 meta.extra = meta.extra || {rr: 0, sk: 0, bn: 0};
 meta.anom = meta.anom || {};
 meta.upB = meta.upB || {};
-/* v17.4 조합 시험장: 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·엽전·과업이 남지 않음). */
+/* v17.4 조합 시험장: 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·실링·과업이 남지 않음). */
 let LAB = false;
 try {
   LAB = /[?&]combo\b/.test(location.search);
@@ -5377,7 +5377,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   for (const h of hyung) {
     applyFx(HYUNG[h].fx);
     M.coin *= HYUNG_COIN;
-  } // v21.2 흉괘: 나쁜 효과 + 장마다 엽전
+  } // v21.2 흉괘: 나쁜 효과 + 장마다 실링
   for (let i = 1; i <= Math.min(curse, CURSE_FX.length - 1); i++) applyFx(CURSE_FX[i]);
   if (DIFFS[diff]) applyFx(DIFFS[diff].fx);
   goalSnap();
@@ -5408,7 +5408,7 @@ function applyFx(fx) {
     else o[f] = v;
   }
 }
-/* 표 STATS의 능력치 하나: 기본 + Σ(보패 레벨·축복 단계 × 값), 적힌 순서대로. cd만 기본 × Π(1 − 레벨 × 값) */
+/* 표 STATS의 능력치 하나: 기본 + Σ(유물 레벨·축복 단계 × 값), 적힌 순서대로. cd만 기본 × Π(1 − 레벨 × 값) */
 function statSum(id, base) {
   const S = STATS[id];
   let v = base;
@@ -5480,7 +5480,7 @@ const FUSE = [
     job: 'seonbi',
     n: '필력 교지',
     cd: 6,
-    d: '6초마다 왕명을 담은 교지 여덟 장이 요괴를 끝까지 쫓아 꿰뚫는다.',
+    d: '6초마다 왕명을 담은 교지 여덟 장이 괴물을 끝까지 쫓아 꿰뚫는다.',
     fx(P) {
       const D = FDMG();
       for (let i = 0; i < 8; i++) {
@@ -5496,7 +5496,7 @@ const FUSE = [
     job: 'seonbi',
     n: '용연 태극',
     cd: 5,
-    d: '5초마다 용연에서 먹 회오리가 크게 일어 요괴를 밀어내고 벤다.',
+    d: '5초마다 용연에서 먹 회오리가 크게 일어 괴물을 밀어내고 벤다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -5518,7 +5518,7 @@ const FUSE = [
     b: 'singijeon',
     n: '신기 화살비',
     cd: 5,
-    d: '5초마다 불화살 여섯 발이 하늘에서 요괴 위로 떨어진다.',
+    d: '5초마다 불화살 여섯 발이 하늘에서 괴물 위로 떨어진다.',
     fx(P) {
       const D = FDMG() * 2;
       for (let i = 0; i < 6; i++) {
@@ -5542,7 +5542,7 @@ const FUSE = [
     n: '약방울',
     cd: 6,
     dm: 1 / 1.2,
-    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 방울 소리가 퍼져 요괴를 늦추고 체력 3%를 되찾는다.',
+    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 방울 소리가 퍼져 괴물을 늦추고 체력 3%를 되찾는다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -5785,7 +5785,7 @@ function openSeal() {
   const ws = G.weapons.filter(w => (w.seals || []).length < sealSlots(w));
   if (!ws.length) {
     G.coins += 20;
-    toast(_t('새길 칸이 없어 엽전 20닢을 받았다'));
+    toast(_t('새길 칸이 없어 20실링을 받았다'));
     done();
     return;
   }
@@ -5873,7 +5873,7 @@ function endlessCards() {
       badge: _t('{p}바퀴', {p: n + 1}),
       bc: 'hard',
       name: _t('끝없는 밤으로'),
-      desc: _t('요괴 체력 ×{p} · 받는 피해 ×{p2} · 엽전 +{p3}%. 체력을 모두 채우고 제1막부터.', {
+      desc: _t('괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터.', {
         p: (1.9 ** n).toFixed(1),
         p2: (1.3 ** n).toFixed(1),
         p3: n * 25
@@ -5898,7 +5898,7 @@ function endlessCards() {
       badge: _t('출정 마침'),
       bc: 'door',
       name: _t('새벽을 맞는다'),
-      desc: _t('여기서 출정을 마치고 엽전을 거둔다.'),
+      desc: _t('여기서 출정을 마치고 실링을 거둔다.'),
       f: () => {
         show(null);
         endGame(true);
@@ -5926,10 +5926,10 @@ function openEndless() {
         : _t('그슨대를 걷어 냈다'),
     north
       ? _t(
-          '압록강 너머로 요괴들이 물러갔습니다. 여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 제15막까지 다시 돌며 요괴가 한층 강해지고 보상도 커집니다.'
+          '압록강 너머로 괴물들이 물러갔습니다. 여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 제15막까지 다시 돌며 괴물이 한층 강해지고 보상도 커집니다.'
         )
       : _t(
-          '여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 다시 돌며 요괴가 한층 강해지고 보상도 커집니다. 쓰러져도 이미 거둔 평정은 인정됩니다.'
+          '여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 다시 돌며 괴물이 한층 강해지고 보상도 커집니다. 쓰러져도 이미 거둔 평정은 인정됩니다.'
         ),
     endlessCards()
   );
@@ -5942,7 +5942,7 @@ function openNorth() {
       'URGENT DISPATCH',
       _t('판의금부사의 전갈'),
       _t(
-        '의금부의 판의금부사 대감이 역마를 달려 왔다. 「북쪽 고을마다 『산해경』의 요괴가 나타났다는 장계가 올라오고 있소. 한양 서쪽 고개까지 내려왔다 하니, 압록강 밖으로 몰아내 주시오.」'
+        '의금부의 판의금부사 대감이 역마를 달려 왔다. 「북쪽 고을마다 『산해경』의 괴물이 나타났다는 장계가 올라오고 있소. 한양 서쪽 고개까지 내려왔다 하니, 압록강 밖으로 몰아내 주시오.」'
       ),
       [
         {
@@ -5958,7 +5958,7 @@ function openNorth() {
             meta.stats.northEnter = (meta.stats.northEnter || 0) + 1;
             saveMeta();
             show(null);
-            openTavern(); // v22.1 견습 고르기 뒤 주막
+            openTavern(); // v22.1 견습 고르기 뒤 선술집
           }
         },
         ...endlessCards()
@@ -6000,7 +6000,7 @@ const GIFTS = {
   seal: {n: '인장', g: '印', d: '무기 하나에 인장을 새긴다.'},
   hp: {n: '기혈', g: '血', d: '최대 체력 +20, 체력을 모두 채운다.'},
   call: {n: '신기', g: '氣', d: '신내림 게이지를 가득 채운다.'},
-  coin: {n: '노잣돈', g: '錢', d: '엽전을 받는다.'}
+  coin: {n: '노잣돈', g: '錢', d: '실링을 받는다.'}
 };
 function rushStart() {
   for (let i = 0; i < 3; i++) G.queue.push('lvl');
@@ -6076,7 +6076,7 @@ function rushReward(left) {
         badge: _t('넋의 선물'),
         bc: 'duo',
         name: t.n,
-        desc: t.d + (k === 'coin' ? _t(' ({p}닢)', {p: 40 + G.stage * 10}) : ''),
+        desc: t.d + (k === 'coin' ? _t(' ({p}실링)', {p: 40 + G.stage * 10}) : ''),
         f: () => {
           switch (k) {
             case 'bless':
@@ -6349,7 +6349,7 @@ const STORY = {
   seonbi: [
     '붓을 꺾고 길을 나선 날, 서책 사이에서 떨어진 부적 한 장이 시작이었다.',
     '과거 시험장에서 본 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
-    '스승은 말했다. 글은 마음을 담는 그릇이고, 요괴는 비어 있는 그릇에 깃든다고.',
+    '스승은 말했다. 글은 마음을 담는 그릇이고, 괴물은 비어 있는 그릇에 깃든다고.',
     '마지막 괴이를 적어 넣자 퇴마록이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
   ],
 };
@@ -6412,7 +6412,7 @@ function investigate(a) {
   if (r < 0.3) {
     const c = 25 + G.stage * 6;
     G.coins += c;
-    rw = _t('엽전 {c}닢', {c: c});
+    rw = _t('{c}실링', {c: c});
   } else if (r < 0.55) {
     addCall(40);
     rw = _t('신내림 +40');
@@ -6570,7 +6570,7 @@ function openEnding(done) {
 }
 /* ---- 설화 출정 한 판 ---- */
 const TALE_T = 90,
-  TALE_HEAL = 0.5; // 막 사이 회복(주막이 없으므로 본편 30%보다 많이)
+  TALE_HEAL = 0.5; // 막 사이 회복(선술집이 없으므로 본편 30%보다 많이)
 /* 설화 출정이 채우지 않는 본편 진행 기록: 막 도달·레벨·전직(정해진 힘으로 시작하므로) */
 const TALE_NOREC = /^(maxStage|maxLevel|tier_|bestLoop)/;
 /* 규칙 동작: start(R) 막 시작 · tick(R,dt) 매 프레임 · ready(R) 보스가 나와도 되나 · hud(R) 진행 글 · kill(R,e) 처치 때 · draw(R) 그리기 · goal(R) 화살표 */
@@ -6669,7 +6669,7 @@ const TALE_RULE_FN = {
       G.mods.noTteok = true;
       G.mods.noHeal = true;
     }
-  }, // v19.0 noHeal: 6차 기술 회복도 막음(떡만 막는 다른 규칙과 구분)
+  }, // v19.0 noHeal: 6차 기술 회복도 막음(빵만 막는 다른 규칙과 구분)
   plague: {
     tick(R, dt) {
       const P = G.P;
@@ -6740,7 +6740,7 @@ const TALE_RULE_FN = {
   }
 };
 /* 설화 막의 세기: G.stage=eq로 두어 막 번호에 걸린 성장(체력·피해·수·보스 체력)은 본편 eq막을 따르고,
-   배경 막(st) 요괴의 기본 체력·피해 차이만 여기서 맞춘다 */
+   배경 막(st) 괴물의 기본 체력·피해 차이만 여기서 맞춘다 */
 function poolAvg(st, k) {
   const S = STAGES[st],
     l = S.early.concat(S.late);
@@ -7258,7 +7258,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
 }
 const ITEM_CAP = 300;
 function dropItem(k, x, y) {
-  if (k === 'tteok' && G.mods.noTteok) return; // 떡이 없는 설화 막: 처치·신내림·쌍신 어느 길로도 떡을 떨어뜨리지 않는다
+  if (k === 'tteok' && G.mods.noTteok) return; // 빵이 없는 설화 막: 처치·신내림·쌍신 어느 길로도 빵을 떨어뜨리지 않는다
   const it = {k, x, y};
   pushOut(it, G.P.r);
   pushOut(it, G.P.r);
@@ -7455,7 +7455,7 @@ function spawnShrine() {
 }
 
 /* ======================= spawning ======================= */
-/* 지금 막의 모습(배경·요괴 종류). 설화 출정은 막의 세기(G.stage)와 모습(G.tale.st)을 따로 둔다 */
+/* 지금 막의 모습(배경·괴물 종류). 설화 출정은 막의 세기(G.stage)와 모습(G.tale.st)을 따로 둔다 */
 /* 결과·상태 창의 「막」 칸: 설화 출정은 설화의 막(『전우치전』 3막), 본편은 제n막(바퀴) */
 function stageLabel() {
   if (G.mode === 'tale' && G.tale) return _t('『{n}』 {p}막', {n: TALES[G.tale.id].n, p: G.tale.act + 1});
@@ -8862,7 +8862,7 @@ function update(dt) {
     if (G.mode !== 'rush' && !G.swarmDone && G.st > 90) {
       G.swarmDone = true;
       const s = curStg();
-      toast(_t('요괴 떼가 몰려온다'), 'red');
+      toast(_t('괴물 떼가 몰려온다'), 'red');
       for (let i = 0; i < 36; i++) {
         const a = (i / 36) * TAU;
         spawnEnemy(s.early[i % s.early.length], P.x + Math.cos(a) * (W * 0.55), P.y + Math.sin(a) * (H * 0.6));
@@ -9561,7 +9561,7 @@ const SKY = {
     fx: [
       {id: 'gale', n: '순풍', d: '이동 속도 +35%'},
       {id: 'swift', n: '질풍', d: '투사체 속도 +40% · 범위 +15%'},
-      {id: 'storm', n: '회오리', d: '2초마다 돌풍이 주변 요괴를 밀어내고 벤다'}
+      {id: 'storm', n: '회오리', d: '2초마다 돌풍이 주변 괴물을 밀어내고 벤다'}
     ]
   },
   usa: {
@@ -9572,8 +9572,8 @@ const SKY = {
     look: lk('jeongja', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
-      {id: 'mire', n: '진창', d: '요괴 이동 속도 −30%'},
-      {id: 'downpour', n: '뇌우', d: '2.5초마다 요괴 다섯에게 벼락'}
+      {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
+      {id: 'downpour', n: '뇌우', d: '2.5초마다 괴물 다섯에게 벼락'}
     ]
   },
   unsa: {
@@ -9839,7 +9839,7 @@ function summonJW(mode) {
     flash('255,230,160', 0.4);
     particle(P.x, P.y - 6, '#e0b048', 24, 60, 0.7);
   } else {
-    toastBig(_t('도사 전우치 출현'), _t('분신술 · 요괴 토벌'));
+    toastBig(_t('도사 전우치 출현'), _t('분신술 · 괴물 토벌'));
     flash('230,240,255', 0.25);
   }
   particle(G.helper.x, G.helper.y, '#efe6d2', 16, 50, 0.6);
@@ -11731,14 +11731,14 @@ function steer(p, dt) {
 /* ---- 명장의 담금질 ---- */
 const TEMPER = {
   split: {g: '岐', n: '세 갈래', k: 'p', d: '투사체가 세 갈래로 갈라져 나간다. 곁가지는 피해 45%.'},
-  bounce: {g: '彈', n: '튕김', k: 'p', d: '투사체가 요괴를 맞히고 사라질 때 가까운 요괴에게 두 번까지 튕겨 간다.'},
+  bounce: {g: '彈', n: '튕김', k: 'p', d: '투사체가 괴물을 맞히고 사라질 때 가까운 괴물에게 두 번까지 튕겨 간다.'},
   burst: {g: '爆', n: '터짐', k: 'p', d: '투사체가 맞힌 자리에서 작게 터져 둘레에 피해 50%를 준다.'},
-  home: {g: '追', n: '쫓음', k: 'p', d: '투사체가 가까운 요괴 쪽으로 휘어 날아간다.'},
-  linger: {g: '留', n: '잔불', k: 'z', d: '이 무기가 까는 장판이 60% 더 오래 남고 안의 요괴를 늦춘다.'},
-  vortex: {g: '渦', n: '소용돌이', k: 'z', d: '이 무기가 까는 장판이 둘레 요괴를 가운데로 끌어당긴다.'},
+  home: {g: '追', n: '쫓음', k: 'p', d: '투사체가 가까운 괴물 쪽으로 휘어 날아간다.'},
+  linger: {g: '留', n: '잔불', k: 'z', d: '이 무기가 까는 장판이 60% 더 오래 남고 안의 괴물을 늦춘다.'},
+  vortex: {g: '渦', n: '소용돌이', k: 'z', d: '이 무기가 까는 장판이 둘레 괴물을 가운데로 끌어당긴다.'},
   thunder: {g: '雷', n: '뇌전', k: '*', d: '이 무기로 피해를 줄 때 10% 확률로 그 자리에 벼락이 떨어진다.'},
-  frost: {g: '霜', n: '서리', k: '*', d: '이 무기로 피해를 줄 때 15% 확률로 요괴를 0.8초 얼린다(보스 제외).'},
-  echo: {g: '響', n: '메아리', k: '*', d: '4초마다 몸 둘레로 이 무기의 울림이 퍼져 요괴를 친다.'}
+  frost: {g: '霜', n: '서리', k: '*', d: '이 무기로 피해를 줄 때 15% 확률로 괴물을 0.8초 얼린다(보스 제외).'},
+  echo: {g: '響', n: '메아리', k: '*', d: '4초마다 몸 둘레로 이 무기의 울림이 퍼져 괴물을 친다.'}
 };
 function tmRebuild() {
   G.tmOf = {};
@@ -11767,7 +11767,7 @@ function openTemper(cb) {
   if (!ws.length) {
     const c = 40 + G.stage * 10;
     G.coins += c;
-    toast(_t('담글 무기가 없어 엽전 {c}닢을 받았다', {c: c}));
+    toast(_t('담글 무기가 없어 {c}실링을 받았다', {c: c}));
     done();
     return;
   }
@@ -11847,7 +11847,7 @@ const DKB = {
   geum: {
     g: '金',
     n: '금 나와라 뚝딱',
-    d: '엽전을 크게 얻는다.',
+    d: '실링을 크게 얻는다.',
     f: () => {
       G.coins += 80 + G.stage * 25;
     }
@@ -11997,7 +11997,7 @@ function claimDk(cb) {
         badge: _t('도깨비 보물'),
         bc: 'duo',
         name: B.n,
-        desc: B.d + (k === 'geum' ? _t(' ({p}닢)', {p: 80 + G.stage * 25}) : ''),
+        desc: B.d + (k === 'geum' ? _t(' ({p}실링)', {p: 80 + G.stage * 25}) : ''),
         f: () => {
           B.f();
           recompute();
@@ -12045,9 +12045,9 @@ function drawDkBase(d) {
 const QUESTS = {
   pots: {n: '옹기 깨기', key: 'pots', need: () => 6},
   elite: {n: '엘리트 사냥', key: 'elites', need: () => 2},
-  kills: {n: '요괴 퇴치', key: 'kills', need: s => 350 + s * 60},
+  kills: {n: '괴물 퇴치', key: 'kills', need: s => 350 + s * 60},
   shrine: {n: '성황당 기도', key: 'shrines', need: () => 2},
-  tteok: {n: '떡 먹기', key: 'tteok', need: () => 3, ok: () => !G.mods.noTteok},
+  tteok: {n: '빵 먹기', key: 'tteok', need: () => 3, ok: () => !G.mods.noTteok},
   combo: {n: '연격 잇기', key: '_combo', need: s => 80 + s * 25},
   graze: {n: '탄 스치기', key: 'graze', need: () => 8, ok: () => G.stage >= 3},
   variant: {n: '변종 퇴치', key: 'variants', need: () => 12, ok: () => variantChance() > 0.05},
@@ -12076,7 +12076,7 @@ function updQuest() {
     G.coins += c;
     G.rs.quests = (G.rs.quests || 0) + 1;
     G.rs.mak = (G.rs.mak || 0) + 1;
-    toastBig(_t('막 의뢰 완료'), _t('{n} · 엽전 {c}닢 · 막걸리 한 병', {n: QUESTS[q.id].n, c: c}));
+    toastBig(_t('막 의뢰 완료'), _t('{n} · {c}실링 · 막걸리 한 병', {n: QUESTS[q.id].n, c: c}));
     snd(990, 0.2, 'triangle', 0.05);
   }
 }
@@ -12116,9 +12116,9 @@ const NPCS = {
     g: '酒',
     col: '#9a4a2a',
     n: '주모 순덕',
-    role: '주막 주인',
+    role: '선술집 주인',
     look: () => lk('hood', '#9a6a4a', {T: '#efe6d2', item: 'gourd'}),
-    ks: {id: 'gukja', n: '놋 국자', d: '떡 회복량 +50%.'},
+    ks: {id: 'gukja', n: '놋 국자', d: '빵 회복량 +50%.'},
     lines: [
       {
         r: {},
@@ -12130,15 +12130,15 @@ const NPCS = {
       },
       {
         r: {runs: 3},
-        t: '우리 주막은 원래 저잣거리 끝에 있었어요. 그슨대가 처음 내려온 밤, 손님들이 하나둘 그림자에 먹혔지요. 그날부터 국자를 칼처럼 쥐고 살았어요.'
+        t: '우리 선술집은 원래 저잣거리 끝에 있었어요. 그슨대가 처음 내려온 밤, 손님들이 하나둘 그림자에 먹혔지요. 그날부터 국자를 칼처럼 쥐고 살았어요.'
       },
       {
         r: {aff: 2},
-        t: '이 국자 말이에요, 어머니가 쓰시던 거예요. 떡을 저어 주면 이상하게 기운이 두 배로 나요. 미신이라도 믿어 봐요.'
+        t: '이 국자 말이에요, 어머니가 쓰시던 거예요. 빵을 저어 주면 이상하게 기운이 두 배로 나요. 미신이라도 믿어 봐요.'
       },
       {
         r: {clears: 1},
-        t: '새벽을 봤다고요? 그슨대를 걷어 낸 사람이 우리 주막 단골이라니. 오늘 국밥은 공짜예요. 내일 거는 아니고요.'
+        t: '새벽을 봤다고요? 그슨대를 걷어 낸 사람이 우리 선술집 단골이라니. 오늘 국밥은 공짜예요. 내일 거는 아니고요.'
       },
       {
         r: {aff: 4},
@@ -12164,7 +12164,7 @@ const NPCS = {
       },
       {
         r: {runs: 2},
-        t: '요괴가 왜 이리 들끓는지 아나? 저승 문이 비뚤어졌어. 누가 일부러 틀어 놓은 게지. 그 끝에 그슨대가 있고.'
+        t: '괴물이 왜 이리 들끓는지 아나? 저승 문이 비뚤어졌어. 누가 일부러 틀어 놓은 게지. 그 끝에 그슨대가 있고.'
       },
       {
         r: {maxStage: 5},
@@ -12309,7 +12309,7 @@ function npcReact(id) {
   if (id === 'jumo')
     return l.win
       ? _t('새벽을 맞았다면서요! {p}마리라니, 오늘은 국밥에 고기 두 점 더 얹어 줄게요.', {p: l.kills.toLocaleString()})
-      : _t('지난밤엔 {where}에서 실려 왔어요. 요괴 {p}마리를 잡았다니, 국밥 한 그릇 값은 했네요.', {
+      : _t('지난밤엔 {where}에서 실려 왔어요. 괴물 {p}마리를 잡았다니, 국밥 한 그릇 값은 했네요.', {
           where: runWhere(l),
           p: l.kills.toLocaleString()
         });
@@ -12327,7 +12327,7 @@ function openHub() {
   renderHub();
   show('hub');
 }
-/* 본부 식구 그림: 차림(look)이 있으면 퇴마사 도트, 따로 그린 도트(spr)가 있으면 그것(v17.5 패랭이 도깨비), 없으면 요괴 도깨비 */
+/* 본부 식구 그림: 차림(look)이 있으면 퇴마사 도트, 따로 그린 도트(spr)가 있으면 그것(v17.5 패랭이 도깨비), 없으면 괴물 도깨비 */
 function npcPic(N) {
   const L = N.look();
   return big(L ? charSpr(L).n : N.spr ? N.spr().n : ESPR.dokkaebi.n, 4);
@@ -12356,7 +12356,7 @@ function renderHub(msg) {
         {runs: h.runs}
       )
     : _t(
-        '밤마다 요괴와 싸우는 퇴마사들이 모이는 집. 식구들과 이야기하고, 막 의뢰를 끝내 얻은 막걸리를 건네 정을 쌓으면 정표를 준다.'
+        '밤마다 괴물과 싸우는 퇴마사들이 모이는 집. 식구들과 이야기하고, 막 의뢰를 끝내 얻은 막걸리를 건네 정을 쌓으면 정표를 준다.'
       );
   for (const id in NPCS) {
     const N = NPCS[id];
@@ -13019,7 +13019,7 @@ function renderStatus() {
   } else if (stTab === 'p') {
     const pk = Object.keys(G.passives);
     h += hcard(
-      _t('보패 <small>{length}/{m}</small>', {length: pk.length, m: P_SLOTS}),
+      _t('유물 <small>{length}/{m}</small>', {length: pk.length, m: P_SLOTS}),
       pk.length
         ? pk
             .map(id => {
@@ -13043,7 +13043,7 @@ function renderStatus() {
               );
             })
             .join('')
-        : _t('<p>아직 보패가 없다.</p>')
+        : _t('<p>아직 유물이 없다.</p>')
     );
     const bk = Object.keys(G.bless),
       dk = Object.keys(G.duo || {});
@@ -13145,7 +13145,7 @@ function renderStatus() {
       [_t('회복량'), pct(P.healM)],
       [_t('경험치'), pct(P.xpGain)],
       [_t('받는 피해 감소'), pct(P.dmgRed)],
-      [_t('떡 회복'), pct(P.tteokM)],
+      [_t('빵 회복'), pct(P.tteokM)],
       [_t('드롭'), pct(P.drop)],
       [_t('부활'), P.revive],
       [_t('피격 무적 추가'), +P.iframeB.toFixed(2) + _t('초')]
@@ -13160,7 +13160,7 @@ function renderStatus() {
         [_t('막'), stageLabel()],
         [_t('버틴 시간'), fmtT(totalTime())],
         [_t('처치'), G.kills.toLocaleString()],
-        [_t('엽전'), G.coins],
+        [_t('실링'), G.coins],
         [_t('난이도'), D.n],
         [_t('액운'), G.curse],
         [_t('산통·물리기·봉인'), `${G.rr} · ${G.sk} · ${G.bn}`],
@@ -13503,7 +13503,7 @@ function taskToast(t) {
   snd(880, 0.12, 'triangle', 0.04);
   setTimeout(() => snd(1320, 0.18, 'triangle', 0.035), 110);
 }
-/* 출정이 끝날 때 받는 엽전. 흉괘는 줍는 엽전(G.mods.coin)과 함께 막·처치·평정 보너스에도 장마다 ×HYUNG_COIN(v21.2 검토) */
+/* 출정이 끝날 때 받는 실링. 흉괘는 줍는 실링(G.mods.coin)과 함께 막·처치·평정 보너스에도 장마다 ×HYUNG_COIN(v21.2 검토) */
 function runEarned(cleared) {
   const hy = Math.pow(HYUNG_COIN, (G.hyung || []).length);
   return Math.round(
@@ -13575,7 +13575,7 @@ const jobOk = d => !d.job || jobHas(d, G.cid);
 const wUnlocked = id => !WD[id].lock || unlocked('w:' + id);
 /* v20.6 칸 줄이기 · 2단계 성장(설계 docs/specs/2026-11-06-칸-줄이기-2단계-성장-v20.6.md) */
 const W_SLOTS = 4, // 무기(type w) 칸(예전 6)
-  P_SLOTS = 4, // 보패 칸(예전 6)
+  P_SLOTS = 4, // 유물 칸(예전 6)
   STAGE_CHEST = 2; // 막 끝 상자 강화 수(예전 3, 삼재 +1은 그대로)
 /* 무기가 더 클 곳이 없는지: 진화·합공 무기는 진화 Lv 5, 직업 기술은 숙련 3, 진화 안 한 무기는 Lv 5 */
 function wFull(w) {
@@ -13654,7 +13654,7 @@ function iconHTML(id) {
   if (BLESS[id]) return `<span class="seal" style="background:${BLESS[id].col}">${BLESS[id].g}</span>`;
   return `<img src="${ICON[id]}" alt="">`;
 }
-/* v17.4 진화 짝 강조: 무기 카드는 짝 보패를 가졌는지, 보패 카드는 그 보패와 짝인 무기를 가졌는지 보여 준다.
+/* v17.4 진화 짝 강조: 무기 카드는 짝 유물을 가졌는지, 유물 카드는 그 유물과 짝인 무기를 가졌는지 보여 준다.
    evoState → {kind:'w'|'p', pair(강조할지), ready(상자를 열면 진화), rows:[{wid,pid,own,lv,evoName}]} · 진화했거나 짝이 없으면 null */
 function evoState(o) {
   if (!G) return null;
@@ -13726,7 +13726,7 @@ function decorate(o) {
     return {
       ...o,
       ic: iconHTML('tteok'),
-      name: _t('떡 한 접시'),
+      name: _t('빵 한 접시'),
       desc: _t('체력을 50 회복한다.'),
       badge: _t('보급'),
       bc: ''
@@ -13735,8 +13735,8 @@ function decorate(o) {
     return {
       ...o,
       ic: iconHTML('coin'),
-      name: _t('엽전 꾸러미'),
-      desc: _t('엽전 25닢을 얻는다.'),
+      name: _t('실링 꾸러미'),
+      desc: _t('25실링을 얻는다.'),
       badge: _t('보급'),
       bc: ''
     };
@@ -13804,7 +13804,7 @@ function decorate(o) {
     ic: iconHTML(o.id),
     name: d.name,
     desc: d.desc + evoHTML(o),
-    badge: l ? `LV ${l} → ${l + 1}` : d.job ? _t('전용 보패') : _t('신규 보패'),
+    badge: l ? `LV ${l} → ${l + 1}` : d.job ? _t('전용 유물') : _t('신규 유물'),
     bc: l ? '' : d.job ? 'job' : 'new',
     pair: !!(evoState(o) || {}).pair
   };
@@ -14220,7 +14220,7 @@ function openChest(n, cb) {
     }
     if (!c.length) {
       G.coins += 25;
-      list.innerHTML += _t('<div><img src="{coin}" alt="">엽전 25닢</div>', {coin: ICON.coin});
+      list.innerHTML += _t('<div><img src="{coin}" alt="">25실링</div>', {coin: ICON.coin});
       continue;
     }
     const o = decorate(c[(rand() * c.length) | 0]);
@@ -14239,7 +14239,7 @@ function openChest(n, cb) {
   setTimeout(() => snd(780, 0.3, 'triangle', 0.05), 120);
 }
 
-/* --- 주막 between stages --- */
+/* --- 선술집 between stages --- */
 const TAVERN = [
   {id: 'gukbap', n: '국밥 한 그릇', d: '체력을 60% 회복한다.', p: 12, f: () => heal((G.P.maxHp * 0.6) / G.P.healM)},
   {
@@ -14282,9 +14282,9 @@ const TAVERN = [
   {
     id: 'bottari',
     n: '보부상 보따리',
-    d: '가진 무기나 보패 하나를 무작위로 강화한다.',
+    d: '가진 무기나 유물 하나를 무작위로 강화한다.',
     p: 25,
-    why: () => (bottariOpts().length ? null : _t('더 키울 무기·보패가 없다.')),
+    why: () => (bottariOpts().length ? null : _t('더 키울 무기·유물이 없다.')),
     f: () => {
       const c = bottariOpts();
       if (c.length) {
@@ -14315,11 +14315,11 @@ const TAVERN = [
   },
   {
     id: 'pmerch',
-    n: '보패상',
-    d: '보패 하나를 내려놓고 셋 가운데 하나로 바꾼다(레벨 −1).',
+    n: '유물상',
+    d: '유물 하나를 내려놓고 셋 가운데 하나로 바꾼다(레벨 −1).',
     p: 25,
     swap: 'p',
-    why: () => (swapOutP().length ? null : _t('바꿀 수 있는 보패가 없다.')),
+    why: () => (swapOutP().length ? null : _t('바꿀 수 있는 유물이 없다.')),
     f: () => {}
   },
   {
@@ -14356,7 +14356,7 @@ function blessLeft() {
 function tavWhy(it) {
   return it.why ? it.why() : null;
 }
-/* 사기: 엽전이 모자라거나 효과가 없으면 사지 않음(false) */
+/* 사기: 실링이 모자라거나 효과가 없으면 사지 않음(false) */
 function tavBuy(it) {
   const p = tavPrice(it);
   if (G.coins < p || tavWhy(it)) return false;
@@ -14378,7 +14378,7 @@ const TAV_ICON = {
   smith: 'moru',
   pmerch: 'bopan'
 };
-/* ---- v22.6 대장장이·보패상: 내려놓을 것 → 들어올 셋 → 값 ---- */
+/* ---- v22.6 대장장이·유물상: 내려놓을 것 → 들어올 셋 → 값 ---- */
 // 바꿀 수 있는 무기: 일반 무기(type w)만, 직업 시작 무기와 그것을 품은 합공 무기는 빼고
 function swapOutW() {
   const st = CHARS[G.cid].start;
@@ -14432,7 +14432,7 @@ function doSwapP(dropId, id) {
   G.rs.swaps = (G.rs.swaps || 0) + 1;
   recompute();
 }
-/* 주막에서 고르기 두 번 — 마지막에 고르면 값을 내고(tavBuy), 「그만두기」면 엽전 그대로 back() */
+/* 선술집에서 고르기 두 번 — 마지막에 고르면 값을 내고(tavBuy), 「그만두기」면 실링 그대로 back() */
 function openSwap(it, back) {
   const isW = it.swap === 'w',
     stop = {
@@ -14440,7 +14440,7 @@ function openSwap(it, back) {
       badge: _t('그만두기'),
       bc: 'door',
       name: _t('그만두기'),
-      desc: _t('엽전을 내지 않고 주막으로 돌아간다.'),
+      desc: _t('실링을 내지 않고 선술집으로 돌아간다.'),
       f: back
     },
     price = tavPrice(it);
@@ -14449,8 +14449,8 @@ function openSwap(it, back) {
       lv = isW ? swapLvW(drop) : Math.max(1, G.passives[drop] - 1);
     openPick(
       isW ? 'SMITH' : 'BOPAE',
-      isW ? _t('{n} 대신 들 무기', {n: wName(drop)}) : _t('{n} 대신 찰 보패', {n: PD[drop].name}),
-      _t('들어올 것은 Lv {lv}로 받는다. 값 {p}닢.', {lv, p: price}),
+      isW ? _t('{n} 대신 들 무기', {n: wName(drop)}) : _t('{n} 대신 찰 유물', {n: PD[drop].name}),
+      _t('들어올 것은 Lv {lv}로 받는다. 값 {p}실링.', {lv, p: price}),
       [
         ...ins.map(id => {
           const D = isW ? WD[id] : PD[id],
@@ -14477,10 +14477,10 @@ function openSwap(it, back) {
   };
   openPick(
     isW ? 'SMITH' : 'BOPAE',
-    isW ? _t('대장장이 · 내려놓을 무기') : _t('보패상 · 내려놓을 보패'),
+    isW ? _t('대장장이 · 내려놓을 무기') : _t('유물상 · 내려놓을 유물'),
     isW
       ? _t('내려놓은 무기 자리에 다른 무기를 들인다. 시작 무기와 직업 기술은 바꿀 수 없다.')
-      : _t('내려놓은 보패 자리에 다른 보패를 찬다.'),
+      : _t('내려놓은 유물 자리에 다른 유물을 찬다.'),
     [
       ...(isW ? swapOutW() : swapOutP()).map(x => {
         const loss = isW ? swapLoss(x) : '';
@@ -14516,17 +14516,17 @@ function openTavern() {
   G.stageMight = 0;
   recompute();
   $('#tavEye').textContent = `${s.sub} CLEAR`;
-  $('#tavTitle').textContent = _t('{name} 평정 · 주막', {name: s.name});
+  $('#tavTitle').textContent = _t('{name} 평정 · 선술집', {name: s.name});
   const n = STAGES[G.stage + 1];
   $('#tavLede').textContent = _t(
-    '처치 {kills}. 주막에서 엽전을 쓰고 {sub} {name}(으)로 떠난다. 떠나면 체력을 30% 회복하고, 남은 엽전은 출정이 끝난 뒤 수련 도장에서 쓰는 엽전이 된다.',
+    '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name}(으)로 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련 도장에서 쓰는 실링이 된다.',
     {kills: G.kills, sub: n.sub, name: n.name}
   );
   renderTavern();
   show('tavern');
 }
 function renderTavern() {
-  $('#tavCoins').textContent = _t('가진 엽전 {coins}닢', {coins: G.coins});
+  $('#tavCoins').textContent = _t('가진 {coins}실링', {coins: G.coins});
   const box = $('#tavList');
   box.innerHTML = '';
   if (ksOwned().length) {
@@ -14554,7 +14554,7 @@ function renderTavern() {
     const d = document.createElement('div');
     d.className = 'it' + (no ? ' no' : '');
     d.innerHTML = _t(
-      '<span class="ic"><img src="{p}" alt=""></span><div class="cm"><b>{n}</b><p>{d}</p></div><button id="tav-{id}" {p2}>{p3}닢</button>',
+      '<span class="ic"><img src="{p}" alt=""></span><div class="cm"><b>{n}</b><p>{d}</p></div><button id="tav-{id}" {p2}>{p3}실링</button>',
       {
         p: ICON[TAV_ICON[it.id]],
         n: it.n,
@@ -14647,7 +14647,7 @@ function statHTML() {
     [_t('버틴 시간'), fmtT(totalTime())],
     [_t('레벨'), P.lvl],
     [_t('처치'), G.kills],
-    [_t('엽전'), G.coins],
+    [_t('실링'), G.coins],
     [_t('직업'), className(), 1],
     [_t('펫'), G.pet ? `${PETS[G.pet.type].n} Lv ${G.pet.lv}` : _t('없음|칸'), 1],
     [_t('난이도'), DIFFS[G.diff].n, 1],
@@ -14789,7 +14789,7 @@ function overExtra(earned) {
     m = G.rs.mak || 0,
     top = r.dmg[0];
   return _t(
-    '<div><span>가져가는 엽전</span><strong>+{earned}</strong></div><div><span>최대 연격</span><strong>{combo}</strong></div><div><span>막 의뢰</span><strong>{q}번</strong></div><div><span>막걸리</span><strong>+{m}병</strong></div>{p}<div><span>기록관</span><strong class="k">{j}</strong></div>',
+    '<div><span>가져가는 실링</span><strong>+{earned}</strong></div><div><span>최대 연격</span><strong>{combo}</strong></div><div><span>막 의뢰</span><strong>{q}번</strong></div><div><span>막걸리</span><strong>+{m}병</strong></div>{p}<div><span>기록관</span><strong class="k">{j}</strong></div>',
     {
       earned: earned,
       combo: r.combo,
@@ -14878,7 +14878,7 @@ function renderTitle() {
         kills: meta.best.kills
       })
     : '';
-  $('#titleCoins').textContent = _t('보유 엽전 {coins}닢 · 과업 {length}/{length2}{bst}', {
+  $('#titleCoins').textContent = _t('보유 {coins}실링 · 과업 {length}/{length2}{bst}', {
     coins: meta.coins,
     length: meta.done.length,
     length2: TASKS.length,
@@ -14920,7 +14920,7 @@ const MODES = {
   },
   rush: {
     n: '퇴마 원정',
-    d: '보스만 열 번 연달아 상대한다. 막마다 보스 셋 가운데 하나를 등급(하·중·상)을 보고 고르고, 쓰러뜨리면 넋의 선물을 받는다. 요괴는 적게 나온다.'
+    d: '보스만 열 번 연달아 상대한다. 막마다 보스 셋 가운데 하나를 등급(하·중·상)을 보고 고르고, 쓰러뜨리면 넋의 선물을 받는다. 괴물은 적게 나온다.'
   }
 };
 function taleCards() {
@@ -15055,7 +15055,7 @@ function prepHyungToggle(id) {
 function prepHyungHead() {
   const n = (prep.hyung || []).length;
   return n
-    ? _t('흉괘 {n}/{max} · 엽전 +{p}%', {n, max: HYUNG_MAX, p: Math.round((Math.pow(HYUNG_COIN, n) - 1) * 100)})
+    ? _t('흉괘 {n}/{max} · 실링 +{p}%', {n, max: HYUNG_MAX, p: Math.round((Math.pow(HYUNG_COIN, n) - 1) * 100)})
     : _t('흉괘 {n}/{max}', {n, max: HYUNG_MAX});
 }
 function renderPrep() {
@@ -15091,14 +15091,14 @@ function renderPrep() {
     cc.appendChild(bt);
   }
   $('#curseDesc').textContent = prep.curse
-    ? _t('액운 {curse}: {p}. 출정 뒤 엽전 +{p2}%.', {
+    ? _t('액운 {curse}: {p}. 출정 뒤 실링 +{p2}%.', {
         curse: prep.curse,
         p: CURSES.slice(1, prep.curse + 1).join(' · '),
         p2: prep.curse * 15
       })
     : meta.curseMax
-      ? _t('액운이 없는 평범한 밤. 높은 단계일수록 어렵고 엽전을 더 받는다.')
-      : _t('제10막을 완주하면 액운 단계가 열린다. 액운이 높을수록 어렵고 엽전을 더 받는다.');
+      ? _t('액운이 없는 평범한 밤. 높은 단계일수록 어렵고 실링을 더 받는다.')
+      : _t('제10막을 완주하면 액운 단계가 열린다. 액운이 높을수록 어렵고 실링을 더 받는다.');
   {
     const kc = $('#ksChips');
     kc.innerHTML = '';
@@ -15119,7 +15119,7 @@ function renderPrep() {
     $('#ksDesc').textContent = meta.hub.ks
       ? _t('{n}의 정표 · {d}', {n: NPCS[KS[meta.hub.ks].npc].n, d: KS[meta.hub.ks].d})
       : own.length
-        ? _t('정표를 하나 차고 나가면 이번 출정 내내 효과가 이어진다. 주막에서 바꿀 수 있다.')
+        ? _t('정표를 하나 차고 나가면 이번 출정 내내 효과가 이어진다. 선술집에서 바꿀 수 있다.')
         : _t('퇴마사 본부의 식구에게 막걸리를 건네면 정표를 받는다.');
   }
   const pl = $('#paeList');
@@ -15158,7 +15158,7 @@ function renderHyungPrep() {
   prep.hyung = (prep.hyung || []).filter(id => HYUNG[id]);
   $('#hyungHead').textContent = prepHyungHead();
   $('#hyungDesc').textContent = open
-    ? _t('나쁜 일만 일어나는 흉한 점괘입니다. 세 장까지 더 얹을 수 있고, 한 장마다 엽전을 15% 더 얻습니다.')
+    ? _t('나쁜 일만 일어나는 흉한 점괘입니다. 세 장까지 더 얹을 수 있고, 한 장마다 실링을 15% 더 얻습니다.')
     : _t('제10막을 한 번 깨면 흉괘를 얹을 수 있습니다.');
   if (!open) return;
   for (const id in HYUNG) {
@@ -15241,10 +15241,10 @@ function renderCodex() {
     }).join('')}</div>`;
   } else {
     const seen = Object.keys(meta.seen).length;
-    $('#codexSum').textContent = _t('만난 요괴 {seen} / {length}', {seen: seen, length: DOGAM_IDS.length});
+    $('#codexSum').textContent = _t('만난 괴물 {seen} / {length}', {seen: seen, length: DOGAM_IDS.length});
     const cat = {n: _t('일반'), e: _t('엘리트'), m: _t('중간 보스'), b: _t('막 보스')};
     body.innerHTML = _t(
-      '<div class="dogam">{p}</div><p class="credit">요괴 이름과 유래는 한국민족문화대백과사전·한국민속대백과사전 등 공개 자료를 따랐고(요괴마다 출처 표기), 일부는 게임에서 지었습니다. 2부 요괴는 『산해경』을 따랐습니다. 게임 속 행동은 놀이에 맞게 지어냈습니다. 참고 문헌: 고성배, 『한국 요괴 도감』(위즈덤하우스, 2019).</p>',
+      '<div class="dogam">{p}</div><p class="credit">괴물 이름과 유래는 한국민족문화대백과사전·한국민속대백과사전 등 공개 자료를 따랐고(괴물마다 출처 표기), 일부는 게임에서 지었습니다. 2부 괴물은 『산해경』을 따랐습니다. 게임 속 행동은 놀이에 맞게 지어냈습니다. 참고 문헌: 고성배, 『한국 괴물 도감』(위즈덤하우스, 2019).</p>',
       {
         p: STAGES.map(
           (s, i) =>
@@ -15261,7 +15261,7 @@ function renderCodex() {
   }
 }
 function renderShop() {
-  $('#shopCoins').textContent = _t('보유 엽전 {coins}닢', {coins: meta.coins});
+  $('#shopCoins').textContent = _t('보유 {coins}실링', {coins: meta.coins});
   const box = $('#shopList');
   box.innerHTML = '';
   for (const u of UPG) {
@@ -15288,7 +15288,7 @@ function renderShop() {
         name2: u.b.name,
         id3: u.id,
         p4: mx || meta.coins < c ? 'disabled' : '',
-        p5: mx ? _t('완료') : c + _t('닢')
+        p5: mx ? _t('완료') : c + _t('실링')
       }
     );
     d.querySelector('#upa-' + u.id).onclick = () => {
@@ -15450,9 +15450,9 @@ const HELP_TABS = [
   ['class', '직업과 전직'],
   ['pet', '펫'],
   ['weapon', '무기와 진화'],
-  ['item', '보패와 축복'],
+  ['item', '유물과 축복'],
   ['rule', '난이도·점괘·액운'],
-  ['foe', '요괴와 보스']
+  ['foe', '괴물과 보스']
 ];
 let helpTab = 'basic',
   helpFrom = 'title';
@@ -15688,7 +15688,7 @@ function renderHelp() {
           rw(
             I.warn,
             _t(
-              '<b>붉은 점선 원과 가운데 ! 표식</b>은 보스나 요괴의 공격 예고다. 안쪽 점무늬가 바깥 테두리까지 차오르면 터지고, 직전에는 테두리가 깜빡인다.'
+              '<b>붉은 점선 원과 가운데 ! 표식</b>은 보스나 괴물의 공격 예고다. 안쪽 점무늬가 바깥 테두리까지 차오르면 터지고, 직전에는 테두리가 깜빡인다.'
             )
           ) +
           rw(I.line, _t('띠 모양 경고는 돌진·광선 경로다. 화살표(>)가 가리키는 방향으로 온다.'))
@@ -15710,7 +15710,7 @@ function renderHelp() {
           r(
             I.status,
             _t(
-              '<b>캐릭터 상태창</b>: <b>C</b>(또는 Tab) 키나 오른쪽 아래 <b>상태</b> 버튼. 지금 쓰는 무기·직업 기술·보패·축복·정표와 능력치, 무기마다 이번 출정에서 준 피해와 비중을 본다. 열어 둔 동안 게임이 멈춘다. 일시정지 화면에서도 열 수 있다.'
+              '<b>캐릭터 상태창</b>: <b>C</b>(또는 Tab) 키나 오른쪽 아래 <b>상태</b> 버튼. 지금 쓰는 무기·직업 기술·유물·축복·정표와 능력치, 무기마다 이번 출정에서 준 피해와 비중을 본다. 열어 둔 동안 게임이 멈춘다. 일시정지 화면에서도 열 수 있다.'
             )
           ) +
           r(I.santong, _t('레벨업 화면: 숫자 키로 고르기, <b>R</b> 산통 흔들기, <b>X</b> 물리기, <b>B</b> 봉인.')) +
@@ -15730,13 +15730,13 @@ function renderHelp() {
           {p: STAGE_T / 60, MID_T: MID_T}
         )
       ) +
-        r(I.chest, _t('막 보스를 쓰러뜨리면 보물상자를 열고 <b>주막</b>에 들른 뒤 다음 막으로 간다.')) +
-        r(I.gem, _t('요괴가 떨군 구슬로 레벨이 오른다. 레벨이 오를 때마다 무기나 보패 하나를 고른다.')) +
+        r(I.chest, _t('막 보스를 쓰러뜨리면 보물상자를 열고 <b>선술집</b>에 들른 뒤 다음 막으로 간다.')) +
+        r(I.gem, _t('괴물이 떨군 구슬로 레벨이 오른다. 레벨이 오를 때마다 무기나 유물 하나를 고른다.')) +
         r(I.tier, _t('레벨 10·20·30·40·50·60에 <b>전직</b>한다.'))
     );
     h += hcard(
       _t('막 안에서 만나는 것'),
-      r(I.elite, _t('<b>엘리트</b>: 금빛 체력 막대가 달린 큰 요괴. 쓰러뜨리면 보물상자를 떨군다.')) +
+      r(I.elite, _t('<b>엘리트</b>: 금빛 체력 막대가 달린 큰 괴물. 쓰러뜨리면 보물상자를 떨군다.')) +
         r(I.chest, _t('<b>보물상자</b>: 진화 조건을 갖춘 무기가 있으면 진화시키고, 없으면 가진 것 하나를 강화한다.')) +
         r(
           I.shrine,
@@ -15744,8 +15744,8 @@ function renderHelp() {
             '<b>성황당</b>: 막마다 두 번 나타난다. 화면 가장자리의 금빛 화살표를 따라가 그 안에 3.5초 머물면 신령의 축복을 받는다.'
           )
         ) +
-        r(I.pot, _t('<b>옹기</b>: 아무 공격에나 깨진다. 떡, 엽전, 복주머니, 큰 구슬이 나온다.')) +
-        r(I.tteok, _t('<b>떡</b>은 체력 회복, {p}<b>복주머니</b>는 화면의 구슬을 모두 끌어온다.', {p: inl(I.pouch)})) +
+        r(I.pot, _t('<b>옹기</b>: 아무 공격에나 깨진다. 빵, 실링, 복주머니, 큰 구슬이 나온다.')) +
+        r(I.tteok, _t('<b>빵</b>은 체력 회복, {p}<b>복주머니</b>는 화면의 구슬을 모두 끌어온다.', {p: inl(I.pouch)})) +
         r(
           I.tiger,
           _t('레벨 10 전직 직후 <b>펫</b>({p}범·{p2}반달곰·{p3}해동청)을 고른다. 자세한 것은 「펫」 탭.', {
@@ -15756,7 +15756,7 @@ function renderHelp() {
         ) +
         r(
           I.ob,
-          _t('막마다 장애물(장독, 대숲, 바위, 석등, 장승, 비석 등)이 길을 막는다. 날아다니는 요괴와 보스는 넘어온다.')
+          _t('막마다 장애물(장독, 대숲, 바위, 석등, 장승, 비석 등)이 길을 막는다. 날아다니는 괴물과 보스는 넘어온다.')
         )
     );
     h += hcard(
@@ -15764,7 +15764,7 @@ function renderHelp() {
       r(
         I.jw,
         _t(
-          '체력이 <b>50%</b> 아래로 떨어지면 전우치가 구름을 타고 나타나 5초 동안 부적과 벼락으로 요괴를 친다. 보통 난이도 기준 {p}초에 한 번.',
+          '체력이 <b>50%</b> 아래로 떨어지면 전우치가 구름을 타고 나타나 5초 동안 부적과 벼락으로 괴물을 친다. 보통 난이도 기준 {p}초에 한 번.',
           {p: 45}
         )
       ) +
@@ -15779,24 +15779,24 @@ function renderHelp() {
         )
     );
     h += hcard(
-      _t('주막과 엽전'),
+      _t('선술집과 실링'),
       r(
         I.gukbap,
         _t(
-          '막 사이 주막에서 이번 출정의 엽전으로 국밥(회복), {p}막걸리(다음 막 공격력 +20%), {p2}산통·봉인 부적·물리기 패, {p3}보부상 보따리(무작위 강화), 정화수(신령 축복)를 산다. 같은 물건은 살수록 비싸진다.',
+          '막 사이 선술집에서 이번 출정의 실링으로 국밥(회복), {p}막걸리(다음 막 공격력 +20%), {p2}산통·봉인 부적·물리기 패, {p3}보부상 보따리(무작위 강화), 정화수(신령 축복)를 산다. 같은 물건은 살수록 비싸진다.',
           {p: inl(I.makgeolli), p2: inl(I.santong), p3: inl(I.bottari)}
         )
       ) +
         r(
           I.coin,
           _t(
-            '출정이 끝나면 남은 엽전과 처치 수, 도달한 막에 따라 <b>엽전</b>을 받는다. 수련 도장에서 영구 강화를 산다.'
+            '출정이 끝나면 남은 실링과 처치 수, 도달한 막에 따라 <b>실링</b>을 받는다. 수련 도장에서 영구 강화를 산다.'
           )
         ) +
         r(
           I.book,
           _t(
-            '<b>퇴마록</b>의 과업을 이루면 퇴마사·무기·점괘 패가 해금되고 엽전과 산통 같은 보상이 붙는다. 처음에는 <b>선비</b>만 출정할 수 있고, 의원·장수·기생·무당은 과업으로 하나씩 열린다.'
+            '<b>퇴마록</b>의 과업을 이루면 퇴마사·무기·점괘 패가 해금되고 실링과 산통 같은 보상이 붙는다. 처음에는 <b>선비</b>만 출정할 수 있고, 의원·장수·기생·무당은 과업으로 하나씩 열린다.'
           )
         ) +
         r(
@@ -15811,11 +15811,11 @@ function renderHelp() {
       r(
         I.evo,
         _t(
-          '진화 조건: 무기 최대 레벨(5) + 짝 보패 보유 + 보물상자. 카드 아래 「진화 짝」을 보고 보패를 같이 모으자. (예: {p}먹탄 + {p2}서책 → {evoName})',
+          '진화 조건: 무기 최대 레벨(5) + 짝 유물 보유 + 보물상자. 카드 아래 「진화 짝」을 보고 유물을 같이 모으자. (예: {p}먹탄 + {p2}서책 → {evoName})',
           {p: inl(I.meok), p2: inl(I.seochaek), evoName: WD.meok.evoName}
         )
       ) +
-        r(I.ban, _t('원치 않는 무기나 보패가 계속 나오면 <b>봉인</b>으로 그 판에서 지워 버리자.')) +
+        r(I.ban, _t('원치 않는 무기나 유물이 계속 나오면 <b>봉인</b>으로 그 판에서 지워 버리자.')) +
         r(
           I.tele,
           _t(
@@ -15848,7 +15848,7 @@ function renderHelp() {
           }
         ) +
         _t(
-          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#9a6a10">破</span></span><div><p><b>진화 성장 · 숙련 · 한계 돌파</b></p><p>무기 칸은 넷, 보패 칸도 넷이다. 진화·합공 무기는 진화 Lv 1~5로 더 자라고(레벨마다 피해 +10%, 3·5에 재사용 −5%), 직업 기술은 Lv 5 뒤 숙련 1~3(단계마다 피해 +10%, 숙련 3에 재사용 −10%)을 더 쌓는다. 진화 Lv·숙련이 한 단계 오를 때마다 몸도 단련되어 최대 체력 +6, 초당 회복 +0.075. 합공 무기는 두 무기 중 높은 진화 Lv를 이어받는다. 다 키운 무기·기술만 Lv 50부터(또는 더 올릴 것이 없을 때) 「한계 돌파」가 나온다. 돌파마다 피해 +5%, 5번마다 범위 +10%. 막을 평정할 때 받는 보물 상자는 강화 둘이다.</p></div></div>'
+          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#9a6a10">破</span></span><div><p><b>진화 성장 · 숙련 · 한계 돌파</b></p><p>무기 칸은 넷, 유물 칸도 넷이다. 진화·합공 무기는 진화 Lv 1~5로 더 자라고(레벨마다 피해 +10%, 3·5에 재사용 −5%), 직업 기술은 Lv 5 뒤 숙련 1~3(단계마다 피해 +10%, 숙련 3에 재사용 −10%)을 더 쌓는다. 진화 Lv·숙련이 한 단계 오를 때마다 몸도 단련되어 최대 체력 +6, 초당 회복 +0.075. 합공 무기는 두 무기 중 높은 진화 Lv를 이어받는다. 다 키운 무기·기술만 Lv 50부터(또는 더 올릴 것이 없을 때) 「한계 돌파」가 나온다. 돌파마다 피해 +5%, 5번마다 범위 +10%. 막을 평정할 때 받는 보물 상자는 강화 둘이다.</p></div></div>'
         )
     );
     for (const id in CHARS) {
@@ -15863,7 +15863,7 @@ function renderHelp() {
           .map(k => PD[k].name)
           .join(', ');
       let body = _t(
-        '<p>{desc}</p><p><b>특성</b> {trait} · <b>시작 무기</b> {name}</p><p><b>전용 무기</b> {jw} · <b>전용 보패</b> {jp}</p>{p}',
+        '<p>{desc}</p><p><b>특성</b> {trait} · <b>시작 무기</b> {name}</p><p><b>전용 무기</b> {jw} · <b>전용 유물</b> {jp}</p>{p}',
         {
           desc: C.desc,
           trait: C.trait,
@@ -15897,7 +15897,7 @@ function renderHelp() {
       _t('펫 규칙'),
       ul([
         _t('레벨 10에서 1차 전직을 고르면 바로 펫을 고른다. 한 번 고르면 그 출정 동안 바뀌지 않는다.'),
-        _t('펫은 죽지 않고 요괴에게 맞지도 않는다. 곁을 따라다니며 기술을 스스로 쓴다.'),
+        _t('펫은 죽지 않고 괴물에게 맞지도 않는다. 곁을 따라다니며 기술을 스스로 쓴다.'),
         _t(
           '펫 레벨은 레벨 10에서 1로 시작해 네 레벨마다 하나씩 오른다(최대 10). 오를 때마다 기술 피해 +30%, 범위 +7%.'
         ),
@@ -15955,11 +15955,11 @@ function renderHelp() {
       _t('진화하는 법'),
       ul([
         _t('무기를 최대 레벨(5)까지 올린다.'),
-        _t('그 무기의 <b>짝 보패</b>를 하나 이상 갖는다.'),
+        _t('그 무기의 <b>짝 유물</b>를 하나 이상 갖는다.'),
         _t(
           '엘리트·중간 보스·막 보스가 떨군 <b>보물상자</b>를 열면 진화한다. 조건을 갖춘 무기가 여럿이면 한 번에 하나씩 진화한다.'
         ),
-        _t('무기는 4개, 보패는 4개까지 가질 수 있다. 전직 기술은 따로 세며 칸을 차지하지 않는다.')
+        _t('무기는 4개, 유물은 4개까지 가질 수 있다. 전직 기술은 따로 세며 칸을 차지하지 않는다.')
       ])
     );
     h += hcard(
@@ -15990,7 +15990,7 @@ function renderHelp() {
     h += hcard(
       _t('인장 각인'),
       _t(
-        '<p>보물 상자를 열면 40% 확률로, 또는 주막의 「인장 장인」에게서 인장을 얻는다. 인장 셋 가운데 하나를 골라 무기에 새기면 그 무기만 강해진다. 칸은 일반 무기 1개, 진화 무기 2개, 합공 무기 4개(합칠 때 두 무기의 인장을 모두 옮긴다). 그 무기가 쓰지 않는 능력을 올리는 인장(예: 칼날 무기에 투사체 속도)은 나오지 않는다. 같은 인장을 겹쳐 새길 수 있다. 새긴 인장은 슬롯 왼쪽 위 점으로 보인다.</p>'
+        '<p>보물 상자를 열면 40% 확률로, 또는 선술집의 「인장 장인」에게서 인장을 얻는다. 인장 셋 가운데 하나를 골라 무기에 새기면 그 무기만 강해진다. 칸은 일반 무기 1개, 진화 무기 2개, 합공 무기 4개(합칠 때 두 무기의 인장을 모두 옮긴다). 그 무기가 쓰지 않는 능력을 올리는 인장(예: 칼날 무기에 투사체 속도)은 나오지 않는다. 같은 인장을 겹쳐 새길 수 있다. 새긴 인장은 슬롯 왼쪽 위 점으로 보인다.</p>'
       ) +
         Object.keys(SEALS)
           .map(k =>
@@ -16021,7 +16021,7 @@ function renderHelp() {
       );
     };
     h += hcard(
-      _t('공용 보패'),
+      _t('공용 유물'),
       Object.keys(PD)
         .filter(k => !PD[k].job)
         .map(prow)
@@ -16029,7 +16029,7 @@ function renderHelp() {
     );
     for (const id in CHARS)
       h += hcard(
-        _t('{name} 전용 보패', {name: CHARS[id].name}),
+        _t('{name} 전용 유물', {name: CHARS[id].name}),
         Object.keys(PD)
           .filter(k => jobHas(PD[k], id))
           .map(prow)
@@ -16038,7 +16038,7 @@ function renderHelp() {
     h += hcard(
       _t('신내림'),
       _t(
-        '<p>요괴를 잡으면 오른쪽 아래 <b>신내림</b> 버튼의 게이지가 찬다 (보통 요괴 0.25, 엘리트 6, 중간 보스 25, 막 보스 40, 맞을 때 2). 가득 차면 <b>Space</b> 또는 버튼을 눌러 신령의 힘을 빌린다. 축복을 가장 많이 받은 신령(같으면 먼저 받은 신령)의 기술이 나간다.</p>'
+        '<p>괴물을 잡으면 오른쪽 아래 <b>신내림</b> 버튼의 게이지가 찬다 (보통 괴물 0.25, 엘리트 6, 중간 보스 25, 막 보스 40, 맞을 때 2). 가득 차면 <b>Space</b> 또는 버튼을 눌러 신령의 힘을 빌린다. 축복을 가장 많이 받은 신령(같으면 먼저 받은 신령)의 기술이 나간다.</p>'
       ) +
         Object.keys(CALL)
           .map(
@@ -16062,7 +16062,7 @@ function renderHelp() {
     h += hcard(
       _t('신령 축복'),
       _t(
-        '<p>성황당에서 기도하거나 주막에서 정화수를 사면 신령 셋 가운데 하나의 축복을 고른다. 같은 신령은 3단계까지 깊어진다.</p>'
+        '<p>성황당에서 기도하거나 선술집에서 정화수를 사면 신령 셋 가운데 하나의 축복을 고른다. 같은 신령은 3단계까지 깊어진다.</p>'
       ) +
         Object.keys(BLESS)
           .map(id =>
@@ -16107,7 +16107,7 @@ function renderHelp() {
     h += hcard(
       _t('막 의뢰'),
       _t(
-        '<p>막마다 마을에서 의뢰 하나가 들어온다. 오른쪽 위 정보창에 진행이 보이고, 끝내면 곧바로 엽전과 <b>막걸리 한 병</b>을 받는다. 막걸리는 퇴마사 본부 식구에게 건네는 선물이다. 제5막·제10막 보스를 쓰러뜨려도 한 병씩 보내온다.</p><p>{p}</p>',
+        '<p>막마다 마을에서 의뢰 하나가 들어온다. 오른쪽 위 정보창에 진행이 보이고, 끝내면 곧바로 실링과 <b>막걸리 한 병</b>을 받는다. 막걸리는 퇴마사 본부 식구에게 건네는 선물이다. 제5막·제10막 보스를 쓰러뜨려도 한 병씩 보내온다.</p><p>{p}</p>',
         {
           p: Object.values(QUESTS)
             .map(q => q.n)
@@ -16118,7 +16118,7 @@ function renderHelp() {
     h += hcard(
       _t('연격'),
       _t(
-        '<p>요괴를 2.2초 안에 이어서 잡으면 연격이 쌓인다. 끊기면 0부터 다시 센다. 정보창에 10연격부터 보인다.</p><ul>{p}</ul>',
+        '<p>괴물을 2.2초 안에 이어서 잡으면 연격이 쌓인다. 끊기면 0부터 다시 센다. 정보창에 10연격부터 보인다.</p><ul>{p}</ul>',
         {
           p: CB_TIERS.map((v, i) =>
             _t('<li><b>{v}연격</b> · 이동 속도 +{p}% · 깨달음(경험치) +{p2}%</li>', {
@@ -16133,7 +16133,7 @@ function renderHelp() {
     h += hcard(
       _t('퇴마사 본부와 정표'),
       _t(
-        '<p>출정이 끝나면 본부로 돌아온다. 식구들은 출정을 거듭할수록, 정이 깊어질수록 새 이야기를 들려준다(이야기 버튼에 ! 표시). 막걸리를 건네면 정이 한 칸(최대 다섯 칸) 깊어지고, 처음 건넬 때 <b>정표</b>를 준다. 출정 준비나 본부에서 정표 하나를 차고 나가며, 주막에서 바꿀 수 있다.</p>'
+        '<p>출정이 끝나면 본부로 돌아온다. 식구들은 출정을 거듭할수록, 정이 깊어질수록 새 이야기를 들려준다(이야기 버튼에 ! 표시). 막걸리를 건네면 정이 한 칸(최대 다섯 칸) 깊어지고, 처음 건넬 때 <b>정표</b>를 준다. 출정 준비나 본부에서 정표 하나를 차고 나가며, 선술집에서 바꿀 수 있다.</p>'
       ) +
         Object.keys(NPCS)
           .map(id =>
@@ -16154,7 +16154,7 @@ function renderHelp() {
     h += hcard(
       _t('수련 도장'),
       _t(
-        '<p>엽전으로 사는 영구 수련. 수련마다 <b>갑</b>·<b>을</b> 두 길이 있고, 쌓은 단계는 그대로 둔 채 언제든 공짜로 바꿀 수 있다.</p>'
+        '<p>실링으로 사는 영구 수련. 수련마다 <b>갑</b>·<b>을</b> 두 길이 있고, 쌓은 단계는 그대로 둔 채 언제든 공짜로 바꿀 수 있다.</p>'
       ) +
         UPG.map(u =>
           _t(
@@ -16166,7 +16166,7 @@ function renderHelp() {
     h += hcard(
       _t('기록관'),
       _t(
-        '<p>출정이 끝날 때마다 퇴마사, 직업, 결과, 버틴 시간, 처치 수, 레벨, 연격, 무기·보패 조합, 주력 무기의 피해 비중을 날짜와 함께 남긴다. 날짜는 간지 해와 열두 시각(자시~해시)으로 적는다.</p><ul><li><b>명예록</b>: 가장 빠른 새벽, 최다 처치, 가장 높은 레벨, 가장 오래 버틴 밤, 가장 긴 연격, 가장 큰 피해, 가장 높은 액운 평정, 가장 먼 끝없는 밤, 가장 빠른 원정.</li><li><b>퇴마사별</b>: 출정·새벽 횟수, 가장 좋았던 판의 조합, 분당 피해가 가장 큰 무기·기술 셋.</li><li><b>출정 일지</b>: 최근 50번의 출정.</li></ul>'
+        '<p>출정이 끝날 때마다 퇴마사, 직업, 결과, 버틴 시간, 처치 수, 레벨, 연격, 무기·유물 조합, 주력 무기의 피해 비중을 날짜와 함께 남긴다. 날짜는 간지 해와 열두 시각(자시~해시)으로 적는다.</p><ul><li><b>명예록</b>: 가장 빠른 새벽, 최다 처치, 가장 높은 레벨, 가장 오래 버틴 밤, 가장 긴 연격, 가장 큰 피해, 가장 높은 액운 평정, 가장 먼 끝없는 밤, 가장 빠른 원정.</li><li><b>퇴마사별</b>: 출정·새벽 횟수, 가장 좋았던 판의 조합, 분당 피해가 가장 큰 무기·기술 셋.</li><li><b>출정 일지</b>: 최근 50번의 출정.</li></ul>'
       )
     );
     h += hcard(
@@ -16197,7 +16197,7 @@ function renderHelp() {
     h += hcard(
       _t('액운 변종'),
       _t(
-        '<p>액운 단계마다 변종 요괴가 나올 확률이 3%씩 오른다(어려움 +5%, 끝없는 밤 바퀴마다 +5%, 최대 45%). 변종은 발밑에 색 고리가 돈다.</p>'
+        '<p>액운 단계마다 변종 괴물이 나올 확률이 3%씩 오른다(어려움 +5%, 끝없는 밤 바퀴마다 +5%, 최대 45%). 변종은 발밑에 색 고리가 돈다.</p>'
       ) +
         Object.keys(VARIANTS)
           .map(
@@ -16209,25 +16209,25 @@ function renderHelp() {
     h += hcard(
       _t('괴이 조사'),
       _t(
-        '<p>막마다 한 번, 무대의 물건 하나가 이상하게 군다(거꾸로 서거나, 피눈물을 흘리거나, 혼자 돈다). 보라색 화살표를 따라가 곁에 2.5초 머물면 조사해 엽전·신내림·깨달음·인장 가운데 하나를 받는다. 조사한 괴이는 퇴마록의 「괴이록」에 남고, 2·5·8·12종을 모으면 퇴마사마다 이야기 조각이 열린다.</p>'
+        '<p>막마다 한 번, 무대의 물건 하나가 이상하게 군다(거꾸로 서거나, 피눈물을 흘리거나, 혼자 돈다). 보라색 화살표를 따라가 곁에 2.5초 머물면 조사해 실링·신내림·깨달음·인장 가운데 하나를 받는다. 조사한 괴이는 퇴마록의 「괴이록」에 남고, 2·5·8·12종을 모으면 퇴마사마다 이야기 조각이 열린다.</p>'
       )
     );
     h += hcard(
       _t('끝없는 밤'),
       _t(
-        '<p>제10막을 평정하면 판의금부사의 전갈이 온다. <b>북으로</b> 가면 제11막부터 제15막 압록강까지 다섯 막을 더 치르고, 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수도 있다. 제15막을 평정한 뒤에도 끝없는 밤을 고를 수 있다. 이어 가면 제1막부터 다시 돌며(2부를 거친 판은 제15막까지), 바퀴마다 요괴 체력 ×1.9·받는 피해 ×1.3·엽전 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 엽전 150닢이 더해진다. 결과 화면과 퇴마록에 가장 멀리 간 바퀴가 남는다.</p>'
+        '<p>제10막을 평정하면 판의금부사의 전갈이 온다. <b>북으로</b> 가면 제11막부터 제15막 압록강까지 다섯 막을 더 치르고, 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수도 있다. 제15막을 평정한 뒤에도 끝없는 밤을 고를 수 있다. 이어 가면 제1막부터 다시 돌며(2부를 거친 판은 제15막까지), 바퀴마다 괴물 체력 ×1.9·받는 피해 ×1.3·실링 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 150실링이 더해진다. 결과 화면과 퇴마록에 가장 멀리 간 바퀴가 남는다.</p>'
       )
     );
     h += hcard(
       _t('스치기'),
       _t(
-        '<p>요괴 탄을 맞지 않고 아슬아슬하게 스쳐 지나가면 「스침」이 뜬다. 스칠 때마다 신내림 게이지가 1.2 차고, 2초 동안 모든 무기의 재사용 대기가 15% 짧아진다. 탄막 사이를 누비며 다닐수록 강해진다.</p>'
+        '<p>괴물 탄을 맞지 않고 아슬아슬하게 스쳐 지나가면 「스침」이 뜬다. 스칠 때마다 신내림 게이지가 1.2 차고, 2초 동안 모든 무기의 재사용 대기가 15% 짧아진다. 탄막 사이를 누비며 다닐수록 강해진다.</p>'
       )
     );
     h += hcard(
       _t('갈림길'),
       _t(
-        '<p>주막을 나서면 다음 막으로 가는 길 셋이 나온다. 길마다 끝에 기다리는 보상이 미리 보이고, 보상은 그 막을 평정한 뒤 보물 상자보다 먼저 받는다. <b>험로</b>는 요괴 체력 +30%·수 +15%지만 보상이 두 배다. 마지막 막으로 가는 길에는 갈림길이 없다.</p>'
+        '<p>선술집을 나서면 다음 막으로 가는 길 셋이 나온다. 길마다 끝에 기다리는 보상이 미리 보이고, 보상은 그 막을 평정한 뒤 보물 상자보다 먼저 받는다. <b>험로</b>는 괴물 체력 +30%·수 +15%지만 보상이 두 배다. 마지막 막으로 가는 길에는 갈림길이 없다.</p>'
       ) +
         Object.keys(PATHS)
           .map(
@@ -16272,7 +16272,7 @@ function renderHelp() {
     h += hcard(
       _t('액운 단계'),
       _t(
-        '<p>제10막을 완주하면 다음 단계가 열린다. 단계는 앞 단계의 효과를 모두 안고 간다. 단계마다 출정 뒤 엽전 +15%.</p><ol>{p}</ol>',
+        '<p>제10막을 완주하면 다음 단계가 열린다. 단계는 앞 단계의 효과를 모두 안고 간다. 단계마다 출정 뒤 실링 +15%.</p><ol>{p}</ol>',
         {
           p: CURSES.slice(1)
             .map(c => `<li>${c}</li>`)
@@ -16287,14 +16287,14 @@ function renderHelp() {
       _t('읽는 법'),
       ul([
         _t(
-          '요괴 이름과 유래는 공개 자료를 따랐고 일부는 게임에서 지었다(요괴 도감에 출처 표기). 게임 속 행동은 놀이에 맞게 지어냈다.'
+          '괴물 이름과 유래는 공개 자료를 따랐고 일부는 게임에서 지었다(괴물 도감에 출처 표기). 게임 속 행동은 놀이에 맞게 지어냈다.'
         ),
         _t('중간 보스와 막 보스는 아래 기술을 섞어 쓴다. 어려움에서는 다른 보스의 기술 두 가지가 무작위로 더해진다.'),
         _t('막 보스는 체력 60%와 25%에서 필살기를 쓴다(그슨대는 70%·40%·15%).'),
         _t(
           '보스 체력은 그때까지 내가 보여 준 화력(최근 20초 동안 준 피해)에 맞춰 정해진다. 너무 빨리 녹지 않도록, 보스는 1초에 최대 체력의 6%(중간 보스 10%)까지만 피해를 받는다.'
         ),
-        _t('자세한 설명과 처치 수는 퇴마록의 요괴 도감에서 본다.')
+        _t('자세한 설명과 처치 수는 퇴마록의 괴물 도감에서 본다.')
       ])
     );
     STAGES.forEach(s => {
@@ -16318,7 +16318,7 @@ function renderHelp() {
         )
       );
     });
-    h += _t('<p class="credit">아직 만나지 못한 요괴는 ???로 표시된다.</p>');
+    h += _t('<p class="credit">아직 만나지 못한 괴물은 ???로 표시된다.</p>');
   }
   $('#helpBody').innerHTML = h;
 }
@@ -16558,7 +16558,7 @@ function saveLoadFlow(code) {
   if (
     !confirm(
       _t(
-        '이 코드의 진행(엽전 {coins}닢)으로 바꾸고 다시 시작합니다. 지금 진행은 설정의 「불러오기 전으로」로 되돌릴 수 있습니다. 바꿀까요?',
+        '이 코드의 진행({coins}실링)으로 바꾸고 다시 시작합니다. 지금 진행은 설정의 「불러오기 전으로」로 되돌릴 수 있습니다. 바꿀까요?',
         {
           coins: Math.floor(+s.coins || 0)
         }
@@ -16699,7 +16699,7 @@ $('#saveCodeUndo').onclick = () => {
 $('#resetBtn').onclick = () => {
   if (
     !confirm(
-      _t('엽전·과업·해금·본부·기록관을 모두 지우고 처음(선비만)부터 다시 시작합니다. 되돌릴 수 없습니다. 지울까요?')
+      _t('실링·과업·해금·본부·기록관을 모두 지우고 처음(선비만)부터 다시 시작합니다. 되돌릴 수 없습니다. 지울까요?')
     )
   )
     return;
@@ -17052,9 +17052,9 @@ function bindLangSw() {
 /* ======================= 분위기 층 (v18.2~) =======================
    v18.3: 흔들리는 풀(vfxGrass, 바닥 뒤) · 막별 날씨(vfxWeather, 어둠 다음·빛 번짐 전)
    v18.4: 바닥 무늬(vfxGroundChunks: 128px 바닥 조각을 미리 구워 덮음, drawGround가 부름)
-   보기만 하는 효과: 막이 갈수록 깊어지는 밤, 막별 어둠 색, 빛나는 물건, 요괴 탄·경고 장판의 빛, 잔해.
+   보기만 하는 효과: 막이 갈수록 깊어지는 밤, 막별 어둠 색, 빛나는 물건, 괴물 탄·경고 장판의 빛, 잔해.
    게임 규칙·맞는 범위는 건드리지 않는다. 설계: docs/specs/2026-11-01-분위기-층.md
-   - 엔진이 부르는 곳: 바닥 뒤 vfxGround(cx,cy) · 피해 숫자·요괴 탄 직전 vfxLight(cx,cy) · kill 안 vfxDebris(e) · bossDown 10막 G.dawnT
+   - 엔진이 부르는 곳: 바닥 뒤 vfxGround(cx,cy) · 피해 숫자·괴물 탄 직전 vfxLight(cx,cy) · kill 안 vfxDebris(e) · bossDown 10막 G.dawnT
    - 무거운 그림은 미리 굽는다: 어둠(화면 크기·밤 단계가 바뀔 때만), 빛 번짐(색마다 한 장), 새벽빛 */
 // night: 어둠 세기(0~1) · tint: 어둠 색(막의 색감) · lamp: 빛나는 물건 · dawn: 막 보스 뒤 새벽
 const STAGE_VFX = [
@@ -17166,7 +17166,7 @@ const VFX_LAMP = {
   snow: {float: 10, c: '220,235,255', r: 12},
   neokbul: {float: 12, c: '140,200,255', r: 16}
 };
-let VFX_WARN_UP = false; // 밤이면 보스 경고 장판을 어둠 위(요괴 위)에 그린다: 어둠에 묻히지 않게
+let VFX_WARN_UP = false; // 밤이면 보스 경고 장판을 어둠 위(괴물 위)에 그린다: 어둠에 묻히지 않게
 const VFXS = {
   chunks: new Map(),
   chunkSi: -1,
@@ -17600,7 +17600,7 @@ function vfxGroundChunks(cx, cy) {
   while (M.size > cap) M.delete(M.keys().next().value); // 보이는 조각은 방금 맨 뒤로 옮겼으니 앞쪽(오래된 것)만 버린다
   return true;
 }
-// 잔해: 요괴·옹기를 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
+// 잔해: 괴물·옹기를 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
 function vfxDebris(e) {
   const lv = vfxLevel();
   if (lv === 'off' || !e) return;
@@ -17636,7 +17636,7 @@ function vfxEachLamp(cx, cy, f) {
     for (let tx = Math.floor(cx / T) - 1; tx <= Math.floor((cx + W) / T) + 1; tx++)
       if (vfxLampAt(tx, ty)) f(tx * T + 40, ty * T + 50, tx);
 }
-// 빛 목록(화면 좌표). 퇴마사가 맨 앞이라 상한에 잘리지 않는다. 요괴 탄·경고 장판은 어둠 속에서 스스로 빛난다
+// 빛 목록(화면 좌표). 퇴마사가 맨 앞이라 상한에 잘리지 않는다. 괴물 탄·경고 장판은 어둠 속에서 스스로 빛난다
 function vfxLights(cx, cy) {
   const P = G.P,
     out = [],
@@ -17753,7 +17753,7 @@ function vfxGround(cx, cy) {
   }
   b.globalAlpha = 1;
 }
-// 세상 그림 뒤, 피해 숫자·요괴 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
+// 세상 그림 뒤, 피해 숫자·괴물 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
 function vfxLight(cx, cy) {
   const lv = vfxLevel();
   if (lv === 'off' || !G) return;
@@ -17803,8 +17803,8 @@ function vfxLight(cx, cy) {
   if (LOW) {
     b.restore();
     return;
-  } // 절약 모드: 미리 구운 어둠 한 장만(요괴 탄·경고·숫자는 어둠 위에 그리므로 그대로 잘 보임)
-  vfxWeather(cx, cy, lv === 'soft' ? 0.5 : 1); // v18.3 날씨: 어둠 위, 빛 번짐·요괴 탄·경고·숫자 아래
+  } // 절약 모드: 미리 구운 어둠 한 장만(괴물 탄·경고·숫자는 어둠 위에 그리므로 그대로 잘 보임)
+  vfxWeather(cx, cy, lv === 'soft' ? 0.5 : 1); // v18.3 날씨: 어둠 위, 빛 번짐·괴물 탄·경고·숫자 아래
   b.globalCompositeOperation = 'lighter';
   const soft = lv === 'soft' ? 0.6 : 1;
   for (const l of vfxLights(cx, cy)) {
@@ -19845,11 +19845,11 @@ function render() {
   });
   vfxLight(cx, cy);
   if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 흉괘 귀문관살
-  if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·요괴 탄 아래
-  //  v18.2 분위기 층: 이 아래(피해 숫자·요괴 탄·체력 막대)는 어둠 위에 또렷하게
+  if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·괴물 탄 아래
+  //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
   for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
-  /* v16.2 요괴 탄은 내 효과 위에, 언제나 또렷하게 */
+  /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
   for (const q of G.ebul) {
     const x = R(q.x),
       y = R(q.y);
@@ -19964,7 +19964,7 @@ function hud() {
     cb.title = _t('신내림 · {n} (Space)', {n: CALL[k].n});
   }
   $('#stats').innerHTML = _t(
-    '처치 {kills}<br><span class="c">엽전 {coins}</span><br>전우치 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
+    '처치 {kills}<br><span class="c">실링 {coins}</span><br>전우치 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
     {
       kills: G.kills,
       coins: G.coins,
@@ -20073,7 +20073,7 @@ function perfWatch(raw) {
       entOff = true;
       pm.slow = 0;
       resize();
-      toast(_t('화면이 느려져 캐릭터·요괴 크기를 기본으로 돌렸다 (설정에서 변경)'));
+      toast(_t('화면이 느려져 캐릭터·괴물 크기를 기본으로 돌렸다 (설정에서 변경)'));
       return;
     } // v17.1 먼저 2배 정밀을 끈다
     if (pm.slow >= 3) {
@@ -20168,7 +20168,7 @@ addEventListener('focus', () => {
   last = performance.now();
   stepAcc = 0;
 }); // v21.2.1 아이폰 제어 센터·알림에서 돌아오면 숨김 알림 없이 초점만 돌아옴 → 쉬는 동안의 시간을 버림
-/* 조합 시험장: 진화 무기마다 쓸 수 있는 퇴마사 하나(전용 무기는 그 퇴마사, 공용은 짝 보패를 받을 수 있는 첫 퇴마사) */
+/* 조합 시험장: 진화 무기마다 쓸 수 있는 퇴마사 하나(전용 무기는 그 퇴마사, 공용은 짝 유물을 받을 수 있는 첫 퇴마사) */
 function labList() {
   const out = [];
   for (const wid in WD) {

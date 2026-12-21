@@ -228,7 +228,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   for (const h of hyung) {
     applyFx(HYUNG[h].fx);
     M.coin *= HYUNG_COIN;
-  } // v21.2 흉괘: 나쁜 효과 + 장마다 엽전
+  } // v21.2 흉괘: 나쁜 효과 + 장마다 실링
   for (let i = 1; i <= Math.min(curse, CURSE_FX.length - 1); i++) applyFx(CURSE_FX[i]);
   if (DIFFS[diff]) applyFx(DIFFS[diff].fx);
   goalSnap();
@@ -259,7 +259,7 @@ function applyFx(fx) {
     else o[f] = v;
   }
 }
-/* 표 STATS의 능력치 하나: 기본 + Σ(보패 레벨·축복 단계 × 값), 적힌 순서대로. cd만 기본 × Π(1 − 레벨 × 값) */
+/* 표 STATS의 능력치 하나: 기본 + Σ(유물 레벨·축복 단계 × 값), 적힌 순서대로. cd만 기본 × Π(1 − 레벨 × 값) */
 function statSum(id, base) {
   const S = STATS[id];
   let v = base;
@@ -331,7 +331,7 @@ const FUSE = [
     job: 'seonbi',
     n: '필력 교지',
     cd: 6,
-    d: '6초마다 왕명을 담은 교지 여덟 장이 요괴를 끝까지 쫓아 꿰뚫는다.',
+    d: '6초마다 왕명을 담은 교지 여덟 장이 괴물을 끝까지 쫓아 꿰뚫는다.',
     fx(P) {
       const D = FDMG();
       for (let i = 0; i < 8; i++) {
@@ -347,7 +347,7 @@ const FUSE = [
     job: 'seonbi',
     n: '용연 태극',
     cd: 5,
-    d: '5초마다 용연에서 먹 회오리가 크게 일어 요괴를 밀어내고 벤다.',
+    d: '5초마다 용연에서 먹 회오리가 크게 일어 괴물을 밀어내고 벤다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -369,7 +369,7 @@ const FUSE = [
     b: 'singijeon',
     n: '신기 화살비',
     cd: 5,
-    d: '5초마다 불화살 여섯 발이 하늘에서 요괴 위로 떨어진다.',
+    d: '5초마다 불화살 여섯 발이 하늘에서 괴물 위로 떨어진다.',
     fx(P) {
       const D = FDMG() * 2;
       for (let i = 0; i < 6; i++) {
@@ -393,7 +393,7 @@ const FUSE = [
     n: '약방울',
     cd: 6,
     dm: 1 / 1.2,
-    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 방울 소리가 퍼져 요괴를 늦추고 체력 3%를 되찾는다.',
+    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 방울 소리가 퍼져 괴물을 늦추고 체력 3%를 되찾는다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -636,7 +636,7 @@ function openSeal() {
   const ws = G.weapons.filter(w => (w.seals || []).length < sealSlots(w));
   if (!ws.length) {
     G.coins += 20;
-    toast(_t('새길 칸이 없어 엽전 20닢을 받았다'));
+    toast(_t('새길 칸이 없어 20실링을 받았다'));
     done();
     return;
   }
@@ -724,7 +724,7 @@ function endlessCards() {
       badge: _t('{p}바퀴', {p: n + 1}),
       bc: 'hard',
       name: _t('끝없는 밤으로'),
-      desc: _t('요괴 체력 ×{p} · 받는 피해 ×{p2} · 엽전 +{p3}%. 체력을 모두 채우고 제1막부터.', {
+      desc: _t('괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터.', {
         p: (1.9 ** n).toFixed(1),
         p2: (1.3 ** n).toFixed(1),
         p3: n * 25
@@ -749,7 +749,7 @@ function endlessCards() {
       badge: _t('출정 마침'),
       bc: 'door',
       name: _t('새벽을 맞는다'),
-      desc: _t('여기서 출정을 마치고 엽전을 거둔다.'),
+      desc: _t('여기서 출정을 마치고 실링을 거둔다.'),
       f: () => {
         show(null);
         endGame(true);
@@ -777,10 +777,10 @@ function openEndless() {
         : _t('그슨대를 걷어 냈다'),
     north
       ? _t(
-          '압록강 너머로 요괴들이 물러갔습니다. 여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 제15막까지 다시 돌며 요괴가 한층 강해지고 보상도 커집니다.'
+          '압록강 너머로 괴물들이 물러갔습니다. 여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 제15막까지 다시 돌며 괴물이 한층 강해지고 보상도 커집니다.'
         )
       : _t(
-          '여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 다시 돌며 요괴가 한층 강해지고 보상도 커집니다. 쓰러져도 이미 거둔 평정은 인정됩니다.'
+          '여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 다시 돌며 괴물이 한층 강해지고 보상도 커집니다. 쓰러져도 이미 거둔 평정은 인정됩니다.'
         ),
     endlessCards()
   );
@@ -793,7 +793,7 @@ function openNorth() {
       'URGENT DISPATCH',
       _t('판의금부사의 전갈'),
       _t(
-        '의금부의 판의금부사 대감이 역마를 달려 왔다. 「북쪽 고을마다 『산해경』의 요괴가 나타났다는 장계가 올라오고 있소. 한양 서쪽 고개까지 내려왔다 하니, 압록강 밖으로 몰아내 주시오.」'
+        '의금부의 판의금부사 대감이 역마를 달려 왔다. 「북쪽 고을마다 『산해경』의 괴물이 나타났다는 장계가 올라오고 있소. 한양 서쪽 고개까지 내려왔다 하니, 압록강 밖으로 몰아내 주시오.」'
       ),
       [
         {
@@ -809,7 +809,7 @@ function openNorth() {
             meta.stats.northEnter = (meta.stats.northEnter || 0) + 1;
             saveMeta();
             show(null);
-            openTavern(); // v22.1 견습 고르기 뒤 주막
+            openTavern(); // v22.1 견습 고르기 뒤 선술집
           }
         },
         ...endlessCards()
@@ -851,7 +851,7 @@ const GIFTS = {
   seal: {n: '인장', g: '印', d: '무기 하나에 인장을 새긴다.'},
   hp: {n: '기혈', g: '血', d: '최대 체력 +20, 체력을 모두 채운다.'},
   call: {n: '신기', g: '氣', d: '신내림 게이지를 가득 채운다.'},
-  coin: {n: '노잣돈', g: '錢', d: '엽전을 받는다.'}
+  coin: {n: '노잣돈', g: '錢', d: '실링을 받는다.'}
 };
 function rushStart() {
   for (let i = 0; i < 3; i++) G.queue.push('lvl');
@@ -927,7 +927,7 @@ function rushReward(left) {
         badge: _t('넋의 선물'),
         bc: 'duo',
         name: t.n,
-        desc: t.d + (k === 'coin' ? _t(' ({p}닢)', {p: 40 + G.stage * 10}) : ''),
+        desc: t.d + (k === 'coin' ? _t(' ({p}실링)', {p: 40 + G.stage * 10}) : ''),
         f: () => {
           switch (k) {
             case 'bless':
@@ -1200,7 +1200,7 @@ const STORY = {
   seonbi: [
     '붓을 꺾고 길을 나선 날, 서책 사이에서 떨어진 부적 한 장이 시작이었다.',
     '과거 시험장에서 본 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
-    '스승은 말했다. 글은 마음을 담는 그릇이고, 요괴는 비어 있는 그릇에 깃든다고.',
+    '스승은 말했다. 글은 마음을 담는 그릇이고, 괴물은 비어 있는 그릇에 깃든다고.',
     '마지막 괴이를 적어 넣자 퇴마록이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
   ],
 };
@@ -1263,7 +1263,7 @@ function investigate(a) {
   if (r < 0.3) {
     const c = 25 + G.stage * 6;
     G.coins += c;
-    rw = _t('엽전 {c}닢', {c: c});
+    rw = _t('{c}실링', {c: c});
   } else if (r < 0.55) {
     addCall(40);
     rw = _t('신내림 +40');
@@ -1421,7 +1421,7 @@ function openEnding(done) {
 }
 /* ---- 설화 출정 한 판 ---- */
 const TALE_T = 90,
-  TALE_HEAL = 0.5; // 막 사이 회복(주막이 없으므로 본편 30%보다 많이)
+  TALE_HEAL = 0.5; // 막 사이 회복(선술집이 없으므로 본편 30%보다 많이)
 /* 설화 출정이 채우지 않는 본편 진행 기록: 막 도달·레벨·전직(정해진 힘으로 시작하므로) */
 const TALE_NOREC = /^(maxStage|maxLevel|tier_|bestLoop)/;
 /* 규칙 동작: start(R) 막 시작 · tick(R,dt) 매 프레임 · ready(R) 보스가 나와도 되나 · hud(R) 진행 글 · kill(R,e) 처치 때 · draw(R) 그리기 · goal(R) 화살표 */
@@ -1520,7 +1520,7 @@ const TALE_RULE_FN = {
       G.mods.noTteok = true;
       G.mods.noHeal = true;
     }
-  }, // v19.0 noHeal: 6차 기술 회복도 막음(떡만 막는 다른 규칙과 구분)
+  }, // v19.0 noHeal: 6차 기술 회복도 막음(빵만 막는 다른 규칙과 구분)
   plague: {
     tick(R, dt) {
       const P = G.P;
@@ -1591,7 +1591,7 @@ const TALE_RULE_FN = {
   }
 };
 /* 설화 막의 세기: G.stage=eq로 두어 막 번호에 걸린 성장(체력·피해·수·보스 체력)은 본편 eq막을 따르고,
-   배경 막(st) 요괴의 기본 체력·피해 차이만 여기서 맞춘다 */
+   배경 막(st) 괴물의 기본 체력·피해 차이만 여기서 맞춘다 */
 function poolAvg(st, k) {
   const S = STAGES[st],
     l = S.early.concat(S.late);

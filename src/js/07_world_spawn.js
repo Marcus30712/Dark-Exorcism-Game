@@ -205,7 +205,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
 }
 const ITEM_CAP = 300;
 function dropItem(k, x, y) {
-  if (k === 'tteok' && G.mods.noTteok) return; // 떡이 없는 설화 막: 처치·신내림·쌍신 어느 길로도 떡을 떨어뜨리지 않는다
+  if (k === 'tteok' && G.mods.noTteok) return; // 빵이 없는 설화 막: 처치·신내림·쌍신 어느 길로도 빵을 떨어뜨리지 않는다
   const it = {k, x, y};
   pushOut(it, G.P.r);
   pushOut(it, G.P.r);
@@ -402,7 +402,7 @@ function spawnShrine() {
 }
 
 /* ======================= spawning ======================= */
-/* 지금 막의 모습(배경·요괴 종류). 설화 출정은 막의 세기(G.stage)와 모습(G.tale.st)을 따로 둔다 */
+/* 지금 막의 모습(배경·괴물 종류). 설화 출정은 막의 세기(G.stage)와 모습(G.tale.st)을 따로 둔다 */
 /* 결과·상태 창의 「막」 칸: 설화 출정은 설화의 막(『전우치전』 3막), 본편은 제n막(바퀴) */
 function stageLabel() {
   if (G.mode === 'tale' && G.tale) return _t('『{n}』 {p}막', {n: TALES[G.tale.id].n, p: G.tale.act + 1});
@@ -1809,7 +1809,7 @@ function update(dt) {
     if (G.mode !== 'rush' && !G.swarmDone && G.st > 90) {
       G.swarmDone = true;
       const s = curStg();
-      toast(_t('요괴 떼가 몰려온다'), 'red');
+      toast(_t('괴물 떼가 몰려온다'), 'red');
       for (let i = 0; i < 36; i++) {
         const a = (i / 36) * TAU;
         spawnEnemy(s.early[i % s.early.length], P.x + Math.cos(a) * (W * 0.55), P.y + Math.sin(a) * (H * 0.6));
@@ -2508,7 +2508,7 @@ const SKY = {
     fx: [
       {id: 'gale', n: '순풍', d: '이동 속도 +35%'},
       {id: 'swift', n: '질풍', d: '투사체 속도 +40% · 범위 +15%'},
-      {id: 'storm', n: '회오리', d: '2초마다 돌풍이 주변 요괴를 밀어내고 벤다'}
+      {id: 'storm', n: '회오리', d: '2초마다 돌풍이 주변 괴물을 밀어내고 벤다'}
     ]
   },
   usa: {
@@ -2519,8 +2519,8 @@ const SKY = {
     look: lk('jeongja', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
-      {id: 'mire', n: '진창', d: '요괴 이동 속도 −30%'},
-      {id: 'downpour', n: '뇌우', d: '2.5초마다 요괴 다섯에게 벼락'}
+      {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
+      {id: 'downpour', n: '뇌우', d: '2.5초마다 괴물 다섯에게 벼락'}
     ]
   },
   unsa: {
@@ -2786,7 +2786,7 @@ function summonJW(mode) {
     flash('255,230,160', 0.4);
     particle(P.x, P.y - 6, '#e0b048', 24, 60, 0.7);
   } else {
-    toastBig(_t('도사 전우치 출현'), _t('분신술 · 요괴 토벌'));
+    toastBig(_t('도사 전우치 출현'), _t('분신술 · 괴물 토벌'));
     flash('230,240,255', 0.25);
   }
   particle(G.helper.x, G.helper.y, '#efe6d2', 16, 50, 0.6);

@@ -1,7 +1,7 @@
 """그림 다듬기 회귀 시험(v18.6, Playwright)
 사용: python3 tests/browser/refine_same.py [옛.html] [새.html]   (옛 판을 안 주면 git의 v18.5 122dcfe)
 1) 그림 다듬기 「끔」이면 화면이 옛 판과 한 점도 다르지 않다(10막 같은 장면, PC·휴대폰)
-2) 「켬」이면 퇴마사·요괴를 그리는 자리의 아래 가운데(발 자리)가 「끔」과 같고, 그림 둘레가 정확히 1칸×배율 넓다
+2) 「켬」이면 퇴마사·괴물을 그리는 자리의 아래 가운데(발 자리)가 「끔」과 같고, 그림 둘레가 정확히 1칸×배율 넓다
 3) 화면 오류 0. 켬·끔 캡처를 tests/browser/out/refine/ 에 남긴다(10막 × PC·휴대폰)"""
 import sys, pathlib, subprocess, tempfile
 from playwright.sync_api import sync_playwright
@@ -16,7 +16,7 @@ if not old:
     tmp.write_text(subprocess.run(['git', '-C', str(ROOT), 'show', '122dcfe:index.html'], capture_output=True, text=True, check=True).stdout, encoding='utf8'); old = str(tmp)
 OUT = ROOT / 'tests' / 'browser' / 'out' / 'refine'; OUT.mkdir(parents=True, exist_ok=True)
 HIDE = "()=>{document.querySelectorAll('#toast,#task,.taskpop,#taskPops,#ach').forEach(e=>e.style.visibility='hidden');}"   # 과업 달성 알림은 CSS 애니메이션 시각에 따라 흔들려 숨김
-# 퇴마사·요괴 그림을 그리는 drawImage 호출을 모아 (원래 크기, 그린 자리)를 돌려준다
+# 퇴마사·괴물 그림을 그리는 drawImage 호출을 모아 (원래 크기, 그린 자리)를 돌려준다
 FEET = """(o)=>{meta.set.refine=o.r;const seen=new Map(),add=s=>{if(s&&s.raw){for(const k of ['n','f','h','hf']){seen.set(s.raw[k],s);seen.set(s.ref[k],s);}}};
  add(charSpr(playerLook()));for(const id in ESPR)add(ESPR[id]);const out=[];const dI=b.drawImage;
  b.drawImage=function(img,...a){const s=seen.get(img);if(s&&a.length===4)out.push([Math.round((a[0]+a[2]/2)*4)/4,Math.round((a[1]+a[3])*4)/4,a[2],a[3],s.w,s.hgt,s.ref.n===img||s.ref.f===img||s.ref.h===img||s.ref.hf===img]);return dI.call(this,img,...a);};
@@ -63,7 +63,7 @@ with sync_playwright() as p:
       if(outl)ring0++;else if(!edgeLit)lined++;   /* v19.5: 가장자리가 모두 짙은 테두리(k)로 그려진 새 엘리트는 규칙대로 테두리를 더하지 않음 */   /* 여기서는 테두리가 있는 그림 수(규칙의 세부는 단위 refine_rule이 본다) */
       const e=refineCanvas(s.raw.f),a=px(s.ref.f),q=px(e);if(a.length!==q.length||a.some((v,i)=>v!==q[i]))flipBad++;}
      return {n:L.length,ring0,lined,flipBad,err:REFINE_ERR.slice(0,3),dark:L.filter(s=>{const r=px(s.raw.n);let t=0,k=0;for(let i=0;i<r.length;i+=4)if(r[i+3]){t++;if(0.2126*r[i]+0.7152*r[i+1]+0.0722*r[i+2]<60)k++;}return k>t*0.8;}).length};}""")
-    # 실제 브라우저에서 다듬기가 돌았는지: v18.6.1부터 검은 요괴도 밝은 테두리를 받으므로 거의 모든 그림에 테두리 칸이 있어야 함(1칸 골목·갇힌 틈만 닿은 경우 두 장까지 허용)
+    # 실제 브라우저에서 다듬기가 돌았는지: v18.6.1부터 검은 괴물도 밝은 테두리를 받으므로 거의 모든 그림에 테두리 칸이 있어야 함(1칸 골목·갇힌 틈만 닿은 경우 두 장까지 허용)
     if chk['ring0'] < chk['n'] - chk['lined'] - 2 or chk['flipBad'] or chk['err']: fails.append(f'다듬기 확인: 그림 {chk["n"]}장(거의 검은 그림 {chk["dark"]}) 중 테두리 있는 그림 {chk["ring0"]}(가장자리가 이미 짙은 그림 {chk["lined"]}) · 뒤집힌 그림이 다른 것 {chk["flipBad"]} · 오류 {chk["err"]}')
     print(f'다듬은 그림 {chk["n"]}장 · 테두리 있음 {chk["ring0"]} · 거의 검은 그림 {chk["dark"]} · 오류 {len(chk["err"])}')
     for st in (0, 4, 8):

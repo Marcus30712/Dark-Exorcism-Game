@@ -2011,11 +2011,11 @@ function render() {
   });
   vfxLight(cx, cy);
   if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 흉괘 귀문관살
-  if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·요괴 탄 아래
-  //  v18.2 분위기 층: 이 아래(피해 숫자·요괴 탄·체력 막대)는 어둠 위에 또렷하게
+  if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·괴물 탄 아래
+  //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
   for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
-  /* v16.2 요괴 탄은 내 효과 위에, 언제나 또렷하게 */
+  /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
   for (const q of G.ebul) {
     const x = R(q.x),
       y = R(q.y);
@@ -2130,7 +2130,7 @@ function hud() {
     cb.title = _t('신내림 · {n} (Space)', {n: CALL[k].n});
   }
   $('#stats').innerHTML = _t(
-    '처치 {kills}<br><span class="c">엽전 {coins}</span><br>전우치 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
+    '처치 {kills}<br><span class="c">실링 {coins}</span><br>전우치 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
     {
       kills: G.kills,
       coins: G.coins,
@@ -2239,7 +2239,7 @@ function perfWatch(raw) {
       entOff = true;
       pm.slow = 0;
       resize();
-      toast(_t('화면이 느려져 캐릭터·요괴 크기를 기본으로 돌렸다 (설정에서 변경)'));
+      toast(_t('화면이 느려져 캐릭터·괴물 크기를 기본으로 돌렸다 (설정에서 변경)'));
       return;
     } // v17.1 먼저 2배 정밀을 끈다
     if (pm.slow >= 3) {
@@ -2334,7 +2334,7 @@ addEventListener('focus', () => {
   last = performance.now();
   stepAcc = 0;
 }); // v21.2.1 아이폰 제어 센터·알림에서 돌아오면 숨김 알림 없이 초점만 돌아옴 → 쉬는 동안의 시간을 버림
-/* 조합 시험장: 진화 무기마다 쓸 수 있는 퇴마사 하나(전용 무기는 그 퇴마사, 공용은 짝 보패를 받을 수 있는 첫 퇴마사) */
+/* 조합 시험장: 진화 무기마다 쓸 수 있는 퇴마사 하나(전용 무기는 그 퇴마사, 공용은 짝 유물을 받을 수 있는 첫 퇴마사) */
 function labList() {
   const out = [];
   for (const wid in WD) {

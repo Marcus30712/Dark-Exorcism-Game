@@ -1,8 +1,8 @@
-"""주막: 효과 없는 물건 잠금 (v21.1, 실제 브라우저)
+"""선술집: 효과 없는 물건 잠금 (v21.1, 실제 브라우저)
 사용: python3 tests/browser/tavern_full.py [게임.html] [캡처 폴더]
- - 다 키운 진화 무기(진화 Lv 0)가 있으면 보부상 보따리를 살 수 있고, 사면 진화 Lv 1 · 엽전이 빠짐
- - 모두 끝까지 키우면 보따리는 상자처럼 한계 돌파 +1(알림 「○○ 한계 돌파」) · 인장 칸·축복이 다 차면 인장 장인·정화수 잠김·까닭 · 눌러도 엽전 그대로
- - 무기가 없고 보패만 다 차면 보따리도 잠김·까닭
+ - 다 키운 진화 무기(진화 Lv 0)가 있으면 보부상 보따리를 살 수 있고, 사면 진화 Lv 1 · 실링이 빠짐
+ - 모두 끝까지 키우면 보따리는 상자처럼 한계 돌파 +1(알림 「○○ 한계 돌파」) · 인장 칸·축복이 다 차면 인장 장인·정화수 잠김·까닭 · 눌러도 실링 그대로
+ - 무기가 없고 유물만 다 차면 보따리도 잠김·까닭
  - 국밥·막걸리·산통·부적·물리기는 그대로 살 수 있음
  - 휴대폰·PC에서 가로 넘침 0, 페이지 오류 0
 """
@@ -36,14 +36,14 @@ with sync_playwright() as p:
         ok(not s['bottari']['dis'] and not s['bottari']['no'], f"{tag}: 진화 Lv 0이면 보따리 열림 {s['bottari']}")
         c0 = pg.evaluate("()=>G.coins"); pg.click('#tav-bottari'); pg.wait_for_timeout(200)
         ev, c1, md = pg.evaluate("()=>[G.weapons[0].ev2||0,G.coins,modal]")
-        ok(ev == 1 and c1 < c0 and md == 'tavern', f"{tag}: 보따리로 진화 Lv 1 · 엽전 {c0}→{c1} · 창 {md}")
+        ok(ev == 1 and c1 < c0 and md == 'tavern', f"{tag}: 보따리로 진화 Lv 1 · 실링 {c0}→{c1} · 창 {md}")
         # 2) 모두 다 참 → 세 물건 잠김·까닭 문구
         pg.evaluate(SETUP, 'full'); pg.wait_for_timeout(200)
         s = pg.evaluate(STATE)
         ok(not s['bottari']['dis'] and not s['bottari']['no'], f"{tag}: 다 키운 무기가 있으면 보따리 열림 {s['bottari']}")
         lb0, c0 = pg.evaluate("()=>[G.weapons.reduce((a,w)=>a+(w.lb||0),0),G.coins]"); pg.click('#tav-bottari'); pg.wait_for_timeout(200)
         lb1, c1, tt = pg.evaluate("()=>[G.weapons.reduce((a,w)=>a+(w.lb||0),0),G.coins,document.getElementById('toast').textContent]")
-        ok(lb1 == lb0 + 1 and c1 < c0, f"{tag}: 보따리로 한계 돌파 {lb0}→{lb1} · 엽전 {c0}→{c1}")
+        ok(lb1 == lb0 + 1 and c1 < c0, f"{tag}: 보따리로 한계 돌파 {lb0}→{lb1} · 실링 {c0}→{c1}")
         ok('한계 돌파' in tt and '돌파 강화' not in tt, f"{tag}: 알림 문구 「{tt}」")
         s = pg.evaluate(STATE)
         for id in ('injang', 'jeonghwa'):
@@ -53,13 +53,13 @@ with sync_playwright() as p:
         c0 = pg.evaluate("()=>G.coins")
         pg.evaluate("()=>{for(const id of ['injang','jeonghwa'])document.getElementById('tav-'+id).click();}"); pg.wait_for_timeout(200)
         c1, md = pg.evaluate("()=>[G.coins,modal]")
-        ok(c1 == c0 and md == 'tavern', f"{tag}: 잠긴 단추를 눌러도 엽전 {c0}→{c1} · 창 {md}")
-        # 3) 무기 없음 + 보패 다 참 → 보따리 잠김
+        ok(c1 == c0 and md == 'tavern', f"{tag}: 잠긴 단추를 눌러도 실링 {c0}→{c1} · 창 {md}")
+        # 3) 무기 없음 + 유물 다 참 → 보따리 잠김
         pg.evaluate(SETUP, 'empty'); pg.wait_for_timeout(200)
         s = pg.evaluate(STATE); c0 = pg.evaluate("()=>G.coins")
         ok(s['bottari']['dis'] and len(s['bottari']['no']) > 0, f"{tag}: 키울 것 없으면 보따리 잠김·까닭 {s['bottari']}")
         pg.evaluate("()=>document.getElementById('tav-bottari').click()"); pg.wait_for_timeout(150)
-        ok(pg.evaluate("()=>G.coins") == c0, f"{tag}: 잠긴 보따리를 눌러도 엽전 그대로")
+        ok(pg.evaluate("()=>G.coins") == c0, f"{tag}: 잠긴 보따리를 눌러도 실링 그대로")
         pg.evaluate(SETUP, 'full'); pg.wait_for_timeout(200)
         ov = pg.evaluate("()=>document.documentElement.scrollWidth-innerWidth")
         ok(ov <= 0, f"{tag}: 가로 넘침 {ov}px")
@@ -70,4 +70,4 @@ with sync_playwright() as p:
     br.close()
 if fails:
     print('FAIL tavern_full\n  ' + '\n  '.join(fails)); sys.exit(1)
-print('PASS tavern_full (보따리 진화 Lv·한계 돌파 · 효과 없음 잠금·까닭 · 엽전 그대로 · 휴대폰·PC)')
+print('PASS tavern_full (보따리 진화 Lv·한계 돌파 · 효과 없음 잠금·까닭 · 실링 그대로 · 휴대폰·PC)')

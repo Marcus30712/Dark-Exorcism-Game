@@ -1,6 +1,6 @@
 """분위기 층 캡처(v18.2, Playwright): 10막 × 켬·약하게·끔 × 휴대폰·PC → tests/browser/out/vfx/
 사용: python3 tests/browser/vfx_shots.py [게임.html]
-같은 씨앗·같은 장면(요괴 40·깨진 옹기·요괴 탄·경고 장판). 막별 끔/켬 비교 그림 vfx_compare_N.png도 만든다(PC)."""
+같은 씨앗·같은 장면(괴물 40·깨진 옹기·괴물 탄·경고 장판). 막별 끔/켬 비교 그림 vfx_compare_N.png도 만든다(PC)."""
 import sys, pathlib
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw

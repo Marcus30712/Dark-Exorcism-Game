@@ -27,9 +27,9 @@ const mkW=(id,lv,o)=>({id,lv,evo:false,t:0.2,on:false,pos:[],...(o||{})});
 // 무기 칸 4
 fresh();for(const id of W.slice(0,3))G.weapons.push(mkW(id,1));ok(has(hands(),'wnew'),'무기 3개면 새 무기 카드가 나옴');
 fresh();for(const id of W.slice(0,4))G.weapons.push(mkW(id,1));ok(!has(hands(),'wnew'),'무기 4개면 새 무기 카드 없음 (W_SLOTS '+(typeof W_SLOTS!=='undefined'?W_SLOTS:'-')+')');
-// 보패 칸 4
-fresh();for(const id of Pk.slice(0,3))G.passives[id]=1;ok(has(hands(),'pnew'),'보패 3개면 새 보패 카드가 나옴');
-fresh();for(const id of Pk.slice(0,4))G.passives[id]=1;ok(!has(hands(),'pnew'),'보패 4개면 새 보패 카드 없음');
+// 유물 칸 4
+fresh();for(const id of Pk.slice(0,3))G.passives[id]=1;ok(has(hands(),'pnew'),'유물 3개면 새 유물 카드가 나옴');
+fresh();for(const id of Pk.slice(0,4))G.passives[id]=1;ok(!has(hands(),'pnew'),'유물 4개면 새 유물 카드 없음');
 // 진화 순간 진화 Lv 1
 fresh();{const id=W[0];G.weapons.push(mkW(id,5));G.passives[WD[id].evo]=1;recompute();openChest(1);const w=G.weapons.find(x=>x.id===id);ok(w.evo&&w.ev2===1,'진화하면 진화 Lv 1 (ev2 '+w.ev2+')');if(modal)show(null);}
 // 진화 Lv 카드
@@ -49,13 +49,13 @@ fresh(60);{const [a,b]=W;const Cs=Object.keys(WD).filter(k=>WD[k].type==='c').sl
  G.weapons.push(mkW(a,5,{evo:true,ev2:3}),mkW(b,5,{evo:true,ev2:5}),mkW(Cs[0],5,{mas:2}),mkW(Cs[1],5,{mas:3}));
  const L=new Set(hands(400).filter(o=>o.k==='lb').map(o=>o.id));
  ok(L.has(b)&&L.has(Cs[1])&&!L.has(a)&&!L.has(Cs[0]),'한계 돌파는 진화 Lv 5·숙련 3만: '+[...L].join(','));}
-// 진화가 막혀도 빈 창은 없음(Lv 5 무기 4개, 짝 없는 보패 4개 Lv 5)
+// 진화가 막혀도 빈 창은 없음(Lv 5 무기 4개, 짝 없는 유물 4개 Lv 5)
 fresh(10);{for(const id of W.slice(0,4))G.weapons.push(mkW(id,5));const pairs=new Set(W.slice(0,4).map(k=>WD[k].evo));for(const id of Pk.filter(k=>!pairs.has(k)).slice(0,4))G.passives[id]=PD[id].max;
  const H=genOptions();ok(H.length>0,'진화가 막혀도 선택지가 있음 ('+H.map(o=>o.k).join(',')+')');}
 // 상자도 진화 Lv를 올림
 fresh();{const id=W[0];G.weapons.push(mkW(id,5,{evo:true,ev2:1}));const r0=Math.random;openChest(1);if(modal)show(null);ok(G.weapons[0].ev2===2&&!(G.weapons[0].lb>0),'상자가 진화 Lv를 올림(한계 돌파가 아니라) ev2 '+G.weapons[0].ev2+' lb '+(G.weapons[0].lb||0));}
 // 도움말의 칸 수가 상수와 같음(v20.6 마무리에서 「6개」가 남아 있던 것을 찾음)
-ok(html.includes('무기는 '+W_SLOTS+'개, 보패는 '+P_SLOTS+'개'),'도움말 칸 수 = W_SLOTS·P_SLOTS');
+ok(html.includes('무기는 '+W_SLOTS+'개, 유물은 '+P_SLOTS+'개'),'도움말 칸 수 = W_SLOTS·P_SLOTS');
 // 막 끝 상자 상수
 ok(typeof STAGE_CHEST!=='undefined'&&STAGE_CHEST===2,'막 끝 상자 강화 2');
 // 설화 출정 시작 무기 ≤ 4

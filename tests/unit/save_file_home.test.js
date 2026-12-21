@@ -17,7 +17,7 @@ for(const bad of ['','아무 글','DEX1:@@@','{"coins":1}'])ok(typeof saveFileRe
 const before=localStorage.getItem(SAVE_KEY);
 let asked='';const cf=globalThis.confirm;globalThis.confirm=m=>{asked=m;return false;};
 const r1=typeof saveLoadFlow==='function'?saveLoadFlow(code):'-';
-ok(/4321/.test(asked)&&r1==='cancel'&&localStorage.getItem(SAVE_KEY)===before,'확인 창에 엽전 수 · 아니요면 그대로 ('+r1+')');
+ok(/4321/.test(asked)&&r1==='cancel'&&localStorage.getItem(SAVE_KEY)===before,'확인 창에 실링 수 · 아니요면 그대로 ('+r1+')');
 const r2=typeof saveLoadFlow==='function'?saveLoadFlow('DEX1:@@@'):'-';
 ok(r2==='bad'&&localStorage.getItem(SAVE_KEY)===before,'깨진 파일이면 안내만 · 진행 그대로 ('+r2+')');
 globalThis.confirm=()=>true;

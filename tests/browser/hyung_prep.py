@@ -1,8 +1,8 @@
 """흉괘 준비 화면 (v21.2, 실제 브라우저)
 사용: python3 tests/browser/hyung_prep.py [게임.html] [캡처 폴더]
  - 제10막을 깨기 전: 흉괘 버튼 0 · 「제10막을 한 번 깨면」 안내
- - 깬 뒤: 흉괘 버튼 7 · 세 장 고르면 나머지 잠김 · 머리글 「흉괘 3/3 · 엽전 +52%」
- - 출정 → G.hyung 세 장 · 엽전 배율 · 귀문관살이면 화면 가장자리가 어두움(모서리 밝기 < 가운데)
+ - 깬 뒤: 흉괘 버튼 7 · 세 장 고르면 나머지 잠김 · 머리글 「흉괘 3/3 · 실링 +52%」
+ - 출정 → G.hyung 세 장 · 실링 배율 · 귀문관살이면 화면 가장자리가 어두움(모서리 밝기 < 가운데)
  - 설화 출정 모드에서는 흉괘 묶음이 숨음
  - 휴대폰·PC 가로 넘침 0 · 페이지 오류 0
 """
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{prep.mode='normal';renderPrep();}"); pg.wait_for_timeout(100)
         pg.click('#goBtn'); pg.wait_for_timeout(600)
         hy, coin = pg.evaluate("()=>[G.hyung.join(),G.mods.coin]")
-        ok(hy == 'gongmang,yangin,gwimun' and abs(coin - 1.15 ** 3) < 1e-6, f"{tag}: 출정 흉괘 {hy} · 엽전 {coin}")
+        ok(hy == 'gongmang,yangin,gwimun' and abs(coin - 1.15 ** 3) < 1e-6, f"{tag}: 출정 흉괘 {hy} · 실링 {coin}")
         pg.evaluate("()=>{G.queue.length=0;show(null);}")
         for _ in range(20):
             pg.evaluate("()=>frame(performance.now())"); pg.wait_for_timeout(30)
@@ -55,4 +55,4 @@ with sync_playwright() as p:
     br.close()
 if fails:
     print('FAIL hyung_prep\n  ' + '\n  '.join(fails)); sys.exit(1)
-print('PASS hyung_prep (잠김·열림 · 세 장 · 엽전 +% · 출정 · 귀문관살 어둠 · 설화 숨김 · 휴대폰·PC)')
+print('PASS hyung_prep (잠김·열림 · 세 장 · 실링 +% · 출정 · 귀문관살 어둠 · 설화 숨김 · 휴대폰·PC)')

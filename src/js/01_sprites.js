@@ -37,7 +37,7 @@ function mk(rows, pal = PAL) {
 }
 /* v18.6 그림 다듬기(설계 docs/specs/2026-11-02-그림-다듬기.md): 둘레 1칸 여백 · 바깥 빈칸에만 테두리 · 안에 갇힌 빈칸과 1칸 골목은 비움.
    v20.5부터 테두리·가장자리 색은 색조 이동(아래 hueShift): 위·왼쪽 가장자리는 밝게, 아래·오른쪽은 어둡게, 짙은 칸·한 칸 무늬는 그대로 */
-const REFINE_RIM = [122, 100, 108]; // v18.6.1 검은 요괴 테두리: 붉은 기 도는 밝은 회색(밤 바닥 위에서 보이게)
+const REFINE_RIM = [122, 100, 108]; // v18.6.1 검은 괴물 테두리: 붉은 기 도는 밝은 회색(밤 바닥 위에서 보이게)
 /* v20.5 은은한 색조 이동(설계 docs/specs/2026-11-03-그림-다듬기-v20.5.md · 생각은 github.com/mankidev/codixel(MIT)의
    hueRamp·selout·rimLight에서 빌리고 코드는 새로 씀): 밝게 할수록 노랑(50°) 쪽, 어둡게 할수록 파랑(250°) 쪽으로 조금 돌리고 채도를 줄인다 */
 const REFINE_LIT = 0.1, // 빛 받는 가장자리(위·왼쪽) 밝기 +
@@ -117,7 +117,7 @@ function refinePix(src, w, h) {
       nOp++;
       if (0.2126 * src[i * 4] + 0.7152 * src[i * 4 + 1] + 0.0722 * src[i * 4 + 2] < 60) nDk++;
     }
-  const darkSpr = nOp > 0 && nDk > nOp * 0.6; // 몸의 60% 넘게 짙으면 검은 요괴
+  const darkSpr = nOp > 0 && nDk > nOp * 0.6; // 몸의 60% 넘게 짙으면 검은 괴물
   const st = [];
   for (let i = 0; i < W; i++) {
     st.push(i, (H - 1) * W + i);
@@ -177,7 +177,7 @@ function refinePix(src, w, h) {
             res[p + 3] = 255;
           }
           continue;
-        } // 짙은 색에만 닿으면 테두리 없음(갓·눈처럼 이미 짙은 가장자리가 두꺼워져 뭉개지지 않게). 단 검은 요괴는 밝은 테두리
+        } // 짙은 색에만 닿으면 테두리 없음(갓·눈처럼 이미 짙은 가장자리가 두꺼워져 뭉개지지 않게). 단 검은 괴물은 밝은 테두리
         const oc = hueShift([r / n, g / n, bb / n], -0.4, lit ? REFINE_OUT_LIT : REFINE_OUT_SHADE);
         res[p] = oc[0];
         res[p + 1] = oc[1];
@@ -897,7 +897,7 @@ const IR = {
   santong: ['..y.y...', '..y.y.y.', '.nnnnnn.', '.nooooon', '.nooooon', '.nooooon', '.nnnnnn.', '........'],
   bottari: ['...yy...', '..b..b..', '.bbbbbb.', 'bbwbbwbb', 'bbbbbbbb', 'bbbbbbbb', '.bbbbbb.', '........'],
   moru: ['...xxx..', '...xxxn.', '......n.', '.......n', 'xxxxxxx.', '.kxxxxk.', '..xxxx..', '.xxxxxx.'], // v22.6 대장장이(모루와 망치)
-  bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 보패상(진열 선반)
+  bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 유물상(진열 선반)
 };
 const ICS = {},
   ICON = {};

@@ -1,6 +1,6 @@
 """막별 새 엘리트 화면 시험(v19.4, Playwright, PC 1280×720·휴대폰 390×844)
 사용: python3 tests/browser/elite2_ui.py [게임.html]   캡처 → tests/browser/out/elite2/ · 모음 그림 → docs/img/elite2_v194.png
- ① 요괴 도감(새 다섯 종이 보이게) 넘침 0 ② 1~5막 중간 보스 뒤 새 엘리트가 나와 몇 초 움직임(행동 포함) — 화면 오류 0, 다듬기 오류 0
+ ① 괴물 도감(새 다섯 종이 보이게) 넘침 0 ② 1~5막 중간 보스 뒤 새 엘리트가 나와 몇 초 움직임(행동 포함) — 화면 오류 0, 다듬기 오류 0
  ③ 다섯 종 × 세 장(걷기·걷기·행동) × 다듬기 끔/켬 모음 그림"""
 import sys, pathlib, base64
 from playwright.sync_api import sync_playwright

@@ -38,19 +38,19 @@ T6 = re.compile(r'6차|Lv 60|다산 정약용|어사 박문수|구암 허준|신
 TASKN = re.compile(r'이룬 과업 \d+ / \d+|과업 \d+/\d+')   # 과업 수는 6차 과업만큼 늘어나는 것이 맞음
 T6SUF = re.compile(r' → (다산 정약용|어사 박문수|구암 허준|신의 백광현|충무공 이순신|홍의장군 곽재우|토정 이지함|격암 남사고|명월 황진이|의기 논개|거상 임상옥|도반수 백달원)(\([^)]*\))?')
 def drop6(x):
-    # 줄기 끝 「→ 6차 인물」은 떼고, 6차 글이 든 줄과 그 바로 뒤의 빈 줄·「엽전 300」(과업 보상 줄)은 거른다
+    # 줄기 끝 「→ 6차 인물」은 떼고, 6차 글이 든 줄과 그 바로 뒤의 빈 줄·「실링 300」(과업 보상 줄)은 거른다
     out, skip = [], False
     x = x.replace('레벨 10·20·30·40·50·60에 전직한다.', '레벨 10·20·30·40·50에 전직한다.')   # v19.0 「처음이라면」 전직 레벨 줄
     x = x.replace('패를 세 장까지 뽑습니다.', '패 한 장을 뽑습니다.').replace('세 장까지 고른다. 고른 패의 효과가 모두 함께 이번 출정의', '한 장을 고른다. 이번 출정의')   # v19.3 점괘 패 세 장
     x = re.sub(r'점괘 패 \d/3', '점괘 패', x)
     x = re.sub(r' 막별 새 엘리트\((?:v19\.4|vX)~\)는 한국민족문화대백과사전을 따랐습니다\.', '', x)   # v19.4 도감 안내 글(판 번호는 먼저 vX로 바뀜)
-    x = re.sub(r'만난 요괴 (\d+) / 6\d', r'만난 요괴 \1 / 58', x)   # v19.4 도감 수
-    x = re.sub(r'요괴 68종 모두 만나기( \d+)/68', r'요괴 58종 모두 만나기\1/58', x).replace('요괴 68종 모두 만나기', '요괴 58종 모두 만나기')   # v19.5 도감 완성 목표
-    x = '\n'.join(l for l in x.split('\n') if l not in ('요괴 사냥꾼', '막별 새 엘리트 10종 모두 퇴치'))   # v19.5 새 과업 줄
+    x = re.sub(r'만난 괴물 (\d+) / 6\d', r'만난 괴물 \1 / 58', x)   # v19.4 도감 수
+    x = re.sub(r'괴물 68종 모두 만나기( \d+)/68', r'괴물 58종 모두 만나기\1/58', x).replace('괴물 68종 모두 만나기', '괴물 58종 모두 만나기')   # v19.5 도감 완성 목표
+    x = '\n'.join(l for l in x.split('\n') if l not in ('괴물 사냥꾼', '막별 새 엘리트 10종 모두 퇴치'))   # v19.5 새 과업 줄
     x = x.replace('피해 +20%(약방울은 +20% 없음)로', '피해 +20%로')   # v19.2 도움말: 약방울은 합공 +20%가 없음
     for l in T6SUF.sub('', x).split('\n'):
         if T6.search(l): skip = True; continue
-        if skip and l.strip() in ('', '엽전 300', '0/6'): continue
+        if skip and l.strip() in ('', '실링 300', '0/6'): continue
         skip = False; out.append(l)
     return '\n'.join(out)
 NEWTXT = {'help_weapon': '\n\n단계: 죽패 → 생우피방패 → 장방패 → 원방패 → 등패'}   # v18.5 도감 무기 줄에 방패 단계가 새로 붙는 것이 맞음(그 화면·그 글만)
@@ -66,15 +66,15 @@ def e2_only_added(x, y):
     ok = lambda l: l in ('', '???', '엘리트', '아직 만나지 못했다.') or l in E2N or '게임 속 각색' in l or l.isdigit() or '마리' in l
     return i == len(xs) and all(ok(l) for l in extra)
 def e2_task_added(x, y):
-    """과업 화면: 옛 줄이 다 있고 더 붙은 줄은 「요괴 사냥꾼」 과업(이름·설명·진행·보상·빈 줄)뿐인지"""
+    """과업 화면: 옛 줄이 다 있고 더 붙은 줄은 「괴물 사냥꾼」 과업(이름·설명·진행·보상·빈 줄)뿐인지"""
     if not (isinstance(x, str) and isinstance(y, str)): return False
     xs, ys, i, extra = x.split('\n'), y.split('\n'), 0, []
     for l in ys:
         if i < len(xs) and l == xs[i]: i += 1
         else: extra.append(l)
-    okl = lambda l: l in ('', '엽전 300', '요괴 사냥꾼', '달성', '미달성') or l.startswith('막별 새 엘리트 10종 모두 퇴치')
+    okl = lambda l: l in ('', '실링 300', '괴물 사냥꾼', '달성', '미달성') or l.startswith('막별 새 엘리트 10종 모두 퇴치')
     return i == len(xs) and all(okl(l) for l in extra)
-SAVECODE = '저장 코드 ·\n\n진행(엽전·과업·해금·설정)을 글자 한 줄로 옮깁니다. 복사해 두면 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 할 수 있습니다.\n\n복사\n불러오기\n'
+SAVECODE = '저장 코드 ·\n\n진행(실링·과업·해금·설정)을 글자 한 줄로 옮깁니다. 복사해 두면 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 할 수 있습니다.\n\n복사\n불러오기\n'
 E2HELP = re.compile(r'(엘리트 (?:\?\?\?|[^·\n]+?)) · (?:\?\?\?|' + '|'.join(E2N) + r')')
 for rich in (False, True):
     a, b = run(old, rich), run(new, rich); tag = '넉넉한 저장' if rich else '처음 저장'

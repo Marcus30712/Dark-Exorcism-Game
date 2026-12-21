@@ -11,7 +11,7 @@ new = sys.argv[2] if len(sys.argv) > 2 else str(ROOT / 'index.html')
 if not old:
     tmp = pathlib.Path(tempfile.mkdtemp()) / 'v183.html'
     tmp.write_text(subprocess.run(['git', '-C', str(ROOT), 'show', '618165f:index.html'], capture_output=True, text=True, check=True).stdout, encoding='utf8'); old = str(tmp)
-# 바닥만: 요괴·물건·장애물·효과 없이 바닥 그리기만 부른다(buf를 PNG로)
+# 바닥만: 괴물·물건·장애물·효과 없이 바닥 그리기만 부른다(buf를 PNG로)
 SNAP = """(o)=>{meta.set.vfx=o.v;meta.set.perf=o.perf;applyPerf();show(null);newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.stage=o.st;
  const cx=o.x,cy=o.y;const hk=buf.width>W?2:1;b.setTransform(hk,0,0,hk,0,0);b.imageSmoothingEnabled=false;
  for(let i=0;i<8;i++)drawGround(cx,cy);return buf.toDataURL('image/png');}"""
