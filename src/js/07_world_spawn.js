@@ -132,7 +132,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     const ap = !!(HSRC && HSRC.startsWith('ap:')),
       kT = ap ? 'capApT' : 'capT',
       kD = ap ? 'capApD' : 'capD';
-    const cap = e.maxHp * (e.mid ? MID_CAP : BOSS_CAP) * (ap ? apBossCapF() : 1);
+    const cap = e.maxHp * (e.mid ? MID_CAP : BOSS_CAP) ;
     if (G.time - (e[kT] ?? -9) >= 1) {
       e[kT] = G.time;
       e[kD] = 0;
@@ -1558,7 +1558,6 @@ function spawnBoss(id, isMid) {
   if (isMid && G.mods.eliteWithMid) spawnElite();
   toast(`${isMid ? _t('중간 보스') : _t('막 보스')} · ${E.n}`, 'big red');
   snd(80, 0.6, 'sawtooth', 0.06);
-  if (!isMid && G.ap) apSay('boss'); // v22.5 견습 말풍선
 }
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
@@ -1629,7 +1628,6 @@ function bossDown(e) {
   G.boss = null;
   G.bossDone = true;
   $('#bossbar').hidden = true;
-  if (G.ap) apSay('bossKill'); // v22.5
   if (G.mode === 'normal' && (G.stage === 4 || G.stage === 9 || G.stage === 14)) {
     G.rs.mak = (G.rs.mak || 0) + 1;
     setTimeout(() => toast(_t('마을에서 막걸리 한 병을 보내왔다')), 900);
@@ -1918,8 +1916,6 @@ function update(dt) {
     }
     if (inZ && P.iframe <= 0) damageFrom(z.owner && z.owner.elite ? z.owner.kind : null, z.dmg);
   }
-  act2Tick(dt); // v22.0 주염의 북돋움 풀기
-  apTick(dt); // v22.1 견습
   G.ezones = G.ezones.filter(z => z.life > 0);
   for (const w of G.warns) {
     w.t -= dt;
@@ -1999,13 +1995,7 @@ function update(dt) {
         }
       } else if (it.k === 'tteok') {
         // v22.2 견습과 반씩 나눔(견습이 가득·기절·숨음이면 퇴마사가 다)
-        const amt = 30 * P.tteokM,
-          share = typeof apCanEat === 'function' && apCanEat();
-        heal(share ? amt * 0.5 : amt);
-        if (share) {
-          apHeal(amt * 0.5);
-          apSay('tteok'); // v22.5
-        }
+        heal(30 * P.tteokM);
         G.rs.tteok++;
         particle(P.x, P.y, '#7fe0a0', 8, 40);
         snd(660, 0.1, 'triangle');
@@ -2742,7 +2732,6 @@ function artSpr(a) {
   if (k === 'en') return ESPR[v] ? ESPR[v].n : null;
   if (k === 'ch') return CHARS[v] ? charSpr(CHARS[v].look).n : null;
   if (k === 'prop') return PROP[v] || null;
-  if (k === 'npc') return NPC_LOOK[v] ? charSpr(NPC_LOOK[v]).n : null; // v22.0 판의금부사
   return null;
 }
 /* 이야기 장면 창: openScene(쪽 배열, 다 읽은 뒤 할 일) */
@@ -3268,7 +3257,6 @@ function gainXp(v) {
     G.queue.push(
       P.lvl % 10 === 0 && P.lvl <= 50 ? 'adv' : AWK_LV.includes(P.lvl) ? 'awk' : P.lvl === ULT_LV ? 'ult' : 'lvl'
     );
-    queueTier6();
     if (duoOn('gataek')) {
       G.base.maxHp += 2;
       recompute();

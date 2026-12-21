@@ -6,7 +6,7 @@ ok(typeof heroGrids==='function'&&typeof heroFrames==='function','heroGrids·her
 if(typeof heroGrids==='function'){
   // 모든 퇴마사·모든 전직 차림
   const looks=[];for(const id in CHARS){looks.push([id,CHARS[id].look]);for(const br of CHARS[id].branches)for(const t of br.tiers)looks.push([id+':'+t.n,t.look]);}
-  ok(looks.length>=91,'차림 91가지 이상 (지금 '+looks.length+')');
+  ok(looks.length>=11,'차림 11가지 이상 (지금 '+looks.length+')');
   let bad=[];
   for(const [n,L] of looks){
     const g=charGrid(L),F=heroGrids(L);

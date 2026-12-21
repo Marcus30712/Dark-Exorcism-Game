@@ -18,7 +18,6 @@ let dmg=0;for(let i=0;i<120;i++){G.queue.length=0;if(modal)show(null);G.eliteT=9
 // ⑤ 중요: 도감 화면 카드 수 = 도감 수(보조물 카드 없음)
 let cards=0;{const h=(()=>{openCodex('title');codexTab='dogam';renderCodex();return $('#codexBody').innerHTML;})();cards=(h.match(/<div class="(unk)?"><img/g)||[]).length;}ok(cards===DOGAM_IDS.length,'도감 카드 '+cards+' = '+DOGAM_IDS.length);
 // ⑥ 결정: 설화 출정은 막의 기존 엘리트 그대로(이야기 막의 짜임을 바꾸지 않음)
-{const tid=TALE_IDS[0];meta.tale.frag[tid]=3;taleStart(tid);G.queue.length=0;show(null);ok(pickEliteId()===curStg().elite,'설화 출정은 기존 엘리트 '+pickEliteId());}
 // 사소(같이 고침): 보조물은 변종이 되지 않음 · 도움말 막 표에 새 엘리트
 set(1);G.curse=10;G.loop=3;const r0=Math.random;Math.random=()=>0.001;let vr=false;try{for(let i=0;i<20;i++){const h=spawnEnemy('juknyeo');if(h.vr)vr=true;}}finally{Math.random=r0;}ok(!vr,'대통 여인은 변종 안 됨');
 meta.seen.gaekgwi={s:1,k:1};meta.seen.gildal={s:1,k:1};openHelp('title');helpTab='foe';renderHelp();const hh=$('#helpBody').innerHTML;ok(/객귀/.test(hh)&&/길달/.test(hh),'도움말 막 표에 새 엘리트');

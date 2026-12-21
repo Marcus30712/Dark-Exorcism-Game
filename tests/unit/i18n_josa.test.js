@@ -12,5 +12,5 @@ eq(_t('{x:을}',{x:'LV5'}),'LV5를','한글이 아닌 끝은 받침 없음(지�
 eq(_t('엽전 {n}닢',{n:25}),'엽전 25닢','조사 없는 끼워 넣기');eq(_t('그대로'),'그대로','변수 없음');
 eq(_t('{a}와 {b}',{a:'먹탄'}),'먹탄와 {b}','없는 변수는 그대로 둠');
 let n=0;for(const id in WD){const nm=WD[id].name;n++;eq(_t('{x:을}',{x:nm}),eul(nm),'eul 같음 '+nm);eq(_t('{x:으로}',{x:nm}),euro(nm),'euro 같음 '+nm);}
-ok(n>30,'무기 이름 '+n);
+ok(n>20,'무기 이름 '+n);
 if(fails.length){console.log('FAIL i18n_josa ('+fails.length+')\n  '+fails.slice(0,12).join('\n  '));process.exitCode=1;}else console.log('PASS i18n_josa');

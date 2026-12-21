@@ -164,7 +164,6 @@ function hubGoalsHTML() {
 /* ---- 과업 휘장 (도트 로고) ---- */
 const TASK_IC = {
   k100: ['enemy', 'dokkaebi'],
-  k1000: ['char', 'uiwon'],
   k5000: ['enemy', 'dokchief'],
   k20000: ['enemy', 'gumiho'],
   k50000: ['seal', '百', '#7a2018'],
@@ -452,7 +451,7 @@ function genOptions() {
   pool.push(...growOpts(B));
   if (G.P.lvl >= 50 || !pool.length)
     for (const w of G.weapons) if (wFull(w) && !B.has(w.id)) pool.push({k: 'lb', id: w.id, wt: 0.8}); // v20.6 다 키운 뒤에만
-  const apC = G.ap ? apPick2(B) : [], // v22.1 견습 카드 두 칸(퇴마사 칸은 하나 줄임)
+  const apC = [], // v22.1 견습 카드 두 칸(퇴마사 칸은 하나 줄임)
     n = (G.P.luck ? 4 : 3) + G.mods.choice - (apC.length >= 2 ? 1 : 0), // v22.2 단련 한 장뿐이면 퇴마사 칸은 그대로
     picks = [];
   while (picks.length < n && pool.length) {
@@ -547,7 +546,6 @@ function evoHTML(o) {
   });
 }
 function decorate(o) {
-  if (/^ap/.test(o.k)) return apDecorate(o); // v22.1 견습 카드
   if (o.k === 'heal')
     return {
       ...o,
@@ -636,7 +634,6 @@ function decorate(o) {
   };
 }
 function applyOpt(o) {
-  if (/^ap/.test(o.k)) return apApply(o); // v22.1 견습 카드
   if (o.k === 'heal') heal(50);
   else if (o.k === 'cash') G.coins += 25;
   else if (o.k === 'wnew') addWeapon(o.id);
@@ -773,7 +770,7 @@ function pickOpt(i) {
     const isAp = /^ap/.test(o.k); // v22.1 견습 카드는 견습 카드로 바꿔 둘을 지킴 · 봉인 id는 'ap:'를 붙여 퇴마사 것과 따로
     G.banned.add(isAp ? 'ap:' + o.id : o.id);
     snd(200, 0.2, 'sawtooth', 0.04);
-    const fresh = (isAp ? apOpts(G.banned).map(decorate) : genOptions().filter(x => !/^ap/.test(x.k))).filter(
+    const fresh = (isAp ? [] : genOptions().filter(x => !/^ap/.test(x.k))).filter(
       x => !curOpts.some(c => c.id === x.id && c.k === x.k)
     );
     curOpts[i] =
@@ -812,7 +809,6 @@ function grantTier(bi, bonus) {
   recompute();
   refreshSlots();
   show(null);
-  queueTier6();
   toast(_t('{p} 전직 · {name}', {p: TIER_NAME[P.tier], name: t.name}), 'big');
   flash('255,230,160', 0.3);
   particle(P.x, P.y - 6, '#e0b048', 24, 70, 0.7);
@@ -1337,8 +1333,6 @@ function openTavern() {
     const at1 = G.stage === ACT1_END && G.mode === 'normal' && !G.loop; // 1부 끝없는 밤 2바퀴째부터는 전갈 없이(검토 지적)
     const next = at1 ? openNorth : openEndless;
     if (G.mode === 'normal' && at1 && endingPages(G.cid).length) openEnding(next);
-    else if (G.mode === 'normal' && !at1 && typeof northEndingPages === 'function' && northEndingPages().length)
-      openNorthEnding(next);
     else next();
     return;
   }
@@ -1429,7 +1423,6 @@ function renderTavern() {
 }
 function nextStage() {
   G.gfx = [];
-  apStage(); // v22.1 견습: 체력 가득 · 기절 0번 · 숨음 풀림
   if (G.P) G.P.clingT = 0;
   G.eclipse = 0;
   G.eclOwner = null;
@@ -1493,7 +1486,6 @@ function statHTML() {
 }
 function buildHTML() {
   return (
-    apSlotsHTML() + // v22.1 견습 칸
     (G.pet
       ? `<div class="slot pet" title="${PETS[G.pet.type].n}"><img src="${big(PSPR[G.pet.type].n, 2)}" alt="${PETS[G.pet.type].n}"><b>${G.pet.lv}</b></div>`
       : '') +
@@ -2393,7 +2385,6 @@ function helpImgs() {
     ic = k => (ICS[k] ? hpix(ICS[k]) : '');
   H.hero = sp(charSpr(CHARS.seonbi.look));
   H.tier = sp(charSpr(CHARS.seonbi.branches[0].tiers[0].look));
-  H.mudang = sp(charSpr(CHARS.mudang.look));
   H.jw = sp(charSpr(JW_LOOK));
   H.boss = sp(ESPR.dokchief);
   H.tiger = sp(PSPR.tiger);
@@ -2655,9 +2646,7 @@ function renderHelp() {
             '보스 발밑이 붉게 깜빡이면 돌진·순간이동 같은 큰 기술을 준비 중이다. 붉은 장판과 선 예고를 먼저 피하자. 보스 체력 막대의 금색 눈금(60%, 25%)에서 필살기가 나온다. 눈금 직전에 체력을 채워 두자.'
           )
         ) +
-        r(I.boss, _t('「홀림」에 걸리면 보스 쪽으로 끌려간다. 반대 방향으로 계속 걸으면 버틸 수 있다.')) +
-        r(I.deungpae, _t('장수의 등패는 요괴 탄을 막는다. 탄막이 많은 뒤쪽 막에서 특히 쓸모 있다.')) +
-        r(I.mudang, _t('무당은 레벨업 선택지가 4개라 원하는 조합을 맞추기 쉽다. 처음이라면 무당이나 장수가 편하다.'))
+        r(I.boss, _t('「홀림」에 걸리면 보스 쪽으로 끌려간다. 반대 방향으로 계속 걸으면 버틸 수 있다.'))
     );
   }
   if (helpTab === 'class') {

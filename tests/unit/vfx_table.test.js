@@ -2,7 +2,7 @@
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 ok(typeof STAGE_VFX!=='undefined'&&Array.isArray(STAGE_VFX),'STAGE_VFX 표가 있음');
 if(typeof STAGE_VFX!=='undefined'){
- ok(STAGE_VFX.length===STAGES.length&&STAGES.length===15,'열다섯 막 모두 표(v22.0 2부) '+STAGE_VFX.length);
+ ok(STAGE_VFX.length===STAGES.length&&STAGES.length===10,'열 막 모두 표 '+STAGE_VFX.length);
  STAGE_VFX.forEach((v,i)=>{ok(v&&typeof v.night==='number'&&v.night>=0&&v.night<=1,`${i+1}막 night 0~1`);ok(v&&/^#[0-9a-f]{6}$/i.test(v.tint||''),`${i+1}막 tint 색`);ok(v&&v.lamp,`${i+1}막 빛나는 물건`);});
  for(let i=1;i<9;i++)ok(STAGE_VFX[i].night>=STAGE_VFX[i-1].night,`${i+1}막 밤이 ${i}막보다 얕아지지 않음`);
  ok(STAGE_VFX[9].dawn===true,'10막 새벽 표시');
@@ -21,7 +21,6 @@ if(typeof STAGE_VFX!=='undefined'){
  meta.set.vfx='on';G.stage=9;const n10=vfxNight();G.dawnT=G.time;G.time+=1.5;const half=vfxNight();G.time+=2;const after=vfxNight();
  ok(n10>0&&half<n10&&after<=n10*0.05,`10막 보스 뒤 3초에 걸쳐 걷힘 ${n10}→${half}→${after}`);
  // 설화: 그 설화의 막 값
- const tid=TALE_IDS[0];meta.tale.frag[tid]=3;taleStart(tid);G.queue.length=0;ok(Math.abs(vfxNight()-STAGE_VFX[TALES[tid].st].night)<1e-9,'설화는 그 설화의 막 값');
 }
 // 설정 기본·옛 저장·엉뚱한 값
 delete meta.set.vfx;normSet();ok(meta.set.vfx==='on','옛 저장(값 없음) → on');

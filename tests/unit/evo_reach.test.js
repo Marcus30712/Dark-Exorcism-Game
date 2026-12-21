@@ -5,5 +5,5 @@ let n=0;
 for(const wid in WD){const d=WD[wid];if(!d.evo||d.type!=='w')continue;
  for(const cid in CHARS){newGame(cid,null,0,'normal');if(!jobOk(d))continue;n++;
   ok(jobOk(PD[d.evo]),`${CHARS[cid].name||cid}: ${d.name}의 짝 ${PD[d.evo].name}을(를) 받을 수 없음 → ${d.evoName} 불가`);}}
-ok(n>=32,'검사한 무기×퇴마사 수 '+n);
+ok(n>=12,'검사한 무기×퇴마사 수 '+n);
 if(fails.length){console.log('FAIL evo_reach\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS evo_reach ('+n+' 조합)');

@@ -19,7 +19,6 @@ if(typeof addElite2==='function'){
  // 어려움: 중간 보스와 함께 나오는 엘리트는 기존
  newGame('seonbi',null,0,'hard');G.queue.length=0;show(null);G.enemies.length=0;G.midDone=true;G.mid=null;spawnBoss(s0.mid,true);ok(G.enemies.some(e=>e.elite&&e.kind===s0.elite),'어려움 eliteWithMid는 기존 엘리트');
  // 설화 막에서도 오류 없음
- let terr='';try{const tid=TALE_IDS[0];meta.tale.frag[tid]=3;taleStart(tid);G.queue.length=0;show(null);G.midDone=true;G.mid=null;spawnElite();for(let i=0;i<120;i++){G.P.hp=G.P.maxHp;G.queue.length=0;if(modal)show(null);update(1/60);}}catch(e){terr=e.message;}ok(!terr,'설화 막 새 엘리트 오류 없음 '+terr);
  // ② 장면 바꾸기
  newGame('seonbi',null,0,'normal');G.queue.length=0;show(null);G.enemies.length=0;const e=spawnEnemy('__t',G.P.x+60,G.P.y);e.elite=true;
  G.time=0.1;const f0=eliteFrame(e);G.time=0.35;const f1=eliteFrame(e);G.time=0.6;const f2=eliteFrame(e);ok(f0!==f1&&f0===f2&&[0,1].includes(f0),'걷기 0.25초마다 0↔1: '+[f0,f1,f2]);

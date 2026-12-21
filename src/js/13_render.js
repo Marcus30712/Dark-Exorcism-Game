@@ -532,7 +532,6 @@ function drawHeroBody() {
     dy = -Math.round(Math.sin(t * Math.PI) * 5) * k;
     if (P.hopT < 0.05) s = F.breathe; // 내려앉는 순간 몸이 눌림
   }
-  if (P.tier >= 6) drawTier6Ring(P.x, P.y); // v19.0 6차 발밑 고리
   if (P.fast && mo && P.trail && !LOW)
     P.trail.forEach(([tx, ty], i) => drawSpr(F.walk[(wf + 3 - i) % 4], tx, ty, P.face < 0, false, k, 0.28 - i * 0.08));
   if (!(P.iframe > 0 && Math.floor(G.time * 20) % 2)) drawSpr(s, P.x + dx, P.y + dy, P.face < 0, P.iframe > 0.3, k);
@@ -1509,7 +1508,6 @@ function render() {
   for (const s of G.spirits) drawSpirit(s);
   for (const m of G.movers) drawShip(m);
   drawPet();
-  drawAp(); // v22.1 견습
   drawJW();
   drawSky();
   const hk = entK();
@@ -1957,8 +1955,6 @@ function render() {
         b.fillRect(0, -1, f.len, 2);
         b.restore();
         b.globalAlpha = 1;
-      } else if (f.t === 'apw') {
-        drawApFx(f); // v22.2 견습 공격 그림
       } else if (f.t === 'crack') {
         // v21.2.3 백정 몽둥이질: 땅이 갈라지는 금(갈래마다 두 번 꺾임)
         const k = f.life / f.max,
@@ -2308,7 +2304,6 @@ function frame(now) {
       }
     }
     perfWatch(raw);
-    bgmTick(now / 1000); // v21.0 배경음
   } catch (e) {
     diagErr(_t('오류'), e);
     if (errN++ < 5) console.warn('frame error', e);

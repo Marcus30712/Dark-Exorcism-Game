@@ -1496,7 +1496,6 @@ function renderStatus() {
     );
     h += hcard(_t('정표 · 점괘 · 그 밖'), ot.join(''));
   } else if (stTab === 'a') {
-    h += apStatusHTML();
   } else {
     const D = DIFFS[G.diff];
     const st = [
