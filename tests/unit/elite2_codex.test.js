@@ -12,5 +12,5 @@ for(const id of NEW)meta.seen[id]={s:1,k:0};for(const id of NEW.slice(0,9))meta.
 // 이미 「도감 완성」을 이룬 옛 저장(58종)은 달성 그대로
 if(!meta.done.includes('dogam58'))meta.done.push('dogam58');checkTasks();ok(meta.done.includes('dogam58'),'옛 저장의 도감 완성 유지');
 codexTab='dogam';let err='',h='';try{openCodex('title');codexTab='dogam';renderCodex();h=$('#codexBody').innerHTML;}catch(e){err=e.message;}
-ok(!err,'도감 화면 오류 없음 '+err);ok(NEW.every(id=>h.includes(EN[id].n)),'도감 화면에 열 이름');ok(/한국민족문화대백과사전/.test(h),'도감 안내 글에 새 엘리트 출처');
+ok(!err,'도감 화면 오류 없음 '+err);ok(NEW.every(id=>h.includes(EN[id].n)),'도감 화면에 열 이름');ok(/저작권이 끝난 19세기 문학과 유럽 민담/.test(h),'도감 안내 글에 출처 방침');
 if(fails.length){console.log('FAIL elite2_codex\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS elite2_codex');

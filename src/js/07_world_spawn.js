@@ -2941,7 +2941,7 @@ const PETSK = {
       const big = pt.lv >= 8,
         n = big ? 8 : 5;
       if (big) pt.white = n * 0.16 + 0.3;
-      toast(big ? _t('범 · 사자자리 현신') : _t('범 · 산군 강림'));
+      toast(big ? _t('벵골 호랑이 · 흰 호랑이 현신') : _t('벵골 호랑이 · 밀림의 왕'));
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.16,
@@ -3229,7 +3229,7 @@ function damagePlayer(dmg) {
       P.revive--;
       P.hp = P.maxHp * 0.5;
       P.iframe = 2;
-      toast(_t('혼백 부적이 타오른다 · 부활'), 'big');
+      toast(_t('은 로켓 목걸이가 타오른다 · 부활'), 'big');
       for (const e of G.enemies)
         if (!e.boss) {
           const a = Math.atan2(e.y - P.y, e.x - P.x);

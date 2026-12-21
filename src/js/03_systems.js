@@ -1045,7 +1045,7 @@ const WD = {
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
-      toast(_t('암행어사 출두야!'), 'big');
+      toast(_t('영장이오, 문 여시오!'), 'big');
       flash('255,230,160', 0.35);
       snd(140, 0.4, 'sawtooth', 0.06);
       nuke(L5(w, [45, 60, 70, 85, 110]) * P.might, L5(w, [1.2, 1.4, 1.8, 1.8, 2.0]));

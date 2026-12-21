@@ -407,7 +407,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     </div>
     <p class="coinline" id="titleCoins"></p>
     <p class="ver" id="verTag"><!--빌드가 GAME_VER로 채움--></p>
-    <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 퇴마 수첩 과업을 이루면 다른 퇴마사가 열립니다.</p>
+    <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 다른 퇴마사는 뒤 판에서 더해집니다.</p>
   </section>
 
   <section class="screen" id="prep" hidden>
@@ -445,7 +445,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     </div>
     <div class="panel" id="panPae">
       <h3 id="paeHead">타로 카드</h3>
-      <p>무당이 카드 한 벌을 흔들어 패를 세 장까지 뽑습니다. 패는 이번 출정의 규칙을 바꿉니다. 과업을 이루면 패가 늘어납니다.</p>
+      <p>점술가가 카드를 섞어 석 장까지 뽑습니다. 패는 이번 출정의 규칙을 바꿉니다. 과업을 이루면 패가 늘어납니다.</p>
       <div class="pae" id="paeList"></div>
       <div class="row"><button class="btn ghost small" id="paeRand">아무 패나 뽑기</button></div>
     </div>
@@ -538,7 +538,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button role="tab" id="tabStW" aria-selected="true">무기·기술</button>
       <button role="tab" id="tabStP" aria-selected="false">유물·축복</button>
       <button role="tab" id="tabStS" aria-selected="false">능력치</button>
-      <button role="tab" id="tabStA" aria-selected="false" hidden>견습</button>
+      <button role="tab" id="tabStA" aria-selected="false" hidden>동행</button>
     </div>
     <div class="help" id="stBody"></div>
     <div class="row"><button class="btn" id="statClose">계속</button></div>
@@ -610,7 +610,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button role="tab" id="tabTask" aria-selected="true">과업</button>
       <button role="tab" id="tabDogam" aria-selected="false">괴물 도감</button>
       <button role="tab" id="tabAnom" aria-selected="false">괴이록</button>
-      <button role="tab" id="tabTale" aria-selected="false">설화록</button>
+      <button role="tab" id="tabTale" aria-selected="false" hidden>이야기</button>
     </div>
     <p class="coinline" id="codexSum"></p>
     <div id="codexBody"></div>
@@ -634,7 +634,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <label>배경음 크기 <input type="range" id="setBgm" min="0" max="100" step="5"></label>
       <label>화면 흔들림 <input type="checkbox" id="setShake"></label>
       <label>피해 숫자 표시 <input type="checkbox" id="setNums"></label>
-      <label>견습 말풍선 <input type="checkbox" id="setApTalk"></label>
+      <label hidden>말풍선 <input type="checkbox" id="setApTalk"></label>
       <label>화면 번쩍임 <input type="checkbox" id="setFlash"></label>
       <label>내 기술 효과 진하기
         <select id="setFxA"><option value="1">진하게</option><option value="0.7">보통 (70%)</option><option value="0.4">흐리게 (40%) · 괴물 탄이 잘 보임</option></select>
