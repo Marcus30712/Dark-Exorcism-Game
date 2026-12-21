@@ -7,12 +7,12 @@ const step=()=>{now+=1000/60;frame(now);};   // v20.3: 1/60초보다 짧은 장�
 const closeAll=()=>{show(null);};
 
 // 1) 레벨 10에 이르렀는데 앞에 레벨업 카드 둘이 쌓여 있음
-newGame('seonbi','gilil',0,'normal');G.P.lvl=10;
+newGame('professor','gilil',0,'normal');G.P.lvl=10;
 G.queue.length=0;G.queue.push('lvl','lvl','adv');modal=null;step();
 ok(modal==='adv','쌓인 레벨업보다 전직 창이 먼저 떠야 함 (지금: '+modal+')');
 
 // 2) 4차까지 마친 상태에서 레벨 54: 대기열에 [레벨업, 각성, 5차 전직] (5차 전직이 늦게 처리되는 경우)
-newGame('seonbi','gilil',0,'normal');
+newGame('professor','gilil',0,'normal');
 for(let t=0;t<4;t++){G.P.lvl=(t+1)*10;openAdv();if(t===0){grantTier(0);petPick[0]();}else advPick[0]();}
 closeAll();G.P.lvl=54;G.queue.length=0;G.queue.push('lvl','awk','adv');
 const seen=[];

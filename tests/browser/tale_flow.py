@@ -6,7 +6,7 @@
  3) 설화 한 판을 끝까지(보스는 시험이 바로 쓰러뜨림): 막 사이 장면 → 결말 → 결과 화면
  4) 본편 결말 다섯 쪽: 「다음」 한 번에 한 쪽씩만 넘어간다(터치·클릭·키)
  5) 휴대폰: 이동 손가락을 누른 채 다른 손가락으로 「다음」을 탭해도 한 쪽 넘어간다
- 6) 퇴마록 「설화록」 탭
+ 6) 퇴마 수첩 「설화록」 탭
 모든 화면에서 가로 넘침·페이지 오류가 없어야 한다.
 """
 import sys, pathlib
@@ -52,7 +52,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(650); press('#sceneNext'); n += 1; pg.wait_for_timeout(150)
             return n
         # 1) 본편 설화 흔적 (세 번째 조각)
-        pg.evaluate("()=>{meta.tale.frag.woochi=2;meta.tale.done={};saveMeta();newGame('seonbi','gilil',0,'normal');G.queue.length=0;G.traceId='woochi';spawnTrace();G.P.iframe=1e9;G.P.hp=G.P.maxHp=1e7;}")
+        pg.evaluate("()=>{meta.tale.frag.woochi=2;meta.tale.done={};saveMeta();newGame('professor','gilil',0,'normal');G.queue.length=0;G.traceId='woochi';spawnTrace();G.P.iframe=1e9;G.P.hp=G.P.maxHp=1e7;}")
         pg.wait_for_timeout(300)
         st = pg.evaluate("()=>({tr:!!G.trace,id:G.trace&&G.trace.id})")
         ok(st['tr'] and st['id'] == 'woochi', f"{tag}: 금빛 흔적이 생겨야 함 ({st})")
@@ -72,18 +72,18 @@ with sync_playwright() as p:
             if pg.evaluate("()=>modal") == 'over': break
             pg.wait_for_timeout(100)
         # 2) 설화 목록 세 모양
-        pg.evaluate("()=>{meta.tale.frag={woochi:3,jiha:1,bari:3};meta.tale.done={bari:{best:221,n:1}};saveMeta();show('title');selChar='seonbi';openPrep();}")
+        pg.evaluate("()=>{meta.tale.frag={woochi:3,jiha:1,bari:3};meta.tale.done={bari:{best:221,n:1}};saveMeta();show('title');selChar='professor';openPrep();}")
         pg.wait_for_timeout(300)
         pg.locator('#modeChips button', has_text='설화 출정').click(); pg.wait_for_timeout(300)
         st = pg.evaluate("""()=>({w:!$('#tale-woochi').disabled,j:$('#tale-jiha').disabled,b:$('#tale-bari').textContent,
             j2:$('#tale-jiha').textContent,diff:$('#panDiff').hidden,curse:$('#panCurse').hidden})""")
         ok(st['w'] and st['j'] and '완주' in st['b'] and '1/3' in st['j2'] and st['diff'] and st['curse'],
-           f"{tag}: 설화 목록 (열림·잠김 1/3·완주, 난이도·액운 숨김) ({st})")
+           f"{tag}: 설화 목록 (열림·잠김 1/3·완주, 난이도·불운 숨김) ({st})")
         shot('tale_list')
-        # 3) 전우치전 한 판
+        # 3) 마술사전 한 판
         pg.locator('#tale-woochi').click(); pg.wait_for_timeout(200); press('#goBtn'); pg.wait_for_timeout(500)
         st = pg.evaluate("()=>({modal,cid:G.cid,lvl:G.P.lvl,tier:G.P.tier,mode:G.mode})")
-        ok(st['modal'] == 'scene' and st['cid'] == 'seonbi' and st['lvl'] == 12 and st['tier'] == 1 and st['mode'] == 'tale', f"{tag}: 설화 시작 ({st})")
+        ok(st['modal'] == 'scene' and st['cid'] == 'professor' and st['lvl'] == 12 and st['tier'] == 1 and st['mode'] == 'tale', f"{tag}: 설화 시작 ({st})")
         shot('tale_intro'); scene_through()
         pg.evaluate("()=>{G.P.hp=G.P.maxHp=1e7;G.P.iframe=1e9;}")
         seen = []
@@ -106,12 +106,12 @@ with sync_playwright() as p:
         for _ in range(40):
             if pg.evaluate("()=>modal") == 'over': break
             pg.wait_for_timeout(100)
-        st = pg.evaluate("()=>({modal,done:meta.tale.done.woochi,skin:meta.tale.skin.seonbi,title:$('#overTitle').textContent})")
+        st = pg.evaluate("()=>({modal,done:meta.tale.done.woochi,skin:meta.tale.skin.professor,title:$('#overTitle').textContent})")
         ok(st['modal'] == 'over' and st['done'] and st['done']['n'] == 1 and st['skin'] == 'jjok', f"{tag}: 완주 → 결과 화면·기록·빛깔 ({st}, 장면 {seen})")
         ok('2막' in seen[0] and '3막' in seen[1] and '끝맺음' in seen[2], f"{tag}: 막 사이 장면 순서 ({seen})")
         shot('tale_over')
         # 4) 본편 결말: 한 번에 한 쪽
-        pg.evaluate("()=>{meta.ending={seen:false,epi:[]};newGame('seonbi','gilil',0,'normal');G.queue.length=0;openEnding(()=>{window.__endDone=(window.__endDone||0)+1;});}")
+        pg.evaluate("()=>{meta.ending={seen:false,epi:[]};newGame('professor','gilil',0,'normal');G.queue.length=0;openEnding(()=>{window.__endDone=(window.__endDone||0)+1;});}")
         pg.wait_for_timeout(650); shot('ending1')
         idx = []
         for k in range(5):
@@ -132,7 +132,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(400)
         st = pg.evaluate("()=>({done:window.__endDone||0,seen:meta.ending.seen,epi:meta.ending.epi})")
         ok(idx == [1, 2, 3, 4, -1] and st['done'] == 1, f"{tag}: 결말 다섯 쪽이 한 번에 한 쪽씩 ({idx}, {st})")
-        ok(st['seen'] and st['epi'] == ['seonbi'], f"{tag}: 결말 본 기록 ({st})")
+        ok(st['seen'] and st['epi'] == ['professor'], f"{tag}: 결말 본 기록 ({st})")
         # 6) 설화록
         pg.evaluate("()=>{endGame(false);}")
         for _ in range(40):
@@ -141,7 +141,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{openCodex('title');}"); pg.wait_for_timeout(300)
         pg.locator('#tabTale').click(); pg.wait_for_timeout(300)
         txt = pg.evaluate("()=>$('#codexBody').textContent")
-        ok('전우치전' in txt and '바리공주' in txt and '한국민족문화대백과사전' in txt, f"{tag}: 설화록 내용 ({txt[:120]})")
+        ok('마술사전' in txt and '바리공주' in txt and '한국민족문화대백과사전' in txt, f"{tag}: 설화록 내용 ({txt[:120]})")
         shot('codex_tale')
         ok(not errs, f"{tag} 페이지 오류: {errs}")
         ctx.close()

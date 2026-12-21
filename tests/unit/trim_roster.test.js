@@ -1,0 +1,22 @@
+// v0.1 덜어내기: 퇴마사는 한 명, 다른 직업의 무기·유물·기술·과업·합공과 2부·견습·6차·설화 묶음이 남아 있지 않다.
+const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
+const cids=Object.keys(CHARS);ok(cids.length===1,'퇴마사 한 명: '+cids.join());
+const C=CHARS[cids[0]];
+ok(C.branches.length===2&&C.branches.every(b=>b.tiers.length===5),'갈래 둘 × 전직 다섯');
+const skills=new Set(C.branches.flatMap(b=>b.tiers.map(t=>t.skill)));
+for(const id in WD){const d=WD[id];
+ if(d.job)ok(d.job===cids[0],'남의 직업 무기 '+id+' ('+d.job+')');
+ if(d.type==='c')ok(skills.has(id),'주인 없는 전직 기술 '+id);
+ if(d.evo)ok(!!PD[d.evo],id+'의 진화 짝 유물 '+d.evo+'가 없음');}
+for(const s of skills)ok(WD[s]&&WD[s].type==='c','전직 기술 '+s+'가 무기 표에 없음');
+for(const id in PD)if(PD[id].job)ok(PD[id].job===cids[0],'남의 직업 유물 '+id);
+for(const f of FUSE)ok(WD[f.a]&&WD[f.b],'합공 재료 없음 '+f.a+'+'+f.b);
+for(const t of TASKS){const u=t.rw&&t.rw.unlock;if(!u)continue;const [k,v]=u.split(':');
+ if(k==='char')ok(!!CHARS[v],'과업 '+t.id+'가 없는 퇴마사를 엶: '+v);
+ if(k==='w')ok(!!WD[v],'과업 '+t.id+'가 없는 무기를 엶: '+v);}
+ok(STAGES.length===10&&ACT1_END===9&&STAGE_VFX.length===10&&BOSS_HP.length===10,'막은 열 개');
+for(const s of STAGES)for(const id of [...s.early,...s.late,s.elite,s.elite2,s.mid,s.boss])ok(!!EN[id],'막에 없는 괴물 '+id);
+ok(Object.keys(TALES).length===0,'설화 없음');
+for(const n of ['apTick','queueTier6','act2Tick','bgmTick','baekUlt'])ok(eval('typeof '+n)==='undefined',n+'가 남아 있음');
+ok(Object.keys(I18N.zh||{}).length===0,'간체 사전 없음');
+if(fails.length){console.log('FAIL trim_roster ('+fails.length+')\n  '+fails.slice(0,30).join('\n  '));process.exitCode=1;}else console.log('PASS trim_roster');

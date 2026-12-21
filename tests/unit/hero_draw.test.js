@@ -3,7 +3,7 @@
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 // @include tests/lib/tale_helpers.js
 let rot=0,grad=0;const r0=b.rotate,g0=b.createRadialGradient;b.rotate=function(...a){rot++;};b.createRadialGradient=function(...a){grad++;return {addColorStop(){}};};
-meta.set.perf='high';applyPerf();resize();newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);god();G.P.moving=true;G.time=0.1;
+meta.set.perf='high';applyPerf();resize();newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);god();G.P.moving=true;G.time=0.1;
 render();ok(rot===0,'걸을 때 캐릭터를 돌려 그리지 않음 (rotate '+rot+'번)');
 G.enemies.length=0;G.st=STAGE_T+1;G.midDone=true;spawnBoss('gumiho',false);G.boss.x=G.P.x+40;G.boss.y=G.P.y;G.boss.act=null;
 grad=0;render();const g1=grad;grad=0;render();const g2=grad;

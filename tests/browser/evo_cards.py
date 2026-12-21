@@ -1,6 +1,6 @@
 """진화 짝 카드 · 조합 시험장 브라우저 시험 (v17.4, Playwright)
 사용: python3 tests/browser/evo_cards.py [게임.html] [모음그림폴더]
- 1) 진화 무기 32종마다 레벨업 창에 카드 4장을 띄운다(상태: 짝 있음 보패 / 짝 없음 무기 / 진화 준비 / 진화 완료 보패).
+ 1) 진화 무기 32종마다 레벨업 창에 카드 4장을 띄운다(상태: 짝 있음 유물 / 짝 없음 무기 / 진화 준비 / 진화 완료 유물).
     휴대폰(390×844)·PC(1280×800)에서 글자 넘침, 깨진 아이콘, 강조 테두리가 맞는지 검사한다.
  2) 휴대폰 화면을 8개씩 모아 모음 그림(contact sheet)을 만든다(눈으로 훑어보기용).
  3) ?combo 주소: 조합 시험장이 열리고, 「상자 진화」·「카드 보기」가 동작하고, 저장이 바뀌지 않는다. 일반 주소에는 시험장 단추가 없다.
@@ -16,8 +16,8 @@ def ok(c, m):
     if not c: fails.append(m)
 SETUP = """(wid)=>{const it=labList().find(x=>x.wid===wid),d=WD[wid];newGame(it.cid,null,0,'normal');G.queue.length=0;
  const W=()=>G.weapons.find(w=>w.id===wid);const reset=()=>{G.weapons=[];G.passives={};addWeapon(wid);};
- reset();W().lv=3;const a=decorate({k:'pnew',id:it.pid});          // 짝 있음: 무기 LV3 보유, 보패 새 카드
- reset();W().lv=2;const b=decorate({k:'wup',id:wid});               // 짝 없음: 무기 강화, 보패 아직 없음
+ reset();W().lv=3;const a=decorate({k:'pnew',id:it.pid});          // 짝 있음: 무기 LV3 보유, 유물 새 카드
+ reset();W().lv=2;const b=decorate({k:'wup',id:wid});               // 짝 없음: 무기 강화, 유물 아직 없음
  reset();W().lv=d.max-1;G.passives[it.pid]=1;const c=decorate({k:'wup',id:wid});   // 진화 준비
  reset();W().lv=d.max;W().evo=true;G.passives[it.pid]=1;const e=decorate({k:'pup',id:it.pid});   // 진화 완료
  curOpts=[a,b,c,e];banMode=false;renderLevel();show('levelup');armUntil=0;

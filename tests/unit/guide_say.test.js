@@ -1,7 +1,7 @@
 // 장소 안내인(v17.5): 세 장소마다 나타날 때·가까이·머무는 동안·끝(샛길은 꺼져 갈 때) 각 한 번만 말하고, 문구는 표 안에서만 나온다
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 // @include tests/lib/tale_helpers.js
-const setup=()=>{newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);god();G.mods.eCnt=0;G.enemies=[];G.shrineN=2;G.anomAt=undefined;G.dkAt=undefined;G.guideLog=[];};
+const setup=()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);god();G.mods.eCnt=0;G.enemies=[];G.shrineN=2;G.anomAt=undefined;G.dkAt=undefined;G.guideLog=[];};
 const logOf=(k,m)=>G.guideLog.filter(e=>e.kind===k&&e.m===m);
 const inList=(k,m)=>logOf(k,m).every(e=>GUIDE[k].lines[m].some(t=>e.txt===t.replace('{n}',e.n||'')));
 const walkTo=(o,d)=>{G.P.x=o.x-d;G.P.y=o.y;};
@@ -18,7 +18,7 @@ for(const kind of ['shrine','anom','dk']){
  walkTo(o,0);step(o.need*0.5,{pick:false});ok(logOf(kind,'stay').length===1,kind+' 머무는 동안 1번');
  step(o.need,{pick:false});
  if(kind!=='dk'){ok(logOf(kind,'done').length===1,kind+' 끝났을 때 1번');ok(G.gfx.some(g=>g.kind===kind&&g.txt),kind+' 끝난 뒤 남는 그림과 말');}
- else ok(modal==='pick','dk 들어가면 도깨비 창 ('+modal+')');
+ else ok(modal==='pick','dk 들어가면 요정 창 ('+modal+')');
  for(const m of ['appear','near','stay','done','hurry'])if(GUIDE[kind].lines[m])ok(inList(kind,m),kind+' '+m+' 문구가 표 안');
  ok(G.guideLog.filter(e=>e.kind===kind).length<=4,kind+' 한 장소에서 많아야 4번 ('+G.guideLog.filter(e=>e.kind===kind).length+')');
 }

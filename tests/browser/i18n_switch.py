@@ -10,7 +10,7 @@ game = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / 'index.html')
 HAN = re.compile(r'[가-힣]')
 ZHW = ['坚持', '等级', '击杀', '铜钱', '灵兽', '未拥有', '难度', '普通', '第1幕', '汉阳', '书生']
 GRAB = "()=>['#pause','#hud'].map(s=>{const e=document.querySelector(s);return e&&!e.hidden?e.innerText:'';}).join('\\n')"
-START = {'normal': "newGame('seonbi','gilil',0,'normal');", 'tale': "taleStart('woochi');"}
+START = {'normal': "newGame('professor','gilil',0,'normal');", 'tale': "taleStart('woochi');"}
 fails = []
 with sync_playwright() as p:
     br = p.chromium.launch()

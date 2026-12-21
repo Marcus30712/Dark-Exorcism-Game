@@ -1,4 +1,4 @@
-// 화면 없는 자동 실행 틀 (조선퇴마록 sim 하네스를 일반화)
+// 화면 없는 자동 실행 틀 (어둠 퇴마록 sim 하네스를 일반화)
 // 사용: node tests/harness.js <게임.html> <시험스크립트.js>
 //  - 게임 HTML 속 <script>들을 꺼내 가짜 화면(DOM) 위에서 실행한 뒤,
 //    같은 범위에서 시험 스크립트를 실행한다(게임의 함수·표를 그대로 쓸 수 있음).
@@ -20,9 +20,9 @@ global.window=global;global.innerWidth=800;global.innerHeight=600;global.deviceP
 global.__ev={};global.addEventListener=(t,f)=>{(global.__ev[t]||(global.__ev[t]=[])).push(f);};
 global.__keydown=e=>{for(const f of global.__ev.keydown||[])f(Object.assign({preventDefault:noop,repeat:false,key:''},e));for(const f of global.__ev.keyup||[])f(Object.assign({preventDefault:noop},e));};global.requestAnimationFrame=noop;global.performance={now:()=>Date.now()};
 const store={};global.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];},clear:()=>{for(const k in store)delete store[k];}};
-if(process.env.SAVE){store['joseon-toema-v1']=fs.readFileSync(process.env.SAVE,'utf8');}
-if(process.env.SAVE_BAK){store['joseon-toema-v1-bak']=fs.readFileSync(process.env.SAVE_BAK,'utf8');}   // 저장 백업(v19.8) 미리 넣기
-if(process.env.DIAG_SAVE){store['joseon-toema-diag']=fs.readFileSync(process.env.DIAG_SAVE,'utf8');}   // 멈춤 기록(v17.3) 미리 넣기
+if(process.env.SAVE){store['dark-exorcism-v1']=fs.readFileSync(process.env.SAVE,'utf8');}
+if(process.env.SAVE_BAK){store['dark-exorcism-v1-bak']=fs.readFileSync(process.env.SAVE_BAK,'utf8');}   // 저장 백업(v19.8) 미리 넣기
+if(process.env.DIAG_SAVE){store['dark-exorcism-diag']=fs.readFileSync(process.env.DIAG_SAVE,'utf8');}   // 멈춤 기록(v17.3) 미리 넣기
 global.setTimeout=(f)=>{f();return 0;};global.clearTimeout=noop;global.navigator={userAgent:'node',maxTouchPoints:0};
 global.__els=els;
 const html=fs.readFileSync(gamePath,'utf8');

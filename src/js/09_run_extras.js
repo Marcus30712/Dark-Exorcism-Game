@@ -1,4 +1,4 @@
-/* ======================= v12: 담금질 · 도깨비 샛길 · 막 의뢰 · 연격 · 본부 · 정표 · 기록관 ======================= */
+/* ======================= v12: 담금질 · 요정 샛길 · 막 의뢰 · 연격 · 클럽 · 기념품 · 기록관 ======================= */
 /* ---- 피해 출처 기록 (기록관용) ---- */
 function tagNew(f0, m0, src) {
   for (let i = f0; i < G.fx.length; i++) if (!G.fx[i].src) G.fx[i].src = src;
@@ -100,15 +100,15 @@ function steer(p, dt) {
 
 /* ---- 명장의 담금질 ---- */
 const TEMPER = {
-  split: {g: '岐', n: '세 갈래', k: 'p', d: '투사체가 세 갈래로 갈라져 나간다. 곁가지는 피해 45%.'},
-  bounce: {g: '彈', n: '튕김', k: 'p', d: '투사체가 요괴를 맞히고 사라질 때 가까운 요괴에게 두 번까지 튕겨 간다.'},
-  burst: {g: '爆', n: '터짐', k: 'p', d: '투사체가 맞힌 자리에서 작게 터져 둘레에 피해 50%를 준다.'},
-  home: {g: '追', n: '쫓음', k: 'p', d: '투사체가 가까운 요괴 쪽으로 휘어 날아간다.'},
-  linger: {g: '留', n: '잔불', k: 'z', d: '이 무기가 까는 장판이 60% 더 오래 남고 안의 요괴를 늦춘다.'},
-  vortex: {g: '渦', n: '소용돌이', k: 'z', d: '이 무기가 까는 장판이 둘레 요괴를 가운데로 끌어당긴다.'},
-  thunder: {g: '雷', n: '뇌전', k: '*', d: '이 무기로 피해를 줄 때 10% 확률로 그 자리에 벼락이 떨어진다.'},
-  frost: {g: '霜', n: '서리', k: '*', d: '이 무기로 피해를 줄 때 15% 확률로 요괴를 0.8초 얼린다(보스 제외).'},
-  echo: {g: '響', n: '메아리', k: '*', d: '4초마다 몸 둘레로 이 무기의 울림이 퍼져 요괴를 친다.'}
+  split: {g: 'Ψ', n: '세 갈래', k: 'p', d: '투사체가 세 갈래로 갈라져 나간다. 곁가지는 피해 45%.'},
+  bounce: {g: '↯', n: '튕김', k: 'p', d: '투사체가 괴물을 맞히고 사라질 때 가까운 괴물에게 두 번까지 튕겨 간다.'},
+  burst: {g: '✸', n: '터짐', k: 'p', d: '투사체가 맞힌 자리에서 작게 터져 둘레에 피해 50%를 준다.'},
+  home: {g: '»', n: '쫓음', k: 'p', d: '투사체가 가까운 괴물 쪽으로 휘어 날아간다.'},
+  linger: {g: '∴', n: '잔불', k: 'z', d: '이 무기가 까는 장판이 60% 더 오래 남고 안의 괴물을 늦춘다.'},
+  vortex: {g: '@', n: '소용돌이', k: 'z', d: '이 무기가 까는 장판이 둘레 괴물을 가운데로 끌어당긴다.'},
+  thunder: {g: 'ϟ', n: '뇌전', k: '*', d: '이 무기로 피해를 줄 때 10% 확률로 그 자리에 벼락이 떨어진다.'},
+  frost: {g: '❄', n: '서리', k: '*', d: '이 무기로 피해를 줄 때 15% 확률로 괴물을 0.8초 얼린다(보스 제외).'},
+  echo: {g: '◌', n: '메아리', k: '*', d: '4초마다 몸 둘레로 이 무기의 울림이 퍼져 괴물을 친다.'}
 };
 function tmRebuild() {
   G.tmOf = {};
@@ -137,7 +137,7 @@ function openTemper(cb) {
   if (!ws.length) {
     const c = 40 + G.stage * 10;
     G.coins += c;
-    toast(_t('담글 무기가 없어 엽전 {c}닢을 받았다', {c: c}));
+    toast(_t('담글 무기가 없어 {c}실링을 받았다', {c: c}));
     done();
     return;
   }
@@ -180,7 +180,7 @@ function openTemper(cb) {
   );
 }
 
-/* ---- 도깨비 샛길 ---- */
+/* ---- 요정 샛길 ---- */
 const DKC = {
   slow: {n: '무거운 발', d: '이동 속도 −15%'},
   frail: {n: '얇은 살갗', d: '받는 피해 +25%'},
@@ -190,24 +190,24 @@ const DKC = {
 };
 const DKB = {
   gamtu: {
-    g: '帽',
-    n: '도깨비 감투',
+    g: '∩',
+    n: '요정의 모자',
     d: '투사체 +1.',
     f: () => {
       G.base.amount += 1;
     }
   },
   bangmang: {
-    g: '棒',
-    n: '도깨비 방망이',
+    g: '/',
+    n: '하이드의 지팡이',
     d: '공격력 +15%.',
     f: () => {
       G.base.might += 0.15;
     }
   },
   bul: {
-    g: '火',
-    n: '도깨비불',
+    g: '^',
+    n: '요정의 불',
     d: '치명타 +8% · 치명 피해 +25%.',
     f: () => {
       G.base.crit += 0.08;
@@ -215,16 +215,16 @@ const DKB = {
     }
   },
   geum: {
-    g: '金',
-    n: '금 나와라 뚝딱',
-    d: '엽전을 크게 얻는다.',
+    g: 'G',
+    n: '금화 단지',
+    d: '실링을 크게 얻는다.',
     f: () => {
       G.coins += 80 + G.stage * 25;
     }
   },
   eun: {
-    g: '銀',
-    n: '은 나와라 뚝딱',
+    g: 'S',
+    n: '은화 단지',
     d: '최대 체력 +30, 체력을 모두 채운다.',
     f: () => {
       G.base.maxHp += 30;
@@ -233,8 +233,8 @@ const DKB = {
     }
   },
   ttuk: {
-    g: '槌',
-    n: '뚝딱 수련',
+    g: '┬',
+    n: '요정의 수련',
     d: '곧바로 세 번 레벨업한다.',
     f: () => {
       const P = G.P;
@@ -242,8 +242,8 @@ const DKB = {
     }
   },
   dun: {
-    g: '變',
-    n: '둔갑술',
+    g: 'Δ',
+    n: '변신술',
     d: '재사용 대기 −10%.',
     f: () => {
       G.base.cd *= 0.9;
@@ -265,7 +265,7 @@ function spawnDk() {
     pushOut(o, 10);
     if (Math.hypot(o.x - x, o.y - y) < 2) {
       G.dk = {x, y, prog: 0, need: 1.2, life: 45};
-      toast(_t('도깨비불이 일렁이는 샛길이 열렸다'));
+      toast(_t('요정의 불이 일렁이는 샛길이 열렸다'));
       guideSay('dk', G.dk, 'appear');
       return;
     }
@@ -289,7 +289,7 @@ function updDk(dt) {
   guideTick('dk', d, dt);
   if (d.life <= 0) {
     G.dk = null;
-    toast(_t('도깨비불이 꺼졌다'));
+    toast(_t('요정의 불이 꺼졌다'));
     return;
   }
   if (Math.hypot(P.x - d.x, P.y - d.y) < 16) {
@@ -305,18 +305,18 @@ function openDk() {
     cost = Math.round(P.maxHp * (G.ks === 'gamtu' ? 0.08 : 0.15));
   openPick(
     'GOBLIN PATH',
-    _t('도깨비 샛길'),
+    _t('요정 샛길'),
     _t(
       '「내 길로 들어올 테냐? 대가는 피 한 사발, 이번 막이 끝날 때까지 짐 하나. 그 대신 막이 끝나면 내 보물을 하나 주지.」'
     ),
     [
       {
-        ic: '<span class="seal" style="background:#2a6a6a">鬼</span>',
+        ic: '<span class="seal" style="background:#2a6a6a">☘</span>',
         badge: _t('체력 −{cost}', {cost: cost}),
         bc: 'hard',
         name: _t('샛길로 든다'),
         desc: _t(
-          '체력을 내주고 이번 막이 끝날 때까지 도깨비의 짐(무작위 약화)을 진다. 막을 평정하면 도깨비 보물 셋 가운데 하나를 고른다.'
+          '체력을 내주고 이번 막이 끝날 때까지 요정의 짐(무작위 약화)을 진다. 막을 평정하면 요정의 보물 셋 가운데 하나를 고른다.'
         ),
         f: () => {
           P.hp = Math.max(1, P.hp - cost);
@@ -326,17 +326,17 @@ function openDk() {
           G.rs.dkIn = (G.rs.dkIn || 0) + 1;
           recompute();
           show(null);
-          toastBig(_t('도깨비의 짐'), `${DKC[G.dkC].n} · ${DKC[G.dkC].d}`);
+          toastBig(_t('요정의 짐'), `${DKC[G.dkC].n} · ${DKC[G.dkC].d}`);
           flash('90,240,208', 0.3);
           snd(140, 0.4, 'sawtooth', 0.05);
         }
       },
       {
-        ic: '<span class="seal" style="background:#4a3a30">去</span>',
+        ic: '<span class="seal" style="background:#4a3a30">✗</span>',
         badge: _t('그대로'),
         bc: 'door',
         name: _t('지나친다'),
-        desc: _t('도깨비 장난에 걸려들지 않는다. 샛길은 사라진다.'),
+        desc: _t('요정 장난에 걸려들지 않는다. 샛길은 사라진다.'),
         f: () => {
           show(null);
           toast(_t('「쳇, 겁쟁이 같으니.」'));
@@ -358,21 +358,21 @@ function claimDk(cb) {
     .slice(0, 3);
   openPick(
     'GOBLIN TREASURE',
-    _t('도깨비 보물'),
-    _t('짐을 끝까지 지고 막을 넘었다. 도깨비가 약속한 보물 하나를 고르세요.'),
+    _t('요정의 보물'),
+    _t('짐을 끝까지 지고 막을 넘었다. 요정이 약속한 보물 하나를 고르세요.'),
     keys.map(k => {
       const B = DKB[k];
       return {
         ic: `<span class="seal" style="background:#2a6a6a">${B.g}</span>`,
-        badge: _t('도깨비 보물'),
+        badge: _t('요정의 보물'),
         bc: 'duo',
         name: B.n,
-        desc: B.d + (k === 'geum' ? _t(' ({p}닢)', {p: 80 + G.stage * 25}) : ''),
+        desc: B.d + (k === 'geum' ? _t(' ({p}실링)', {p: 80 + G.stage * 25}) : ''),
         f: () => {
           B.f();
           recompute();
           refreshSlots();
-          toast(_t('도깨비 보물 · {n}', {n: B.n}));
+          toast(_t('요정의 보물 · {n}', {n: B.n}));
           cb();
         }
       };
@@ -413,11 +413,11 @@ function drawDkBase(d) {
 
 /* ---- 막 의뢰 ---- */
 const QUESTS = {
-  pots: {n: '옹기 깨기', key: 'pots', need: () => 6},
+  pots: {n: '나무통 깨기', key: 'pots', need: () => 6},
   elite: {n: '엘리트 사냥', key: 'elites', need: () => 2},
-  kills: {n: '요괴 퇴치', key: 'kills', need: s => 350 + s * 60},
-  shrine: {n: '성황당 기도', key: 'shrines', need: () => 2},
-  tteok: {n: '떡 먹기', key: 'tteok', need: () => 3, ok: () => !G.mods.noTteok},
+  kills: {n: '괴물 퇴치', key: 'kills', need: s => 350 + s * 60},
+  shrine: {n: '점성술 천막 기도', key: 'shrines', need: () => 2},
+  tteok: {n: '빵 먹기', key: 'tteok', need: () => 3, ok: () => !G.mods.noTteok},
   combo: {n: '연격 잇기', key: '_combo', need: s => 80 + s * 25},
   graze: {n: '탄 스치기', key: 'graze', need: () => 8, ok: () => G.stage >= 3},
   variant: {n: '변종 퇴치', key: 'variants', need: () => 12, ok: () => variantChance() > 0.05},
@@ -446,7 +446,7 @@ function updQuest() {
     G.coins += c;
     G.rs.quests = (G.rs.quests || 0) + 1;
     G.rs.mak = (G.rs.mak || 0) + 1;
-    toastBig(_t('막 의뢰 완료'), _t('{n} · 엽전 {c}닢 · 막걸리 한 병', {n: QUESTS[q.id].n, c: c}));
+    toastBig(_t('막 의뢰 완료'), _t('{n} · {c}실링 · 브랜디 한 병', {n: QUESTS[q.id].n, c: c}));
     snd(990, 0.2, 'triangle', 0.05);
   }
 }
@@ -479,40 +479,40 @@ function updCombo(dt) {
   }
 }
 
-/* ---- 퇴마사 본부 · 정표 ---- */
+/* ---- 퇴마사 클럽 · 기념품 ---- */
 meta.hub = Object.assign({mak: 2, aff: {}, read: {}, ks: null, runs: 0, last: null, rx: {}}, meta.hub || {});
 const NPCS = {
   jumo: {
-    g: '酒',
+    g: 'Y',
     col: '#9a4a2a',
-    n: '주모 순덕',
-    role: '주막 주인',
+    n: '안주인 마사',
+    role: '선술집 주인',
     look: () => lk('hood', '#9a6a4a', {T: '#efe6d2', item: 'gourd'}),
-    ks: {id: 'gukja', n: '놋 국자', d: '떡 회복량 +50%.'},
+    ks: {id: 'gukja', n: '주석 국자', d: '빵 회복량 +50%.'},
     lines: [
       {
         r: {},
-        t: '어서 와요, 퇴마사 양반. 여기가 이제 댁네 본부예요. 밤에 나가서 쓰러져도 다들 이리로 실려 오니까, 국밥 데워 놓고 기다릴게요.'
+        t: '어서 와요, 퇴마사 선생. 여기가 이제 댁네 클럽이에요. 밤에 나가서 쓰러져도 다들 이리로 실려 오니까, 스튜 데워 놓고 기다릴게요.'
       },
       {
         r: {runs: 1},
-        t: '막걸리요? 밤길에서 의뢰를 끝내면 마을 사람들이 한 병씩 챙겨 줘요. 그걸 여기 식구들한테 건네 보세요. 다들 무뚝뚝해도 정은 깊어요.'
+        t: '브랜디요? 밤길에서 의뢰를 끝내면 마을 사람들이 한 병씩 챙겨 줘요. 그걸 여기 식구들한테 건네 보세요. 다들 무뚝뚝해도 정은 깊어요.'
       },
       {
         r: {runs: 3},
-        t: '우리 주막은 원래 저잣거리 끝에 있었어요. 그슨대가 처음 내려온 밤, 손님들이 하나둘 그림자에 먹혔지요. 그날부터 국자를 칼처럼 쥐고 살았어요.'
+        t: '우리 선술집은 원래 부둣가 골목 끝에 있었어요. 밤의 백작이 처음 내려온 밤, 손님들이 하나둘 그림자에 먹혔지요. 그날부터 국자를 칼처럼 쥐고 살았어요.'
       },
       {
         r: {aff: 2},
-        t: '이 국자 말이에요, 어머니가 쓰시던 거예요. 떡을 저어 주면 이상하게 기운이 두 배로 나요. 미신이라도 믿어 봐요.'
+        t: '이 국자 말이에요, 어머니가 쓰시던 거예요. 스튜를 저어 주면 이상하게 기운이 두 배로 나요. 미신이라도 믿어 봐요.'
       },
       {
         r: {clears: 1},
-        t: '새벽을 봤다고요? 그슨대를 걷어 낸 사람이 우리 주막 단골이라니. 오늘 국밥은 공짜예요. 내일 거는 아니고요.'
+        t: '새벽을 봤다고요? 밤의 백작을 걷어 낸 사람이 우리 선술집 단골이라니. 오늘 스튜는 공짜예요. 내일 거는 아니고요.'
       },
       {
         r: {aff: 4},
-        t: '솔직히 말하면, 매번 실려 올 때마다 무서워요. 이번엔 안 일어나면 어쩌나 하고. 그러니까 꼭 돌아와요. 국밥 식어요.'
+        t: '솔직히 말하면, 매번 실려 올 때마다 무서워요. 이번엔 안 일어나면 어쩌나 하고. 그러니까 꼭 돌아와요. 스튜 식어요.'
       },
       {
         r: {aff: 5},
@@ -521,52 +521,52 @@ const NPCS = {
     ]
   },
   jeonwoochi: {
-    g: '道',
+    g: '♙',
     col: '#3a5f9e',
-    n: '도사 전우치',
-    role: '떠돌이 도사',
+    n: '떠돌이 마술사',
+    role: '떠돌이 마술사',
     look: () => JW_LOOK,
-    ks: {id: 'buchae', n: '도술 부채', d: '전우치가 25% 더 자주 돕는다.'},
+    ks: {id: 'umbrella', n: '마술 지팡이', d: '마술사가 25% 더 자주 돕는다.'},
     lines: [
       {
         r: {},
-        t: '허허, 또 보는구먼. 위태로울 때 내가 구름 타고 내려가는 건 알지? 공짜는 아니네. 나중에 막걸리로 갚게.'
+        t: '허허, 또 보는구먼. 위태로울 때 내가 연기 속에서 나타나는 건 알지? 공짜는 아니네. 나중에 브랜디로 갚게.'
       },
       {
         r: {runs: 2},
-        t: '요괴가 왜 이리 들끓는지 아나? 저승 문이 비뚤어졌어. 누가 일부러 틀어 놓은 게지. 그 끝에 그슨대가 있고.'
+        t: '괴물이 왜 이리 들끓는지 아나? 저세상 문이 비뚤어졌어. 누가 일부러 틀어 놓은 게지. 그 끝에 밤의 백작이 있고.'
       },
       {
         r: {maxStage: 5},
-        t: '다섯 번째 고개를 넘었다고? 이제 저승사자도 자네 이름을 알겠군. 명부에 올라가는 건 썩 좋은 일이 아닐세.'
+        t: '다섯 번째 막을 넘었다고? 이제 앙쿠도 자네 이름을 알겠군. 명부에 올라가는 건 썩 좋은 일이 아닐세.'
       },
       {
         r: {aff: 2},
-        t: '이 부채 말인가. 한 번 부치면 구름이 오고 두 번 부치면 비가 오지. 세 번 부치면… 그건 말 못 하네. 아무튼 차고 다니면 내가 자네를 더 빨리 찾을 걸세.'
+        t: '이 지팡이 말인가. 한 번 두드리면 비둘기가 나오고 두 번 두드리면 비가 오지. 세 번 두드리면… 그건 말 못 하네. 아무튼 차고 다니면 내가 자네를 더 빨리 찾을 걸세.'
       },
       {
         r: {clears: 1},
-        t: '그슨대를 걷어 냈다니, 내 도술보다 자네 팔뚝이 낫구먼. 하지만 밤은 끝나지 않아. 끝없는 밤이라는 게 있다네.'
+        t: '밤의 백작을 걷어 냈다니, 내 마술보다 자네 팔뚝이 낫구먼. 하지만 밤은 끝나지 않아. 끝없는 밤이라는 게 있다네.'
       },
       {
         r: {aff: 4},
-        t: '나도 한때는 임금 앞에서 도술을 부리다 쫓겨난 몸이지. 그래서 자네 같은 사람이 좋아. 쫓겨나도 제 할 일은 하는 사람.'
+        t: '나도 한때는 궁정 무도회에서 마술을 부리다 쫓겨난 몸이지. 그래서 자네 같은 사람이 좋아. 쫓겨나도 제 할 일은 하는 사람.'
       },
-      {r: {aff: 5}, t: '자네라면 내 마지막 도술을 맡겨도 되겠어. 금강불괴는 내가 아니라 자네 마음이 버티는 거라네.'}
+      {r: {aff: 5}, t: '자네라면 내 마지막 마술을 맡겨도 되겠어. 강철 살갗은 내가 아니라 자네 마음이 버티는 거라네.'}
     ]
   },
   daejang: {
-    g: '鍛',
+    g: '⚒',
     col: '#6a4a3a',
-    n: '대장장이 무쇠',
+    n: '대장장이 휴',
     role: '명장',
     look: () => lk('hood', '#5a4a3a', {T: '#3a3030', item: 'staff'}),
     ks: {id: 'mangchi', n: '작은 망치', d: '갈림길에 대장간이 꼭 나오고, 출정 10초 뒤 담금질 하나를 받는다.'},
     lines: [
-      {r: {}, t: '…무기 가져와. 두드려 줄게. 갈림길에서 내 대장간 표시(鍛)를 보면 들러.'},
+      {r: {}, t: '…무기 가져와. 두드려 줄게. 갈림길에서 내 대장간 표시(⚒)를 보면 들러.'},
       {
         r: {runs: 2},
-        t: '담금질은 쇠를 바꾸는 게 아니야. 쇠의 버릇을 바꾸는 거지. 화살이 튕기고, 부적이 갈라지고. 쇠도 사람처럼 버릇이 있다.'
+        t: '담금질은 쇠를 바꾸는 게 아니야. 쇠의 버릇을 바꾸는 거지. 총알이 튕기고, 종소리가 갈라지고. 쇠도 사람처럼 버릇이 있다.'
       },
       {r: {temper: 3}, t: '세 번 담갔군. 손이 익었어. 너 말고 무기 말이야.'},
       {
@@ -575,66 +575,66 @@ const NPCS = {
       },
       {
         r: {aff: 4},
-        t: '불가사리 알지? 쇠를 먹는 괴물. 내 대장간 쇠를 다 먹어 치웠지. 그놈 잡으면… 쇠 한 덩이만 가져와 줘.'
+        t: '증기 인간 알지? 쇠를 먹는 괴물. 내 대장간 쇠를 다 먹어 치웠지. 그놈 잡으면… 쇠 한 덩이만 가져와 줘.'
       },
-      {r: {aff: 5}, t: '…고맙다. 그 말 한마디 하려고 막걸리를 다섯 병이나 받았네.'}
+      {r: {aff: 5}, t: '…고맙다. 그 말 한마디 하려고 브랜디를 다섯 병이나 받았네.'}
     ]
   },
   halmeom: {
-    g: '鈴',
+    g: '♪',
     col: '#7a2018',
-    n: '무녀 할멈',
-    role: '산통 점쟁이',
+    n: '늙은 점성술사',
+    role: '카드 점술가',
     look: () => lk('gokkal', '#efe6d2', {T: '#c23b2a', item: 'bell'}),
-    ks: {id: 'bangul', n: '방울 한 쌍', d: '출정마다 산통 흔들기 +2 · 물리기 +1.'},
+    ks: {id: 'handbell', n: '낡은 별 지도', d: '출정마다 카드 섞기 +2 · 물리기 +1.'},
     lines: [
-      {r: {}, t: '산통 한번 흔들어 볼까? 쯧, 괘가 험하구나. 그래도 나가겠지. 다들 그래.'},
-      {r: {runs: 2}, t: '점괘 패는 운명을 바꾸는 게 아니라 운명을 고르는 게야. 오늘 밤 어떤 짐을 질지 미리 아는 거지.'},
+      {r: {}, t: '카드 한번 섞어 볼까? 쯧, 패가 험하구나. 그래도 나가겠지. 다들 그래.'},
+      {r: {runs: 2}, t: '타로 카드는 운명을 바꾸는 게 아니라 운명을 고르는 게야. 오늘 밤 어떤 짐을 질지 미리 아는 거지.'},
       {
         r: {runs: 5},
         t: '네 뒤에 넋이 하나 따라다녀. 무섭냐? 걱정 마라, 너를 지키는 쪽이야. 네가 처음 놓친 사람이겠지.'
       },
-      {r: {aff: 2}, t: '이 방울을 가져가라. 흔들면 산통이 두 번 더 돈다. 할미 손때가 묻어서 잘 듣는다.'},
+      {r: {aff: 2}, t: '이 별 지도를 가져가라. 펼치면 카드를 두 번 더 섞을 수 있다. 할미 손때가 묻어서 잘 듣는다.'},
       {
         r: {anom: 4},
-        t: '괴이를 넷이나 봤다고? 괴이는 이승과 저승이 잘못 꿰매진 자리야. 그 실밥을 네가 하나씩 뜯고 있는 게다.'
+        t: '괴이를 넷이나 봤다고? 괴이는 이 세상과 저세상이 잘못 꿰매진 자리야. 그 실밥을 네가 하나씩 뜯고 있는 게다.'
       },
-      {r: {aff: 5}, t: '할미가 마지막으로 점을 쳐 주마. … 좋은 괘다. 처음이야, 너한테 좋은 괘가 나온 건.'}
+      {r: {aff: 5}, t: '할미가 마지막으로 점을 쳐 주마. … 좋은 패다. 처음이야, 너한테 좋은 패가 나온 건.'}
     ]
   },
   seonghwang: {
-    g: '神',
+    g: '★',
     col: '#2f6b5a',
-    n: '성황신',
-    role: '마을 지킴이',
+    n: '천막의 별지기',
+    role: '별지기',
     look: () => lk('crown', '#2f6b5a', {T: '#e0b048', item: 'flag'}),
-    ks: {id: 'ocheon', n: '오색 천', d: '성황당 기도 시간 −40% · 신내림 게이지 30으로 시작.'},
+    ks: {id: 'ocheon', n: '오색 리본', d: '점성술 천막 기도 시간 −40% · 성좌의 부름 게이지 30으로 시작.'},
     lines: [
-      {r: {}, t: '(서낭나무 가지가 바람도 없이 흔들린다) …이 마을을 지키는 자가 또 하나 늘었구나.'},
-      {r: {shrines: 5}, t: '성황당에서 다섯 번 빌었구나. 네 목소리를 기억한다. 신령들은 부르는 이를 잊지 않는다.'},
-      {r: {aff: 2}, t: '오색 천을 매어 주마. 이것을 두르면 신령들이 너를 먼저 알아보리라.'},
-      {r: {duo: 1}, t: '두 신령이 한꺼번에 내렸다지. 하늘의 신들도 사이가 좋은 짝이 있느니라.'},
-      {r: {aff: 5}, t: '나는 나무에 깃든 작은 신일 뿐이나, 네가 지나간 길마다 새 가지가 돋는다. 고맙구나, 퇴마사여.'}
+      {r: {}, t: '(천막 꼭대기의 풍향계가 바람도 없이 돈다) …이 거리를 지키는 자가 또 하나 늘었구나.'},
+      {r: {shrines: 5}, t: '점성술 천막에서 다섯 번 빌었구나. 네 목소리를 기억한다. 별자리들은 부르는 이를 잊지 않는다.'},
+      {r: {aff: 2}, t: '오색 리본을 매어 주마. 이것을 두르면 별자리들이 너를 먼저 알아보리라.'},
+      {r: {duo: 1}, t: '두 별자리가 한꺼번에 내렸다지. 하늘의 별들도 사이가 좋은 짝이 있느니라.'},
+      {r: {aff: 5}, t: '나는 별을 세는 늙은이일 뿐이나, 네가 지나간 길마다 가스등이 하나씩 다시 켜진다. 고맙구나, 퇴마사여.'}
     ]
   },
   dokkaebi: {
-    g: '鬼',
+    g: '☘',
     col: '#2a6a6a',
-    n: '패랭이 도깨비',
+    n: '레프러콘',
     role: '샛길 주인',
     look: () => null,
     spr: () => GNPC.dokkaebi,
-    ks: {id: 'gamtu', n: '헌 감투', d: '도깨비 샛길이 막마다 열리고, 샛길에 내는 체력이 절반이 된다.'},
+    ks: {id: 'gamtu', n: '헌 모자', d: '요정 샛길이 막마다 열리고, 샛길에 내는 체력이 절반이 된다.'},
     appear: () => (meta.stats.dkIn || 0) > 0,
     lines: [
       {r: {}, t: '킬킬, 내 샛길에 들어왔던 놈이로구나! 여기까지 따라왔다고? 아니, 내가 따라온 거지.'},
       {r: {dkIn: 3}, t: '세 번이나 내 짐을 졌어? 바보 아니면 장사꾼이로군. 마음에 든다.'},
-      {r: {aff: 2}, t: '이 감투를 써 봐. 내 길이 매번 열리고, 내 몫도 반만 받지. 왜냐고? 단골이니까.'},
+      {r: {aff: 2}, t: '이 모자를 써 봐. 내 길이 매번 열리고, 내 몫도 반만 받지. 왜냐고? 단골이니까.'},
       {
         r: {aff: 4},
-        t: '사람들은 우리를 무서워하면서도 방망이는 탐내. 뚝딱, 하면 다 나오는 줄 알지. 사실은 나도 잘 몰라.'
+        t: '사람들은 우리를 무서워하면서도 금화 단지는 탐내. 무지개 끝만 찾으면 되는 줄 알지. 사실은 나도 잘 몰라.'
       },
-      {r: {aff: 5}, t: '씨름 한 판 할까? 농담이야. 너한테 지면 체면이 안 서. 대신 막걸리는 또 가져와.'}
+      {r: {aff: 5}, t: '내기 한 판 할까? 농담이야. 너한테 지면 체면이 안 서. 대신 브랜디는 또 가져와.'}
     ]
   }
 };
@@ -678,13 +678,13 @@ function npcReact(id) {
   if (!l || h.rx[id] === h.runs || !(id === 'jumo' || id === 'jeonwoochi')) return null;
   if (id === 'jumo')
     return l.win
-      ? _t('새벽을 맞았다면서요! {p}마리라니, 오늘은 국밥에 고기 두 점 더 얹어 줄게요.', {p: l.kills.toLocaleString()})
-      : _t('지난밤엔 {where}에서 실려 왔어요. 요괴 {p}마리를 잡았다니, 국밥 한 그릇 값은 했네요.', {
+      ? _t('새벽을 맞았다면서요! {p}마리라니, 오늘은 스튜에 고기 두 점 더 얹어 줄게요.', {p: l.kills.toLocaleString()})
+      : _t('지난밤엔 {where}에서 실려 왔어요. 괴물 {p}마리를 잡았다니, 스튜 한 그릇 값은 했네요.', {
           where: runWhere(l),
           p: l.kills.toLocaleString()
         });
   return l.win
-    ? _t('그슨대의 그림자가 걷히는 게 여기서도 보였네. {cls}(이)라… 이름값을 했어.', {cls: runCls(l)})
+    ? _t('밤의 백작의 그림자가 걷히는 게 여기서도 보였네. {cls}(이)라… 이름값을 했어.', {cls: runCls(l)})
     : _t('{where}이라. {lvl}레벨이면 나쁘지 않아. 다음엔 내가 조금 더 일찍 내려가 주지.', {
         where: runWhere(l),
         lvl: l.lvl
@@ -697,7 +697,7 @@ function openHub() {
   renderHub();
   show('hub');
 }
-/* 본부 식구 그림: 차림(look)이 있으면 퇴마사 도트, 따로 그린 도트(spr)가 있으면 그것(v17.5 패랭이 도깨비), 없으면 요괴 도깨비 */
+/* 클럽 식구 그림: 차림(look)이 있으면 퇴마사 도트, 따로 그린 도트(spr)가 있으면 그것(v17.5 패랭이 요정), 없으면 괴물 요정 */
 function npcPic(N) {
   const L = N.look();
   return big(L ? charSpr(L).n : N.spr ? N.spr().n : ESPR.dokkaebi.n, 4);
@@ -710,23 +710,23 @@ function renderHub(msg) {
     const gh = hubGoalsHTML(),
       el = $('#hubGoals');
     el.hidden = !gh;
-    el.innerHTML = gh ? gh + _t(' <button class="linkbtn" id="hubGoalsMore" type="button">퇴마록</button>') : '';
+    el.innerHTML = gh ? gh + _t(' <button class="linkbtn" id="hubGoalsMore" type="button">퇴마 수첩</button>') : '';
     const mb = $('#hubGoalsMore');
     if (mb) mb.onclick = () => openCodex('hub');
   }
-  $('#hubCoins').textContent = _t('막걸리 {mak}병 · 정표 {length}/{length2}{p}', {
+  $('#hubCoins').textContent = _t('브랜디 {mak}병 · 기념품 {length}/{length2}{p}', {
     mak: h.mak,
     length: ksOwned().length,
     length2: Object.keys(NPCS).length,
-    p: h.ks ? _t(' · 차고 나갈 정표: {n}', {n: KS[h.ks].n}) : ''
+    p: h.ks ? _t(' · 차고 나갈 기념품: {n}', {n: KS[h.ks].n}) : ''
   });
   $('#hubLede').textContent = h.runs
     ? _t(
-        '쓰러질 때마다 이곳으로 돌아온다. 지금까지 출정 {runs}번. 식구들과 이야기하고, 막걸리를 건네 정을 쌓으면 정표를 준다.',
+        '쓰러질 때마다 이곳으로 돌아온다. 지금까지 출정 {runs}번. 식구들과 이야기하고, 브랜디를 건네 정을 쌓으면 기념품을 준다.',
         {runs: h.runs}
       )
     : _t(
-        '밤마다 요괴와 싸우는 퇴마사들이 모이는 집. 식구들과 이야기하고, 막 의뢰를 끝내 얻은 막걸리를 건네 정을 쌓으면 정표를 준다.'
+        '밤마다 괴물과 싸우는 퇴마사들이 모이는 집. 식구들과 이야기하고, 막 의뢰를 끝내 얻은 브랜디를 건네 정을 쌓으면 기념품을 준다.'
       );
   for (const id in NPCS) {
     const N = NPCS[id];
@@ -747,13 +747,13 @@ function renderHub(msg) {
         aff: aff,
         p: '♥'.repeat(aff),
         p2: '♡'.repeat(5 - aff),
-        p3: own ? _t('정표 「{n}」 — {d}', {n: N.ks.n, d: N.ks.d}) : _t('막걸리를 건네면 정표를 준다.'),
+        p3: own ? _t('기념품 「{n}」 — {d}', {n: N.ks.n, d: N.ks.d}) : _t('브랜디를 건네면 기념품을 준다.'),
         id: id,
         p4: nw ? _t('이야기 !') : _t('이야기'),
         id2: id,
         p5: h.mak < 1 || aff >= 5 ? 'disabled' : '',
-        p6: aff >= 5 ? _t('정 가득') : _t('막걸리 주기'),
-        p7: own ? `<button id="npc-ks-${id}" aria-pressed="${eq}">${eq ? _t('차는 중') : _t('정표 차기')}</button>` : ''
+        p6: aff >= 5 ? _t('정 가득') : _t('브랜디 주기'),
+        p7: own ? `<button id="npc-ks-${id}" aria-pressed="${eq}">${eq ? _t('차는 중') : _t('기념품 차기')}</button>` : ''
       }
     );
     d.querySelector(`#npc-talk-${id}`).onclick = () => npcTalk(id);
@@ -812,8 +812,8 @@ function npcGift(id) {
     id,
     t:
       aff === 0
-        ? _t('(막걸리를 받아 들고) …고마워요. 이거 받아 둬요. 「{n}」. {d}', {n: N.ks.n, d: N.ks.d})
-        : _t('(막걸리를 받는다) 정이 한 칸 깊어졌다. ({p}/5)', {p: aff + 1})
+        ? _t('(브랜디를 받아 들고) …고마워요. 이거 받아 둬요. 「{n}」. {d}', {n: N.ks.n, d: N.ks.d})
+        : _t('(브랜디를 받는다) 정이 한 칸 깊어졌다. ({p}/5)', {p: aff + 1})
   });
   snd(660, 0.15, 'triangle', 0.05);
   setTimeout(() => snd(990, 0.15, 'triangle', 0.04), 100);
@@ -822,7 +822,7 @@ function ksOnce() {
   const k = G.ks;
   if (!k || G.ksGot[k]) return;
   G.ksGot[k] = 1;
-  if (k === 'bangul') {
+  if (k === 'handbell') {
     G.rr += 2;
     G.sk += 1;
   }
@@ -833,21 +833,21 @@ function openKsSwap(back) {
   const own = ksOwned();
   openPick(
     'KEEPSAKE',
-    _t('정표 바꾸기'),
-    _t('본부 식구에게서 받은 정표 가운데 하나를 찬다. 이미 받은 한 번뿐인 효과는 다시 받지 않는다.'),
+    _t('기념품 바꾸기'),
+    _t('클럽 식구에게서 받은 기념품 가운데 하나를 찬다. 이미 받은 한 번뿐인 효과는 다시 받지 않는다.'),
     [{id: null}, ...own.map(id => ({id}))].map(o => {
       const K = o.id ? KS[o.id] : null;
       return {
-        ic: `<span class="seal" style="background:${K ? NPCS[K.npc].col : '#4a3a30'}">${K ? NPCS[K.npc].g : '無'}</span>`,
-        badge: G.ks === o.id ? _t('차는 중') : _t('정표'),
+        ic: `<span class="seal" style="background:${K ? NPCS[K.npc].col : '#4a3a30'}">${K ? NPCS[K.npc].g : '∅'}</span>`,
+        badge: G.ks === o.id ? _t('차는 중') : _t('기념품'),
         bc: 'door',
         name: K ? K.n : _t('차지 않기'),
-        desc: K ? `${NPCS[K.npc].n} · ${K.d}` : _t('정표 없이 간다.'),
+        desc: K ? `${NPCS[K.npc].n} · ${K.d}` : _t('기념품 없이 간다.'),
         f: () => {
           G.ks = o.id;
           ksOnce();
           recompute();
-          toast(K ? _t('정표 · {n}', {n: K.n}) : _t('정표를 풀었다'));
+          toast(K ? _t('기념품 · {n}', {n: K.n}) : _t('기념품을 풀었다'));
           back();
         }
       };
@@ -857,55 +857,14 @@ function openKsSwap(back) {
 
 /* ---- 기록관 ---- */
 meta.arch = Object.assign({runs: [], rec: {}, cls: {}}, meta.arch || {});
-const GAN0 = '갑을병정무기경신임계',
-  JI0 = '자축인묘진사오미신유술해',
-  GANZ = '甲乙丙丁戊己庚辛壬癸',
-  JIZ = '子丑寅卯辰巳午未申酉戌亥', // v18.0: 간지는 언어별로(한글 한 글자는 신=辛·申처럼 겹쳐 사전으로 못 바꿈)
-  JMON = ['정월', '이월', '삼월', '사월', '오월', '유월', '칠월', '팔월', '구월', '시월', '동짓달', '섣달'],
-  JDAY = [
-    '초하루',
-    '초이틀',
-    '초사흘',
-    '초나흘',
-    '초닷새',
-    '초엿새',
-    '초이레',
-    '초여드레',
-    '초아흐레',
-    '초열흘',
-    '열하루',
-    '열이틀',
-    '열사흘',
-    '열나흘',
-    '보름',
-    '열엿새',
-    '열이레',
-    '열여드레',
-    '열아흐레',
-    '스무날',
-    '스무하루',
-    '스무이틀',
-    '스무사흘',
-    '스무나흘',
-    '스무닷새',
-    '스무엿새',
-    '스무이레',
-    '스무여드레',
-    '스무아흐레',
-    '그믐',
-    '그믐'
-  ];
+/* 기록관 날짜: 서양식 날짜와 시각(조선판의 간지 날짜 자리) */
 function jdate(ts) {
   const d = new Date(ts),
     y = d.getFullYear(),
     h = d.getHours(),
-    GAN = LANG === 'zh' ? GANZ : GAN0,
-    JI = LANG === 'zh' ? JIZ : JI0;
-  const g = GAN[(((y - 4) % 10) + 10) % 10] + JI[(((y - 4) % 12) + 12) % 12];
-  const si = JI[Math.floor(((h + 1) % 24) / 2)] + _t('시'),
     pad = n => String(n).padStart(2, '0');
   return {
-    j: _t('{g}년 {p} {p2} {si}', {g: g, p: JMON[d.getMonth()], p2: JDAY[d.getDate() - 1], si: si}),
+    j: _t('{y}년 {m}월 {d}일 {h}시', {y: y, m: d.getMonth() + 1, d: d.getDate(), h: h}),
     s: `${y}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(h)}:${pad(d.getMinutes())}`
   };
 }
@@ -915,13 +874,13 @@ function srcName(s, cid, ws) {
     return o ? wName({id: s, lv: o.lv != null ? o.lv : o.l, evo: !!(o.evo || o.e)}) : WD[s].name;
   }
   if (s === 'ult') return ULT[cid] ? ULT[cid].n : _t('궁극 오의');
-  if (s === 'call') return _t('신내림');
+  if (s === 'call') return _t('성좌의 부름');
   if (s.startsWith('pet:')) return PETS[s.slice(4)] ? PETS[s.slice(4)].n : _t('펫');
   return s;
 }
 function srcIcon(s) {
   if (WD[s]) return iconHTML(s);
-  const g = s === 'ult' ? '極' : s === 'call' ? '神' : s.startsWith('pet:') ? '獸' : '?';
+  const g = s === 'ult' ? '✶' : s === 'call' ? '★' : s.startsWith('pet:') ? '♞' : '?';
   return `<span class="seal" style="background:#7a2018">${g}</span>`;
 }
 function snapRun(win) {
@@ -1107,7 +1066,7 @@ function renderArch() {
         recCard(_t('가장 오래 버틴 밤'), 'surv', v => fmtT(v)),
         recCard(_t('가장 긴 연격'), 'combo', v => v.toLocaleString() + _t('연격')),
         recCard(_t('가장 큰 피해'), 'dmg', v => v.toLocaleString()),
-        recCard(_t('가장 높은 액운 평정'), 'curse', v => _t('액운 ') + v),
+        recCard(_t('가장 높은 불운 평정'), 'curse', v => _t('불운 ') + v),
         recCard(_t('가장 먼 끝없는 밤'), 'loop', v => v + _t('바퀴')),
         recCard(_t('가장 빠른 퇴마 원정'), 'rush', v => fmtT(v)),
         recCard(_t('가장 빠른 설화'), 'tale', v => fmtT(v))
@@ -1147,7 +1106,7 @@ function renderArch() {
                 res: res,
                 lvl: B.lvl,
                 p2: B.kills.toLocaleString(),
-                p3: B.ks ? _t(' · 정표 {n}', {n: KS[B.ks].n}) : '',
+                p3: B.ks ? _t(' · 기념품 {n}', {n: KS[B.ks].n}) : '',
                 p4: cardNames(B.card) ? _t(' · 패 {n}', {n: cardNames(B.card)}) : '',
                 p5: buildMini(B),
                 p6: B.dmg.length
@@ -1200,13 +1159,13 @@ function renderArch() {
               j: J.j,
               s: J.s,
               p3: r.mode === 'rush' ? _t('퇴마 원정') : r.mode === 'tale' ? _t('설화 출정') : DIFFS[r.diff].n,
-              p4: r.curse ? _t(' · 액운 {curse}', {curse: r.curse}) : '',
+              p4: r.curse ? _t(' · 불운 {curse}', {curse: r.curse}) : '',
               p5: fmtT(r.time),
               lvl: r.lvl,
               p6: r.kills.toLocaleString(),
               combo: r.combo,
               p7: main ? _t(' · 주력 {p}', {p: srcName(main[0], r.cid, r.w)}) : '',
-              p8: r.ks ? _t(' · 정표 {n}', {n: KS[r.ks].n}) : '',
+              p8: r.ks ? _t(' · 기념품 {n}', {n: KS[r.ks].n}) : '',
               p9: buildMini(r)
             }
           );
@@ -1284,7 +1243,7 @@ function stWeaponRow(w) {
         })
       : '';
   const ic = cls ? `<span class="seal" style="background:${d.col}">${d.g}</span>` : `<img src="${wIcon(w)}" alt="">`;
-  return `<div class="strow"><span class="ic">${ic}</span><div><p><b>${name}</b> <small>Lv ${d.fuse ? '合' : w.lv}${d.fuse ? '' : '/' + max}</small></p><p>${tags.join('')}</p><p>${desc}</p>${next}${evo}</div>${stDmgBox(w.id)}</div>`;
+  return `<div class="strow"><span class="ic">${ic}</span><div><p><b>${name}</b> <small>Lv ${d.fuse ? '⊕' : w.lv}${d.fuse ? '' : '/' + max}</small></p><p>${tags.join('')}</p><p>${desc}</p>${next}${evo}</div>${stDmgBox(w.id)}</div>`;
 }
 function renderStatus() {
   const P = G.P,
@@ -1350,7 +1309,7 @@ function renderStatus() {
         c = CALL[k];
       ex.push(
         _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:{p}">{g}</span></span><div><p><b>신내림 · {n}</b> <small>게이지 {p2}/100</small></p><p>{d}</p></div>{p3}</div>',
+          '<div class="strow"><span class="ic"><span class="seal" style="background:{p}">{g}</span></span><div><p><b>성좌의 부름 · {n}</b> <small>게이지 {p2}/100</small></p><p>{d}</p></div>{p3}</div>',
           {
             p: k === 'none' ? '#4a3a30' : BLESS[k].col,
             g: c.g,
@@ -1389,7 +1348,7 @@ function renderStatus() {
   } else if (stTab === 'p') {
     const pk = Object.keys(G.passives);
     h += hcard(
-      _t('보패 <small>{length}/{m}</small>', {length: pk.length, m: P_SLOTS}),
+      _t('유물 <small>{length}/{m}</small>', {length: pk.length, m: P_SLOTS}),
       pk.length
         ? pk
             .map(id => {
@@ -1413,12 +1372,12 @@ function renderStatus() {
               );
             })
             .join('')
-        : _t('<p>아직 보패가 없다.</p>')
+        : _t('<p>아직 유물이 없다.</p>')
     );
     const bk = Object.keys(G.bless),
       dk = Object.keys(G.duo || {});
     h += hcard(
-      _t('신령 축복'),
+      _t('별자리 축복'),
       (bk.length
         ? bk
             .map(id =>
@@ -1428,11 +1387,11 @@ function renderStatus() {
               )
             )
             .join('')
-        : _t('<p>성황당에서 빌면 축복을 받는다.</p>')) +
+        : _t('<p>점성술 천막에서 빌면 축복을 받는다.</p>')) +
         dk
           .map(id =>
             _t(
-              '<div class="strow"><span class="ic"><span class="seal" style="background:#3a1a4a;font-size:12px">{p}</span></span><div><p><b>{n}</b> <small>쌍신 축복</small></p><p>{d}</p></div><div></div></div>',
+              '<div class="strow"><span class="ic"><span class="seal" style="background:#3a1a4a;font-size:12px">{p}</span></span><div><p><b>{n}</b> <small>쌍성의 가호</small></p><p>{d}</p></div><div></div></div>',
               {p: duoG(id), n: DUO[id].n, d: DUO[id].d}
             )
           )
@@ -1443,28 +1402,28 @@ function renderStatus() {
     if (K)
       ot.push(
         _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:{col}">{g}</span></span><div><p><b>{n}</b> <small>정표 · {n2}</small></p><p>{d}</p></div><div></div></div>',
+          '<div class="strow"><span class="ic"><span class="seal" style="background:{col}">{g}</span></span><div><p><b>{n}</b> <small>기념품 · {n2}</small></p><p>{d}</p></div><div></div></div>',
           {col: NPCS[K.npc].col, g: NPCS[K.npc].g, n: K.n, n2: NPCS[K.npc].n, d: K.d}
         )
       );
     for (const cd of G.cards)
       ot.push(
         _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#2a2228">{p}</span></span><div><p><b>{n}</b> <small>점괘 패</small></p><p>{d}</p></div><div></div></div>',
+          '<div class="strow"><span class="ic"><span class="seal" style="background:#2a2228">{p}</span></span><div><p><b>{n}</b> <small>타로 카드</small></p><p>{d}</p></div><div></div></div>',
           {p: CARDS[cd].n[0], n: CARDS[cd].n, d: CARDS[cd].d}
         )
       );
     for (const h of G.hyung || [])
       ot.push(
         _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#3a1a22">{p}</span></span><div><p><b>{n}</b> <small>흉괘</small></p><p>{d}</p></div><div></div></div>',
+          '<div class="strow"><span class="ic"><span class="seal" style="background:#3a1a22">{p}</span></span><div><p><b>{n}</b> <small>불길한 카드</small></p><p>{d}</p></div><div></div></div>',
           {p: HYUNG[h].n[0], n: HYUNG[h].n, d: HYUNG[h].d}
         )
       );
     if (G.dkC)
       ot.push(
         _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#2a6a6a">鬼</span></span><div><p><b>도깨비의 짐 · {n}</b></p><p>{d}. 이 막을 평정하면 풀리고 도깨비 보물을 받는다.</p></div><div></div></div>',
+          '<div class="strow"><span class="ic"><span class="seal" style="background:#2a6a6a">☘</span></span><div><p><b>요정의 짐 · {n}</b></p><p>{d}. 이 막을 평정하면 풀리고 요정의 보물을 받는다.</p></div><div></div></div>',
           {n: DKC[G.dkC].n, d: DKC[G.dkC].d}
         )
       );
@@ -1478,13 +1437,13 @@ function renderStatus() {
     if (G.q)
       ot.push(
         _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#2f6b5a">依</span></span><div><p><b>막 의뢰 · {n}</b></p><p>{p}</p></div><div></div></div>',
+          '<div class="strow"><span class="ic"><span class="seal" style="background:#2f6b5a">✉</span></span><div><p><b>막 의뢰 · {n}</b></p><p>{p}</p></div><div></div></div>',
           {n: QUESTS[G.q.id].n, p: G.q.done ? _t('완료') : `${questProg()} / ${G.q.need}`}
         )
       );
     ot.push(
       _t(
-        '<div class="strow"><span class="ic"><span class="seal" style="background:#9a6a10">連</span></span><div><p><b>연격 {n}</b> <small>최대 {p}</small></p><p>{p2}</p></div><div></div></div>',
+        '<div class="strow"><span class="ic"><span class="seal" style="background:#9a6a10">×</span></span><div><p><b>연격 {n}</b> <small>최대 {p}</small></p><p>{p2}</p></div><div></div></div>',
         {
           n: G.cb.n,
           p: G.rs.comboMax || 0,
@@ -1494,9 +1453,8 @@ function renderStatus() {
         }
       )
     );
-    h += hcard(_t('정표 · 점괘 · 그 밖'), ot.join(''));
+    h += hcard(_t('기념품 · 타로 · 그 밖'), ot.join(''));
   } else if (stTab === 'a') {
-    h += apStatusHTML();
   } else {
     const D = DIFFS[G.diff];
     const st = [
@@ -1516,7 +1474,7 @@ function renderStatus() {
       [_t('회복량'), pct(P.healM)],
       [_t('경험치'), pct(P.xpGain)],
       [_t('받는 피해 감소'), pct(P.dmgRed)],
-      [_t('떡 회복'), pct(P.tteokM)],
+      [_t('빵 회복'), pct(P.tteokM)],
       [_t('드롭'), pct(P.drop)],
       [_t('부활'), P.revive],
       [_t('피격 무적 추가'), +P.iframeB.toFixed(2) + _t('초')]
@@ -1531,10 +1489,10 @@ function renderStatus() {
         [_t('막'), stageLabel()],
         [_t('버틴 시간'), fmtT(totalTime())],
         [_t('처치'), G.kills.toLocaleString()],
-        [_t('엽전'), G.coins],
+        [_t('실링'), G.coins],
         [_t('난이도'), D.n],
-        [_t('액운'), G.curse],
-        [_t('산통·물리기·봉인'), `${G.rr} · ${G.sk} · ${G.bn}`],
+        [_t('불운'), G.curse],
+        [_t('카드 한 벌·물리기·봉인'), `${G.rr} · ${G.sk} · ${G.bn}`],
         [_t('담금질'), G.rs.temper || 0],
         [_t('인장'), G.rs.seals || 0],
         [_t('스침'), G.rs.graze || 0]

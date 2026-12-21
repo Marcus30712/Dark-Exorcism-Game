@@ -1,10 +1,10 @@
 /* ======================= run state ======================= */
-/* v19.3 점괘 패는 세 장까지: 글자 한 장(옛 기록·옛 호출)이나 배열을 받아 없는 패·같은 패를 거르고 세 장으로 자름 */
+/* v19.3 타로 카드는 세 장까지: 글자 한 장(옛 기록·옛 호출)이나 배열을 받아 없는 패·같은 패를 거르고 세 장으로 자름 */
 const CARD_MAX = 3;
 function cardList(c) {
   return (Array.isArray(c) ? c : c ? [c] : []).filter((v, i, a) => CARDS[v] && a.indexOf(v) === i).slice(0, CARD_MAX);
 }
-/* v21.2 흉괘: 같은 인자(card)에 섞여 와도 HYUNG에 있는 것만 골라 세 장까지 */
+/* v21.2 불길한 카드: 같은 인자(card)에 섞여 와도 HYUNG에 있는 것만 골라 세 장까지 */
 function hyungList(c) {
   return (Array.isArray(c) ? c : c ? [c] : []).filter((v, i, a) => HYUNG[v] && a.indexOf(v) === i).slice(0, HYUNG_MAX);
 }
@@ -210,7 +210,6 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
     }
   };
   C.base(G.base);
-  if (cid === 'sangin') G.mods.coin *= 1.3;
   const B = G.base,
     M = G.mods;
   {
@@ -229,7 +228,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   for (const h of hyung) {
     applyFx(HYUNG[h].fx);
     M.coin *= HYUNG_COIN;
-  } // v21.2 흉괘: 나쁜 효과 + 장마다 엽전
+  } // v21.2 불길한 카드: 나쁜 효과 + 장마다 실링
   for (let i = 1; i <= Math.min(curse, CURSE_FX.length - 1); i++) applyFx(CURSE_FX[i]);
   if (DIFFS[diff]) applyFx(DIFFS[diff].fx);
   goalSnap();
@@ -260,7 +259,7 @@ function applyFx(fx) {
     else o[f] = v;
   }
 }
-/* 표 STATS의 능력치 하나: 기본 + Σ(보패 레벨·축복 단계 × 값), 적힌 순서대로. cd만 기본 × Π(1 − 레벨 × 값) */
+/* 표 STATS의 능력치 하나: 기본 + Σ(유물 레벨·축복 단계 × 값), 적힌 순서대로. cd만 기본 × Π(1 − 레벨 × 값) */
 function statSum(id, base) {
   const S = STATS[id];
   let v = base;
@@ -326,47 +325,13 @@ function recompute() {
 const FDMG = () => (30 + 20 * G.stage) * G.P.might;
 const FUSE = [
   {
-    id: 'f_kalgori',
-    a: 'neokal',
-    b: 'galgori',
-    job: 'baekjeong',
-    n: '칼과 갈고리',
-    cd: 5,
-    d: '5초마다 둘레의 요괴를 갈고리로 끌어모은 뒤 넓적칼 여덟 자루가 사방으로 날아간다.',
-    fx(P) {
-      const D = FDMG();
-      for (const e of near(P.x, P.y, 150 * P.area, TMP2).slice()) if (!e.prop) bjHook(e, D * 0.3);
-      for (let i = 0; i < 8; i++) bjCleaver((i / 8) * TAU, D * 0.5, 5); // v21.2.1: 실제 판 피해 비중 42% → 낮춤(갈고리 0.6→0.3, 칼 1→0.5)
-    }
-  },
-  {
-    id: 'f_gorichu',
-    a: 'gorideot',
-    b: 'jeoulchu',
-    job: 'baekjeong',
-    n: '고리와 추',
-    cd: 5,
-    d: '5초마다 가장 무거운 요괴 셋을 고리 덫으로 묶고 그 위에 추를 떨어뜨린다.',
-    fx(P) {
-      const D = FDMG(),
-        got = [];
-      for (let i = 0; i < 3; i++) {
-        const tg = bjHeaviest(240, got);
-        if (!tg) break;
-        got.push(tg);
-        zone({x: tg.x, y: tg.y, r: 30 * P.area, life: 1.5, dmg: D * 0.2, tick: 0.5, slow: 1, hold: 1, col: '#b08a4a'});
-        warn({x: tg.x, y: tg.y, r: 30 * P.area, t: 0.7, dmg: D * 1.1, friendly: 1, col: '#c9c4bc', fx: 'slam'}); // v21.2.1: 1.6 → 1.1
-      }
-    }
-  },
-  {
-    id: 'f_pilryeok',
-    a: 'meok',
-    b: 'seochal',
-    job: 'seonbi',
-    n: '필력 교지',
+    id: 'f_extra',
+    a: 'inkshot',
+    b: 'telegram',
+    job: 'professor',
+    n: '신문 호외',
     cd: 6,
-    d: '6초마다 왕명을 담은 교지 여덟 장이 요괴를 끝까지 쫓아 꿰뚫는다.',
+    d: '6초마다 막 찍은 호외 여덟 장이 괴물을 끝까지 쫓아 꿰뚫는다.',
     fx(P) {
       const D = FDMG();
       for (let i = 0; i < 8; i++) {
@@ -376,13 +341,13 @@ const FUSE = [
     }
   },
   {
-    id: 'f_yongyeon',
-    a: 'byeoru',
-    b: 'buchae',
-    job: 'seonbi',
-    n: '용연 태극',
+    id: 'f_clock',
+    a: 'watch',
+    b: 'umbrella',
+    job: 'professor',
+    n: '폭풍의 시계탑',
     cd: 5,
-    d: '5초마다 용연에서 먹 회오리가 크게 일어 요괴를 밀어내고 벤다.',
+    d: '5초마다 시계에서 회오리가 크게 일어 괴물을 밀어내고 벤다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -399,141 +364,12 @@ const FUSE = [
     }
   },
   {
-    id: 'f_hoechun',
-    a: 'chim',
-    b: 'hwanyak',
-    job: 'uiwon',
-    n: '회춘 청심침',
+    id: 'f_volley',
+    a: 'revolver',
+    b: 'congreve',
+    n: '일제 사격',
     cd: 5,
-    d: '5초마다 사방으로 침 열여섯 개를 흩뿌리고 체력 2%를 되찾는다.',
-    fx(P) {
-      const D = FDMG();
-      for (let i = 0; i < 16; i++) shoot(P.x, P.y - 4, (i / 16) * TAU, 200 * P.pspd, 'needle', D, 2, 1, 2);
-      heal(P.maxHp * 0.02);
-    }
-  },
-  {
-    id: 'f_sahyeol',
-    a: 'buhang',
-    b: 'jakdu',
-    job: 'uiwon',
-    n: '사혈 작두',
-    cd: 6,
-    d: '6초마다 작두날이 몸 둘레를 크게 한 바퀴 베고, 벤 기운으로 체력 3%를 채운다.',
-    fx(P) {
-      slash(P.x, P.y, 0, 70 * P.area, FDMG() * 1.6, Math.PI, 0, '#c23b2a');
-      heal(P.maxHp * 0.03);
-    }
-  },
-  {
-    id: 'f_obanggeom',
-    a: 'bujeok',
-    b: 'singal',
-    job: 'mudang',
-    n: '오방부적검',
-    cd: 5,
-    d: '5초마다 부적을 감은 신칼 열 자루가 사방으로 날아가 꿰뚫는다.',
-    fx(P) {
-      const D = FDMG();
-      for (let i = 0; i < 10; i++)
-        shoot(P.x, P.y - 4, (i / 10) * TAU + G.time, 210 * P.pspd, 'knife', D * 1.1, 3, 1.2, 2);
-    }
-  },
-  {
-    id: 'f_ilwolbara',
-    a: 'bara',
-    b: 'myeongdu',
-    job: 'mudang',
-    n: '일월바라',
-    cd: 6,
-    d: '6초마다 해와 달의 울림이 퍼져 둘레 요괴를 치고 1초 동안 얼린다.',
-    fx(P) {
-      const R0 = 90 * P.area;
-      pulseRing(P.x, P.y, R0, FDMG() * 1.4, '#e0b048', 80);
-      for (const e of near(P.x, P.y, R0, TMP2)) if (!e.boss) e.frz = Math.max(e.frz, 1);
-    }
-  },
-  {
-    id: 'f_ssangryong',
-    a: 'hwando',
-    b: 'pyeongon',
-    job: 'jangsu',
-    n: '쌍룡 편곤도',
-    cd: 4,
-    d: '4초마다 칼과 편곤으로 몸 둘레를 두 번 크게 휘두른다.',
-    fx(P) {
-      const D = FDMG() * 2,
-        R0 = 64 * P.area;
-      slash(P.x, P.y, 0, R0, D, Math.PI, 0, '#efe6d2');
-      qpush({t: 0.15, f: () => slash(P.x, P.y, Math.PI, R0, D, Math.PI, 0, '#e0b048')});
-    }
-  },
-  {
-    id: 'f_cheolbyeok',
-    a: 'deungpae',
-    b: 'jincheon',
-    job: 'jangsu',
-    n: '진천 철벽',
-    cd: 6,
-    d: '6초마다 방패 둘레 네 곳에서 비격진천뢰가 터진다.',
-    fx(P) {
-      const D = FDMG() * 1.8;
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * TAU + G.time;
-        bolt(P.x + Math.cos(a) * 50 * P.area, P.y + Math.sin(a) * 40 * P.area, 22, D);
-      }
-    }
-  },
-  {
-    id: 'f_sanjo',
-    a: 'gayageum',
-    b: 'janggu',
-    job: 'gisaeng',
-    n: '산조 장단',
-    cd: 5,
-    d: '5초마다 장단이 둘레를 울리고 가락 열두 줄기가 사방으로 퍼진다.',
-    fx(P) {
-      const D = FDMG();
-      pulseRing(P.x, P.y, 70 * P.area, D * 1.2, '#ffb0d0');
-      for (let i = 0; i < 12; i++) shoot(P.x, P.y - 4, (i / 12) * TAU, 150 * P.pspd, 'note', D, 3, 1.2, 3, {ph: i});
-    }
-  },
-  {
-    id: 'f_hwagwanmu',
-    a: 'geommu',
-    b: 'buchaechum',
-    job: 'gisaeng',
-    n: '검무 화관',
-    cd: 5,
-    d: '5초마다 꽃비 세 곳을 뿌리고 칼춤으로 한 바퀴 크게 벤다.',
-    fx(P) {
-      const D = FDMG();
-      for (let i = 0; i < 3; i++) {
-        const tg = randomEnemy(140);
-        if (tg)
-          zone({
-            x: tg.x,
-            y: tg.y,
-            r: 24 * P.area,
-            dmg: D * 0.4,
-            tick: 0.3,
-            life: 2.5,
-            col: '#ff9ac0',
-            slow: 1,
-            hold: 1,
-            kind: 'petal'
-          });
-      }
-      slash(P.x, P.y, 0, 56 * P.area, D * 1.4, Math.PI, 0, '#ffb0d0');
-    }
-  },
-  {
-    id: 'f_singihwa',
-    a: 'hwasal',
-    b: 'singijeon',
-    n: '신기 화살비',
-    cd: 5,
-    d: '5초마다 불화살 여섯 발이 하늘에서 요괴 위로 떨어진다.',
+    d: '5초마다 로켓 여섯 발이 하늘에서 괴물 위로 떨어진다.',
     fx(P) {
       const D = FDMG() * 2;
       for (let i = 0; i < 6; i++) {
@@ -551,13 +387,13 @@ const FUSE = [
     }
   },
   {
-    id: 'f_yakbang',
-    a: 'bangul',
-    b: 'yaktang',
-    n: '약방울',
+    id: 'f_chime',
+    a: 'handbell',
+    b: 'reagent',
+    n: '약종상의 종',
     cd: 6,
     dm: 1 / 1.2,
-    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 방울 소리가 퍼져 요괴를 늦추고 체력 3%를 되찾는다.',
+    /* v19.2 두 무기 피해 +20%를 빼서 그대로(×0.83, 피해 비중 55~58%) */ d: '6초마다 약 기운 실린 종소리가 퍼져 괴물을 늦추고 체력 3%를 되찾는다.',
     fx(P) {
       G.fx.push({
         t: 'wave',
@@ -575,49 +411,6 @@ const FUSE = [
       heal(P.maxHp * 0.03);
     }
   },
-  {
-    id: 'f_cheonnyang',
-    a: 'jupan',
-    b: 'yeopjeon',
-    job: 'sangin',
-    n: '천냥 셈판',
-    cd: 5,
-    d: '5초마다 주판알 열여섯 알과 튕기는 엽전 여섯 닢이 한꺼번에 사방으로 쏟아진다.',
-    fx(P) {
-      const D = FDMG();
-      for (let i = 0; i < 16; i++) shoot(P.x, P.y - 4, (i / 16) * TAU, 240 * P.pspd, 'bead', D, 3, 0.9, 2);
-      for (let i = 0; i < 6; i++)
-        shoot(P.x, P.y - 4, (i / 6) * TAU + 0.3, 210 * P.pspd, 'coin', D * 1.2, 1, 1.6, 2.5, {bounces: 5});
-    }
-  },
-  {
-    id: 'f_hanjim',
-    a: 'doe',
-    b: 'jige',
-    job: 'sangin',
-    n: '한 짐 장사',
-    cd: 6,
-    d: '6초마다 쌀 한 짐을 쿵 내려놓아 둘레를 크게 부수고, 쌀알 장판 넷을 펼친다.',
-    fx(P) {
-      const D = FDMG();
-      pulseRing(P.x, P.y, 80 * P.area, D * 1.8, '#c9a06a', 160);
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * TAU + 0.4;
-        zone({
-          x: P.x + Math.cos(a) * 50,
-          y: P.y + Math.sin(a) * 40,
-          r: 26 * P.area,
-          dmg: D * 0.35,
-          tick: 0.35,
-          life: 3,
-          col: '#efe6d2',
-          slow: 1,
-          hold: 1,
-          kind: 'rice'
-        });
-      }
-    }
-  }
 ];
 for (const f of FUSE) {
   WD[f.id] = {
@@ -709,7 +502,7 @@ function wAll() {
 /* ---- 인장 각인 ---- */
 const SEALS = {
   li: {
-    g: '力',
+    g: '●',
     n: '힘',
     d: '이 무기 피해 +20%',
     f: P => {
@@ -717,7 +510,7 @@ const SEALS = {
     }
   },
   gwang: {
-    g: '廣',
+    g: '◯',
     n: '넓힘',
     d: '이 무기 범위 +20%',
     f: P => {
@@ -725,15 +518,15 @@ const SEALS = {
     }
   },
   sok: {
-    g: '速',
+    g: '➤',
     n: '재촉',
     d: '이 무기 재사용 대기 −15%',
     f: P => {
       P.cd *= 0.85;
     }
   },
-  yeon: {
-    g: '連',
+  raven: {
+    g: '×',
     n: '이음',
     d: '이 무기 투사체 +1',
     f: P => {
@@ -741,7 +534,7 @@ const SEALS = {
     }
   },
   nal: {
-    g: '銳',
+    g: '▼',
     n: '날카로움',
     d: '이 무기 피해 +12%, 범위 +8%',
     f: P => {
@@ -750,7 +543,7 @@ const SEALS = {
     }
   },
   jil: {
-    g: '疾',
+    g: '≫',
     n: '빠름',
     d: '이 무기 투사체 속도 +25%',
     f: P => {
@@ -764,10 +557,10 @@ function sealSlots(w) {
   return d.fuse ? 4 : w.evo ? 2 : 1;
 }
 const SEAL_OFF = {
-  'meok': 'jil',
-  'meok*': 'jil',
-  'seochal': 'gwang',
-  'seochal*': 'gwang',
+  'inkshot': 'jil',
+  'inkshot*': 'jil',
+  'telegram': 'gwang',
+  'telegram*': 'gwang',
   'chim': 'gwang',
   'chim*': 'gwang',
   'buhang': 'gwang',
@@ -777,56 +570,56 @@ const SEAL_OFF = {
   'bujeok*': 'sok jil',
   'singal': 'gwang',
   'singal*': 'gwang',
-  'bara': 'yeon jil',
-  'bara*': 'yeon jil',
-  'myeongdu': 'sok yeon jil',
-  'myeongdu*': 'sok yeon jil',
-  'hwando': 'yeon jil',
-  'hwando*': 'yeon jil',
-  'pyeongon': 'yeon jil',
-  'pyeongon*': 'yeon jil',
-  'deungpae': 'sok yeon jil',
-  'deungpae*': 'sok yeon jil',
+  'bara': 'raven jil',
+  'bara*': 'raven jil',
+  'myeongdu': 'sok raven jil',
+  'myeongdu*': 'sok raven jil',
+  'hwando': 'raven jil',
+  'hwando*': 'raven jil',
+  'pyeongon': 'raven jil',
+  'pyeongon*': 'raven jil',
+  'deungpae': 'sok raven jil',
+  'deungpae*': 'sok raven jil',
   'jincheon': 'jil',
   'jincheon*': 'jil',
   'gayageum': 'gwang',
   'gayageum*': 'gwang',
   'geommu': 'jil',
   'geommu*': 'jil',
-  'buchaechum': 'yeon jil',
-  'buchaechum*': 'yeon jil',
-  'janggu': 'yeon jil',
-  'janggu*': 'yeon jil',
+  'buchaechum': 'raven jil',
+  'buchaechum*': 'raven jil',
+  'janggu': 'raven jil',
+  'janggu*': 'raven jil',
   'jupan': 'gwang',
   'jupan*': 'gwang',
   'yeopjeon': 'gwang',
   'yeopjeon*': 'gwang',
-  'doe': 'yeon jil',
-  'doe*': 'yeon jil',
-  'jige': 'yeon jil',
-  'jige*': 'yeon jil',
-  'tuho': 'jil',
-  'tuho*': 'jil',
-  'yut': 'gwang',
-  'yeon': 'gwang sok jil',
-  'yeon*': 'gwang sok jil',
-  'jegi': 'gwang',
-  'jegi*': 'gwang',
-  'bangul': 'yeon jil',
-  'bangul*': 'yeon jil',
-  'hwasal': 'gwang',
-  'hwasal*': 'gwang',
-  'singijeon': 'jil',
-  'singijeon*': 'jil',
-  'yaktang': 'jil',
-  'yaktang*': 'jil',
-  'f_ilwolbara': 'yeon jil',
-  'f_ssangryong': 'yeon jil',
+  'doe': 'raven jil',
+  'doe*': 'raven jil',
+  'jige': 'raven jil',
+  'jige*': 'raven jil',
+  'skyrocket': 'jil',
+  'skyrocket*': 'jil',
+  'dice': 'gwang',
+  'raven': 'gwang sok jil',
+  'raven*': 'gwang sok jil',
+  'shuttle': 'gwang',
+  'shuttle*': 'gwang',
+  'handbell': 'raven jil',
+  'handbell*': 'raven jil',
+  'revolver': 'gwang',
+  'revolver*': 'gwang',
+  'congreve': 'jil',
+  'congreve*': 'jil',
+  'reagent': 'jil',
+  'reagent*': 'jil',
+  'f_ilwolbara': 'raven jil',
+  'f_ssangryong': 'raven jil',
   'f_cheolbyeok': 'jil',
   'f_hwagwanmu': 'jil',
-  'f_yakbang': 'jil',
+  'f_chime': 'jil',
   'f_cheonnyang': 'gwang',
-  'f_hanjim': 'yeon jil'
+  'f_hanjim': 'raven jil'
 };
 function sealOk(w, k) {
   const o = SEAL_OFF[WD[w.id].fuse ? w.id : w.id + (w.evo ? '*' : '')];
@@ -843,7 +636,7 @@ function openSeal() {
   const ws = G.weapons.filter(w => (w.seals || []).length < sealSlots(w));
   if (!ws.length) {
     G.coins += 20;
-    toast(_t('새길 칸이 없어 엽전 20닢을 받았다'));
+    toast(_t('새길 칸이 없어 20실링을 받았다'));
     done();
     return;
   }
@@ -927,11 +720,11 @@ function endlessCards() {
   const n = G.loop + 1;
   return [
     {
-      ic: '<span class="seal" style="background:#1a1418">夜</span>',
+      ic: '<span class="seal" style="background:#1a1418">☾</span>',
       badge: _t('{p}바퀴', {p: n + 1}),
       bc: 'hard',
       name: _t('끝없는 밤으로'),
-      desc: _t('요괴 체력 ×{p} · 받는 피해 ×{p2} · 엽전 +{p3}%. 체력을 모두 채우고 제1막부터.', {
+      desc: _t('괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터.', {
         p: (1.9 ** n).toFixed(1),
         p2: (1.3 ** n).toFixed(1),
         p3: n * 25
@@ -952,11 +745,11 @@ function endlessCards() {
       }
     },
     {
-      ic: '<span class="seal" style="background:#e0b048;color:#1a1418">曉</span>',
+      ic: '<span class="seal" style="background:#e0b048;color:#1a1418">☀</span>',
       badge: _t('출정 마침'),
       bc: 'door',
       name: _t('새벽을 맞는다'),
-      desc: _t('여기서 출정을 마치고 엽전을 거둔다.'),
+      desc: _t('여기서 출정을 마치고 실링을 거둔다.'),
       f: () => {
         show(null);
         endGame(true);
@@ -964,87 +757,17 @@ function endlessCards() {
     }
   ];
 }
-function recordNorthClear() {
-  if (G.northRec) return;
-  G.northRec = true;
-  G.rs.northClear = 1;
-  meta.north.clear = (meta.north.clear || 0) + 1;
-  meta.stats.northClears = (meta.stats.northClears || 0) + 1;
-}
 function openEndless() {
   recordClear();
-  const north = G.stage >= ACT2_END;
-  if (north) recordNorthClear();
   openPick(
     'ENDLESS NIGHT',
-    G.loop
-      ? _t('{p}바퀴째 밤이 끝났다', {p: G.loop + 1})
-      : north
-        ? _t('촉음을 잠재웠다')
-        : _t('그슨대를 걷어 냈다'),
-    north
-      ? _t(
-          '압록강 너머로 요괴들이 물러갔습니다. 여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 제15막까지 다시 돌며 요괴가 한층 강해지고 보상도 커집니다.'
-        )
-      : _t(
-          '여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 다시 돌며 요괴가 한층 강해지고 보상도 커집니다. 쓰러져도 이미 거둔 평정은 인정됩니다.'
-        ),
+    G.loop ? _t('{p}바퀴째 밤이 끝났다', {p: G.loop + 1}) : _t('밤의 백작을 걷어 냈다'),
+    _t(
+      '여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 다시 돌며 괴물이 한층 강해지고 보상도 커집니다. 쓰러져도 이미 거둔 평정은 인정됩니다.'
+    ),
     endlessCards()
   );
 }
-/* 판의금부사 전갈(10막 평정 뒤, 아직 북으로 가지 않은 판). 처음 한 번은 이야기 장면, 그 뒤로는 선택 창만 */
-function openNorth() {
-  recordClear();
-  const pick = () =>
-    openPick(
-      'URGENT DISPATCH',
-      _t('판의금부사의 전갈'),
-      _t(
-        '의금부의 판의금부사 대감이 역마를 달려 왔다. 「북쪽 고을마다 『산해경』의 요괴가 나타났다는 장계가 올라오고 있소. 한양 서쪽 고개까지 내려왔다 하니, 압록강 밖으로 몰아내 주시오.」'
-      ),
-      [
-        {
-          ic: '<span class="seal" style="background:#a8322a">北</span>',
-          badge: _t('2부 · 제11~15막'),
-          bc: 'hard',
-          name: _t('북으로 간다'),
-          desc: _t('지금의 체력·무기 그대로 한양 서쪽 홍제원 고개부터 압록강까지 다섯 막을 더 치른다.'),
-          f: () => {
-            G.north = true;
-            G.rs.north = 1;
-            meta.north.seen = true;
-            meta.stats.northEnter = (meta.stats.northEnter || 0) + 1;
-            saveMeta();
-            show(null);
-            apIntro(openTavern); // v22.1 견습 고르기 뒤 주막
-          }
-        },
-        ...endlessCards()
-      ]
-    );
-  if (!meta.north.seen) openScene(ENDING.dispatch, pick);
-  else pick();
-}
-ENDING.dispatch = [ // v22.0 번역 표(ENDING)에 함께 둠
-  {
-    eye: '전갈 1/3',
-    title: '밤중의 역마',
-    art: 'npc:pangeumbu',
-    t: '그슨대가 무너지고 첫닭이 울 무렵, 붉은 관복의 대감이 말을 몰아 찾아왔다. 의금부의 판의금부사라 했다. 나라를 흔드는 큰일을 맡는 관아의 으뜸 벼슬이었다.'
-  },
-  {
-    eye: '전갈 2/3',
-    title: '북쪽에서 온 장계',
-    art: 'prop:scroll',
-    t: '「요동 땅에서 명과 청이 맞붙어 싸우는 소리가 그치지 않소. 그 어지러움에 오래 잠들어 있던 것들이 깨어났다 하오. 머리 아홉 달린 뱀, 사람 얼굴을 한 새, 날개 돋친 물고기. 옛 책 『산해경』에나 나오던 것들이 압록강을 건너왔다는 장계가 고을마다 올라오고 있소.」'
-  },
-  {
-    eye: '전갈 3/3',
-    title: '압록강까지',
-    art: 'en:sangryu',
-    t: '「그것들이 벌써 홍제원 고개를 넘보고 있소. 의주로를 따라 임진나루, 개성, 평양을 지나 압록강 밖으로 몰아내 주시오. 조정이 갚을 길은 없으나, 이 길을 기억하는 이야기는 남을 것이오.」'
-  }
-];
 /* ---- 퇴마 원정 (보스 연전) ---- */
 const GRADES = [
   {k: 'ha', n: '하', hp: 0.8, borrow: 0, gifts: 1, col: '#2f6b5a'},
@@ -1052,13 +775,13 @@ const GRADES = [
   {k: 'sang', n: '상', hp: 1.8, borrow: 2, gifts: 2, ult: 1, col: '#7a2018'}
 ];
 const GIFTS = {
-  bless: {n: '신령의 축복', g: '神', d: '신령 셋 가운데 하나의 축복을 받는다.'},
-  chest: {n: '보물 상자', g: '寶', d: '보물 상자 하나를 연다.'},
-  lvl: {n: '깨달음', g: '悟', d: '곧바로 두 번 레벨업한다.'},
-  seal: {n: '인장', g: '印', d: '무기 하나에 인장을 새긴다.'},
-  hp: {n: '기혈', g: '血', d: '최대 체력 +20, 체력을 모두 채운다.'},
-  call: {n: '신기', g: '氣', d: '신내림 게이지를 가득 채운다.'},
-  coin: {n: '노잣돈', g: '錢', d: '엽전을 받는다.'}
+  bless: {n: '별자리의 가호', g: '★', d: '별자리 셋 가운데 하나의 축복을 받는다.'},
+  chest: {n: '보물 상자', g: '◆', d: '보물 상자 하나를 연다.'},
+  lvl: {n: '깨달음', g: '✧', d: '곧바로 두 번 레벨업한다.'},
+  seal: {n: '인장', g: '◈', d: '무기 하나에 인장을 새긴다.'},
+  hp: {n: '활력', g: '♦', d: '최대 체력 +20, 체력을 모두 채운다.'},
+  call: {n: '영감', g: '♣', d: '성좌의 부름 게이지를 가득 채운다.'},
+  coin: {n: '여비', g: '£', d: '실링을 받는다.'}
 };
 function rushStart() {
   for (let i = 0; i < 3; i++) G.queue.push('lvl');
@@ -1134,7 +857,7 @@ function rushReward(left) {
         badge: _t('넋의 선물'),
         bc: 'duo',
         name: t.n,
-        desc: t.d + (k === 'coin' ? _t(' ({p}닢)', {p: 40 + G.stage * 10}) : ''),
+        desc: t.d + (k === 'coin' ? _t(' ({p}실링)', {p: 40 + G.stage * 10}) : ''),
         f: () => {
           switch (k) {
             case 'bless':
@@ -1181,7 +904,7 @@ function rushNext() {
   rushRound();
 }
 
-/* ---- 액운 변종 ---- */
+/* ---- 불운 변종 ---- */
 const VARIANTS = {
   split: {n: '분열', col: '#e0b048', d: '쓰러지면 작은 둘로 갈라진다.'},
   venom: {n: '독', col: '#7fe07f', d: '쓰러진 자리에 독 웅덩이를 남긴다.'},
@@ -1208,7 +931,7 @@ function maybeVariant(e) {
 
 /* ---- 괴이 조사 ---- */
 /* ======================= v17.5 장소 안내인 =======================
-   성황당 = 당 지기 할머니, 괴이 = 포도청 포졸, 샛길 = 길잡이 도깨비(패랭이 쓴 키 큰 사내, 뿔 없음).
+   점성술 천막 = 당 지기 할머니, 괴이 = 포도청 포졸, 샛길 = 길잡이 요정(패랭이 쓴 키 큰 사내, 뿔 없음).
    순간(appear 나타날 때·near 거리 60 안·stay 진행 40%·done 끝·hurry 샛길 남은 12초)마다 한 번씩 표의 문구 하나를 말한다.
    고증: docs/specs/2026-10-24-장소안내인.md 5장 */
 const GUIDE = {
@@ -1218,10 +941,10 @@ const GUIDE = {
     at: [-14, 6],
     face: 1,
     lines: {
-      appear: ['길손, 이리 오시게', '방울 소리 들리는가?', '서낭님이 기다리시네'],
-      near: ['돌 세 개 얹고 가시게', '서낭님께 빌어 보시게', '어서 오시게, 젊은이'],
+      appear: ['길손, 이리 오시게', '별빛이 보이는가?', '별들이 기다리시네'],
+      near: ['별점 한번 보고 가시게', '별에게 물어 보시게', '어서 오시게, 젊은이'],
       stay: ['조금만 더 머무르게', '정성이 닿고 있네', '마음을 모으시게'],
-      done: ['서낭님이 굽어보시네', '복 받아 가시게', '살펴 가시게']
+      done: ['별들이 굽어보시네', '복 받아 가시게', '살펴 가시게']
     }
   },
   anom: {
@@ -1230,10 +953,10 @@ const GUIDE = {
     at: [30, 8],
     face: -1,
     lines: {
-      appear: ['퇴마사 나리, 여기요!', '괴이한 일이오!', '여보시오, 이리 좀 와 보시오!'],
+      appear: ['퇴마사 선생, 여기요!', '괴이한 일이오!', '여보시오, 이리 좀 와 보시오!'],
       near: ['저기 {n}이 있소!', '해괴하오, 살펴 주시오', '아이고, 또 움직였소'],
-      stay: ['곁에서 살펴 주시오', '조금만 더 보시오', '금줄 밖으로 새지 않게 하오'],
-      done: ['이제 마음이 놓이오', '포도청에 아뢰겠소', '고맙소, 나리']
+      stay: ['곁에서 살펴 주시오', '조금만 더 보시오', '줄 밖으로 새지 않게 하오'],
+      done: ['이제 마음이 놓이오', '경찰서에 알리겠소', '고맙소, 선생']
     }
   },
   dk: {
@@ -1244,7 +967,7 @@ const GUIDE = {
     sc: 1.4,
     lines: {
       appear: ['어이, 퇴마사!', '이쪽이야, 이쪽!', '심심한데 놀다 가'],
-      near: ['씨름 한 판 하고 갈래?', '내 길로 들어올 테냐?', '겁나면 지나가든가'],
+      near: ['내기 한 판 하고 갈래?', '내 길로 들어올 테냐?', '겁나면 지나가든가'],
       stay: ['옳지, 들어와', '한 발만 더!'],
       hurry: ['불 꺼진다, 서둘러!', '곧 문 닫는다!']
     }
@@ -1390,62 +1113,26 @@ function guideUpd(dt) {
   if (G.gfx && G.gfx.length) G.gfx = G.gfx.filter(g => (g.t -= dt) > 0);
 }
 const ANOM = [
-  {id: 'flip', n: '거꾸로 선 것', g: '倒', d: '땅에 박힌 채 거꾸로 서 있다. 아무도 뒤집은 적이 없다.'},
-  {id: 'blood', n: '피눈물 흘리는 것', g: '血', d: '돌과 나무가 붉은 물을 흘린다.'},
-  {id: 'shake', n: '떨고 있는 것', g: '震', d: '바람 한 점 없는데 혼자 떨고 있다.'},
-  {id: 'ghost', n: '비쳐 보이는 것', g: '影', d: '건너편이 비쳐 보인다. 손을 대면 서늘하다.'},
-  {id: 'spin', n: '혼자 도는 것', g: '轉', d: '제자리에서 천천히 돌고 있다.'},
-  {id: 'twin', n: '둘로 보이는 것', g: '雙', d: '분명 하나인데 둘로 보인다.'},
-  {id: 'grow', n: '숨 쉬는 것', g: '息', d: '부풀었다 줄었다 하며 숨을 쉰다.'},
-  {id: 'tiny', n: '쪼그라든 것', g: '小', d: '제 크기의 절반으로 오그라들었다.'},
-  {id: 'float', n: '떠오른 것', g: '浮', d: '땅에서 한 뼘쯤 떠 있다.'},
-  {id: 'eye', n: '눈 뜬 것', g: '目', d: '붉은 눈 두 개가 지나가는 사람을 따라 움직인다.'},
-  {id: 'dark', n: '빛을 삼키는 것', g: '暗', d: '둘레의 빛이 빨려 들어간다.'},
-  {id: 'mirror', n: '좌우가 바뀐 것', g: '鏡', d: '거울에 비친 듯 좌우가 뒤집혀 있다.'}
+  {id: 'flip', n: '거꾸로 선 것', g: '⇅', d: '땅에 박힌 채 거꾸로 서 있다. 아무도 뒤집은 적이 없다.'},
+  {id: 'blood', n: '피눈물 흘리는 것', g: '♦', d: '돌과 나무가 붉은 물을 흘린다.'},
+  {id: 'shake', n: '떨고 있는 것', g: '≈', d: '바람 한 점 없는데 혼자 떨고 있다.'},
+  {id: 'ghost', n: '비쳐 보이는 것', g: '◐', d: '건너편이 비쳐 보인다. 손을 대면 서늘하다.'},
+  {id: 'spin', n: '혼자 도는 것', g: '↻', d: '제자리에서 천천히 돌고 있다.'},
+  {id: 'twin', n: '둘로 보이는 것', g: '∞', d: '분명 하나인데 둘로 보인다.'},
+  {id: 'grow', n: '숨 쉬는 것', g: '~', d: '부풀었다 줄었다 하며 숨을 쉰다.'},
+  {id: 'tiny', n: '쪼그라든 것', g: '·', d: '제 크기의 절반으로 오그라들었다.'},
+  {id: 'float', n: '떠오른 것', g: '⇡', d: '땅에서 한 뼘쯤 떠 있다.'},
+  {id: 'eye', n: '눈 뜬 것', g: '◉', d: '붉은 눈 두 개가 지나가는 사람을 따라 움직인다.'},
+  {id: 'dark', n: '빛을 삼키는 것', g: '●', d: '둘레의 빛이 빨려 들어간다.'},
+  {id: 'mirror', n: '좌우가 바뀐 것', g: '⇄', d: '거울에 비친 듯 좌우가 뒤집혀 있다.'}
 ];
 const STORY = {
-  baekjeong: [
-    '패랭이를 눌러쓰고 장터를 지나면 사람들이 길을 비켰다. 그날 밤 그를 피하지 않은 것은 요괴뿐이었다.',
-    '소의 결을 아는 손은 요괴의 결도 알았다. 칼은 힘이 아니라 결을 따라 들어갔다.',
-    '버들고리를 엮던 아낙이 말했다. 천한 손이라 불린 손들이 이 고을을 먹여 살렸다고.',
-    '마지막 괴이를 가른 새벽, 그는 패랭이를 벗었다. 누구도 그것을 다시 씌우지 못했다.'
+  professor: [
+    '강단을 내려와 길을 나선 날, 장서 사이에서 떨어진 낡은 쪽지 한 장이 시작이었다.',
+    '해부학 강의실 창에 비친 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
+    '스승은 말했다. 글은 마음을 담는 그릇이고, 괴물은 비어 있는 그릇에 깃든다고.',
+    '마지막 괴이를 적어 넣자 수첩이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
   ],
-  seonbi: [
-    '붓을 꺾고 길을 나선 날, 서책 사이에서 떨어진 부적 한 장이 시작이었다.',
-    '과거 시험장에서 본 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
-    '스승은 말했다. 글은 마음을 담는 그릇이고, 요괴는 비어 있는 그릇에 깃든다고.',
-    '마지막 괴이를 적어 넣자 퇴마록이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
-  ],
-  uiwon: [
-    '역병 도는 마을에서 살린 아이가 고맙다며 쥐여 준 것은 이름 모를 독초였다.',
-    '약과 독은 한 뿌리라는 스승의 말을, 그는 요괴 앞에서 처음 이해했다.',
-    '어떤 병은 사람에게서 오지 않았다. 침 끝이 떨리는 곳마다 괴이가 있었다.',
-    '모든 괴이를 적고 나서야 알았다. 그가 고친 것은 병이 아니라 세상의 금이었다.'
-  ],
-  mudang: [
-    '신이 처음 내린 밤, 그녀는 울지도 웃지도 않고 방울만 흔들었다.',
-    '굿판의 넋들이 말했다. 저승 문이 비뚤어졌다고, 그래서 우리가 돌아온다고.',
-    '거꾸로 선 장승 앞에서 그녀는 할머니 무당의 목소리를 들었다.',
-    '마지막 넋을 보내고 나서, 무당은 처음으로 제 이름으로 기도했다.'
-  ],
-  jangsu: [
-    '변방에서 돌아온 장수는 칼보다 무거운 것이 있다는 걸 알았다. 지키지 못한 이름들이었다.',
-    '적은 오랑캐가 아니었다. 밤마다 진영을 기웃거린 것은 사람 아닌 그림자였다.',
-    '거북선이 바다를 가를 때마다, 바다 밑에서 무언가 함께 움직였다.',
-    '괴이를 모두 베고 난 새벽, 그는 처음으로 투구를 벗고 잠들었다.'
-  ],
-  sangin: [
-    '장부 맨 끝 줄에 적힌 외상값 하나. 빚진 이는 사람이 아니었다. 그날부터 주판알이 요괴를 셈했다.',
-    '보부상 임방에 돈 통문이 돌았다. 장터마다 사람이 사라진다고. 사라진 자리에는 엽전 한 닢씩이 남아 있었다.',
-    '객주 창고 깊은 곳, 아무도 맡긴 적 없는 궤짝이 밤마다 덜컹거렸다. 괴이는 값을 치르지 않은 물건에 깃든다.',
-    '마지막 괴이를 장부에 적고 줄을 그었다. 셈이 맞았다. 상인은 처음으로 이문 없는 장사를 마쳤다.'
-  ],
-  gisaeng: [
-    '연회에서 부른 노래 한 가락에 요괴가 눈물을 흘렸다. 그날 그녀는 소리의 힘을 알았다.',
-    '칼춤은 원래 칼을 숨기는 춤이었다. 그녀는 그 칼을 처음으로 꺼냈다.',
-    '괴이들은 모두 노래를 듣고 싶어 했다. 들어 줄 이가 없어서 비뚤어진 것이었다.',
-    '마지막 노래가 끝나자 객석의 그림자들이 하나씩 고개 숙여 인사하고 사라졌다.'
-  ]
 };
 const STORY_AT = [2, 5, 8, 12];
 function anomFound() {
@@ -1506,10 +1193,10 @@ function investigate(a) {
   if (r < 0.3) {
     const c = 25 + G.stage * 6;
     G.coins += c;
-    rw = _t('엽전 {c}닢', {c: c});
+    rw = _t('{c}실링', {c: c});
   } else if (r < 0.55) {
     addCall(40);
-    rw = _t('신내림 +40');
+    rw = _t('성좌의 부름 +40');
   } else if (r < 0.8) {
     gainXp((P.next * 0.5) / P.xpGain);
     rw = _t('깨달음');
@@ -1524,7 +1211,7 @@ function investigate(a) {
   setTimeout(() => snd(220, 0.4, 'triangle', 0.04), 150);
   const after = anomFound();
   for (const n of STORY_AT)
-    if (before < n && after >= n) setTimeout(() => toast(_t('퇴마록 · 이야기 조각이 열렸다')), 1600);
+    if (before < n && after >= n) setTimeout(() => toast(_t('퇴마 수첩 · 이야기 조각이 열렸다')), 1600);
 }
 function drawAnomBase(a) {
   const st = curStg(),
@@ -1598,7 +1285,7 @@ function drawAnomBase(a) {
   }
   emblem('anom:' + a.id, a.x, a.y - 30, 0.9);
 }
-/* ---- 설화록 (퇴마록 탭) ---- */
+/* ---- 설화록 (퇴마 수첩 탭) ---- */
 function taleCodexHTML() {
   const E = meta.ending,
     lock = _t('<small>??? · 이 퇴마사로 제10막을 평정하면 열린다.</small>');
@@ -1645,7 +1332,7 @@ function endingPages(cid) {
       title: _t('{name}의 새벽', {name: CHARS[cid].name}),
       t: ENDING.epi[cid],
       art: 'ch:' + cid,
-      foot: E.seen && E.epi.length ? '' : _t('퇴마록 「설화록」에서 다시 읽을 수 있다.')
+      foot: E.seen && E.epi.length ? '' : _t('퇴마 수첩 「설화록」에서 다시 읽을 수 있다.')
     });
   return l;
 }
@@ -1664,7 +1351,7 @@ function openEnding(done) {
 }
 /* ---- 설화 출정 한 판 ---- */
 const TALE_T = 90,
-  TALE_HEAL = 0.5; // 막 사이 회복(주막이 없으므로 본편 30%보다 많이)
+  TALE_HEAL = 0.5; // 막 사이 회복(선술집이 없으므로 본편 30%보다 많이)
 /* 설화 출정이 채우지 않는 본편 진행 기록: 막 도달·레벨·전직(정해진 힘으로 시작하므로) */
 const TALE_NOREC = /^(maxStage|maxLevel|tier_|bestLoop)/;
 /* 규칙 동작: start(R) 막 시작 · tick(R,dt) 매 프레임 · ready(R) 보스가 나와도 되나 · hud(R) 진행 글 · kill(R,e) 처치 때 · draw(R) 그리기 · goal(R) 화살표 */
@@ -1763,7 +1450,7 @@ const TALE_RULE_FN = {
       G.mods.noTteok = true;
       G.mods.noHeal = true;
     }
-  }, // v19.0 noHeal: 6차 기술 회복도 막음(떡만 막는 다른 규칙과 구분)
+  }, // v19.0 noHeal: 6차 기술 회복도 막음(빵만 막는 다른 규칙과 구분)
   plague: {
     tick(R, dt) {
       const P = G.P;
@@ -1834,7 +1521,7 @@ const TALE_RULE_FN = {
   }
 };
 /* 설화 막의 세기: G.stage=eq로 두어 막 번호에 걸린 성장(체력·피해·수·보스 체력)은 본편 eq막을 따르고,
-   배경 막(st) 요괴의 기본 체력·피해 차이만 여기서 맞춘다 */
+   배경 막(st) 괴물의 기본 체력·피해 차이만 여기서 맞춘다 */
 function poolAvg(st, k) {
   const S = STAGES[st],
     l = S.early.concat(S.late);
@@ -2107,6 +1794,11 @@ function stageToast() {
     lp = G.loop ? _t(' · {p}바퀴', {p: G.loop + 1}) : '';
   toast(`${s.sub} · ${s.name}${lp}`, 'big');
   $('#stageName').textContent = `${s.sub} ${s.name}${lp}`;
+}
+/* 그 갈래에서 갈 수 있는 마지막 전직 단계(갈래를 아직 안 골랐으면 첫 갈래 기준) */
+function tierMax(cid, br) {
+  const B = CHARS[cid].branches;
+  return (B[br] || B[0]).tiers.length;
 }
 function curTier() {
   const P = G.P;

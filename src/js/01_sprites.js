@@ -37,7 +37,7 @@ function mk(rows, pal = PAL) {
 }
 /* v18.6 그림 다듬기(설계 docs/specs/2026-11-02-그림-다듬기.md): 둘레 1칸 여백 · 바깥 빈칸에만 테두리 · 안에 갇힌 빈칸과 1칸 골목은 비움.
    v20.5부터 테두리·가장자리 색은 색조 이동(아래 hueShift): 위·왼쪽 가장자리는 밝게, 아래·오른쪽은 어둡게, 짙은 칸·한 칸 무늬는 그대로 */
-const REFINE_RIM = [122, 100, 108]; // v18.6.1 검은 요괴 테두리: 붉은 기 도는 밝은 회색(밤 바닥 위에서 보이게)
+const REFINE_RIM = [122, 100, 108]; // v18.6.1 검은 괴물 테두리: 붉은 기 도는 밝은 회색(밤 바닥 위에서 보이게)
 /* v20.5 은은한 색조 이동(설계 docs/specs/2026-11-03-그림-다듬기-v20.5.md · 생각은 github.com/mankidev/codixel(MIT)의
    hueRamp·selout·rimLight에서 빌리고 코드는 새로 씀): 밝게 할수록 노랑(50°) 쪽, 어둡게 할수록 파랑(250°) 쪽으로 조금 돌리고 채도를 줄인다 */
 const REFINE_LIT = 0.1, // 빛 받는 가장자리(위·왼쪽) 밝기 +
@@ -117,7 +117,7 @@ function refinePix(src, w, h) {
       nOp++;
       if (0.2126 * src[i * 4] + 0.7152 * src[i * 4 + 1] + 0.0722 * src[i * 4 + 2] < 60) nDk++;
     }
-  const darkSpr = nOp > 0 && nDk > nOp * 0.6; // 몸의 60% 넘게 짙으면 검은 요괴
+  const darkSpr = nOp > 0 && nDk > nOp * 0.6; // 몸의 60% 넘게 짙으면 검은 괴물
   const st = [];
   for (let i = 0; i < W; i++) {
     st.push(i, (H - 1) * W + i);
@@ -177,7 +177,7 @@ function refinePix(src, w, h) {
             res[p + 3] = 255;
           }
           continue;
-        } // 짙은 색에만 닿으면 테두리 없음(갓·눈처럼 이미 짙은 가장자리가 두꺼워져 뭉개지지 않게). 단 검은 요괴는 밝은 테두리
+        } // 짙은 색에만 닿으면 테두리 없음(갓·눈처럼 이미 짙은 가장자리가 두꺼워져 뭉개지지 않게). 단 검은 괴물은 밝은 테두리
         const oc = hueShift([r / n, g / n, bb / n], -0.4, lit ? REFINE_OUT_LIT : REFINE_OUT_SHADE);
         res[p] = oc[0];
         res[p + 1] = oc[1];
@@ -291,13 +291,17 @@ function big(c, s) {
 
 /* --- character composer: hat + face + robe + held item, so every class tier has its own look --- */
 const HATS = {
-  gat: ['...HHHH...', '...HHHH...', 'HHHHHHHHHH'],
-  samo: ['...HHHH...', 'hH.HHHH.Hh', '...HHHH...'],
-  jeongja: ['..H.H.H...', '..HHHHH...', '..HHHHHH..'],
+  tophat: ['...HHHH...', '...HHHH...', '...hhhh...'],
+  deerstalker: ['...HHHH...', '..HHHHHH..', '.hHHHHHHh.'],
+  bowler: ['..........', '...HHHH...', '..HHHHHH..'],
+  custodian: ['....h.....', '...HHHH...', '...HhhH...'],
+  wig: ['..HHHHHH..', '.HHHHHHHH.', '.HH....HH.'],
+  mortar: ['.HHHHHHHH.', '...HHHH..h', '...HHHH..h'],
+  grayhair: ['..........', '...HHHH...', '..HHHHHH..'],
   tang: ['..........', '...HHHH...', '...HHHH...'],
   flower: ['..hHHHHh..', '.HHHHHHHH.', '..........'],
   gokkal: ['....H.....', '...HHH....', '..HHHHH...'],
-  jeonrip: ['....hh....', '..HHHHHH..', 'HHHHHHHHHH'],
+  bicorne: ['....hh....', '..HHHHHH..', 'HHHHHHHHHH'],
   helm: ['....hh....', '...HHHH...', '..HHHHHH..'],
   crown: ['.h.h.h.h..', '.HHHHHHHH.', '..........'],
   hood: ['..HHHHHH..', '.HHHHHHHH.', '.HH....HH.'],
@@ -314,7 +318,7 @@ const col = (x, y0, y1, c) => {
   return a;
 };
 const ITEMS = {
-  brush: [
+  pen: [
     [10, 6, 'k'],
     [10, 7, 'n'],
     [10, 8, 'n'],
@@ -349,7 +353,7 @@ const ITEMS = {
   sword: [...col(11, 2, 7, 'x'), [10, 8, 'y'], [11, 8, 'y'], [11, 9, 'n']],
   bow: [[10, 3, 'o'], ...col(11, 4, 9, 'o'), [10, 10, 'o'], ...col(10, 4, 9, 'w')],
   spear: [[11, 0, 'x'], [11, 1, 'x'], [11, 2, 'r'], ...col(11, 3, 12, 'n')],
-  mapae: [
+  lens: [
     [10, 8, 'y'],
     [11, 8, 'y'],
     [10, 9, 'y'],
@@ -757,7 +761,7 @@ const TPL = {
     '..CCACACCC..',
     '.C..C..C..C.'
   ],
-  // v22.3 그슨대: 밤길을 막고 선 키 큰 그림자, 두 팔을 벌려 덮침(붉은 눈·팔 C)
+  // v22.3 밤의 백작: 밤길을 막고 선 키 큰 그림자, 두 팔을 벌려 덮침(붉은 눈·팔 C)
   tallshade: [
     '.....AA.....',
     '....AAAA....',
@@ -790,7 +794,7 @@ const TPL = {
     '..AA.AA..AA.A.',
     '..kk.kk..kk.k.'
   ],
-  // v22.3 불가사리: 길게 늘어진 코, 쇠바늘 돋은 등, 쇳빛 몸(B 어두운 쇠)
+  // v22.3 증기 인간: 길게 늘어진 코, 쇠바늘 돋은 등, 쇳빛 몸(B 어두운 쇠)
   ironbeast: [
     '.....k.k.k.k..',
     '....kBkBkBkBk.',
@@ -829,17 +833,17 @@ const TPL = {
 const LEFT_FACING = new Set(['fox', 'fox9', 'dog', 'dog3', 'tiger', 'rat', 'fish', 'pig', 'bear']);
 
 const IR = {
-  meok: ['.....kk.', '....kyk.', '...kyk..', '..kkk...', '.kkkk...', 'kkkk....', '.kk..ww.', '.....ww.'],
+  inkshot: ['.....kk.', '....kyk.', '...kyk..', '..kkk...', '.kkkk...', 'kkkk....', '.kk..ww.', '.....ww.'],
   chim: ['.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.w.w.w..', '.y.y.y..'],
   bujeok: ['.yyyyyy.', '.yrrrry.', '.yyryyy.', '.yrrrry.', '.yyryyy.', '.yrryry.', '.yyyyyy.', '...yy...'],
   hwando: ['.......w', '......wx', '.....wx.', '....wx..', '.y.wx...', '..yx....', '.nyy....', 'n..y....'],
-  bangul: ['...nn...', '..yyyy..', '.yyyyyy.', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', '...kk...', '........'],
-  hwasal: ['.......x', '......xx', '.....x..', '....x...', '.w.x....', '.wx.....', 'www.....', '........'],
-  singijeon: ['......rr', '.....rrr', '....nrr.', '...nn...', '..nn....', '.yn.....', 'yyo.....', '.o......'],
-  yaktang: ['..oooo..', '.o....o.', '.gggggg.', 'ogwggwgo', 'oggggggo', 'oggggggo', '.oooooo.', '........'],
-  byeoru: ['........', '.kkkkkk.', 'kXXXXXXk', 'kXkkkkXk', 'kXkbbkXk', 'kXkkkkXk', 'kXXXXXXk', '.kkkkkk.'],
-  buchae: ['y.y.y.y.', '.yyyyyy.', '.ywywyw.', '..yyyy..', '..ywyw..', '...yy...', '...nn...', '...nn...'],
-  seochal: ['........', 'wwwwwwww', 'wkwwwwkw', 'wwkwwkww', 'wwwkkwww', 'wwwwwwww', 'wwwwrrww', '........'],
+  handbell: ['...nn...', '..yyyy..', '.yyyyyy.', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', '...kk...', '........'],
+  revolver: ['.......x', '......xx', '.....x..', '....x...', '.w.x....', '.wx.....', 'www.....', '........'],
+  congreve: ['......rr', '.....rrr', '....nrr.', '...nn...', '..nn....', '.yn.....', 'yyo.....', '.o......'],
+  reagent: ['..oooo..', '.o....o.', '.gggggg.', 'ogwggwgo', 'oggggggo', 'oggggggo', '.oooooo.', '........'],
+  watch: ['........', '.kkkkkk.', 'kXXXXXXk', 'kXkkkkXk', 'kXkbbkXk', 'kXkkkkXk', 'kXXXXXXk', '.kkkkkk.'],
+  umbrella: ['y.y.y.y.', '.yyyyyy.', '.ywywyw.', '..yyyy..', '..ywyw..', '...yy...', '...nn...', '...nn...'],
+  telegram: ['........', 'wwwwwwww', 'wkwwwwkw', 'wwkwwkww', 'wwwkkwww', 'wwwwwwww', 'wwwwrrww', '........'],
   buhang: ['........', '..xxxx..', '.x....x.', '.x....x.', '.xrrrrx.', '.xrrrrx.', '..xxxx..', '........'],
   jakdu: ['xxxxxxx.', 'xwwwwwx.', '.xxxxxxn', '......nn', '.....nn.', '....nn..', '........', '........'],
   hwanyak: ['........', '..nnnn..', '.nooonn.', 'nooyoonn', 'noooooon', '.nooonn.', '..nnnn..', '........'],
@@ -849,17 +853,17 @@ const IR = {
   pyeongon: ['.......n', '......n.', '.....n..', '....n...', '...x....', '..xxx...', '.xxxxx..', '..xxx...'],
   deungpae: ['..oooo..', '.oyyyyo.', 'oyyrryyo', 'oyrkkryo', 'oyyrryyo', '.oyyyyo.', '..oooo..', '........'],
   jincheon: ['....y...', '...y....', '..kk....', '.kXXkk..', 'kXXXXXk.', 'kXXXXXk.', '.kXXXk..', '..kkk...'],
-  insam: ['...gg...', '..g..g..', '...oo...', '..oooo..', '..oooo..', '.o.oo.o.', 'o..oo..o', '..o..o..'],
-  jipsin: ['........', '..yyyy..', '.yoyoyy.', 'yoyoyoyy', 'yyyyyyyy', '.oooooo.', '........', '........'],
-  gat: ['..kkkk..', '..kkkk..', '..kkkk..', 'kkkkkkkk', '.k....k.', '........', '........', '........'],
-  yundo: ['.oooooo.', 'oyyyyyyo', 'oyyryyyo', 'oyrrryyo', 'oyyrkyyo', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
-  seochaek: ['bbbbbbb.', 'bwwwwwb.', 'bwkkkwb.', 'bwwwwwb.', 'bwkkwwb.', 'bwwwwwb.', 'bbbbbbb.', '........'],
-  gapot: ['.r....r.', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', '.rrrrrr.', '........'],
-  hwayak: ['...kk...', '..nkkn..', '.nnnnnn.', 'nnnnnnnn', 'nnrrnnnn', 'nnnnnnnn', '.nnnnnn.', '........'],
-  horibyeong: ['...n....', '...oo...', '..oyyo..', '..oyyo..', '.oyyyyo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
-  yeonjeok: ['...gg...', '..gGGg..', '.gGGGGg.', 'gGGGGGGg', 'gGGGGGGg', '.gGGGGg.', '..gggg..', '........'],
-  hongpae: ['rrrrrrrr', 'rwwwwwwr', 'rwkkkkwr', 'rwwwwwwr', 'rwkkkwwr', 'rwwwwwwr', 'rrrrrrrr', '........'],
-  nakgwan: ['..nnnn..', '..nnnn..', '...nn...', '..rrrr..', '.rrwwrr.', '.rwrrwr.', '.rrrrrr.', '........'],
+  tonic: ['...gg...', '..g..g..', '...oo...', '..oooo..', '..oooo..', '.o.oo.o.', 'o..oo..o', '..o..o..'],
+  boots: ['........', '..yyyy..', '.yoyoyy.', 'yoyoyoyy', 'yyyyyyyy', '.oooooo.', '........', '........'],
+  tophat: ['..kkkk..', '..kkkk..', '..kkkk..', 'kkkkkkkk', '.k....k.', '........', '........', '........'],
+  compass: ['.oooooo.', 'oyyyyyyo', 'oyyryyyo', 'oyrrryyo', 'oyyrkyyo', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
+  tome: ['bbbbbbb.', 'bwwwwwb.', 'bwkkkwb.', 'bwwwwwb.', 'bwkkwwb.', 'bwwwwwb.', 'bbbbbbb.', '........'],
+  greatcoat: ['.r....r.', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', '.rrrrrr.', '........'],
+  powder: ['...kk...', '..nkkn..', '.nnnnnn.', 'nnnnnnnn', 'nnrrnnnn', 'nnnnnnnn', '.nnnnnn.', '........'],
+  hipflask: ['...n....', '...oo...', '..oyyo..', '..oyyo..', '.oyyyyo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
+  fob: ['...gg...', '..gGGg..', '.gGGGGg.', 'gGGGGGGg', 'gGGGGGGg', '.gGGGGg.', '..gggg..', '........'],
+  diploma: ['rrrrrrrr', 'rwwwwwwr', 'rwkkkkwr', 'rwwwwwwr', 'rwkkkwwr', 'rwwwwwwr', 'rrrrrrrr', '........'],
+  signet: ['..nnnn..', '..nnnn..', '...nn...', '..rrrr..', '.rrwwrr.', '.rwrrwr.', '.rrrrrr.', '........'],
   gamcho: ['.....g..', '....gg..', '...oo...', '..oo....', '.oo.....', 'oo......', 'o.......', '........'],
   nogyong: ['o..o..o.', 'o..o..o.', '.o.o.o..', '..ooo...', '...o....', '...o....', '..oo....', '........'],
   sahyang: ['...kk...', '..pkkp..', '.pppppp.', 'pppwpppp', 'pppppppp', '.pppppp.', '..pppp..', '........'],
@@ -875,10 +879,10 @@ const IR = {
   janggu: ['rrr..rrr', 'rwr..rwr', 'rwrrrrwr', 'rwr..rwr', 'rrr..rrr', '.n....n.', '........', '........'],
   norigae: ['...yy...', '..yrry..', '...yy...', '...rr...', '..rrrr..', '..rrrr..', '..r.r.r.', '.r..r..r'],
   binyeo: ['......yy', '.....yry', '....yy..', '...yy...', '..yy....', '.yy.....', 'yy......', '........'],
-  tuho: ['.......x', '......x.', '..ooox..', '.oyyyxo.', '.oyyyyo.', '.oyrryo.', '.oyyyyo.', '..oooo..'],
-  yut: ['.w..w...', '.wo.wo..', '.wo.wo.w', '.wo.wo.w', '.wo.wowo', '.wo.wowo', '.w..wowo', '......w.'],
-  yeon: ['.wwwwww.', 'wbwwwwbw', 'wwbwwbww', 'wwwrrwww', 'wwbwwbww', 'wbwwwwbw', '.wwwwww.', '...nn...'],
-  jegi: ['..r.p...', '..rbp...', '...rp.g.', '...rgg..', '..yyy...', '..ykky..', '..yyyy..', '........'],
+  skyrocket: ['.......x', '......x.', '..ooox..', '.oyyyxo.', '.oyyyyo.', '.oyrryo.', '.oyyyyo.', '..oooo..'],
+  dice: ['.w..w...', '.wo.wo..', '.wo.wo.w', '.wo.wo.w', '.wo.wowo', '.wo.wowo', '.w..wowo', '......w.'],
+  raven: ['.wwwwww.', 'wbwwwwbw', 'wwbwwbww', 'wwwrrwww', 'wwbwwbww', 'wbwwwwbw', '.wwwwww.', '...nn...'],
+  shuttle: ['..r.p...', '..rbp...', '...rp.g.', '...rgg..', '..yyy...', '..ykky..', '..yyyy..', '........'],
   jupan: ['oooooooo', 'o.y.k.yo', 'oooooooo', 'oy.k.y.o', 'oooooooo', 'o.k.y.ko', 'oooooooo', '........'],
   yeopjeon: ['..yyyy..', '.yykkyy.', '.yk..ky.', '.yykkyy.', '..yyyy..', '...rr...', '..r..r..', '........'],
   jige: ['o......o', 'o......o', 'oooooooo', 'o..nn..o', 'o.nnnn.o', 'oooooooo', 'o......o', 'o......o'],
@@ -897,7 +901,7 @@ const IR = {
   santong: ['..y.y...', '..y.y.y.', '.nnnnnn.', '.nooooon', '.nooooon', '.nooooon', '.nnnnnn.', '........'],
   bottari: ['...yy...', '..b..b..', '.bbbbbb.', 'bbwbbwbb', 'bbbbbbbb', 'bbbbbbbb', '.bbbbbb.', '........'],
   moru: ['...xxx..', '...xxxn.', '......n.', '.......n', 'xxxxxxx.', '.kxxxxk.', '..xxxx..', '.xxxxxx.'], // v22.6 대장장이(모루와 망치)
-  bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 보패상(진열 선반)
+  bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 유물상(진열 선반)
 };
 const ICS = {},
   ICON = {};
@@ -908,7 +912,7 @@ for (const k in IR) {
 
 /* --- v18.5 장수의 방패 다섯 단계 + 진화(코드 도트). 고증: 한국민족문화대백과사전 「방패」
    죽패(대를 두세 겹 엮음) · 생우피방패(네 발 나무틀에 날소가죽, 선조 때) · 장방패(나무에 가죽·흰 베, 귀면) · 원방패(둥근 판, 쇠테, 귀면) · 등패(등나무를 감아 엮음, 가운데 귀면)
-   귀면은 기와의 도깨비 얼굴(귀면와) 꼴: 뿔·부릅뜬 눈·드러낸 이빨. 중군 빨강·좌군 파랑 */
+   귀면은 기와의 요정 얼굴(귀면와) 꼴: 뿔·부릅뜬 눈·드러낸 이빨. 중군 빨강·좌군 파랑 */
 const SHIELD_FACE = ['F.....F', 'FF.F.FF', 'FekFkeF', 'FFFFFFF', 'FwkkkwF', '.wFFFw.'];
 function shieldRound(D, ring, face, fc) {
   const rows = [],

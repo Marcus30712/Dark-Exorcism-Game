@@ -1,4 +1,4 @@
-// v22.3 막 보스 열다섯은 저마다 다른 모양 틀(TPL)을 쓴다 — 어둑시니·그슨대(둘 다 shadow), 강철이·불가사리(둘 다 beast)가 똑같아 보이던 것 고침
+// v22.3 막 보스 열다섯은 저마다 다른 모양 틀(TPL)을 쓴다 — 어둑시니·밤의 백작(둘 다 shadow), 강철이·증기 인간(둘 다 beast)가 똑같아 보이던 것 고침
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 {
 const ts=STAGES.map(s=>[s.boss,EN[s.boss].t]);

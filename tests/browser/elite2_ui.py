@@ -1,6 +1,6 @@
 """막별 새 엘리트 화면 시험(v19.4, Playwright, PC 1280×720·휴대폰 390×844)
 사용: python3 tests/browser/elite2_ui.py [게임.html]   캡처 → tests/browser/out/elite2/ · 모음 그림 → docs/img/elite2_v194.png
- ① 요괴 도감(새 다섯 종이 보이게) 넘침 0 ② 1~5막 중간 보스 뒤 새 엘리트가 나와 몇 초 움직임(행동 포함) — 화면 오류 0, 다듬기 오류 0
+ ① 괴물 도감(새 다섯 종이 보이게) 넘침 0 ② 1~5막 중간 보스 뒤 새 엘리트가 나와 몇 초 움직임(행동 포함) — 화면 오류 0, 다듬기 오류 0
  ③ 다섯 종 × 세 장(걷기·걷기·행동) × 다듬기 끔/켬 모음 그림"""
 import sys, pathlib, base64
 from playwright.sync_api import sync_playwright
@@ -29,7 +29,7 @@ with sync_playwright() as p:
         o = pg.evaluate(OVER)
         if o: fails.append(f'{vname} ① 넘침 {o}')
         for st, id_ in enumerate(NEW):
-            r = pg.evaluate("""(o)=>{show(null);newGame('seonbi',null,0,'normal');G.queue.length=0;show(null);G.stage=o.st;G.midDone=true;G.mid=null;G.P.hp=G.P.maxHp=1e9;spawnElite();
+            r = pg.evaluate("""(o)=>{show(null);newGame('professor',null,0,'normal');G.queue.length=0;show(null);G.stage=o.st;G.midDone=true;G.mid=null;G.P.hp=G.P.maxHp=1e9;spawnElite();
               const e=G.enemies.find(x=>x.elite);e.x=G.P.x+50;e.y=G.P.y;let t=window.__t||300000,acts=new Set();   /* frame()은 앞 시각보다 커야 시간이 흐름 — 판마다 이어 씀 */for(let i=0;i<60*9;i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;frame(t+=16);if(e.eact)acts.add(e.eact);if(G.P.clingT>0)acts.add('clung');}window.__t=t;
               const ecl=G.eclipse>0;return {kind:e.kind,ecl,acts:[...acts],kids:(e.kids||[]).length,toast:document.querySelector('#toast').innerText,ref:REFINE_ERR.length};}""", {'st': st})
             pg.screenshot(path=str(OUT / f'{vname}_{st+1}_{id_}.png'))

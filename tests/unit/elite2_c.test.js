@@ -1,6 +1,6 @@
 // v19.5 작업 1: 6막 여귀(독 안개 장판) · 7막 흑룡(해를 삼켜 가장자리 어둠) — 설계 3장
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
-const set=(st)=>{newGame('seonbi',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
+const set=(st)=>{newGame('professor',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
 const run=(sec,each)=>{for(let i=0;i<Math.round(sec*60);i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;G.spawnT=999;G.potT=999;if(each)each(i);update(1/60);}};
 {
 for(const [id,st] of [['yeogwi',5],['heukryong',6]]){ok(STAGES[st].elite2===id,(st+1)+'막 elite2 '+id);ok(ESPR2[id]&&ESPR2[id].length===3&&ESPR2[id].every(v=>v.w===12&&v.hgt===16),id+' 세 장 12×16');}
@@ -18,7 +18,7 @@ if(EN.heukryong){
  run(26,i=>{const v=G.eclipse||0;if(v>0&&last<=0){on.push(i/60);}if(v<=0&&G.warns.length)warnBefore=true;last=v;});
  ok(on.length>=2&&on.slice(1).every((t,i)=>Math.abs(t-on[i]-10)<0.7),'10초마다 어둠 '+on.map(x=>x.toFixed(1)));ok(warnBefore,'어둠 전 경고');
  let dur=0;set(6);spawnElite();const e2=G.enemies.find(x=>x.elite);e2.inv=true;e2.x=G.P.x+90;e2.y=G.P.y;run(15,()=>{if((G.eclipse||0)>0)dur+=1/60;});ok(Math.abs(dur-4)<0.3,'어둠 4초 ('+dur.toFixed(2)+')');
- // 그리기 순서: 어둠 → 경고 → 피해 숫자 (요괴 탄은 그 뒤 같은 자리)
+ // 그리기 순서: 어둠 → 경고 → 피해 숫자 (괴물 탄은 그 뒤 같은 자리)
  G.eclipse=2;warn({x:G.P.x+30,y:G.P.y,r:10,t:1,dmg:0});G.fx.push({t:'num',x:G.P.x,y:G.P.y,v:5,life:0.5,max:0.5});const order=[];
  const de=drawEclipse,dw=drawWarn,dn=drawNum;drawEclipse=function(){order.push('e');return de.apply(this,arguments);};drawWarn=function(){order.push('w');return dw.apply(this,arguments);};drawNum=function(){order.push('n');return dn.apply(this,arguments);};
  try{render();}finally{drawEclipse=de;drawWarn=dw;drawNum=dn;}

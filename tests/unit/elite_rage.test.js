@@ -3,7 +3,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 {
 const IDS=['gaekgwi','juktong','beomnam','gomnaru','gildal','yeogwi','heukryong','keunmegi','samdugumi','hwama'];
 ok(typeof ELITE_RAGE==='object'&&IDS.every(id=>ELITE_RAGE[id]),'ELITE_RAGE 10종 ('+(typeof ELITE_RAGE==='object'?Object.keys(ELITE_RAGE):'없음')+')');
-const mk=id=>{newGame('seonbi',[],0,'normal','normal',3);G.queue.length=0;show(null);G.stage=Math.max(0,STAGES.findIndex(s=>s.elite2===id));
+const mk=id=>{newGame('professor',[],0,'normal','normal',3);G.queue.length=0;show(null);G.stage=Math.max(0,STAGES.findIndex(s=>s.elite2===id));
   const e=spawnEnemy(id,G.P.x+90,G.P.y);e.elite=true;e.hp=e.maxHp=e.maxHp*10;G.warns.length=0;G.ebul.length=0;G.ezones.length=0;return e;};
 const mine=(e,id)=>G.warns.filter(w=>w.own===id).length+G.ebul.filter(b=>b.own===id).length;
 const run=(e,s)=>{for(let t=0;t<s;t+=0.05){G.time+=0.05;if(typeof eliteRage==='function')eliteRage(e,0.05,G.P);for(const w of G.warns)w.t-=0.05;}};
@@ -18,6 +18,6 @@ for(const id of IDS){
 }
 // 경고 피해가 그 엘리트 몫으로 기록됨
 {const e=mk('gaekgwi');G.P.iframe=0;const s=G.rs.taken||{};warn({x:G.P.x,y:G.P.y,r:30,t:0.01,dmg:10,own:'gaekgwi'});G.warns[G.warns.length-1].t=0;resolveWarn(G.warns[G.warns.length-1]);
- ok(JSON.stringify(G.rs).includes('gaekgwi'),'경고 피해가 객귀 몫으로 기록');}
+ ok(JSON.stringify(G.rs).includes('gaekgwi'),'경고 피해가 사슬 찬 유령 몫으로 기록');}
 }
 if(fails.length){console.log('FAIL elite_rage\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS elite_rage');

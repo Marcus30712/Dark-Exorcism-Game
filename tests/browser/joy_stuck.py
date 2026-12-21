@@ -17,7 +17,7 @@ with sync_playwright() as p:
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); ctx.route('**/fonts.g*/**', lambda r: r.abort())
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(game)); pg.wait_for_timeout(400)
     cdp = ctx.new_cdp_session(pg); T = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': pts})
-    start = "()=>{newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;G.enemies.length=0;}"
+    start = "()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;G.enemies.length=0;}"
     moved = lambda ms: (lambda x0: (pg.wait_for_timeout(ms), pg.evaluate("()=>Math.hypot(G.P.x-window.__x0,G.P.y-window.__y0)"))[1])(pg.evaluate("()=>{window.__x0=G.P.x;window.__y0=G.P.y;}"))
     # A
     pg.evaluate(start); T('touchStart', [tp(200, 650, 1)]); T('touchMove', [tp(260, 650, 1)]); pg.wait_for_timeout(300)

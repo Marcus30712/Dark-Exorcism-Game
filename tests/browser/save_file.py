@@ -1,7 +1,7 @@
 """저장 파일 · 홈 화면에 추가 시험 (실제 브라우저, v20.7)
 사용: python3 tests/browser/save_file.py [게임.html]
- 1) 설정 → 「저장 내보내기」를 누르면 조선퇴마록-저장-날짜.txt가 내려받아지고, 내용이 저장 코드와 같다
- 2) 엽전을 바꾼 뒤 「저장 가져오기」로 그 파일을 고르면 확인 창 → 다시 시작 → 내보낼 때의 진행(엽전)으로 돌아오고 「불러오기 전으로」가 보인다
+ 1) 설정 → 「저장 내보내기」를 누르면 조선퇴마 수첩-저장-날짜.txt가 내려받아지고, 내용이 저장 코드와 같다
+ 2) 실링을 바꾼 뒤 「저장 가져오기」로 그 파일을 고르면 확인 창 → 다시 시작 → 내보낼 때의 진행(실링)으로 돌아오고 「불러오기 전으로」가 보인다
  3) 저장 파일이 아닌 파일은 안내만 뜨고 진행은 그대로
  4) 휴대폰(390×844)·PC에서 설정 화면이 옆으로 넘치지 않음 · 아이폰 사파리 흉내에서 「추가 방법」이 세 단계 안내를 펼침 · 화면 오류 0
 """
@@ -28,7 +28,7 @@ with sync_playwright() as p:
             pg.click('#saveFileOut')
         d = dl.value; path = os.path.join(tmp, f'{tag}.txt'); d.save_as(path)
         txt = open(path, encoding='utf-8').read()
-        ok(d.suggested_filename.startswith('조선퇴마록-저장-') and d.suggested_filename.endswith('.txt'), f'{tag}: 파일 이름 {d.suggested_filename}')
+        ok(d.suggested_filename.startswith('조선퇴마 수첩-저장-') and d.suggested_filename.endswith('.txt'), f'{tag}: 파일 이름 {d.suggested_filename}')
         ok(txt.strip() == pg.evaluate('()=>saveCode()'), f'{tag}: 파일 내용 = 저장 코드')
         ok('내보냈습니다' in pg.inner_text('#saveFileN'), f'{tag}: 내보낸 안내 ({pg.inner_text("#saveFileN")})')
         # 넘침
@@ -48,15 +48,15 @@ with sync_playwright() as p:
         bad = os.path.join(tmp, 'bad.txt'); open(bad, 'w', encoding='utf-8').write('그냥 메모')
         pg.set_input_files('#saveFilePick', bad); pg.wait_for_timeout(300)
         ok('저장 파일이 아닙니다' in pg.inner_text('#saveFileN') and pg.evaluate('()=>meta.coins') == 777, f'{tag}: 엉뚱한 파일은 안내만 ({pg.inner_text("#saveFileN")})')
-        # 엽전을 바꾼 뒤 가져오기 → 777로 돌아옴
+        # 실링을 바꾼 뒤 가져오기 → 777로 돌아옴
         pg.evaluate("()=>{meta.coins=5;saveMeta();}")
         with pg.expect_navigation():
             pg.set_input_files('#saveFilePick', path)
         pg.wait_for_timeout(500)
-        ok(pg.evaluate('()=>meta.coins') == 777, f'{tag}: 가져오면 내보낼 때 엽전 777 ({pg.evaluate("()=>meta.coins")})')
+        ok(pg.evaluate('()=>meta.coins') == 777, f'{tag}: 가져오면 내보낼 때 실링 777 ({pg.evaluate("()=>meta.coins")})')
         pg.evaluate("()=>openSettings('title')"); pg.wait_for_timeout(200)
         ok(pg.is_visible('#saveCodeUndo'), f'{tag}: 가져온 뒤 「불러오기 전으로」가 보임')
-        ok(pg.evaluate("()=>{const b=document.querySelector('#over #homeBtn');return !!b&&!b.hidden&&/본부/.test(b.textContent)}"), f'{tag}: 끝난 화면의 「본부로」 단추가 그대로')
+        ok(pg.evaluate("()=>{const b=document.querySelector('#over #homeBtn');return !!b&&!b.hidden&&/클럽/.test(b.textContent)}"), f'{tag}: 끝난 화면의 「클럽으로」 단추가 그대로')
         ok(not errs, f'{tag}: 화면 오류 {errs}')
         ctx.close()
     br.close()

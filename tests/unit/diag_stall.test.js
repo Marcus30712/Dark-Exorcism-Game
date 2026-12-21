@@ -3,7 +3,7 @@
 // 창이 열려 있으면 게임 시간이 흐르지 않으므로 기록하지 않는다. 창이 없는 플레이 중 3초 넘는 장면은 그대로 기록.
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 {
-newGame('seonbi',[],0,'normal','normal',3);G.queue.length=0;show(null);
+newGame('professor',[],0,'normal','normal',3);G.queue.length=0;show(null);
 const notes=()=>(DIAG.log||DIAG.list||[]).filter(x=>JSON.stringify(x).includes('긴 끊김')).length;
 const n0=notes();
 for(const m of ['pause','levelup','pick']){show(m);diagWatch(20000);}

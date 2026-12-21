@@ -1,6 +1,6 @@
-"""점괘 패 세 장 화면 시험(v19.3, Playwright, PC 1280×720·휴대폰 390×844)
+"""타로 카드 세 장 화면 시험(v19.3, Playwright, PC 1280×720·휴대폰 390×844)
 사용: python3 tests/browser/cards_three.py [게임.html]   캡처 → tests/browser/out/cards/
- 출정 준비 화면에서 실제로 눌러 본다: 세 장 켜짐 · 제목 「점괘 패 3/3」 · 넷째 패와 「아무 패나 뽑기」 꺼짐 ·
+ 출정 준비 화면에서 실제로 눌러 본다: 세 장 켜짐 · 제목 「타로 카드 3/3」 · 넷째 패와 「아무 패나 뽑기」 꺼짐 ·
  다시 누르면 꺼짐 · 뽑기로 한 장 더함 · 「패 없음」으로 모두 풂 · 세 장으로 출정하면 판에 세 장 · 가로 넘침 0 · 화면 오류 0"""
 import sys, pathlib
 from playwright.sync_api import sync_playwright
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     for vname, vopt in (('pc', dict(viewport={'width': 1280, 'height': 720})), ('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2))):
         ctx = br.new_context(**vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
-        pg.evaluate("()=>{for(const id in CARDS)if(!meta.unl.includes('card:'+id))meta.unl.push('card:'+id);saveMeta();selChar='seonbi';prep.mode='normal';prep.cards=[];openPrep();}")
+        pg.evaluate("()=>{for(const id in CARDS)if(!meta.unl.includes('card:'+id))meta.unl.push('card:'+id);saveMeta();selChar='professor';prep.mode='normal';prep.cards=[];openPrep();}")
         pg.wait_for_timeout(200)
         btn = lambda name: pg.locator('#paeList button', has=pg.locator('b', has_text=name)).first
         for n in ('길일', '역마살', '홍수'):

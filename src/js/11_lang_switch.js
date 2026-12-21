@@ -10,11 +10,6 @@ function detectLang() {
 }
 const L10N_TABLES = () => ({
   WD,
-  AP_KIDS, // v22.1 견습
-  AWD,
-  APD,
-  AP_HON, // v22.5 견습 호칭·말풍선
-  AP_TALK,
   TASKS,
   CHARS,
   EN,
@@ -60,8 +55,6 @@ const L10N_TABLES = () => ({
   TIER_NAME,
   FLOWERS,
   GRADES,
-  JMON,
-  JDAY
 });
 const L10N_ORIG = new WeakMap(),
   HANGUL = /[가-힣]/;
@@ -117,7 +110,7 @@ function l10nDom() {
     }
 }
 // prettier-ignore
-const TITLE_KO='조선퇴마록'; //i18n-skip
+const TITLE_KO='어둠 퇴마록 · DARK EXORCISM'; //i18n-skip
 function l10nFont() {
   if (
     LANG !== 'zh' ||
@@ -151,7 +144,7 @@ function setLang(l, save = true) {
   applyLang();
 }
 // prettier-ignore
-const LANG_NAMES=[['ko','한국어'],['zh','中文']]; //i18n-skip 언어 이름은 늘 제 말로
+const LANG_NAMES=[['ko','한국어']]; //i18n-skip 언어 이름은 늘 제 말로
 function langSwSync() {
   for (const b of document.querySelectorAll('#langSw button'))
     b.setAttribute('aria-pressed', String(b.dataset.l === LANG));

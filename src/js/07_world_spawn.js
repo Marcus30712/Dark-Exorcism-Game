@@ -132,7 +132,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     const ap = !!(HSRC && HSRC.startsWith('ap:')),
       kT = ap ? 'capApT' : 'capT',
       kD = ap ? 'capApD' : 'capD';
-    const cap = e.maxHp * (e.mid ? MID_CAP : BOSS_CAP) * (ap ? apBossCapF() : 1);
+    const cap = e.maxHp * (e.mid ? MID_CAP : BOSS_CAP) ;
     if (G.time - (e[kT] ?? -9) >= 1) {
       e[kT] = G.time;
       e[kD] = 0;
@@ -205,7 +205,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
 }
 const ITEM_CAP = 300;
 function dropItem(k, x, y) {
-  if (k === 'tteok' && G.mods.noTteok) return; // 떡이 없는 설화 막: 처치·신내림·쌍신 어느 길로도 떡을 떨어뜨리지 않는다
+  if (k === 'tteok' && G.mods.noTteok) return; // 빵이 없는 설화 막: 처치·성좌의 부름·쌍성 어느 길로도 빵을 떨어뜨리지 않는다
   const it = {k, x, y};
   pushOut(it, G.P.r);
   pushOut(it, G.P.r);
@@ -331,7 +331,7 @@ function warn(o) {
   G.warns.push(Object.assign({max: o.t, col: '#ff3a2a', src: CUR_SRC}, o));
 }
 
-/* --- terrain: solid obstacles per stage (deterministic), breakable 옹기, shrine --- */
+/* --- terrain: solid obstacles per stage (deterministic), breakable 나무통, shrine --- */
 const OT = 40;
 function obstAt(tx, ty) {
   if (Math.abs(tx) <= 1 && Math.abs(ty) <= 1) return null;
@@ -397,13 +397,13 @@ function spawnShrine() {
     a = rand() * TAU,
     d = rnd(120, 150);
   G.shrine = {x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d * 0.8, prog: 0, need: G.ks === 'ocheon' ? 2.1 : 3.5};
-  toast(_t('어디선가 성황당의 방울 소리가 들린다'));
+  toast(_t('어디선가 점성술 천막의 방울 소리가 들린다'));
   guideSay('shrine', G.shrine, 'appear');
 }
 
 /* ======================= spawning ======================= */
-/* 지금 막의 모습(배경·요괴 종류). 설화 출정은 막의 세기(G.stage)와 모습(G.tale.st)을 따로 둔다 */
-/* 결과·상태 창의 「막」 칸: 설화 출정은 설화의 막(『전우치전』 3막), 본편은 제n막(바퀴) */
+/* 지금 막의 모습(배경·괴물 종류). 설화 출정은 막의 세기(G.stage)와 모습(G.tale.st)을 따로 둔다 */
+/* 결과·상태 창의 「막」 칸: 설화 출정은 설화의 막(『마술사 이야기』 3막), 본편은 제n막(바퀴) */
 function stageLabel() {
   if (G.mode === 'tale' && G.tale) return _t('『{n}』 {p}막', {n: TALES[G.tale.id].n, p: G.tale.act + 1});
   return `${curStg().sub}${G.loop ? _t(' · {p}바퀴', {p: G.loop + 1}) : ''}`;
@@ -477,7 +477,7 @@ function spawnElite() {
 
 /* ======================= bosses ======================= */
 const BOSS = {
-  jwclone: {skills: ['blink', 'foxOrbs', 'ring'], ults: [{n: '분신술', sk: 'clones'}]},
+  jwclone: {skills: ['blink', 'foxOrbs', 'ring'], ults: [{n: '분신 마술', sk: 'clones'}]},
   yagwang: {skills: ['shoeSteal', 'ring', 'blink'], ult: 'ring2'},
   jangsan: {skills: ['charm', 'dash3'], ult: 'dash3'},
   geumdwaeji: {skills: ['charge', 'summon'], minion: 'sikingyeon', ult: 'charge'},
@@ -491,11 +491,11 @@ const BOSS = {
   dokchief: {
     skills: ['slam', 'ring', 'summon', 'charge'],
     minion: 'dokkaebi',
-    ults: [{n: '금 나와라 뚝딱!', sk: 'goldRain'}]
+    ults: [{n: '금화 쏟기', sk: 'goldRain'}]
   },
-  gumiho: {skills: ['foxOrbs', 'dash3', 'tailFan', 'charm'], ults: [{n: '천년 환영', sk: 'clones'}]},
+  gumiho: {skills: ['foxOrbs', 'dash3', 'tailFan', 'charm'], ults: [{n: '백 년의 환영', sk: 'clones'}]},
   gangcheol: {skills: ['charge', 'hail', 'ring', 'stormTrail'], ults: [{n: '우박 폭풍', sk: 'hailStorm'}]},
-  imugi: {skills: ['spiral', 'coil', 'pillars', 'fog'], ults: [{n: '승천', sk: 'ascend'}]},
+  imugi: {skills: ['spiral', 'coil', 'pillars', 'fog'], ults: [{n: '솟구치기', sk: 'ascend'}]},
   eoduk: {skills: ['blink', 'foxOrbs', 'ring2', 'summon'], minion: 'dalgyal', ults: [{n: '칠흑', sk: 'blackout'}]},
   bulgasari: {skills: ['spikes', 'charge', 'slam', 'eat'], ults: [{n: '쇠 삼키기', sk: 'ironFeast'}]},
   jiha: {skills: ['heads', 'summon', 'slam', 'ring'], minion: 'baekduyacha', ults: [{n: '아홉 머리', sk: 'nineHeads'}]},
@@ -673,7 +673,7 @@ const BSK = {
     mv: 0
   },
   goldRain: {
-    label: '금 나와라 뚝딱!',
+    label: '금화 쏟기',
     start(e) {
       e.k = 3.6;
       e.kt = 0;
@@ -779,7 +779,7 @@ const BSK = {
     mv: 0
   },
   clones: {
-    label: '천년 환영',
+    label: '백 년의 환영',
     start(e) {
       e.k = 2;
       e.kt = 0;
@@ -897,7 +897,7 @@ const BSK = {
     mv: 0.5
   },
   ascend: {
-    label: '승천',
+    label: '솟구치기',
     start(e) {
       e.inv = true;
       e.hidden = true;
@@ -977,7 +977,7 @@ const BSK = {
     mv: 0.3
   },
   gate: {
-    label: '저승 문',
+    label: '무덤 문',
     start(e) {
       summonRing(G.P, e.def.minion || 'songaksi', 10, 90);
       toast(_t('문이 열리고 넋이 쏟아진다'), 'red');
@@ -1055,7 +1055,7 @@ const BSK = {
     mv: 0
   },
   shoeSteal: {
-    label: '신발 훔치기',
+    label: '담장 넘기',
     start(e) {
       G.P.slowT = 3;
       toast(_t('신발을 빼앗겼다! 걸음이 느려진다'), 'red');
@@ -1186,7 +1186,7 @@ const BSK = {
     mv: 0
   },
   maskSpin: {
-    label: '탈춤',
+    label: '광대 춤',
     start(e) {
       e.k = 2.6;
       e.kt = 0;
@@ -1249,7 +1249,7 @@ const BSK = {
     start(e) {
       e.k = 1.6;
       G.pull = {src: e, spd: 50};
-      toast(_t('불가사리가 쇠붙이를 빨아들인다'), 'red');
+      toast(_t('증기 인간이 쇠붙이를 빨아들인다'), 'red');
     },
     tick(e, dt) {
       e.k -= dt;
@@ -1558,7 +1558,6 @@ function spawnBoss(id, isMid) {
   if (isMid && G.mods.eliteWithMid) spawnElite();
   toast(`${isMid ? _t('중간 보스') : _t('막 보스')} · ${E.n}`, 'big red');
   snd(80, 0.6, 'sawtooth', 0.06);
-  if (!isMid && G.ap) apSay('boss'); // v22.5 견습 말풍선
 }
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
@@ -1629,10 +1628,9 @@ function bossDown(e) {
   G.boss = null;
   G.bossDone = true;
   $('#bossbar').hidden = true;
-  if (G.ap) apSay('bossKill'); // v22.5
   if (G.mode === 'normal' && (G.stage === 4 || G.stage === 9 || G.stage === 14)) {
     G.rs.mak = (G.rs.mak || 0) + 1;
-    setTimeout(() => toast(_t('마을에서 막걸리 한 병을 보내왔다')), 900);
+    setTimeout(() => toast(_t('마을에서 브랜디 한 병을 보내왔다')), 900);
   }
   flash('255,255,255', 0.5);
   G.dark = 0;
@@ -1811,7 +1809,7 @@ function update(dt) {
     if (G.mode !== 'rush' && !G.swarmDone && G.st > 90) {
       G.swarmDone = true;
       const s = curStg();
-      toast(_t('요괴 떼가 몰려온다'), 'red');
+      toast(_t('괴물 떼가 몰려온다'), 'red');
       for (let i = 0; i < 36; i++) {
         const a = (i / 36) * TAU;
         spawnEnemy(s.early[i % s.early.length], P.x + Math.cos(a) * (W * 0.55), P.y + Math.sin(a) * (H * 0.6));
@@ -1918,8 +1916,6 @@ function update(dt) {
     }
     if (inZ && P.iframe <= 0) damageFrom(z.owner && z.owner.elite ? z.owner.kind : null, z.dmg);
   }
-  act2Tick(dt); // v22.0 주염의 북돋움 풀기
-  apTick(dt); // v22.1 견습
   G.ezones = G.ezones.filter(z => z.life > 0);
   for (const w of G.warns) {
     w.t -= dt;
@@ -1999,13 +1995,7 @@ function update(dt) {
         }
       } else if (it.k === 'tteok') {
         // v22.2 견습과 반씩 나눔(견습이 가득·기절·숨음이면 퇴마사가 다)
-        const amt = 30 * P.tteokM,
-          share = typeof apCanEat === 'function' && apCanEat();
-        heal(share ? amt * 0.5 : amt);
-        if (share) {
-          apHeal(amt * 0.5);
-          apSay('tteok'); // v22.5
-        }
+        heal(30 * P.tteokM);
         G.rs.tteok++;
         particle(P.x, P.y, '#7fe0a0', 8, 40);
         snd(660, 0.1, 'triangle');
@@ -2255,7 +2245,7 @@ function updProjs(dt, P) {
         aoe(p.x, p.y, p.boom * G.P.area, p.dmg * 0.4, 10);
         G._dg = 0;
       }
-      if (p.kind === 'pill' || p.kind === 'coin' || p.kind === 'jegi') {
+      if (p.kind === 'pill' || p.kind === 'coin' || p.kind === 'shuttle') {
         if (p.boom) aoe(p.x, p.y, p.boom, p.dmg * 0.6, 20);
         let nx = null;
         if (p.bounces-- > 0) {
@@ -2503,7 +2493,7 @@ function updEnemies(dt, P) {
 }
 const SKY = {
   pung: {
-    n: '풍백',
+    n: '실프',
     t: '바람을 다스리는 신',
     col: '#bfe8ff',
     rgb: '191,232,255',
@@ -2518,23 +2508,23 @@ const SKY = {
     fx: [
       {id: 'gale', n: '순풍', d: '이동 속도 +35%'},
       {id: 'swift', n: '질풍', d: '투사체 속도 +40% · 범위 +15%'},
-      {id: 'storm', n: '회오리', d: '2초마다 돌풍이 주변 요괴를 밀어내고 벤다'}
+      {id: 'storm', n: '회오리', d: '2초마다 돌풍이 주변 괴물을 밀어내고 벤다'}
     ]
   },
   usa: {
-    n: '우사',
+    n: '운디네',
     t: '비를 다스리는 신',
     col: '#7fb0ff',
     rgb: '127,176,255',
-    look: lk('jeongja', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
+    look: lk('grayhair', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
-      {id: 'mire', n: '진창', d: '요괴 이동 속도 −30%'},
-      {id: 'downpour', n: '뇌우', d: '2.5초마다 요괴 다섯에게 벼락'}
+      {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
+      {id: 'downpour', n: '뇌우', d: '2.5초마다 괴물 다섯에게 벼락'}
     ]
   },
   unsa: {
-    n: '운사',
+    n: '님부스',
     t: '구름을 다스리는 신',
     col: '#efe6d2',
     rgb: '239,230,210',
@@ -2666,7 +2656,7 @@ function drawSky() {
   drawSpr(charSpr(god.look), g.x, g.y - 1 + Math.sin(G.time * 2) * 1.5, g.x > G.P.x);
   b.globalAlpha = 1;
 }
-const JW_LOOK = lk('gat', '#4a5a7a', {T: '#e0b048', L: '#c23b2a', C: '#efe6d2', item: 'fan'});
+const JW_LOOK = lk('tophat', '#4a5a7a', {T: '#e0b048', L: '#c23b2a', C: '#efe6d2', item: 'fan'});
 ESPR.jwclone = ESPR.jwshade = charSpr(JW_LOOK);
 /* 설화 소품 도트(흔적·규칙 소품·장면 그림) */
 const PROP = {
@@ -2742,7 +2732,6 @@ function artSpr(a) {
   if (k === 'en') return ESPR[v] ? ESPR[v].n : null;
   if (k === 'ch') return CHARS[v] ? charSpr(CHARS[v].look).n : null;
   if (k === 'prop') return PROP[v] || null;
-  if (k === 'npc') return NPC_LOOK[v] ? charSpr(NPC_LOOK[v]).n : null; // v22.0 판의금부사
   return null;
 }
 /* 이야기 장면 창: openScene(쪽 배열, 다 읽은 뒤 할 일) */
@@ -2793,11 +2782,11 @@ function summonJW(mode) {
   if (mode === '20') {
     heal((P.maxHp * 0.4) / P.healM);
     G.jwBuff = 10;
-    toastBig(_t('도사 전우치의 도술'), _t('금강불괴 · 회복과 방어'));
+    toastBig(_t('떠돌이 마술사의 마술'), _t('강철 살갗 · 회복과 방어'));
     flash('255,230,160', 0.4);
     particle(P.x, P.y - 6, '#e0b048', 24, 60, 0.7);
   } else {
-    toastBig(_t('도사 전우치 출현'), _t('분신술 · 요괴 토벌'));
+    toastBig(_t('떠돌이 마술사 출현'), _t('분신 마술 · 괴물 토벌'));
     flash('230,240,255', 0.25);
   }
   particle(G.helper.x, G.helper.y, '#efe6d2', 16, 50, 0.6);
@@ -2813,10 +2802,10 @@ function updJW(dt) {
   G.jwBuff = Math.max(0, G.jwBuff - dt);
   const r = P.hp / P.maxHp;
   if (r <= 0.2 && J.cd20 <= 0 && P.hp > 0) {
-    J.cd20 = M.jw20 * (G.ks === 'buchae' ? 0.75 : 1);
+    J.cd20 = M.jw20 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('20');
   } else if (r <= 0.5 && J.cd50 <= 0 && P.hp > 0) {
-    J.cd50 = M.jw50 * (G.ks === 'buchae' ? 0.75 : 1);
+    J.cd50 = M.jw50 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('50');
   }
   const h = G.helper;
@@ -2856,7 +2845,7 @@ function updJW(dt) {
   if (h.t <= 0) {
     particle(h.x, h.y - 6, '#efe6d2', 16, 40, 0.6);
     G.helper = null;
-    toast(_t('전우치가 구름을 타고 떠난다'));
+    toast(_t('마술사가 구름을 타고 떠난다'));
   }
 }
 function petSkill(pt, slot) {
@@ -2952,7 +2941,7 @@ const PETSK = {
       const big = pt.lv >= 8,
         n = big ? 8 : 5;
       if (big) pt.white = n * 0.16 + 0.3;
-      toast(big ? _t('범 · 백호 현신') : _t('범 · 산군 강림'));
+      toast(big ? _t('벵골 호랑이 · 흰 호랑이 현신') : _t('벵골 호랑이 · 밀림의 왕'));
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.16,
@@ -3014,7 +3003,7 @@ const PETSK = {
     u(pt) {
       const big = pt.lv >= 8,
         k = big ? 4 : 3;
-      toast(big ? _t('반달곰 · 대지진') : _t('반달곰 · 산 무너뜨리기'));
+      toast(big ? _t('불곰 · 대지진') : _t('불곰 · 산 무너뜨리기'));
       if (big) G.petGuard = 5;
       for (let i = 0; i < k; i++)
         qpush({
@@ -3083,7 +3072,7 @@ const PETSK = {
       if (!randomEnemy()) return false;
       const big = pt.lv >= 8,
         n = big ? 14 : 8;
-      toast(big ? _t('해동청 · 천리 해동청') : _t('해동청 · 해동청 폭풍'));
+      toast(big ? _t('송골매 · 천리 송골매') : _t('송골매 · 송골매 폭풍'));
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.1,
@@ -3240,7 +3229,7 @@ function damagePlayer(dmg) {
       P.revive--;
       P.hp = P.maxHp * 0.5;
       P.iframe = 2;
-      toast(_t('혼백 부적이 타오른다 · 부활'), 'big');
+      toast(_t('은 로켓 목걸이가 타오른다 · 부활'), 'big');
       for (const e of G.enemies)
         if (!e.boss) {
           const a = Math.atan2(e.y - P.y, e.x - P.x);
@@ -3268,7 +3257,6 @@ function gainXp(v) {
     G.queue.push(
       P.lvl % 10 === 0 && P.lvl <= 50 ? 'adv' : AWK_LV.includes(P.lvl) ? 'awk' : P.lvl === ULT_LV ? 'ult' : 'lvl'
     );
-    queueTier6();
     if (duoOn('gataek')) {
       G.base.maxHp += 2;
       recompute();

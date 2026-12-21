@@ -92,37 +92,37 @@ function drawOb(k, x, y, r) {
   b.fillStyle = 'rgba(0,0,0,0.35)';
   b.fillRect(x - rr, y, rr * 2, 2);
   switch (k) {
-    case 'jang':
-      for (const [ox, oy, s] of [
-        [-rr * 0.5, 0, rr * 0.6],
-        [rr * 0.5, -1, rr * 0.55],
-        [0, -rr * 0.5, rr * 0.5]
-      ]) {
-        const X = R(x + ox),
-          Y = R(y + oy),
-          sR = R(s);
-        b.fillStyle = '#4a2a18';
-        b.beginPath();
-        b.ellipse(X, Y - sR, sR, sR * 1.1, 0, 0, TAU);
-        b.fill();
-        b.fillStyle = '#6a3a20';
-        b.fillRect(X - sR + 1, Y - sR * 2, sR * 2 - 2, 2);
-        b.fillStyle = '#2a1810';
-        b.fillRect(X - 2, Y - sR * 2 - 1, 4, 1);
-      }
+    case 'lamp': {
+      // 제1막 가스등: 쇠기둥 + 유리 등갓 + 노란 불빛
+      b.fillStyle = '#1c1c24';
+      b.fillRect(x - 3, y - 2, 6, 2);
+      b.fillRect(x - 1, y - 22, 2, 20);
+      b.fillRect(x - 4, y - 23, 8, 1);
+      b.fillStyle = '#3a3a48';
+      b.fillRect(x - 3, y - 29, 6, 6);
+      b.fillRect(x - 2, y - 31, 4, 2);
+      b.fillStyle = '#ffd880';
+      b.fillRect(x - 2, y - 28, 4, 4);
+      b.fillStyle = '#fff4c8';
+      b.fillRect(x - 1, y - 27, 2, 2);
       break;
-    case 'bamboo':
-      for (let i = -2; i <= 2; i++) {
-        const bx = x + i * 3,
-          bh = 20 + ((((x * 7 + i * 13) % 10) + 10) % 10);
-        b.fillStyle = i % 2 ? '#3f7a4a' : '#4f8f55';
-        b.fillRect(bx, y - bh, 2, bh);
-        b.fillStyle = '#2a5234';
-        for (let j = 4; j < bh; j += 6) b.fillRect(bx, y - bh + j, 2, 1);
-        b.fillStyle = '#5faa60';
-        b.fillRect(bx + 2, y - bh + 2, 3, 1);
-      }
+    }
+    case 'heath': {
+      // 제2막 황무지: 말라 죽은 나무와 발치의 히스
+      b.fillStyle = '#3a3038';
+      b.fillRect(x - 1, y - 20, 3, 20);
+      b.fillRect(x - 6, y - 16, 6, 1);
+      b.fillRect(x - 7, y - 19, 1, 4);
+      b.fillRect(x + 2, y - 13, 6, 1);
+      b.fillRect(x + 7, y - 17, 1, 5);
+      b.fillRect(x - 3, y - 23, 1, 4);
+      b.fillRect(x + 2, y - 24, 1, 5);
+      b.fillStyle = '#5a3f6a';
+      for (let i = -3; i <= 3; i++) b.fillRect(x + i * 2, y - 3 - (i & 1), 2, 3);
+      b.fillStyle = '#8a5fa0';
+      for (let i = -3; i <= 3; i += 2) b.fillRect(x + i * 2, y - 4, 1, 1);
       break;
+    }
     case 'rock':
     case 'reef':
       b.fillStyle = k === 'reef' ? '#2a3a40' : '#5a5448';
@@ -136,63 +136,57 @@ function drawOb(k, x, y, r) {
         b.fillRect(x - rr, y, rr * 2, 1);
       }
       break;
-    case 'rampart': // v22.0 14막 성가퀴
-      b.fillStyle = '#4a4a54';
-      b.fillRect(x - rr, y - rr * 1.4, rr * 2, rr * 1.4);
-      b.fillStyle = '#5e5e6a';
-      for (let i = -rr; i < rr; i += 6) b.fillRect(x + i, y - rr * 1.4 - 3, 4, 3);
-      b.fillStyle = '#34343c';
-      for (let j = 4; j < rr * 1.4; j += 5) b.fillRect(x - rr, y - j, rr * 2, 1);
-      b.fillStyle = '#1a1418';
-      b.fillRect(x - 1, y - rr * 0.9, 2, 3);
-      break;
-    case 'ice': // v22.0 15막 압록강 얼음덩이
-      b.fillStyle = '#9ab4cc';
-      b.beginPath();
-      b.moveTo(x - rr, y);
-      b.lineTo(x - rr * 0.4, y - rr * 1.2);
-      b.lineTo(x + rr * 0.6, y - rr);
-      b.lineTo(x + rr, y);
-      b.fill();
-      b.fillStyle = '#d8e8f4';
-      b.fillRect(x - rr * 0.4, y - rr * 1.1, 2, rr * 0.8);
-      b.fillStyle = '#6a8aa8';
-      b.fillRect(x - rr, y, rr * 2, 1);
-      break;
-    case 'reed':
-      b.fillStyle = '#3a4a48';
-      b.beginPath();
-      b.ellipse(x, y - 3, rr, rr * 0.5, 0, 0, TAU);
-      b.fill();
-      b.fillStyle = '#8a9a5a';
-      for (let i = -3; i <= 3; i++) b.fillRect(x + i * 2, y - 10 - (i & 1) * 3, 1, 10);
+    case 'bollard': {
+      // 제4막 부두: 밧줄 감긴 말뚝과 나무통
+      b.fillStyle = '#3a2a20';
+      b.fillRect(x - 6, y - 12, 4, 12);
+      b.fillStyle = '#5a4030';
+      b.fillRect(x - 7, y - 13, 6, 2);
       b.fillStyle = '#b0a060';
-      for (let i = -3; i <= 3; i += 2) b.fillRect(x + i * 2, y - 13 - (i & 1) * 3, 1, 3);
+      b.fillRect(x - 6, y - 8, 4, 1);
+      b.fillRect(x - 6, y - 6, 4, 1);
+      b.fillStyle = '#4a2a18';
+      b.fillRect(x + 1, y - 9, 7, 9);
+      b.fillStyle = '#6a3a20';
+      b.fillRect(x + 1, y - 9, 7, 1);
+      b.fillStyle = '#1c1c24';
+      b.fillRect(x + 1, y - 7, 7, 1);
+      b.fillRect(x + 1, y - 3, 7, 1);
       break;
-    case 'lantern':
+    }
+    case 'column': {
+      // 제5막 수도원: 부러진 돌기둥
       b.fillStyle = '#6a6672';
-      b.fillRect(x - 4, y - 4, 8, 4);
-      b.fillRect(x - 2, y - 14, 4, 10);
-      b.fillRect(x - 5, y - 18, 10, 4);
-      b.fillRect(x - 3, y - 21, 6, 3);
-      b.fillStyle = '#e0b048';
-      b.fillRect(x - 1, y - 17, 2, 2);
+      b.fillRect(x - 5, y - 3, 10, 3);
+      b.fillRect(x - 3, y - 17, 6, 14);
+      b.fillStyle = '#84808e';
+      b.fillRect(x - 3, y - 17, 2, 14);
       b.fillStyle = '#45424c';
-      b.fillRect(x - 6, y - 19, 12, 1);
+      b.fillRect(x + 1, y - 17, 1, 14);
+      b.fillRect(x - 3, y - 18, 2, 1);
+      b.fillRect(x, y - 19, 2, 2);
+      b.fillStyle = '#4a6a4a';
+      b.fillRect(x - 5, y - 4, 3, 1);
       break;
-    case 'jangseung':
-      b.fillStyle = '#8a6a4a';
-      b.fillRect(x - 3, y - 22, 6, 22);
+    }
+    case 'scarecrow': {
+      // 제6막 마을: 허수아비
+      b.fillStyle = '#5a4030';
+      b.fillRect(x - 1, y - 20, 2, 20);
+      b.fillRect(x - 7, y - 15, 14, 1);
+      b.fillStyle = '#8a7a4a';
+      b.fillRect(x - 3, y - 14, 6, 7);
+      b.fillStyle = '#c8b070';
+      b.fillRect(x - 2, y - 20, 4, 4);
       b.fillStyle = '#1a1418';
-      b.fillRect(x - 4, y - 24, 8, 3);
-      b.fillStyle = '#efe6d2';
-      b.fillRect(x - 2, y - 19, 1, 2);
-      b.fillRect(x + 1, y - 19, 1, 2);
-      b.fillStyle = '#c23b2a';
-      b.fillRect(x - 2, y - 15, 4, 1);
-      b.fillStyle = '#4a3a30';
-      b.fillRect(x - 1, y - 11, 2, 8);
+      b.fillRect(x - 3, y - 22, 6, 2);
+      b.fillRect(x - 1, y - 18, 1, 1);
+      b.fillRect(x + 1, y - 18, 1, 1);
+      b.fillStyle = '#c8b070';
+      b.fillRect(x - 8, y - 15, 2, 2);
+      b.fillRect(x + 6, y - 15, 2, 2);
       break;
+    }
     case 'pine':
       b.fillStyle = '#4a3a30';
       b.fillRect(x - 1, y - 6, 2, 6);
@@ -217,12 +211,15 @@ function drawOb(k, x, y, r) {
       for (let i = 0; i < 4; i++) b.fillRect(x - 2, y - 13 + i * 3, 4, 1);
       break;
     default:
-      b.fillStyle = '#8a8494';
-      b.fillRect(x - 3, y - 10, 6, 10);
+      // 제10막 성 안뜰: 받침대 위 돌 항아리
       b.fillStyle = '#5a5664';
-      b.fillRect(x - 4, y - 1, 8, 1);
+      b.fillRect(x - 4, y - 5, 8, 5);
+      b.fillStyle = '#8a8494';
+      b.fillRect(x - 3, y - 12, 6, 7);
+      b.fillRect(x - 4, y - 13, 8, 1);
       b.fillStyle = '#4a4552';
-      b.fillRect(x - 1, y - 8, 2, 5);
+      b.fillRect(x - 5, y - 1, 10, 1);
+      b.fillRect(x - 1, y - 10, 2, 3);
   }
 }
 function drawSpr(s, x, y, flip, fl, sc = 1, alpha = 1) {
@@ -335,7 +332,7 @@ function embInfo(src) {
     return {
       bg: {tiger: '#b0702e', bear: '#5a3e2a', falcon: '#3a5f9e'}[t] || '#2a2228',
       bd: '#efe6d2',
-      g: {tiger: '虎', bear: '熊', falcon: '鷹'}[t] || '獸'
+      g: {tiger: 'T', bear: 'B', falcon: 'F'}[t] || '♞'
     };
   }
   const d = WD[src];
@@ -532,7 +529,6 @@ function drawHeroBody() {
     dy = -Math.round(Math.sin(t * Math.PI) * 5) * k;
     if (P.hopT < 0.05) s = F.breathe; // 내려앉는 순간 몸이 눌림
   }
-  if (P.tier >= 6) drawTier6Ring(P.x, P.y); // v19.0 6차 발밑 고리
   if (P.fast && mo && P.trail && !LOW)
     P.trail.forEach(([tx, ty], i) => drawSpr(F.walk[(wf + 3 - i) % 4], tx, ty, P.face < 0, false, k, 0.28 - i * 0.08));
   if (!(P.iframe > 0 && Math.floor(G.time * 20) % 2)) drawSpr(s, P.x + dx, P.y + dy, P.face < 0, P.iframe > 0.3, k);
@@ -589,7 +585,7 @@ function drawSpirit(s) {
     b.fillRect(x + (s.fx > 0 ? 3 : -4), y - 9 + (Math.sin(s.ph * 3) > 0 ? 0 : 2), 1, 8);
     return;
   } // v19.0 홍의 의병
-  if (s.look === 'yeokjol' || s.look === 'navy') {
+  if (s.look === 'constable' || s.look === 'navy') {
     drawSpr(s.look === 'navy' ? NAVY : SPR_YJ, x, y + 4, s.fx < 0, false);
     b.fillStyle = s.look === 'navy' ? '#8a8494' : '#8a5a2b';
     if (s.look === 'navy') b.fillRect(x + (s.fx > 0 ? 3 : -4), y - 10, 1, 12);
@@ -875,7 +871,7 @@ function drawWarn(w) {
   }
   b.globalAlpha = 1;
 }
-/* v17.5 성황당: 서낭나무(오색 천·금줄) + 돌무더기 + 장승 + 당 지기 할머니 */
+/* v17.5 점성술 천막: 서낭나무(오색 천·금줄) + 돌무더기 + 허수아비 + 당 지기 할머니 */
 function shrineStatic(g, x, y) {
   g.fillStyle = 'rgba(224,176,72,0.14)';
   g.beginPath();
@@ -1021,7 +1017,7 @@ function drawAnom(a) {
   anomRope(x, y);
   drawGuideNpc('anom', x, y, a.say);
 }
-/* 샛길: 문 + 방망이 + 패랭이 쓴 길잡이 도깨비(푸른 기운) */
+/* 샛길: 문 + 방망이 + 패랭이 쓴 길잡이 요정(푸른 기운) */
 function drawDk(d) {
   drawDkBase(d);
   const x = R(d.x),
@@ -1129,7 +1125,7 @@ function drawGuideUI() {
         cr = cvs.getBoundingClientRect();
       if (r.height) hb = {top: (r.top - cr.top) * DPR - 4 * DPR};
     }
-  } // 오른쪽 아래 단추(신내림·소리·상태·정지) 위로 비킴
+  } // 오른쪽 아래 단추(성좌의 부름·소리·상태·정지) 위로 비킴
   for (const e of EDGEQ) {
     const g = GUIDE[e.kind],
       sz = Math.round(clamp(16 * S, 28, 44) * DPR),
@@ -1335,7 +1331,7 @@ function render() {
   fxLayer(() => {
     for (const z of G.zones) drawZone(z);
     for (const w of wAll())
-      if (w.id === 'bangul' && w.R) {
+      if (w.id === 'handbell' && w.R) {
         w.pulse = (w.pulse || 0) - 0.016;
         b.globalAlpha = w.evo ? 0.85 : 0.55;
         pxRing(P.x, P.y - 3, w.R, w.R * 0.8, '#e0b048', G.time * 8, 5, 3);
@@ -1347,7 +1343,7 @@ function render() {
           b.fill();
         }
         b.globalAlpha = 1;
-        emblem('bangul', P.x + w.R * 0.71, P.y - 3 - w.R * 0.57, 0.7);
+        emblem('handbell', P.x + w.R * 0.71, P.y - 3 - w.R * 0.57, 0.7);
       }
   });
   drawDeumeu(b);
@@ -1509,7 +1505,6 @@ function render() {
   for (const s of G.spirits) drawSpirit(s);
   for (const m of G.movers) drawShip(m);
   drawPet();
-  drawAp(); // v22.1 견습
   drawJW();
   drawSky();
   const hk = entK();
@@ -1755,7 +1750,7 @@ function render() {
           } else b.fillRect(0, -1, 1, 2);
           b.restore();
           break;
-        case 'yut':
+        case 'dice':
           b.save();
           b.translate(x, y);
           b.rotate(a + G.time * 12);
@@ -1766,7 +1761,7 @@ function render() {
           b.fillRect(1, -1, 1, 1);
           b.restore();
           break;
-        case 'jegi': {
+        case 'shuttle': {
           const bob = Math.round(Math.sin(G.time * 20 + x) * 1);
           b.fillStyle = '#e0b048';
           b.fillRect(x - 1, y + bob, 3, 2);
@@ -1957,8 +1952,6 @@ function render() {
         b.fillRect(0, -1, f.len, 2);
         b.restore();
         b.globalAlpha = 1;
-      } else if (f.t === 'apw') {
-        drawApFx(f); // v22.2 견습 공격 그림
       } else if (f.t === 'crack') {
         // v21.2.3 백정 몽둥이질: 땅이 갈라지는 금(갈래마다 두 번 꺾임)
         const k = f.life / f.max,
@@ -2014,12 +2007,12 @@ function render() {
     }
   });
   vfxLight(cx, cy);
-  if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 흉괘 귀문관살
-  if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·요괴 탄 아래
-  //  v18.2 분위기 층: 이 아래(피해 숫자·요괴 탄·체력 막대)는 어둠 위에 또렷하게
+  if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 불길한 카드 귀문관살
+  if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·괴물 탄 아래
+  //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
   for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
-  /* v16.2 요괴 탄은 내 효과 위에, 언제나 또렷하게 */
+  /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
   for (const q of G.ebul) {
     const x = R(q.x),
       y = R(q.y);
@@ -2131,10 +2124,10 @@ function hud() {
       k = callGod();
     cb.style.setProperty('--p', Math.floor(G.call));
     cb.classList.toggle('ready', G.call >= 100);
-    cb.title = _t('신내림 · {n} (Space)', {n: CALL[k].n});
+    cb.title = _t('성좌의 부름 · {n} (Space)', {n: CALL[k].n});
   }
   $('#stats').innerHTML = _t(
-    '처치 {kills}<br><span class="c">엽전 {coins}</span><br>전우치 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
+    '처치 {kills}<br><span class="c">실링 {coins}</span><br>마술사 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
     {
       kills: G.kills,
       coins: G.coins,
@@ -2171,7 +2164,7 @@ function hud() {
           : G.seongT > 0
             ? _t('<br>수호 {p}s', {p: Math.ceil(G.seongT)})
             : G.callBuff > 0
-              ? _t('<br>청룡 {p}s', {p: Math.ceil(G.callBuff)})
+              ? _t('<br>쌍둥이자리 {p}s', {p: Math.ceil(G.callBuff)})
               : ''
     }
   );
@@ -2243,7 +2236,7 @@ function perfWatch(raw) {
       entOff = true;
       pm.slow = 0;
       resize();
-      toast(_t('화면이 느려져 캐릭터·요괴 크기를 기본으로 돌렸다 (설정에서 변경)'));
+      toast(_t('화면이 느려져 캐릭터·괴물 크기를 기본으로 돌렸다 (설정에서 변경)'));
       return;
     } // v17.1 먼저 2배 정밀을 끈다
     if (pm.slow >= 3) {
@@ -2308,7 +2301,6 @@ function frame(now) {
       }
     }
     perfWatch(raw);
-    bgmTick(now / 1000); // v21.0 배경음
   } catch (e) {
     diagErr(_t('오류'), e);
     if (errN++ < 5) console.warn('frame error', e);
@@ -2339,14 +2331,14 @@ addEventListener('focus', () => {
   last = performance.now();
   stepAcc = 0;
 }); // v21.2.1 아이폰 제어 센터·알림에서 돌아오면 숨김 알림 없이 초점만 돌아옴 → 쉬는 동안의 시간을 버림
-/* 조합 시험장: 진화 무기마다 쓸 수 있는 퇴마사 하나(전용 무기는 그 퇴마사, 공용은 짝 보패를 받을 수 있는 첫 퇴마사) */
+/* 조합 시험장: 진화 무기마다 쓸 수 있는 퇴마사 하나(전용 무기는 그 퇴마사, 공용은 짝 유물을 받을 수 있는 첫 퇴마사) */
 function labList() {
   const out = [];
   for (const wid in WD) {
     const d = WD[wid];
     if (!d.evo || d.type !== 'w') continue;
     const p = PD[d.evo];
-    const cid = d.job || Object.keys(CHARS).find(c => !p.job || jobHas(p, c)) || 'seonbi';
+    const cid = d.job || Object.keys(CHARS).find(c => !p.job || jobHas(p, c)) || 'professor';
     out.push({wid, pid: d.evo, cid});
   }
   return out;

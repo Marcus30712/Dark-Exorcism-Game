@@ -7,7 +7,7 @@ const id=Object.keys(ESPR)[0],s=ESPR[id];
 meta.set.refine='off';const w0=s.w,h0=s.hgt,n0=s.n;ok(s.pad===0,'끔: pad 0');ok(n0&&n0.width===w0&&n0.height===h0,'끔: 원래 크기 그림');
 meta.set.refine='on';ok(s.pad===1,'켬: pad 1');ok(s.n&&s.n.width===w0+2&&s.n.height===h0+2,'켬: 여백 1칸 그림 '+(s.n&&s.n.width)+'×'+(s.n&&s.n.height));
 ok(s.w===w0&&s.hgt===h0,'켬·끔 크기 숫자 같음');ok(s.f&&s.h&&s.hf&&s.f.width===w0+2&&s.hf.width===w0+2,'뒤집힌·번쩍임 그림도 다듬은 판');
-const cs=charSpr(CHARS.seonbi.look);ok(cs.pad===1&&cs.n.width===cs.w+2,'퇴마사 그림도 다듬음');ok(PSPR[Object.keys(PSPR)[0]].pad===1,'펫 그림도 다듬음');
+const cs=charSpr(CHARS.professor.look);ok(cs.pad===1&&cs.n.width===cs.w+2,'퇴마사 그림도 다듬음');ok(PSPR[Object.keys(PSPR)[0]].pad===1,'펫 그림도 다듬음');
 // 그리는 자리: 켬이면 1칸×배율만큼 왼쪽·위로, 크기 (w+2)·배율 → 아래 가운데 발 자리는 끔과 같음
 const calls=[];const dI=b.drawImage;b.drawImage=function(img,x,y,ww,hh){calls.push([x,y,ww,hh]);};
 meta.set.refine='off';drawSpr(s,100,100,false,false,2);meta.set.refine='on';drawSpr(s,100,100,false,false,2);b.drawImage=dI;

@@ -1,11 +1,11 @@
 """배경음 재생 시험 (실제 브라우저, v21.0) — 저장소를 작은 웹 서버로 열어 audio/bgm/*.mp3를 실제로 받음
 사용: python3 tests/browser/bgm_play.py
  소리는 들을 수 없으므로 재생 상태(bgmState: 지금 곡·목표 크기·실제 크기·받아 둔 곡)를 읽어 봄. 휴대폰(390×844 터치)·PC
- 1) 첫 터치 전: 재생 안 함(아이폰 규칙) · 터치 뒤 3초 안에 본부 곡(hub)이 커짐
+ 1) 첫 터치 전: 재생 안 함(아이폰 규칙) · 터치 뒤 3초 안에 클럽 곡(hub)이 커짐
  2) 판 시작 → 막 곡 s01 · 보스가 나오면 3.5초 안에 b01(1초 기다림 + 2초 겹침) · 보스를 잡으면 다시 s01
  3) 정지 창 → 목표 크기가 반 · 닫으면 다시 그대로
  4) 설정 「배경음」 칸이 있고 0으로 하면 꺼짐 · 설정 화면 옆 넘침 0
- 5) 처음부터 배경음 0이면 음악 파일을 받지 않음 · 터치 전엔 받아만 둠(본부 곡) · 새 곡은 목표보다 크게 시작하지 않음 · 음소거면 막이 바뀌어도 0 · 목록을 못 받으면 물러섬
+ 5) 처음부터 배경음 0이면 음악 파일을 받지 않음 · 터치 전엔 받아만 둠(클럽 곡) · 새 곡은 목표보다 크게 시작하지 않음 · 음소거면 막이 바뀌어도 0 · 목록을 못 받으면 물러섬
  6) 음악 파일을 막은 상태(오프라인 흉내): 오류 창·화면 오류 없음 · 오류 기록에 「배경음 못 받음」 한 번
  7) sw.js가 음원을 판 번호와 따로(jtm-bgm) 두고, 없으면 게임 화면 대신 404
 """
@@ -49,12 +49,12 @@ with sync_playwright() as p:
         if s is None:
             ctx.close(); continue
         ok(not s['playing'], f'{tag}: 첫 터치 전엔 재생 안 함 ({s})')
-        ok(any('/hub-' in u for u in reqs), f'{tag}: 터치 전에 본부 곡을 미리 받아 둠 ({reqs[:3]})')
+        ok(any('/hub-' in u for u in reqs), f'{tag}: 터치 전에 클럽 곡을 미리 받아 둠 ({reqs[:3]})')
         if mob: pg.touchscreen.tap(195, 700)
         else: pg.mouse.click(640, 700)
         s = wait(pg, lambda s: s['playing'] == 'hub' and s['level'] > 0.05, 4)
-        ok(s['playing'] == 'hub' and s['level'] > 0.05, f'{tag}: 터치 뒤 본부 곡 ({s})')
-        pg.evaluate("()=>{newGame('seonbi',[],0,'normal');G.queue.length=0;show(null);}")
+        ok(s['playing'] == 'hub' and s['level'] > 0.05, f'{tag}: 터치 뒤 클럽 곡 ({s})')
+        pg.evaluate("()=>{newGame('professor',[],0,'normal');G.queue.length=0;show(null);}")
         # 새 곡은 0에서 커져야 함(처음부터 크게 나오면 안 됨) — 바뀌는 2.5초 동안 자주 재어 목표를 넘는지
         mx = 0; tg = 0
         for _ in range(25):
@@ -93,9 +93,9 @@ with sync_playwright() as p:
     ctx.route('**/fonts.g*/**', lambda r: r.abort())
     pg = ctx.new_page(); pg.goto(URL); pg.wait_for_timeout(800); pg.touchscreen.tap(195, 700)
     wait(pg, lambda s: s['playing'] == 'hub', 4)
-    pg.evaluate("()=>{muted=true;newGame('seonbi',[],0,'normal');G.queue.length=0;show(null);}")
+    pg.evaluate("()=>{muted=true;newGame('professor',[],0,'normal');G.queue.length=0;show(null);}")
     mx = 0; seen = False
-    for _ in range(30):   # 본부 곡이 0.3초 동안 줄어드는 것은 빼고, 새 곡(s01)만
+    for _ in range(30):   # 클럽 곡이 0.3초 동안 줄어드는 것은 빼고, 새 곡(s01)만
         q = pg.evaluate(ST)
         if q['playing'] == 's01': seen = True; mx = max(mx, q['level'])
         pg.wait_for_timeout(100)
@@ -122,7 +122,7 @@ with sync_playwright() as p:
         if case == 'zero':
             pg.evaluate("()=>{meta.set.bgm=0;saveMeta()}"); reqs.clear(); pg.reload(); pg.wait_for_timeout(800)
         pg.touchscreen.tap(195, 700); pg.wait_for_timeout(600)
-        pg.evaluate("()=>{newGame('seonbi',[],0,'normal');G.queue.length=0;show(null);}"); pg.wait_for_timeout(2500)
+        pg.evaluate("()=>{newGame('professor',[],0,'normal');G.queue.length=0;show(null);}"); pg.wait_for_timeout(2500)
         if case == 'zero':
             ok(not reqs, f'배경음 0: 음악 파일을 받지 않음 ({reqs[:2]})')
         else:
@@ -137,4 +137,4 @@ with sync_playwright() as p:
 srv.shutdown()
 if fails:
     print('FAIL bgm_play\n  ' + '\n  '.join(fails)); sys.exit(1)
-print('PASS bgm_play (첫 터치 · 본부 · 막 · 보스 · 정지 반 · 설정 0 · 받지 않음 · 막힌 음원 · 휴대폰·PC)')
+print('PASS bgm_play (첫 터치 · 클럽 · 막 · 보스 · 정지 반 · 설정 0 · 받지 않음 · 막힌 음원 · 휴대폰·PC)')

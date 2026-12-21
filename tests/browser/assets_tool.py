@@ -20,7 +20,7 @@ raw = Image.new('RGBA', (12, 9), (200, 100, 50, 255))
 Image.new('RGBA', (48, 36)).save(tmp / 'pet_tiger.png')        # 옛 파일 ×4
 Image.new('RGBA', (64, 88)).save(tmp / 'char_seonbi.png')      # 옛 파일이 정수배가 아님(옛 도트) → 기본 배율
 a_pet = {'kind': 'pet', 'id': 'tiger', 'readme': 'pet_tiger', 'scale': 3, 'draw': {'t': 'spr'}}
-a_ch = {'kind': 'char', 'id': 'seonbi', 'readme': 'char_seonbi', 'scale': 4, 'draw': {'t': 'spr'}}
+a_ch = {'kind': 'char', 'id': 'professor', 'readme': 'char_seonbi', 'scale': 4, 'draw': {'t': 'spr'}}
 a_new = {'kind': 'enemy', 'id': 'newone', 'readme': 'e_newone', 'scale': 3, 'draw': {'t': 'spr'}}
 r = A.readme_images(a_pet, {'raw': raw}, tmp)
 ok(r['pet_tiger'].size == (48, 36), f"옛 파일 크기가 ×4면 ×4 ({r['pet_tiger'].size})")
@@ -44,7 +44,7 @@ ok(not A.keep_seal(base, seal(box=(11, 8, 22, 24)), {**src, 'g': '炎'}, src), '
 ok(not A.keep_seal(base, seal(), {**src, 'color': '#c080ff'}, src), '글자 색이 바뀌면 다시 그림')
 
 # 3) 전직 차림의 처음 보인 판
-ok(A.since_id({'kind': 'char', 'id': 'seonbi_06'}) is None and A.since_id({'kind': 'char', 'id': 'seonbi'}) == 'seonbi' and A.since_id({'kind': 'enemy', 'id': 'dokkaebi'}) == 'dokkaebi',
+ok(A.since_id({'kind': 'char', 'id': 'seonbi_06'}) is None and A.since_id({'kind': 'char', 'id': 'professor'}) == 'professor' and A.since_id({'kind': 'enemy', 'id': 'dokkaebi'}) == 'dokkaebi',
    '전직 차림은 처음 보인 판을 찾지 않음(기본 차림 것을 빌리지 않음)')
 
 if fails:

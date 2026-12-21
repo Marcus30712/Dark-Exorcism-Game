@@ -1,0 +1,44 @@
+# 어둠 퇴마록 · DARK EXORCISM
+
+가스등이 꺼지면 괴물이 몰려옵니다. 19세기 고딕 호러를 무대로 한 **도트 그래픽 로그라이크 웹게임**입니다. 공격은 자동이고, 레벨업 때마다 무기와 유물을 골라 열 개의 막을 버팁니다. 휴대폰·PC 브라우저에서 설치 없이 합니다.
+
+같은 저작자의 《조선퇴마록》과 뼈대(규칙·수치)를 함께 쓰는 자매 게임입니다.
+
+## 한눈에 보기 (v0.1)
+
+- **퇴마사**: 교수 1명 · 갈래 둘(학회의 길 / 탐정의 길) × 전직 다섯
+- **막**: 안개 낀 런던 골목 → 황무지 오솔길 → 늑대 우는 고갯길 → 안개 낀 부두 → 폐허가 된 수도원 → 역병 도는 마을 → 알프스 빙하 골짜기 → 북해 절벽 → 지하 묘지 → 백작의 성 안뜰 (10막)
+- **괴물**: 68종 · 막 보스 10 (하이드 씨, 흡혈 귀부인, 폭풍 사냥꾼, 바다뱀, 악몽, 증기 인간, 산의 왕, 록, 앙쿠, 밤의 백작)
+- **성장**: 무기 12(진화 12 · 합공 4) · 유물 11 · 전직 기술 10 · 별자리의 가호 12 · 타로 카드 11 · 불길한 카드 7 · 동물 동무 3
+- **언어**: 한국어 (영어는 준비 중)
+- **서버 없음**: 진행은 이 기기 브라우저에만 저장됩니다(설정에서 파일로 내보내 옮기기).
+
+## 조작
+
+- PC는 `WASD`·방향키, 휴대폰은 화면을 눌러 끌기. 공격은 자동입니다.
+- 일시정지 `ESC`, 상태창 `C`.
+- 설정의 「홈 화면에 추가」로 앱처럼 둘 수 있습니다.
+
+## 고증과 출처
+
+- 퇴마사의 직함(왕립학회 회원, 흠정 교수, 경감, 치안판사 …)과 아이템(회중시계, 전보, 리볼버, 콩그리브 로켓, 셔틀콕 …)은 19세기에 실제로 있던 것에서 골랐습니다.
+- 괴물은 저작권이 끝난 19세기 문학(『드라큘라』 『카르밀라』 『지킬 박사와 하이드 씨』 『프랑켄슈타인』, 포의 단편 등)과 유럽 민담을 바탕으로 했습니다. 괴물마다 출처는 게임 안 도감과 [출처표](docs/sources.md)에 있고, 어디까지 직접 확인했는지도 거기 적었습니다.
+- 게임 속 행동·기술·설명은 모두 새로 지은 것입니다.
+
+## 개발자용
+
+배포물은 `index.html` 한 장입니다. `src/`를 고친 뒤 다시 만듭니다(`index.html`을 직접 고치지 않습니다).
+
+```sh
+python3 build.py              # src/ → index.html (판 번호는 src/js/05_meta_save.js의 GAME_VER)
+bash tests/run_unit.sh        # 단위 시험(화면 없이 Node에서)
+python3 tests/browser/shots.py   # 실제 브라우저로 화면 캡처 · 콘솔 오류 확인(Playwright)
+```
+
+개발 일지는 [`LOG.md`](LOG.md), 설계서와 계획서는 `docs/superpowers/`에 있습니다.
+
+## Copyright
+
+Copyright © 2026 Marcus30712. All rights reserved.
+
+Dark Exorcism (어둠 퇴마록) is a gothic pixel-art roguelike for the browser, set in the nineteenth century. All code, text, pixel art, sound and music in this repository are the exclusive property of the author and may not be copied, modified, or redistributed without prior written permission. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

@@ -1,9 +1,9 @@
 /* ======================= 분위기 층 (v18.2~) =======================
    v18.3: 흔들리는 풀(vfxGrass, 바닥 뒤) · 막별 날씨(vfxWeather, 어둠 다음·빛 번짐 전)
    v18.4: 바닥 무늬(vfxGroundChunks: 128px 바닥 조각을 미리 구워 덮음, drawGround가 부름)
-   보기만 하는 효과: 막이 갈수록 깊어지는 밤, 막별 어둠 색, 빛나는 물건, 요괴 탄·경고 장판의 빛, 잔해.
+   보기만 하는 효과: 막이 갈수록 깊어지는 밤, 막별 어둠 색, 빛나는 물건, 괴물 탄·경고 장판의 빛, 잔해.
    게임 규칙·맞는 범위는 건드리지 않는다. 설계: docs/specs/2026-11-01-분위기-층.md
-   - 엔진이 부르는 곳: 바닥 뒤 vfxGround(cx,cy) · 피해 숫자·요괴 탄 직전 vfxLight(cx,cy) · kill 안 vfxDebris(e) · bossDown 10막 G.dawnT
+   - 엔진이 부르는 곳: 바닥 뒤 vfxGround(cx,cy) · 피해 숫자·괴물 탄 직전 vfxLight(cx,cy) · kill 안 vfxDebris(e) · bossDown 10막 G.dawnT
    - 무거운 그림은 미리 굽는다: 어둠(화면 크기·밤 단계가 바뀔 때만), 빛 번짐(색마다 한 장), 새벽빛 */
 // night: 어둠 세기(0~1) · tint: 어둠 색(막의 색감) · lamp: 빛나는 물건 · dawn: 막 보스 뒤 새벽
 const STAGE_VFX = [
@@ -22,7 +22,7 @@ const STAGE_VFX = [
     weather: 'leaf',
     ground: {k: 'leaf', c: ['#24301f', '#8a5a2a', '#6a7a2a']},
     grass: ['#1f3a28', '#2f5a3a', '#4a7a50']
-  }, // 2 대숲 오솔길 · 초저녁 · 날리는 댓잎
+  }, // 2 히스 덤불 오솔길 · 초저녁 · 날리는 댓잎
   {
     night: 0.32,
     tint: '#1e1610',
@@ -78,7 +78,7 @@ const STAGE_VFX = [
     weather: 'soul',
     ground: {k: 'rift', c: ['#08060c', '#8a5ab0']},
     grass: ['#2e2a34', '#423c4a', '#5a5266']
-  }, // 9 저승길 · 가장 깊음 · 넋 안개
+  }, // 9 저세상길 · 가장 깊음 · 넋 안개
   {
     night: 0.56,
     tint: '#1a0c12',
@@ -87,48 +87,7 @@ const STAGE_VFX = [
     weather: 'none',
     ground: {k: 'bakseok', c: ['#3e2e32', '#2a1e22']},
     grass: null
-  }, // 10 근정전 앞뜰 · 보스 뒤 새벽(박석)
-  {
-    night: 0.36,
-    tint: '#1e1610',
-    lamp: 'torch',
-    weather: 'dust',
-    ground: {k: 'gravel', c: ['#403a2e', '#625a48', '#26221c']},
-    grass: ['#46482a', '#626238', '#807e48']
-  }, // 11 홍제원 고개 · 한양 서쪽 관문 · 흙바람
-  {
-    night: 0.44,
-    tint: '#0c1620',
-    lamp: 'boat',
-    weather: 'mist',
-    ground: {k: 'puddle', c: ['#0e161e', '#6a9ab0', '#18242e']},
-    grass: ['#2a3a3a', '#3e565a', '#5e7e7e']
-  }, // 12 임진나루 · 강 안개
-  {
-    night: 0.5,
-    tint: '#16121c',
-    lamp: 'seokdeung',
-    weather: 'ash',
-    ground: {k: 'crack', c: ['#1e1c24', '#3c3a46']},
-    grass: null
-  }, // 13 송악 아래 개성 · 옛 도읍 · 재
-  {
-    night: 0.52,
-    tint: '#0e121c',
-    lamp: 'torch',
-    weather: 'spray',
-    ground: {k: 'bakseok', c: ['#34343e', '#24242c']},
-    grass: null
-  }, // 14 대동강 평양성 · 성안 돌바닥 · 강 물보라
-  {
-    night: 0.5,
-    tint: '#0e1628',
-    lamp: 'snow',
-    dawn: true,
-    weather: 'snow',
-    ground: {k: 'drift', c: ['#8a96aa', '#aab4c8']},
-    grass: null
-  } // 15 의주 압록강 · 언 강 · 촉음 뒤 새벽
+  } // 10 근정전 앞뜰 · 보스 뒤 새벽(박석)
 ];
 // v18.3 날씨(보기만): n=입자 수(켬) · c=색 · vx,vy=흐름(px/초) · sw=흔들림 · w,h=입자 크기 · a=불투명도 · fog=[색,덩어리 수,불투명도] · sky=위쪽 빛
 const VFX_WX = {
@@ -156,7 +115,7 @@ const VFX_LAMP = {
   snow: {float: 10, c: '220,235,255', r: 12},
   neokbul: {float: 12, c: '140,200,255', r: 16}
 };
-let VFX_WARN_UP = false; // 밤이면 보스 경고 장판을 어둠 위(요괴 위)에 그린다: 어둠에 묻히지 않게
+let VFX_WARN_UP = false; // 밤이면 보스 경고 장판을 어둠 위(괴물 위)에 그린다: 어둠에 묻히지 않게
 const VFXS = {
   chunks: new Map(),
   chunkSi: -1,
@@ -590,7 +549,7 @@ function vfxGroundChunks(cx, cy) {
   while (M.size > cap) M.delete(M.keys().next().value); // 보이는 조각은 방금 맨 뒤로 옮겼으니 앞쪽(오래된 것)만 버린다
   return true;
 }
-// 잔해: 요괴·옹기를 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
+// 잔해: 괴물·나무통을 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
 function vfxDebris(e) {
   const lv = vfxLevel();
   if (lv === 'off' || !e) return;
@@ -626,7 +585,7 @@ function vfxEachLamp(cx, cy, f) {
     for (let tx = Math.floor(cx / T) - 1; tx <= Math.floor((cx + W) / T) + 1; tx++)
       if (vfxLampAt(tx, ty)) f(tx * T + 40, ty * T + 50, tx);
 }
-// 빛 목록(화면 좌표). 퇴마사가 맨 앞이라 상한에 잘리지 않는다. 요괴 탄·경고 장판은 어둠 속에서 스스로 빛난다
+// 빛 목록(화면 좌표). 퇴마사가 맨 앞이라 상한에 잘리지 않는다. 괴물 탄·경고 장판은 어둠 속에서 스스로 빛난다
 function vfxLights(cx, cy) {
   const P = G.P,
     out = [],
@@ -743,7 +702,7 @@ function vfxGround(cx, cy) {
   }
   b.globalAlpha = 1;
 }
-// 세상 그림 뒤, 피해 숫자·요괴 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
+// 세상 그림 뒤, 피해 숫자·괴물 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
 function vfxLight(cx, cy) {
   const lv = vfxLevel();
   if (lv === 'off' || !G) return;
@@ -793,8 +752,8 @@ function vfxLight(cx, cy) {
   if (LOW) {
     b.restore();
     return;
-  } // 절약 모드: 미리 구운 어둠 한 장만(요괴 탄·경고·숫자는 어둠 위에 그리므로 그대로 잘 보임)
-  vfxWeather(cx, cy, lv === 'soft' ? 0.5 : 1); // v18.3 날씨: 어둠 위, 빛 번짐·요괴 탄·경고·숫자 아래
+  } // 절약 모드: 미리 구운 어둠 한 장만(괴물 탄·경고·숫자는 어둠 위에 그리므로 그대로 잘 보임)
+  vfxWeather(cx, cy, lv === 'soft' ? 0.5 : 1); // v18.3 날씨: 어둠 위, 빛 번짐·괴물 탄·경고·숫자 아래
   b.globalCompositeOperation = 'lighter';
   const soft = lv === 'soft' ? 0.6 : 1;
   for (const l of vfxLights(cx, cy)) {

@@ -1,9 +1,9 @@
-"""흉괘 준비 화면 (v21.2, 실제 브라우저)
+"""불길한 카드 준비 화면 (v21.2, 실제 브라우저)
 사용: python3 tests/browser/hyung_prep.py [게임.html] [캡처 폴더]
- - 제10막을 깨기 전: 흉괘 버튼 0 · 「제10막을 한 번 깨면」 안내
- - 깬 뒤: 흉괘 버튼 7 · 세 장 고르면 나머지 잠김 · 머리글 「흉괘 3/3 · 엽전 +52%」
- - 출정 → G.hyung 세 장 · 엽전 배율 · 귀문관살이면 화면 가장자리가 어두움(모서리 밝기 < 가운데)
- - 설화 출정 모드에서는 흉괘 묶음이 숨음
+ - 제10막을 깨기 전: 불길한 카드 버튼 0 · 「제10막을 한 번 깨면」 안내
+ - 깬 뒤: 불길한 카드 버튼 7 · 세 장 고르면 나머지 잠김 · 머리글 「불길한 카드 3/3 · 실링 +52%」
+ - 출정 → G.hyung 세 장 · 실링 배율 · 귀문관살이면 화면 가장자리가 어두움(모서리 밝기 < 가운데)
+ - 설화 출정 모드에서는 불길한 카드 묶음이 숨음
  - 휴대폰·PC 가로 넘침 0 · 페이지 오류 0
 """
 import sys, pathlib
@@ -13,7 +13,7 @@ out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/hyung_prep'); out
 fails = []
 def ok(c, m):
     if not c: fails.append(m)
-OPEN = "(c)=>{meta.stats.clears=c;saveMeta();selChar='seonbi';prep.mode='normal';prep.cards=[];prep.hyung=[];openPrep();}"
+OPEN = "(c)=>{meta.stats.clears=c;saveMeta();selChar='professor';prep.mode='normal';prep.cards=[];prep.hyung=[];openPrep();}"
 LUM = """()=>{const c=document.querySelector('canvas');const x=c.getContext('2d');const w=c.width,h=c.height;
  const px=(a,b)=>{const d=x.getImageData(a,b,1,1).data;return d[0]+d[1]+d[2];};
  return {mid:px(w>>1,h>>1),corner:(px(4,4)+px(w-5,4)+px(4,h-5)+px(w-5,h-5))/4};}"""
@@ -29,7 +29,7 @@ with sync_playwright() as p:
         ok(n == 0 and '제10막' in desc, f"{tag}: 깨기 전 버튼 {n} · 안내 「{desc}」")
         pg.evaluate(OPEN, 1); pg.wait_for_timeout(150)
         n = pg.evaluate("()=>document.querySelectorAll('#hyungList button').length")
-        ok(n == 7, f"{tag}: 깬 뒤 흉괘 버튼 {n}")
+        ok(n == 7, f"{tag}: 깬 뒤 불길한 카드 버튼 {n}")
         for id in ('gongmang', 'yangin', 'gwimun'):
             pg.click(f'#hyung-{id}'); pg.wait_for_timeout(80)
         head, dis = pg.evaluate("()=>[document.getElementById('hyungHead').textContent,[...document.querySelectorAll('#hyungList button')].filter(b=>b.disabled).length]")
@@ -39,11 +39,11 @@ with sync_playwright() as p:
         pg.evaluate("()=>document.getElementById('panHyung').scrollIntoView()"); pg.wait_for_timeout(100)
         pg.screenshot(path=str(out / f'hyung_prep_{tag}.png'))
         pg.evaluate("()=>{prep.mode='tale';renderPrep();}"); pg.wait_for_timeout(100)
-        ok(pg.evaluate("()=>document.getElementById('panHyung').hidden"), f"{tag}: 설화 출정에서 흉괘 숨김")
+        ok(pg.evaluate("()=>document.getElementById('panHyung').hidden"), f"{tag}: 설화 출정에서 불길한 카드 숨김")
         pg.evaluate("()=>{prep.mode='normal';renderPrep();}"); pg.wait_for_timeout(100)
         pg.click('#goBtn'); pg.wait_for_timeout(600)
         hy, coin = pg.evaluate("()=>[G.hyung.join(),G.mods.coin]")
-        ok(hy == 'gongmang,yangin,gwimun' and abs(coin - 1.15 ** 3) < 1e-6, f"{tag}: 출정 흉괘 {hy} · 엽전 {coin}")
+        ok(hy == 'gongmang,yangin,gwimun' and abs(coin - 1.15 ** 3) < 1e-6, f"{tag}: 출정 불길한 카드 {hy} · 실링 {coin}")
         pg.evaluate("()=>{G.queue.length=0;show(null);}")
         for _ in range(20):
             pg.evaluate("()=>frame(performance.now())"); pg.wait_for_timeout(30)
@@ -55,4 +55,4 @@ with sync_playwright() as p:
     br.close()
 if fails:
     print('FAIL hyung_prep\n  ' + '\n  '.join(fails)); sys.exit(1)
-print('PASS hyung_prep (잠김·열림 · 세 장 · 엽전 +% · 출정 · 귀문관살 어둠 · 설화 숨김 · 휴대폰·PC)')
+print('PASS hyung_prep (잠김·열림 · 세 장 · 실링 +% · 출정 · 귀문관살 어둠 · 설화 숨김 · 휴대폰·PC)')
