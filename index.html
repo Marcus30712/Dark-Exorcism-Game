@@ -406,7 +406,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.1</p>
+    <p class="ver" id="verTag">v0.2</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 다른 퇴마사는 뒤 판에서 더해집니다.</p>
   </section>
 
@@ -1279,8 +1279,8 @@ const TPL = {
   ],
   ghostHat: [
     '..kkkk..',
-    '..kkkk..',
-    'kkkkkkkk',
+    '..krrk..',
+    '.kkkkkk.',
     '..AAAA..',
     '..ArAr..',
     '..AAAA..',
@@ -1426,19 +1426,18 @@ const TPL = {
     '.kk.k..k.kk.'
   ],
   reaper: [
-    '..kkkkkk..',
-    '.kkkkkkkk.',
-    'kkkkkkkkkk',
-    '...wwww...',
-    '...wrwr...',
-    '...wwww...',
-    '..kkkkkk..',
-    '.kkkkkkkk.',
-    '.wkkkkkkw.',
-    '..kkkkkk..',
-    '..kkkkkk..',
-    '..kkkkkk..',
-    '..kk..kk..'
+    '...kkkk...x',
+    '..kkkkkk.xx',
+    '..kwwwwk.x.',
+    '..kwrwrk.n.',
+    '..kwwwwk.n.',
+    '.kkkkkkkkn.',
+    'kkkkkkkkkn.',
+    'kwkkkkkkwn.',
+    '..kkkkkk.n.',
+    '..kkkkkk.n.',
+    '..kkkkkk...',
+    '..kk..kk...'
   ],
   mask: [
     '..AAAAAA..',
@@ -1526,9 +1525,9 @@ const TPL = {
   // v22.3 밤의 백작: 밤길을 막고 선 키 큰 그림자, 두 팔을 벌려 덮침(붉은 눈·팔 C)
   tallshade: [
     '.....AA.....',
-    '....AAAA....',
-    '....ArrA....',
-    '....AAAA....',
+    '....wwww....',
+    '....wrrw....',
+    '....wwww....',
     '...AAAAAA...',
     'C.AAAAAAAA.C',
     'CAAAAAAAAAAC',
@@ -1590,21 +1589,35 @@ const TPL = {
     '.....AA...',
     '....AA....',
     '...AAAA...'
+  ],
+  lady: [
+    '...kkkk...',
+    '..kkkkkk..',
+    '..kwwwwk..',
+    '..kwrwrk..',
+    '.kkwwwwkk.',
+    '...AAAA...',
+    '..AAAAAA..',
+    '.wAAAAAAw.',
+    '..AAAAAA..',
+    '.AAAAAAAA.',
+    '.AAAAAAAA.',
+    'AAAAAAAAAA'
   ]
 };
 const LEFT_FACING = new Set(['fox', 'fox9', 'dog', 'dog3', 'tiger', 'rat', 'fish', 'pig', 'bear']);
 
 const IR = {
-  inkshot: ['.....kk.', '....kyk.', '...kyk..', '..kkk...', '.kkkk...', 'kkkk....', '.kk..ww.', '.....ww.'],
+  inkshot: ['......kk', '.....kxk', '....kxk.', '...kxk..', '..kkk...', '.kyk....', '.kk..b..', '....bbb.'],
   chim: ['.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.w.w.w..', '.y.y.y..'],
   bujeok: ['.yyyyyy.', '.yrrrry.', '.yyryyy.', '.yrrrry.', '.yyryyy.', '.yrryry.', '.yyyyyy.', '...yy...'],
   hwando: ['.......w', '......wx', '.....wx.', '....wx..', '.y.wx...', '..yx....', '.nyy....', 'n..y....'],
   handbell: ['...nn...', '..yyyy..', '.yyyyyy.', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', '...kk...', '........'],
-  revolver: ['.......x', '......xx', '.....x..', '....x...', '.w.x....', '.wx.....', 'www.....', '........'],
+  revolver: ['........', 'xxxxxx..', 'xXXXxxx.', '.xxxn...', '..x.nn..', '....nn..', '.....n..', '........'],
   congreve: ['......rr', '.....rrr', '....nrr.', '...nn...', '..nn....', '.yn.....', 'yyo.....', '.o......'],
   reagent: ['..oooo..', '.o....o.', '.gggggg.', 'ogwggwgo', 'oggggggo', 'oggggggo', '.oooooo.', '........'],
-  watch: ['........', '.kkkkkk.', 'kXXXXXXk', 'kXkkkkXk', 'kXkbbkXk', 'kXkkkkXk', 'kXXXXXXk', '.kkkkkk.'],
-  umbrella: ['y.y.y.y.', '.yyyyyy.', '.ywywyw.', '..yyyy..', '..ywyw..', '...yy...', '...nn...', '...nn...'],
+  watch: ['...yy...', '..xxxx..', '.xwwwwx.', 'xwwkwwwx', 'xwwkkwwx', 'xwwwwwwx', '.xwwwwx.', '..xxxx..'],
+  umbrella: ['...kk...', '.kkkkkk.', 'kkkkkkkk', 'k.kk.kk.', '...n....', '...n....', '...n..n.', '...nnnn.'],
   telegram: ['........', 'wwwwwwww', 'wkwwwwkw', 'wwkwwkww', 'wwwkkwww', 'wwwwwwww', 'wwwwrrww', '........'],
   buhang: ['........', '..xxxx..', '.x....x.', '.x....x.', '.xrrrrx.', '.xrrrrx.', '..xxxx..', '........'],
   jakdu: ['xxxxxxx.', 'xwwwwwx.', '.xxxxxxn', '......nn', '.....nn.', '....nn..', '........', '........'],
@@ -1615,17 +1628,17 @@ const IR = {
   pyeongon: ['.......n', '......n.', '.....n..', '....n...', '...x....', '..xxx...', '.xxxxx..', '..xxx...'],
   deungpae: ['..oooo..', '.oyyyyo.', 'oyyrryyo', 'oyrkkryo', 'oyyrryyo', '.oyyyyo.', '..oooo..', '........'],
   jincheon: ['....y...', '...y....', '..kk....', '.kXXkk..', 'kXXXXXk.', 'kXXXXXk.', '.kXXXk..', '..kkk...'],
-  tonic: ['...gg...', '..g..g..', '...oo...', '..oooo..', '..oooo..', '.o.oo.o.', 'o..oo..o', '..o..o..'],
-  boots: ['........', '..yyyy..', '.yoyoyy.', 'yoyoyoyy', 'yyyyyyyy', '.oooooo.', '........', '........'],
-  tophat: ['..kkkk..', '..kkkk..', '..kkkk..', 'kkkkkkkk', '.k....k.', '........', '........', '........'],
+  tonic: ['...nn...', '...xx...', '..gggg..', '.gggggg.', '.gwwwwg.', '.gwrrwg.', '.gwwwwg.', '.gggggg.'],
+  boots: ['..nnn...', '..non...', '..non...', '..non...', '..noon..', '..nooonn', '..nnnnnn', '..kkkkkk'],
+  tophat: ['..kkkk..', '..kkkk..', '..kkkk..', '..rrrr..', '..kkkk..', 'kkkkkkkk', '........', '........'],
   compass: ['.oooooo.', 'oyyyyyyo', 'oyyryyyo', 'oyrrryyo', 'oyyrkyyo', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
   tome: ['bbbbbbb.', 'bwwwwwb.', 'bwkkkwb.', 'bwwwwwb.', 'bwkkwwb.', 'bwwwwwb.', 'bbbbbbb.', '........'],
-  greatcoat: ['.r....r.', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', 'ryryryry', 'rrrrrrrr', '.rrrrrr.', '........'],
+  greatcoat: ['..B..B..', '.BBBBBB.', 'BBByBBBB', 'BBBBBBBB', '.BByBBB.', '.BBBBBB.', '.BByBBB.', '.BB..BB.'],
   powder: ['...kk...', '..nkkn..', '.nnnnnn.', 'nnnnnnnn', 'nnrrnnnn', 'nnnnnnnn', '.nnnnnn.', '........'],
-  hipflask: ['...n....', '...oo...', '..oyyo..', '..oyyo..', '.oyyyyo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
-  fob: ['...gg...', '..gGGg..', '.gGGGGg.', 'gGGGGGGg', 'gGGGGGGg', '.gGGGGg.', '..gggg..', '........'],
-  diploma: ['rrrrrrrr', 'rwwwwwwr', 'rwkkkkwr', 'rwwwwwwr', 'rwkkkwwr', 'rwwwwwwr', 'rrrrrrrr', '........'],
-  signet: ['..nnnn..', '..nnnn..', '...nn...', '..rrrr..', '.rrwwrr.', '.rwrrwr.', '.rrrrrr.', '........'],
+  hipflask: ['...xx...', '...xx...', '.xxxxxx.', '.xwxxxx.', '.xwxxxx.', '.xxxxxx.', '.xxxxxx.', '..xxxx..'],
+  fob: ['x.......', '.x......', '..x.....', '...x....', '....x...', '....yyy.', '....yky.', '....yyy.'],
+  diploma: ['.wwwwww.', '.wkkkkw.', '.wwwwww.', '.wkkkww.', '.wwwwww.', '.wwrrww.', '..wrrw..', '...rr...'],
+  signet: ['..rrrr..', '.rryyrr.', '.rrrrrr.', '..yyyy..', '.y....y.', '.y....y.', '.y....y.', '..yyyy..'],
   gamcho: ['.....g..', '....gg..', '...oo...', '..oo....', '.oo.....', 'oo......', 'o.......', '........'],
   nogyong: ['o..o..o.', 'o..o..o.', '.o.o.o..', '..ooo...', '...o....', '...o....', '..oo....', '........'],
   sahyang: ['...kk...', '..pkkp..', '.pppppp.', 'pppwpppp', 'pppppppp', '.pppppp.', '..pppp..', '........'],
@@ -1641,10 +1654,10 @@ const IR = {
   janggu: ['rrr..rrr', 'rwr..rwr', 'rwrrrrwr', 'rwr..rwr', 'rrr..rrr', '.n....n.', '........', '........'],
   norigae: ['...yy...', '..yrry..', '...yy...', '...rr...', '..rrrr..', '..rrrr..', '..r.r.r.', '.r..r..r'],
   binyeo: ['......yy', '.....yry', '....yy..', '...yy...', '..yy....', '.yy.....', 'yy......', '........'],
-  skyrocket: ['.......x', '......x.', '..ooox..', '.oyyyxo.', '.oyyyyo.', '.oyrryo.', '.oyyyyo.', '..oooo..'],
-  dice: ['.w..w...', '.wo.wo..', '.wo.wo.w', '.wo.wo.w', '.wo.wowo', '.wo.wowo', '.w..wowo', '......w.'],
-  raven: ['.wwwwww.', 'wbwwwwbw', 'wwbwwbww', 'wwwrrwww', 'wwbwwbww', 'wbwwwwbw', '.wwwwww.', '...nn...'],
-  shuttle: ['..r.p...', '..rbp...', '...rp.g.', '...rgg..', '..yyy...', '..ykky..', '..yyyy..', '........'],
+  skyrocket: ['..r.....', '.rrr....', '.ryr....', '.rrr....', '..n.y...', '..n..y.y', '..n...y.', '..n.....'],
+  dice: ['wwww....', 'wkww....', 'wwkw....', 'wwww....', '....wwww', '....wkwk', '....wwww', '....wkwk'],
+  raven: ['........', '..kkk...', '.kkwkyy.', '.kkkk...', 'kkkkkk..', 'kkkkkkk.', '.kkkk.kk', '..n.n...'],
+  shuttle: ['w.w.w.w.', 'w.w.w.w.', '.wwwww..', '.wwwww..', '..www...', '..rrr...', '..ooo...', '...o....'],
   jupan: ['oooooooo', 'o.y.k.yo', 'oooooooo', 'oy.k.y.o', 'oooooooo', 'o.k.y.ko', 'oooooooo', '........'],
   yeopjeon: ['..yyyy..', '.yykkyy.', '.yk..ky.', '.yykkyy.', '..yyyy..', '...rr...', '..r..r..', '........'],
   jige: ['o......o', 'o......o', 'oooooooo', 'o..nn..o', 'o.nnnn.o', 'oooooooo', 'o......o', 'o......o'],
@@ -1653,14 +1666,14 @@ const IR = {
   jeondae: ['........', '.rrrrrr.', 'rryyyyrr', 'ryykkyyr', 'rryyyyrr', '.rrrrrr.', '..r..r..', '........'],
   jeoul: ['...n....', '.xxnxx..', '.x.n.x..', 'xx.n.xx.', '...n....', '...n....', '.nnnnn..', '........'],
   hwagwan: ['.r.p.r..', 'rprprpr.', 'yyyyyyy.', 'y.....y.', '........', '........', '........', '........'],
-  tteok: ['........', '..wwww..', '.wwwwww.', 'wwgwwgww', 'wwwwwwww', '.wwwwww.', '........', '........'],
+  tteok: ['........', '..oooo..', '.oyoyoo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.', '........', '........'],
   coin: ['..yyyy..', '.yyyyyy.', 'yyykkyyy', 'yyk..kyy', 'yyk..kyy', 'yyykkyyy', '.yyyyyy.', '..yyyy..'],
   chest: ['.yyyyyy.', 'yrrrrrry', 'yrrrrrry', 'yyyyyyyy', 'yrryyrry', 'yrrrrrry', 'yrrrrrry', 'yyyyyyyy'],
   pouch: ['...yy...', '..rrrr..', '.rrrrrr.', 'rrryyrrr', 'rryrryrr', 'rrrrrrrr', '.rrrrrr.', '........'],
   pot: ['..nnnn..', '.noooon.', 'noooooon', 'nonoonon', 'noooooon', 'noooooon', '.noooon.', '..nnnn..'],
   gukbap: ['........', '.wwwwww.', 'yywwwwyy', 'oooooooo', '.oooooo.', '..oooo..', '........', '........'],
-  makgeolli: ['...nn...', '..oooo..', '.oooooo.', 'owwwwwwo', 'owwwwwwo', 'oooooooo', '.oooooo.', '........'],
-  santong: ['..y.y...', '..y.y.y.', '.nnnnnn.', '.nooooon', '.nooooon', '.nooooon', '.nnnnnn.', '........'],
+  makgeolli: ['...nn...', '...yy...', '...oo...', '..oooo..', '..owwo..', '..owwo..', '..oooo..', '..oooo..'],
+  santong: ['.wwwww..', '.wrwww..', '.wwwwwww', '.wwrwwkw', '.wwwwwww', '.wwwrwkw', '.wwwwwww', '...wwwww'],
   bottari: ['...yy...', '..b..b..', '.bbbbbb.', 'bbwbbwbb', 'bbbbbbbb', 'bbbbbbbb', '.bbbbbb.', '........'],
   moru: ['...xxx..', '...xxxn.', '......n.', '.......n', 'xxxxxxx.', '.kxxxxk.', '..xxxx..', '.xxxxxx.'], // v22.6 대장장이(모루와 망치)
   bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 유물상(진열 선반)
@@ -1963,7 +1976,7 @@ const EN = {
     st: 5,
     t: 'ghost',
     A: '#efe6d2',
-    B: '#c23b2a',
+    B: '#c8d0dc',
     hp: 30,
     spd: 26,
     dmg: 10,
@@ -2270,8 +2283,8 @@ const EN = {
     c: 'e',
     st: 4,
     t: 'fish',
-    A: '#3a8a9a',
-    B: '#1d4d42',
+    A: '#e8ecf4',
+    B: '#8a9aaa',
     d: '배를 부술 만큼 큰 흰 고래.',
     src: '허먼 멜빌 『모비 딕』(1851)'
   },
@@ -2351,8 +2364,8 @@ const EN = {
     c: 'm',
     st: 2,
     t: 'tiger',
-    A: '#efe6d2',
-    B: '#8a8494',
+    A: '#6a6672',
+    B: '#3a3540',
     d: '사람 목소리로 나그네를 불러 세우는 늑대 가죽의 짐승.',
     src: '세이바인 베어링굴드 『늑대인간의 책』(1865) · 목소리 흉내는 게임 속 각색'
   },
@@ -2361,7 +2374,7 @@ const EN = {
     c: 'm',
     st: 3,
     t: 'pig',
-    A: '#e0b048',
+    A: '#5a4030',
     B: '#b0702e',
     d: '왕이었으나 죄로 멧돼지가 되었다는 사나운 짐승.',
     src: '『마비노기온』(샬럿 게스트 영역, 1838~1849) 「킬후흐와 올웬」의 투르흐 트뤼스'
@@ -2479,9 +2492,8 @@ const EN = {
     n: '흡혈 귀부인',
     c: 'b',
     st: 2,
-    t: 'fox9',
-    A: '#f2efe8',
-    pal: {w: '#e0b048', k: '#c23b2a'},
+    t: 'lady',
+    A: '#7a2018',
     d: '젊은 여인의 모습으로 성에 드나들며 피를 마시는 오래된 것. 밤에는 검은 짐승의 꼴로 나타난다.',
     src: '조지프 셰리든 레퍼뉴 『카르밀라』(1872) · 행동은 게임 속 각색'
   },
@@ -2521,7 +2533,7 @@ const EN = {
     c: 'b',
     st: 6,
     t: 'ironbeast', // v22.3 강철이와 다른 모습
-    A: '#8a8494',
+    A: '#8a6a3a',
     B: '#4a4552',
     d: '석탄과 쇠를 먹고 커지는 쇠붙이 거인. 쇠붙이는 통하지 않지만 불에는 약하다.',
     src: '에드워드 S. 엘리스 『대평원의 증기 인간』(1868) · 쇠를 먹는 것은 게임 속 각색'
@@ -4891,7 +4903,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.1',
+const GAME_VER = 'v0.2',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -10537,8 +10549,8 @@ addElite2('beomnam', {
   c: 'e',
   st: 3,
   t: 'tiger',
-  A: '#d9822b',
-  B: '#3a5f9e',
+  A: '#7a6a5a',
+  B: '#3a3540',
   eai: 'pounce',
   sc: 1.3,
   pal: {b: '#3a5f9e'},
@@ -18265,24 +18277,18 @@ function drawSpirit(s) {
   const x = R(s.x),
     y = R(s.y + Math.sin(s.ph) * 2);
   if (s.look === 'kite') {
-    const t = G.time * 3 + s.id * 7;
-    b.save();
-    b.translate(x, y - 8);
-    b.rotate(Math.sin(t) * 0.3);
-    b.fillStyle = '#efe6d2';
-    b.fillRect(-4, -5, 8, 10);
-    b.fillStyle = '#c23b2a';
-    b.fillRect(-1, -1, 2, 2);
-    b.fillStyle = '#3a5f9e';
-    b.fillRect(-4, -5, 8, 1);
-    b.fillRect(-4, 4, 8, 1);
-    b.restore();
-    b.strokeStyle = 'rgba(239,230,210,0.5)';
-    b.lineWidth = 1;
-    b.beginPath();
-    b.moveTo(x, y - 3);
-    b.lineTo(x + Math.sin(t) * 4, y + 6);
-    b.stroke();
+    // 까마귀: 검은 몸 + 퍼덕이는 날개 + 노란 부리
+    const t = G.time * 9 + s.id * 7,
+      up = Math.sin(t) > 0,
+      dir = s.fx < 0 ? -1 : 1;
+    b.fillStyle = '#1a1418';
+    b.fillRect(x - 2, y - 9, 5, 3);
+    b.fillRect(x - 5, y - (up ? 11 : 8), 3, 2);
+    b.fillRect(x + 3, y - (up ? 11 : 8), 3, 2);
+    b.fillStyle = '#3a3540';
+    b.fillRect(x - 1, y - 9, 2, 1);
+    b.fillStyle = '#e0b048';
+    b.fillRect(x + (dir > 0 ? 3 : -3), y - 8, 1, 1);
     return;
   }
   if (s.look === 'porter' || s.look === 'peddler') {
@@ -19383,14 +19389,15 @@ function render() {
           b.stroke();
           break;
         case 'arrow':
-          b.strokeStyle = '#c9a06a';
+          // 리볼버 총알: 짧은 은빛 꼬리 + 밝은 탄두
+          b.strokeStyle = '#8a8494';
           b.lineWidth = 1;
           b.beginPath();
-          b.moveTo(x - Math.cos(a) * 6, y - Math.sin(a) * 6);
+          b.moveTo(x - Math.cos(a) * 4, y - Math.sin(a) * 4);
           b.lineTo(x, y);
           b.stroke();
-          b.fillStyle = '#efe6d2';
-          b.fillRect(x, y, 1, 1);
+          b.fillStyle = '#ffe9a0';
+          b.fillRect(x - 1, y - 1, 2, 2);
           break;
         case 'rocket':
           b.fillStyle = '#ffb04a';
@@ -19433,10 +19440,20 @@ function render() {
             b.restore();
             break;
           }
-          b.fillStyle = '#2a2830';
-          b.fillRect(-s, -s * 0.6, s * 2, s * 1.2);
-          b.fillStyle = '#14121a';
-          b.fillRect(-s + 1, -s * 0.6 + 1, s, s * 1.2 - 2);
+          // 회중시계: 은빛 테 + 흰 문자판 + 바늘, 꼭지에 금빛 용두
+          b.fillStyle = '#8a8494';
+          b.beginPath();
+          b.arc(0, 0, s, 0, TAU);
+          b.fill();
+          b.fillStyle = '#efe6d2';
+          b.beginPath();
+          b.arc(0, 0, Math.max(1, s - 1.5), 0, TAU);
+          b.fill();
+          b.fillStyle = '#1a1418';
+          b.fillRect(0, -Math.max(1, s - 2), 1, Math.max(1, s - 2));
+          b.fillRect(0, 0, Math.max(1, s - 3), 1);
+          b.fillStyle = '#e0b048';
+          b.fillRect(-1, -s - 2, 2, 2);
           b.restore();
           break;
         }
@@ -19470,23 +19487,23 @@ function render() {
           b.save();
           b.translate(x, y);
           b.rotate(a + G.time * 12);
+          // 주사위: 흰 정육면체에 눈 둘
           b.fillStyle = '#efe6d2';
-          b.fillRect(-4, -1, 8, 2);
-          b.fillStyle = '#4a3a30';
-          b.fillRect(-2, -1, 1, 1);
-          b.fillRect(1, -1, 1, 1);
+          b.fillRect(-2, -2, 5, 5);
+          b.fillStyle = '#1a1418';
+          b.fillRect(-1, -1, 1, 1);
+          b.fillRect(1, 1, 1, 1);
           b.restore();
           break;
         case 'shuttle': {
           const bob = Math.round(Math.sin(G.time * 20 + x) * 1);
-          b.fillStyle = '#e0b048';
+          // 셔틀콕: 코르크 머리 + 흰 깃
+          b.fillStyle = '#b0702e';
           b.fillRect(x - 1, y + bob, 3, 2);
-          b.fillStyle = '#c23b2a';
-          b.fillRect(x - 1, y - 3 + bob, 1, 3);
-          b.fillStyle = '#3a5f9e';
-          b.fillRect(x, y - 4 + bob, 1, 4);
-          b.fillStyle = '#3f9a5a';
-          b.fillRect(x + 1, y - 3 + bob, 1, 3);
+          b.fillStyle = '#efe6d2';
+          b.fillRect(x - 2, y - 4 + bob, 1, 4);
+          b.fillRect(x, y - 5 + bob, 1, 5);
+          b.fillRect(x + 2, y - 4 + bob, 1, 4);
           break;
         }
         case 'bead':
