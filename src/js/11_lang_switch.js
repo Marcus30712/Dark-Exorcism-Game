@@ -146,7 +146,7 @@ function setLang(l, save = true) {
   applyLang();
 }
 // prettier-ignore
-const LANG_NAMES=[['ko','한국어'],['zh','中文']]; //i18n-skip 언어 이름은 늘 제 말로
+const LANG_NAMES=[['ko','한국어']]; //i18n-skip 언어 이름은 늘 제 말로
 function langSwSync() {
   for (const b of document.querySelectorAll('#langSw button'))
     b.setAttribute('aria-pressed', String(b.dataset.l === LANG));
