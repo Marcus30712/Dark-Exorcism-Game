@@ -335,7 +335,7 @@ function embInfo(src) {
     return {
       bg: {tiger: '#b0702e', bear: '#5a3e2a', falcon: '#3a5f9e'}[t] || '#2a2228',
       bd: '#efe6d2',
-      g: {tiger: '虎', bear: '熊', falcon: '鷹'}[t] || '獸'
+      g: {tiger: 'T', bear: 'B', falcon: 'F'}[t] || '♞'
     };
   }
   const d = WD[src];
@@ -874,7 +874,7 @@ function drawWarn(w) {
   }
   b.globalAlpha = 1;
 }
-/* v17.5 성황당: 서낭나무(오색 천·금줄) + 돌무더기 + 장승 + 당 지기 할머니 */
+/* v17.5 점성술 천막: 서낭나무(오색 천·금줄) + 돌무더기 + 허수아비 + 당 지기 할머니 */
 function shrineStatic(g, x, y) {
   g.fillStyle = 'rgba(224,176,72,0.14)';
   g.beginPath();
@@ -1020,7 +1020,7 @@ function drawAnom(a) {
   anomRope(x, y);
   drawGuideNpc('anom', x, y, a.say);
 }
-/* 샛길: 문 + 방망이 + 패랭이 쓴 길잡이 도깨비(푸른 기운) */
+/* 샛길: 문 + 방망이 + 패랭이 쓴 길잡이 요정(푸른 기운) */
 function drawDk(d) {
   drawDkBase(d);
   const x = R(d.x),
@@ -1128,7 +1128,7 @@ function drawGuideUI() {
         cr = cvs.getBoundingClientRect();
       if (r.height) hb = {top: (r.top - cr.top) * DPR - 4 * DPR};
     }
-  } // 오른쪽 아래 단추(신내림·소리·상태·정지) 위로 비킴
+  } // 오른쪽 아래 단추(성좌의 부름·소리·상태·정지) 위로 비킴
   for (const e of EDGEQ) {
     const g = GUIDE[e.kind],
       sz = Math.round(clamp(16 * S, 28, 44) * DPR),
@@ -2010,7 +2010,7 @@ function render() {
     }
   });
   vfxLight(cx, cy);
-  if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 흉괘 귀문관살
+  if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 불길한 카드 귀문관살
   if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·괴물 탄 아래
   //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
@@ -2127,10 +2127,10 @@ function hud() {
       k = callGod();
     cb.style.setProperty('--p', Math.floor(G.call));
     cb.classList.toggle('ready', G.call >= 100);
-    cb.title = _t('신내림 · {n} (Space)', {n: CALL[k].n});
+    cb.title = _t('성좌의 부름 · {n} (Space)', {n: CALL[k].n});
   }
   $('#stats').innerHTML = _t(
-    '처치 {kills}<br><span class="c">실링 {coins}</span><br>전우치 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
+    '처치 {kills}<br><span class="c">실링 {coins}</span><br>마술사 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
     {
       kills: G.kills,
       coins: G.coins,
@@ -2167,7 +2167,7 @@ function hud() {
           : G.seongT > 0
             ? _t('<br>수호 {p}s', {p: Math.ceil(G.seongT)})
             : G.callBuff > 0
-              ? _t('<br>청룡 {p}s', {p: Math.ceil(G.callBuff)})
+              ? _t('<br>쌍둥이자리 {p}s', {p: Math.ceil(G.callBuff)})
               : ''
     }
   );

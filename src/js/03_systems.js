@@ -215,21 +215,21 @@ function openUlt() {
   ]);
 }
 
-/* ---- 신내림 ---- */
+/* ---- 성좌의 부름 ---- */
 const CALL = {
-  none: {n: '퇴마 일갈', g: '退', d: '둘레 괴물을 크게 밀어내며 벤다.'},
-  sansin: {n: '산군 포효', g: '山', d: '체력 30% 회복, 큰 포효로 괴물을 날려 보낸다.'},
-  seonghwang: {n: '성황 결계', g: '城', d: '6초 동안 몸 둘레에 강한 결계가 따라다닌다.'},
-  eopsin: {n: '업신 재물비', g: '業', d: '떨어진 구슬을 모두 끌어오고 15실링을 뿌린다.'},
-  samsin: {n: '삼신 점지', g: '産', d: '체력 50% 회복, 레벨업까지 필요한 경험치의 절반을 얻는다.'},
-  yong: {n: '용왕 한파', g: '龍', d: '화면 안 괴물을 3.5초 동안 얼리고 피해를 준다.'},
-  baekho: {n: '백호 질주', g: '虎', d: '백호가 화면을 휩쓸어 모든 괴물에게 큰 피해.'},
-  cheongryong: {n: '청룡 승천', g: '靑', d: '8초 동안 재사용 대기 −50%, 벼락 여섯.'},
-  jujak: {n: '주작 화우', g: '朱', d: '불비 열둘이 떨어져 괴물을 태운다.'},
-  hyeonmu: {n: '현무 철갑', g: '玄', d: '5초 동안 어떤 피해도 받지 않는다.'},
-  jowang: {n: '조왕 잔칫상', g: '竈', d: '빵 다섯을 차리고 체력 20%를 회복한다.'},
-  chilseong: {n: '칠성 낙성', g: '七', d: '가장 튼튼한 괴물 일곱에게 별이 떨어진다.'},
-  seongju: {n: '성주 수호', g: '主', d: '8초 동안 받는 피해 −70%, 둘레를 밀어낸다.'}
+  none: {n: '퇴마 일갈', g: '!', d: '둘레 괴물을 크게 밀어내며 벤다.'},
+  sansin: {n: '황소의 돌진', g: '♉', d: '체력 30% 회복, 큰 포효로 괴물을 날려 보낸다.'},
+  seonghwang: {n: '염소의 방벽', g: '♑', d: '6초 동안 몸 둘레에 강한 결계가 따라다닌다.'},
+  eopsin: {n: '천칭의 금화비', g: '♎', d: '떨어진 구슬을 모두 끌어오고 15실링을 뿌린다.'},
+  samsin: {n: '처녀의 수확', g: '♍', d: '체력 50% 회복, 레벨업까지 필요한 경험치의 절반을 얻는다.'},
+  yong: {n: '물병의 한파', g: '♒', d: '화면 안 괴물을 3.5초 동안 얼리고 피해를 준다.'},
+  baekho: {n: '사자의 질주', g: 'T', d: '사자자리가 화면을 휩쓸어 모든 괴물에게 큰 피해.'},
+  cheongryong: {n: '쌍둥이의 번개', g: '♊', d: '8초 동안 재사용 대기 −50%, 벼락 여섯.'},
+  jujak: {n: '양의 불비', g: '♈', d: '불비 열둘이 떨어져 괴물을 태운다.'},
+  hyeonmu: {n: '게의 철갑', g: '♋', d: '5초 동안 어떤 피해도 받지 않는다.'},
+  jowang: {n: '물고기의 잔칫상', g: '♓', d: '빵 다섯을 차리고 체력 20%를 회복한다.'},
+  chilseong: {n: '궁수의 별똥별', g: '♐', d: '가장 튼튼한 괴물 일곱에게 별이 떨어진다.'},
+  seongju: {n: '전갈의 수호', g: '♏', d: '8초 동안 받는 피해 −70%, 둘레를 밀어낸다.'}
 };
 function callGod() {
   let best = 'none',
@@ -251,7 +251,7 @@ function addCall(v) {
   const was = G.call >= 100;
   G.call = Math.min(100, G.call + v * (G.callRate || 1));
   if (!was && G.call >= 100) {
-    toast(_t('신내림 준비 · {n} (Space)', {n: CALL[callGod()].n}));
+    toast(_t('성좌의 부름 준비 · {n} (Space)', {n: CALL[callGod()].n}));
     snd(880, 0.2, 'triangle', 0.04);
   }
 }
@@ -266,7 +266,7 @@ function castCall() {
     c = CALL[k],
     pv = CUR_SRC;
   CUR_SRC = 'call';
-  toastBig(_t('신내림'), c.n);
+  toastBig(_t('성좌의 부름'), c.n);
   flash('255,240,200', 0.35);
   snd(330, 0.5, 'triangle', 0.06);
   setTimeout(() => snd(660, 0.5, 'triangle', 0.05), 140);
@@ -401,16 +401,16 @@ function updCall(dt) {
   }
 }
 
-/* ---- 쌍신 축복 ---- */
+/* ---- 쌍성의 가호 ---- */
 const DUO = {
-  yongho: {a: 'cheongryong', b: 'baekho', n: '용호상박', d: '공격이 8% 확률로 벼락 발톱을 내리친다.'},
-  suhwa: {a: 'jujak', b: 'hyeonmu', n: '수화상제', d: '등껍질이 피해를 막으면 둘레에 불길이 터진다. 등껍질 대기 −3초.'},
-  sancheon: {a: 'sansin', b: 'seonghwang', n: '산천정기', d: '체력이 80% 이상이면 공격력 +25%.'},
-  bokrok: {a: 'eopsin', b: 'jowang', n: '복록', d: '실링을 주울 때 4% 확률로 빵, 2% 확률로 복주머니가 나온다.'},
-  chilyong: {a: 'chilseong', b: 'yong', n: '칠성용궁', d: '얼어 있는 괴물에게는 반드시 치명타.'},
-  gataek: {a: 'samsin', b: 'seongju', n: '가택평안', d: '레벨이 오를 때마다 체력 15 회복 · 최대 체력 +2.'},
-  maenghwa: {a: 'baekho', b: 'jujak', n: '맹화호', d: '화상 입은 괴물이 쓰러지면 불꽃이 터져 둘레를 태운다.'},
-  bukhae: {a: 'yong', b: 'hyeonmu', n: '북해빙벽', d: '얼어 있는 괴물이 쓰러지면 얼음이 터져 둘레 괴물을 얼린다.'}
+  yongho: {a: 'cheongryong', b: 'baekho', n: '사자와 물병', d: '공격이 8% 확률로 벼락 발톱을 내리친다.'},
+  suhwa: {a: 'jujak', b: 'hyeonmu', n: '불과 물', d: '등껍질이 피해를 막으면 둘레에 불길이 터진다. 등껍질 대기 −3초.'},
+  sancheon: {a: 'sansin', b: 'seonghwang', n: '대지의 기운', d: '체력이 80% 이상이면 공격력 +25%.'},
+  bokrok: {a: 'eopsin', b: 'jowang', n: '풍요', d: '실링을 주울 때 4% 확률로 빵, 2% 확률로 복주머니가 나온다.'},
+  chilyong: {a: 'chilseong', b: 'yong', n: '별과 바다', d: '얼어 있는 괴물에게는 반드시 치명타.'},
+  gataek: {a: 'samsin', b: 'seongju', n: '집의 평안', d: '레벨이 오를 때마다 체력 15 회복 · 최대 체력 +2.'},
+  maenghwa: {a: 'baekho', b: 'jujak', n: '불타는 사자', d: '화상 입은 괴물이 쓰러지면 불꽃이 터져 둘레를 태운다.'},
+  bukhae: {a: 'yong', b: 'hyeonmu', n: '북해의 빙벽', d: '얼어 있는 괴물이 쓰러지면 얼음이 터져 둘레 괴물을 얼린다.'}
 };
 const duoG = id => BLESS[DUO[id].a].g + BLESS[DUO[id].b].g;
 function duoOn(id) {
@@ -419,12 +419,12 @@ function duoOn(id) {
 
 /* ---- 갈림길 ---- */
 const PATHS = {
-  chest: {s: '상자', n: '보물 창고', g: '寶', d: '다음 막을 평정하면 보물 상자를 하나 더 연다.'},
-  coins: {s: '실링', n: '장터 길', g: '錢', d: '다음 막을 평정하면 실링을 받는다.'},
-  bless: {s: '축복', n: '신령의 사당', g: '神', d: '다음 막을 평정하면 신령 축복을 하나 고른다.'},
-  spring: {s: '약수', n: '약수터', g: '泉', d: '다음 막을 평정하면 최대 체력 +15, 체력을 모두 채운다.'},
-  xp: {s: '수련', n: '수련터', g: '修', d: '다음 막을 평정하면 곧바로 두 번 레벨업한다.'},
-  temper: {s: '담금질', n: '대장간', g: '鍛', d: '다음 막을 평정하면 명장의 담금질로 무기 하나의 움직임을 바꾼다.'}
+  chest: {s: '상자', n: '보물 창고', g: '◆', d: '다음 막을 평정하면 보물 상자를 하나 더 연다.'},
+  coins: {s: '실링', n: '장터 길', g: '£', d: '다음 막을 평정하면 실링을 받는다.'},
+  bless: {s: '축복', n: '별 보는 언덕', g: '★', d: '다음 막을 평정하면 별자리 축복을 하나 고른다.'},
+  spring: {s: '약수', n: '샘터', g: '≈', d: '다음 막을 평정하면 최대 체력 +15, 체력을 모두 채운다.'},
+  xp: {s: '수련', n: '수련터', g: '▲', d: '다음 막을 평정하면 곧바로 두 번 레벨업한다.'},
+  temper: {s: '담금질', n: '대장간', g: '⚒', d: '다음 막을 평정하면 명장의 담금질로 무기 하나의 움직임을 바꾼다.'}
 };
 function openPath() {
   if (G.stage + 1 >= stageEnd()) {
@@ -488,7 +488,7 @@ function claimPath(cb) {
         return;
       case 'bless':
         G.afterBless = step;
-        openBless(_t('갈림길의 신령'));
+        openBless(_t('갈림길의 별자리'));
         return;
       case 'temper':
         openTemper(step);
@@ -557,10 +557,10 @@ function bolt(x, y, r, dmg) {
 const L5 = (w, a) => a[w.lv - 1];
 const LATIN = 'VERITASLUXSAPIENTIASCIENTIA';
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const LAW = '經國大典吏戶禮兵刑工';
+const LAW = 'ABCDEFGHIJ';
 
 const WD = {
-  /* ===== 선비 전용 ===== */
+  /* ===== 교수 전용 ===== */
   inkshot: {
     name: '잉크 탄환',
     type: 'w',
@@ -888,7 +888,7 @@ const WD = {
   },
 
   /* ===== 전직 기술 (40) ===== */
-  // 선비 · 학문
+  // 교수 · 학문
   latin: {
     name: '라틴어 구절',
     type: 'c',
@@ -1028,7 +1028,7 @@ const WD = {
       w.t = L5(w, [7, 7, 7, 6, 6]) * P.cd;
     }
   },
-  // 선비 · 감찰
+  // 교수 · 감찰
   warrant: {
     name: '수색 영장',
     type: 'c',

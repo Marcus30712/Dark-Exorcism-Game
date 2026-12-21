@@ -18,7 +18,7 @@ for(const kind of ['shrine','anom','dk']){
  walkTo(o,0);step(o.need*0.5,{pick:false});ok(logOf(kind,'stay').length===1,kind+' 머무는 동안 1번');
  step(o.need,{pick:false});
  if(kind!=='dk'){ok(logOf(kind,'done').length===1,kind+' 끝났을 때 1번');ok(G.gfx.some(g=>g.kind===kind&&g.txt),kind+' 끝난 뒤 남는 그림과 말');}
- else ok(modal==='pick','dk 들어가면 도깨비 창 ('+modal+')');
+ else ok(modal==='pick','dk 들어가면 요정 창 ('+modal+')');
  for(const m of ['appear','near','stay','done','hurry'])if(GUIDE[kind].lines[m])ok(inList(kind,m),kind+' '+m+' 문구가 표 안');
  ok(G.guideLog.filter(e=>e.kind===kind).length<=4,kind+' 한 장소에서 많아야 4번 ('+G.guideLog.filter(e=>e.kind===kind).length+')');
 }

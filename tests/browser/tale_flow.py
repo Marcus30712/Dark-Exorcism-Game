@@ -6,7 +6,7 @@
  3) 설화 한 판을 끝까지(보스는 시험이 바로 쓰러뜨림): 막 사이 장면 → 결말 → 결과 화면
  4) 본편 결말 다섯 쪽: 「다음」 한 번에 한 쪽씩만 넘어간다(터치·클릭·키)
  5) 휴대폰: 이동 손가락을 누른 채 다른 손가락으로 「다음」을 탭해도 한 쪽 넘어간다
- 6) 퇴마록 「설화록」 탭
+ 6) 퇴마 수첩 「설화록」 탭
 모든 화면에서 가로 넘침·페이지 오류가 없어야 한다.
 """
 import sys, pathlib
@@ -78,9 +78,9 @@ with sync_playwright() as p:
         st = pg.evaluate("""()=>({w:!$('#tale-woochi').disabled,j:$('#tale-jiha').disabled,b:$('#tale-bari').textContent,
             j2:$('#tale-jiha').textContent,diff:$('#panDiff').hidden,curse:$('#panCurse').hidden})""")
         ok(st['w'] and st['j'] and '완주' in st['b'] and '1/3' in st['j2'] and st['diff'] and st['curse'],
-           f"{tag}: 설화 목록 (열림·잠김 1/3·완주, 난이도·액운 숨김) ({st})")
+           f"{tag}: 설화 목록 (열림·잠김 1/3·완주, 난이도·불운 숨김) ({st})")
         shot('tale_list')
-        # 3) 전우치전 한 판
+        # 3) 마술사전 한 판
         pg.locator('#tale-woochi').click(); pg.wait_for_timeout(200); press('#goBtn'); pg.wait_for_timeout(500)
         st = pg.evaluate("()=>({modal,cid:G.cid,lvl:G.P.lvl,tier:G.P.tier,mode:G.mode})")
         ok(st['modal'] == 'scene' and st['cid'] == 'professor' and st['lvl'] == 12 and st['tier'] == 1 and st['mode'] == 'tale', f"{tag}: 설화 시작 ({st})")
@@ -141,7 +141,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{openCodex('title');}"); pg.wait_for_timeout(300)
         pg.locator('#tabTale').click(); pg.wait_for_timeout(300)
         txt = pg.evaluate("()=>$('#codexBody').textContent")
-        ok('전우치전' in txt and '바리공주' in txt and '한국민족문화대백과사전' in txt, f"{tag}: 설화록 내용 ({txt[:120]})")
+        ok('마술사전' in txt and '바리공주' in txt and '한국민족문화대백과사전' in txt, f"{tag}: 설화록 내용 ({txt[:120]})")
         shot('codex_tale')
         ok(not errs, f"{tag} 페이지 오류: {errs}")
         ctx.close()

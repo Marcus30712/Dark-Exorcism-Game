@@ -1,4 +1,4 @@
-// v21.1 선술집: 효과 없는 물건에 실링만 빠지지 않음 · 보부상 보따리가 진화 Lv·숙련도 키움
+// v21.1 선술집: 효과 없는 물건에 실링만 빠지지 않음 · 행상 보따리가 진화 Lv·숙련도 키움
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const TV=id=>TAVERN.find(t=>t.id===id);
 const WW=Object.keys(WD).filter(k=>WD[k].type==='w'&&!WD[k].fuse&&!WD[k].job&&WD[k].evo);
@@ -40,16 +40,16 @@ const r=why('injang');ok(typeof r==='string'&&r.length>0,'인장: 칸이 다 차
 const c0=G.coins;ok(typeof tavBuy==='function'&&tavBuy(TV('injang'))===false&&G.coins===c0,'인장: 칸이 다 차면 실링 그대로');
 }
 {
-// 4) 정화수: 축복이 모두 최대이고 쌍신도 없음 → 못 삼 / 하나라도 남으면 삼
+// 4) 별빛 물: 축복이 모두 최대이고 쌍성도 없음 → 못 삼 / 하나라도 남으면 삼
 fresh();for(const id in BLESS)G.bless[id]=0;for(const d in DUO)G.duo[d]=0;
-ok(why('jeonghwa')===null,'정화수: 받을 축복이 있으면 살 수 있음 ('+why('jeonghwa')+')');
+ok(why('jeonghwa')===null,'별빛 물: 받을 축복이 있으면 살 수 있음 ('+why('jeonghwa')+')');
 for(const id in BLESS)G.bless[id]=3;for(const d in DUO)G.duo[d]=1;
-const r=why('jeonghwa');ok(typeof r==='string'&&r.length>0,'정화수: 축복이 다 차면 이유 문구 ('+r+')');
-const c0=G.coins;ok(typeof tavBuy==='function'&&tavBuy(TV('jeonghwa'))===false&&G.coins===c0,'정화수: 다 차면 실링 그대로');
+const r=why('jeonghwa');ok(typeof r==='string'&&r.length>0,'별빛 물: 축복이 다 차면 이유 문구 ('+r+')');
+const c0=G.coins;ok(typeof tavBuy==='function'&&tavBuy(TV('jeonghwa'))===false&&G.coins===c0,'별빛 물: 다 차면 실링 그대로');
 }
 {
 // 5) 언제나 쓸모 있는 물건은 그대로 삼
 fresh();for(const id of ['gukbap','makgeolli','santong','bujeok','mul'])ok(why(id)===null,id+' 언제나 살 수 있음');
-const r0=G.rr;ok(typeof tavBuy==='function'&&tavBuy(TV('santong'))===true&&G.rr===r0+2,'산통 +2');
+const r0=G.rr;ok(typeof tavBuy==='function'&&tavBuy(TV('santong'))===true&&G.rr===r0+2,'카드 한 벌 +2');
 }
 if(fails.length){console.log('FAIL tavern_effect\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS tavern_effect');

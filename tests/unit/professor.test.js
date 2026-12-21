@@ -1,7 +1,7 @@
-// v0.1 교수: 이름·차림은 새로, 규칙·수치는 조선판 선비 그대로(tests/fixtures/seonbi_numbers.json).
+// v0.1 교수: 이름·차림은 새로, 규칙·수치는 조선판 교수 그대로(tests/fixtures/seonbi_numbers.json).
 const fs=require('fs');const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const C=CHARS.professor;ok(!!C&&C.name==='교수'&&C.seal==='P'&&C.start==='inkshot','교수 · 봉인 P · 시작 무기 잉크 탄환');
-const B={};C.base(B);ok(B.cd===0.9&&B.maxHp===90,'기본 능력치는 선비와 같음 '+JSON.stringify(B));
+const B={};C.base(B);ok(B.cd===0.9&&B.maxHp===90,'기본 능력치는 교수와 같음 '+JSON.stringify(B));
 ok(C.branches.map(b=>b.name).join()==='학회의 길,탐정의 길','갈래 이름 '+C.branches.map(b=>b.name));
 ok(C.branches[0].tiers.map(t=>t.name).join()==='왕립학회 회원,흠정 교수,학장,왕립학회장,현자','학회의 길 직함');
 ok(C.branches[1].tiers.map(t=>t.name).join()==='사설 탐정,경감,총경,치안판사,경시총감','탐정의 길 직함');

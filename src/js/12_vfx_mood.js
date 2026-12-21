@@ -22,7 +22,7 @@ const STAGE_VFX = [
     weather: 'leaf',
     ground: {k: 'leaf', c: ['#24301f', '#8a5a2a', '#6a7a2a']},
     grass: ['#1f3a28', '#2f5a3a', '#4a7a50']
-  }, // 2 대숲 오솔길 · 초저녁 · 날리는 댓잎
+  }, // 2 히스 덤불 오솔길 · 초저녁 · 날리는 댓잎
   {
     night: 0.32,
     tint: '#1e1610',
@@ -78,7 +78,7 @@ const STAGE_VFX = [
     weather: 'soul',
     ground: {k: 'rift', c: ['#08060c', '#8a5ab0']},
     grass: ['#2e2a34', '#423c4a', '#5a5266']
-  }, // 9 저승길 · 가장 깊음 · 넋 안개
+  }, // 9 저세상길 · 가장 깊음 · 넋 안개
   {
     night: 0.56,
     tint: '#1a0c12',
@@ -549,7 +549,7 @@ function vfxGroundChunks(cx, cy) {
   while (M.size > cap) M.delete(M.keys().next().value); // 보이는 조각은 방금 맨 뒤로 옮겼으니 앞쪽(오래된 것)만 버린다
   return true;
 }
-// 잔해: 괴물·옹기를 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
+// 잔해: 괴물·나무통을 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
 function vfxDebris(e) {
   const lv = vfxLevel();
   if (lv === 'off' || !e) return;

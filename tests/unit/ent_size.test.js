@@ -27,7 +27,7 @@ const wOf=(calls,imgs)=>{const c=calls.find(a=>imgs.includes(a[0])&&a.length>=5)
 const heroImgs=()=>{const F=heroFrames(playerLook());return [F.stand,...F.walk,F.breathe,F.leanF,F.leanB].flatMap(s=>[s.n,s.f,s.h,s.hf]);};
 // 플레이어
 for(const k of [1,2]){const c=frameAt(k,()=>{});const w=wOf(c,heroImgs());ok(Math.abs(w-(ps().w+2*(ps().pad||0))*k)<1e-6,`플레이어 그림 폭 ×${k} (지금 ${w} / 기본 ${ps().w})`);}
-// 일반 괴물·보스·이무기
+// 일반 괴물·보스·바다뱀
 const nid=Object.keys(EN).find(id=>EN[id].c==='n'&&ESPR[id]);
 const eImgs=id=>{const s=ESPR[id];return [s.n,s.f,s.h,s.hf];};
 for(const k of [1,2]){const c=frameAt(k,()=>{spawnEnemy(nid,G.P.x+30,G.P.y);});const e=G.enemies[0];const w=wOf(c,eImgs(e.spr||nid));
@@ -35,7 +35,7 @@ for(const k of [1,2]){const c=frameAt(k,()=>{spawnEnemy(nid,G.P.x+30,G.P.y);});c
 const bid='gumiho';for(const k of [1,2]){const c=frameAt(k,()=>{G.st=STAGE_T+1;G.midDone=true;spawnBoss(bid,false);G.boss.x=G.P.x+40;G.boss.y=G.P.y;});const e=G.boss;const w=wOf(c,eImgs(e.spr||e.kind));
  ok(Math.abs(w-(ESPR[e.spr||e.kind].w+2*(ESPR[e.spr||e.kind].pad||0))*e.sc*(k===2?1.5:1))<1e-6,`보스는 2배를 골라도 1.5배 (k ${k}, 지금 ${w})`);}
 {let inI=false;const dI=drawImugi;drawImugi=e=>{inI=true;try{return dI(e);}finally{inI=false;}};const fr0=b.fillRect;b.fillRect=function(...a){if(inI)rec.push(['fr',...a]);};const pick=k=>frameAt(k,()=>{G.stage=3;spawnBoss('imugi',false);G.boss.x=G.P.x+40;G.boss.y=G.P.y;}).filter(a=>a[0]==='fr').map(a=>a.slice(1).join(',')).join('|');
- const p1=pick(1);ok(p1===pick(2)&&p1.length>200,'이무기 보스는 그대로');b.fillRect=fr0;drawImugi=dI;}
+ const p1=pick(1);ok(p1===pick(2)&&p1.length>200,'바다뱀 보스는 그대로');b.fillRect=fr0;drawImugi=dI;}
 // 보스의 분신(천년 환영)도 보스처럼 1.5배까지: 보스와 분신의 크기 비율이 기본과 2배에서 같다
 {const ratio=k=>{setEnt(k);newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);god();G.st=STAGE_T+1;G.midDone=true;spawnBoss('gumiho',false);const B=G.boss;BSK.clones.start(B);BSK.clones.tick(B,0.01);const c=G.enemies.find(e=>e.clone);return c?(c.sc*entK(c))/(B.sc*entK(B)):NaN;};
  const r1=ratio(1),r2=ratio(2);ok(Math.abs(r1-r2)<1e-6,'분신/보스 크기 비율이 그대로 (기본 '+r1.toFixed(2)+', 2배 '+r2.toFixed(2)+')');}

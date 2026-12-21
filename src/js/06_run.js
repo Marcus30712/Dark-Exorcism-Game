@@ -1,10 +1,10 @@
 /* ======================= run state ======================= */
-/* v19.3 점괘 패는 세 장까지: 글자 한 장(옛 기록·옛 호출)이나 배열을 받아 없는 패·같은 패를 거르고 세 장으로 자름 */
+/* v19.3 타로 카드는 세 장까지: 글자 한 장(옛 기록·옛 호출)이나 배열을 받아 없는 패·같은 패를 거르고 세 장으로 자름 */
 const CARD_MAX = 3;
 function cardList(c) {
   return (Array.isArray(c) ? c : c ? [c] : []).filter((v, i, a) => CARDS[v] && a.indexOf(v) === i).slice(0, CARD_MAX);
 }
-/* v21.2 흉괘: 같은 인자(card)에 섞여 와도 HYUNG에 있는 것만 골라 세 장까지 */
+/* v21.2 불길한 카드: 같은 인자(card)에 섞여 와도 HYUNG에 있는 것만 골라 세 장까지 */
 function hyungList(c) {
   return (Array.isArray(c) ? c : c ? [c] : []).filter((v, i, a) => HYUNG[v] && a.indexOf(v) === i).slice(0, HYUNG_MAX);
 }
@@ -228,7 +228,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   for (const h of hyung) {
     applyFx(HYUNG[h].fx);
     M.coin *= HYUNG_COIN;
-  } // v21.2 흉괘: 나쁜 효과 + 장마다 실링
+  } // v21.2 불길한 카드: 나쁜 효과 + 장마다 실링
   for (let i = 1; i <= Math.min(curse, CURSE_FX.length - 1); i++) applyFx(CURSE_FX[i]);
   if (DIFFS[diff]) applyFx(DIFFS[diff].fx);
   goalSnap();
@@ -502,7 +502,7 @@ function wAll() {
 /* ---- 인장 각인 ---- */
 const SEALS = {
   li: {
-    g: '力',
+    g: '●',
     n: '힘',
     d: '이 무기 피해 +20%',
     f: P => {
@@ -510,7 +510,7 @@ const SEALS = {
     }
   },
   gwang: {
-    g: '廣',
+    g: '◯',
     n: '넓힘',
     d: '이 무기 범위 +20%',
     f: P => {
@@ -518,7 +518,7 @@ const SEALS = {
     }
   },
   sok: {
-    g: '速',
+    g: '➤',
     n: '재촉',
     d: '이 무기 재사용 대기 −15%',
     f: P => {
@@ -526,7 +526,7 @@ const SEALS = {
     }
   },
   raven: {
-    g: '連',
+    g: '×',
     n: '이음',
     d: '이 무기 투사체 +1',
     f: P => {
@@ -534,7 +534,7 @@ const SEALS = {
     }
   },
   nal: {
-    g: '銳',
+    g: '▼',
     n: '날카로움',
     d: '이 무기 피해 +12%, 범위 +8%',
     f: P => {
@@ -543,7 +543,7 @@ const SEALS = {
     }
   },
   jil: {
-    g: '疾',
+    g: '≫',
     n: '빠름',
     d: '이 무기 투사체 속도 +25%',
     f: P => {
@@ -720,7 +720,7 @@ function endlessCards() {
   const n = G.loop + 1;
   return [
     {
-      ic: '<span class="seal" style="background:#1a1418">夜</span>',
+      ic: '<span class="seal" style="background:#1a1418">☾</span>',
       badge: _t('{p}바퀴', {p: n + 1}),
       bc: 'hard',
       name: _t('끝없는 밤으로'),
@@ -745,7 +745,7 @@ function endlessCards() {
       }
     },
     {
-      ic: '<span class="seal" style="background:#e0b048;color:#1a1418">曉</span>',
+      ic: '<span class="seal" style="background:#e0b048;color:#1a1418">☀</span>',
       badge: _t('출정 마침'),
       bc: 'door',
       name: _t('새벽을 맞는다'),
@@ -774,7 +774,7 @@ function openEndless() {
       ? _t('{p}바퀴째 밤이 끝났다', {p: G.loop + 1})
       : north
         ? _t('촉음을 잠재웠다')
-        : _t('그슨대를 걷어 냈다'),
+        : _t('밤의 백작을 걷어 냈다'),
     north
       ? _t(
           '압록강 너머로 괴물들이 물러갔습니다. 여기서 출정을 마치거나, 끝없는 밤으로 이어 갈 수 있습니다. 이어 가면 제1막부터 제15막까지 다시 돌며 괴물이 한층 강해지고 보상도 커집니다.'
@@ -797,7 +797,7 @@ function openNorth() {
       ),
       [
         {
-          ic: '<span class="seal" style="background:#a8322a">北</span>',
+          ic: '<span class="seal" style="background:#a8322a">N</span>',
           badge: _t('2부 · 제11~15막'),
           bc: 'hard',
           name: _t('북으로 간다'),
@@ -823,7 +823,7 @@ ENDING.dispatch = [ // v22.0 번역 표(ENDING)에 함께 둠
     eye: '전갈 1/3',
     title: '밤중의 역마',
     art: 'npc:pangeumbu',
-    t: '그슨대가 무너지고 첫닭이 울 무렵, 붉은 관복의 대감이 말을 몰아 찾아왔다. 의금부의 판의금부사라 했다. 나라를 흔드는 큰일을 맡는 관아의 으뜸 벼슬이었다.'
+    t: '밤의 백작이 무너지고 첫닭이 울 무렵, 붉은 관복의 대감이 말을 몰아 찾아왔다. 의금부의 판의금부사라 했다. 나라를 흔드는 큰일을 맡는 관아의 으뜸 벼슬이었다.'
   },
   {
     eye: '전갈 2/3',
@@ -845,13 +845,13 @@ const GRADES = [
   {k: 'sang', n: '상', hp: 1.8, borrow: 2, gifts: 2, ult: 1, col: '#7a2018'}
 ];
 const GIFTS = {
-  bless: {n: '신령의 축복', g: '神', d: '신령 셋 가운데 하나의 축복을 받는다.'},
-  chest: {n: '보물 상자', g: '寶', d: '보물 상자 하나를 연다.'},
-  lvl: {n: '깨달음', g: '悟', d: '곧바로 두 번 레벨업한다.'},
-  seal: {n: '인장', g: '印', d: '무기 하나에 인장을 새긴다.'},
-  hp: {n: '기혈', g: '血', d: '최대 체력 +20, 체력을 모두 채운다.'},
-  call: {n: '신기', g: '氣', d: '신내림 게이지를 가득 채운다.'},
-  coin: {n: '노잣돈', g: '錢', d: '실링을 받는다.'}
+  bless: {n: '별자리의 가호', g: '★', d: '별자리 셋 가운데 하나의 축복을 받는다.'},
+  chest: {n: '보물 상자', g: '◆', d: '보물 상자 하나를 연다.'},
+  lvl: {n: '깨달음', g: '✧', d: '곧바로 두 번 레벨업한다.'},
+  seal: {n: '인장', g: '◈', d: '무기 하나에 인장을 새긴다.'},
+  hp: {n: '활력', g: '♦', d: '최대 체력 +20, 체력을 모두 채운다.'},
+  call: {n: '영감', g: '♣', d: '성좌의 부름 게이지를 가득 채운다.'},
+  coin: {n: '여비', g: '£', d: '실링을 받는다.'}
 };
 function rushStart() {
   for (let i = 0; i < 3; i++) G.queue.push('lvl');
@@ -974,7 +974,7 @@ function rushNext() {
   rushRound();
 }
 
-/* ---- 액운 변종 ---- */
+/* ---- 불운 변종 ---- */
 const VARIANTS = {
   split: {n: '분열', col: '#e0b048', d: '쓰러지면 작은 둘로 갈라진다.'},
   venom: {n: '독', col: '#7fe07f', d: '쓰러진 자리에 독 웅덩이를 남긴다.'},
@@ -1001,7 +1001,7 @@ function maybeVariant(e) {
 
 /* ---- 괴이 조사 ---- */
 /* ======================= v17.5 장소 안내인 =======================
-   성황당 = 당 지기 할머니, 괴이 = 포도청 포졸, 샛길 = 길잡이 도깨비(패랭이 쓴 키 큰 사내, 뿔 없음).
+   점성술 천막 = 당 지기 할머니, 괴이 = 포도청 포졸, 샛길 = 길잡이 요정(패랭이 쓴 키 큰 사내, 뿔 없음).
    순간(appear 나타날 때·near 거리 60 안·stay 진행 40%·done 끝·hurry 샛길 남은 12초)마다 한 번씩 표의 문구 하나를 말한다.
    고증: docs/specs/2026-10-24-장소안내인.md 5장 */
 const GUIDE = {
@@ -1023,10 +1023,10 @@ const GUIDE = {
     at: [30, 8],
     face: -1,
     lines: {
-      appear: ['퇴마사 나리, 여기요!', '괴이한 일이오!', '여보시오, 이리 좀 와 보시오!'],
+      appear: ['퇴마사 선생, 여기요!', '괴이한 일이오!', '여보시오, 이리 좀 와 보시오!'],
       near: ['저기 {n}이 있소!', '해괴하오, 살펴 주시오', '아이고, 또 움직였소'],
       stay: ['곁에서 살펴 주시오', '조금만 더 보시오', '금줄 밖으로 새지 않게 하오'],
-      done: ['이제 마음이 놓이오', '포도청에 아뢰겠소', '고맙소, 나리']
+      done: ['이제 마음이 놓이오', '포도청에 아뢰겠소', '고맙소, 선생']
     }
   },
   dk: {
@@ -1183,18 +1183,18 @@ function guideUpd(dt) {
   if (G.gfx && G.gfx.length) G.gfx = G.gfx.filter(g => (g.t -= dt) > 0);
 }
 const ANOM = [
-  {id: 'flip', n: '거꾸로 선 것', g: '倒', d: '땅에 박힌 채 거꾸로 서 있다. 아무도 뒤집은 적이 없다.'},
-  {id: 'blood', n: '피눈물 흘리는 것', g: '血', d: '돌과 나무가 붉은 물을 흘린다.'},
-  {id: 'shake', n: '떨고 있는 것', g: '震', d: '바람 한 점 없는데 혼자 떨고 있다.'},
-  {id: 'ghost', n: '비쳐 보이는 것', g: '影', d: '건너편이 비쳐 보인다. 손을 대면 서늘하다.'},
-  {id: 'spin', n: '혼자 도는 것', g: '轉', d: '제자리에서 천천히 돌고 있다.'},
-  {id: 'twin', n: '둘로 보이는 것', g: '雙', d: '분명 하나인데 둘로 보인다.'},
-  {id: 'grow', n: '숨 쉬는 것', g: '息', d: '부풀었다 줄었다 하며 숨을 쉰다.'},
-  {id: 'tiny', n: '쪼그라든 것', g: '小', d: '제 크기의 절반으로 오그라들었다.'},
-  {id: 'float', n: '떠오른 것', g: '浮', d: '땅에서 한 뼘쯤 떠 있다.'},
-  {id: 'eye', n: '눈 뜬 것', g: '目', d: '붉은 눈 두 개가 지나가는 사람을 따라 움직인다.'},
-  {id: 'dark', n: '빛을 삼키는 것', g: '暗', d: '둘레의 빛이 빨려 들어간다.'},
-  {id: 'mirror', n: '좌우가 바뀐 것', g: '鏡', d: '거울에 비친 듯 좌우가 뒤집혀 있다.'}
+  {id: 'flip', n: '거꾸로 선 것', g: '⇅', d: '땅에 박힌 채 거꾸로 서 있다. 아무도 뒤집은 적이 없다.'},
+  {id: 'blood', n: '피눈물 흘리는 것', g: '♦', d: '돌과 나무가 붉은 물을 흘린다.'},
+  {id: 'shake', n: '떨고 있는 것', g: '≈', d: '바람 한 점 없는데 혼자 떨고 있다.'},
+  {id: 'ghost', n: '비쳐 보이는 것', g: '◐', d: '건너편이 비쳐 보인다. 손을 대면 서늘하다.'},
+  {id: 'spin', n: '혼자 도는 것', g: '↻', d: '제자리에서 천천히 돌고 있다.'},
+  {id: 'twin', n: '둘로 보이는 것', g: '∞', d: '분명 하나인데 둘로 보인다.'},
+  {id: 'grow', n: '숨 쉬는 것', g: '~', d: '부풀었다 줄었다 하며 숨을 쉰다.'},
+  {id: 'tiny', n: '쪼그라든 것', g: '·', d: '제 크기의 절반으로 오그라들었다.'},
+  {id: 'float', n: '떠오른 것', g: '⇡', d: '땅에서 한 뼘쯤 떠 있다.'},
+  {id: 'eye', n: '눈 뜬 것', g: '◉', d: '붉은 눈 두 개가 지나가는 사람을 따라 움직인다.'},
+  {id: 'dark', n: '빛을 삼키는 것', g: '●', d: '둘레의 빛이 빨려 들어간다.'},
+  {id: 'mirror', n: '좌우가 바뀐 것', g: '⇄', d: '거울에 비친 듯 좌우가 뒤집혀 있다.'}
 ];
 const STORY = {
   professor: [
@@ -1266,7 +1266,7 @@ function investigate(a) {
     rw = _t('{c}실링', {c: c});
   } else if (r < 0.55) {
     addCall(40);
-    rw = _t('신내림 +40');
+    rw = _t('성좌의 부름 +40');
   } else if (r < 0.8) {
     gainXp((P.next * 0.5) / P.xpGain);
     rw = _t('깨달음');
@@ -1281,7 +1281,7 @@ function investigate(a) {
   setTimeout(() => snd(220, 0.4, 'triangle', 0.04), 150);
   const after = anomFound();
   for (const n of STORY_AT)
-    if (before < n && after >= n) setTimeout(() => toast(_t('퇴마록 · 이야기 조각이 열렸다')), 1600);
+    if (before < n && after >= n) setTimeout(() => toast(_t('퇴마 수첩 · 이야기 조각이 열렸다')), 1600);
 }
 function drawAnomBase(a) {
   const st = curStg(),
@@ -1355,7 +1355,7 @@ function drawAnomBase(a) {
   }
   emblem('anom:' + a.id, a.x, a.y - 30, 0.9);
 }
-/* ---- 설화록 (퇴마록 탭) ---- */
+/* ---- 설화록 (퇴마 수첩 탭) ---- */
 function taleCodexHTML() {
   const E = meta.ending,
     lock = _t('<small>??? · 이 퇴마사로 제10막을 평정하면 열린다.</small>');
@@ -1402,7 +1402,7 @@ function endingPages(cid) {
       title: _t('{name}의 새벽', {name: CHARS[cid].name}),
       t: ENDING.epi[cid],
       art: 'ch:' + cid,
-      foot: E.seen && E.epi.length ? '' : _t('퇴마록 「설화록」에서 다시 읽을 수 있다.')
+      foot: E.seen && E.epi.length ? '' : _t('퇴마 수첩 「설화록」에서 다시 읽을 수 있다.')
     });
   return l;
 }

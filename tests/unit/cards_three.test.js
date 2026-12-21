@@ -1,4 +1,4 @@
-// v19.3 점괘 패 세 장(사용자 결정 A): 출정 전 0~3장, 같은 패 두 번 안 됨, 효과 모두 적용, 다시 하기도 같은 패, 옛 기록(패 한 장 글자) 그대로
+// v19.3 타로 카드 세 장(사용자 결정 A): 출정 전 0~3장, 같은 패 두 번 안 됨, 효과 모두 적용, 다시 하기도 같은 패, 옛 기록(패 한 장 글자) 그대로
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const all=Object.keys(CARDS);for(const id of all)if(!meta.unl.includes('card:'+id))meta.unl.push('card:'+id);
 ok(typeof CARD_MAX==='number'&&CARD_MAX===3,'CARD_MAX = 3');
@@ -29,8 +29,8 @@ prep.cards=['dohwa','samjae','cheonsal'];begin();ok((G.cards||[]).join()==='dohw
 $('#againBtn').onclick();ok((G.cards||[]).join()==='dohwa,samjae,cheonsal','다시 하기도 같은 세 장 '+JSON.stringify(G.cards));
 // ⑤ 기록: 새 기록은 세 장, 옛 기록(card:'gilil' 글자)도 기록 화면·상태창 오류 없음
 const r=snapRun(false);ok(JSON.stringify(r.card)==='["dohwa","samjae","cheonsal"]','기록에 세 장 '+JSON.stringify(r.card));
-ok(typeof cardNames==='function'&&cardNames('gilil')==='길일'&&cardNames(['gilil','yeokma'])==='길일·역마살'&&cardNames(null)==='','cardNames 옛 글자·새 배열');
-let err='';try{show(null);G.queue.length=0;stTab='p';renderStatus();stTab='w';const h=$('#stBody')?$('#stBody').innerHTML:document.body.innerHTML;ok(h.includes('도화살')&&h.includes('삼재')&&h.includes('천살'),'상태창에 세 장');}catch(e){err+=e.message;}
-try{const old=Object.assign(snapRun(true),{card:'gilil'});meta.arch.runs.unshift(old);const R=meta.arch.rec;R.kills={v:1e9,r:old};meta.arch.cls=meta.arch.cls||{};meta.arch.cls.professor={n:1,wins:1,kills:1,best:old,src:{}};openArch('title');for(const t of ['rec','log','cls']){archTab=t;renderArch();}const ah=$('#archBody').innerHTML;ok(/패 길일/.test(ah),'옛 기록(글자 한 장)이 기록관 「가장 좋았던 조합」에 「패 길일」로 보임');show(null);}catch(e){err+=' 옛 기록 '+e.message;}
+ok(typeof cardNames==='function'&&cardNames('gilil')==='태양'&&cardNames(['gilil','yeokma'])==='태양·전차'&&cardNames(null)==='','cardNames 옛 글자·새 배열');
+let err='';try{show(null);G.queue.length=0;stTab='p';renderStatus();stTab='w';const h=$('#stBody')?$('#stBody').innerHTML:document.body.innerHTML;ok(h.includes('연인')&&h.includes('운명의 수레바퀴')&&h.includes('죽음'),'상태창에 세 장');}catch(e){err+=e.message;}
+try{const old=Object.assign(snapRun(true),{card:'gilil'});meta.arch.runs.unshift(old);const R=meta.arch.rec;R.kills={v:1e9,r:old};meta.arch.cls=meta.arch.cls||{};meta.arch.cls.professor={n:1,wins:1,kills:1,best:old,src:{}};openArch('title');for(const t of ['rec','log','cls']){archTab=t;renderArch();}const ah=$('#archBody').innerHTML;ok(/패 태양/.test(ah),'옛 기록(글자 한 장)이 기록관 「가장 좋았던 조합」에 「패 태양」로 보임');show(null);}catch(e){err+=' 옛 기록 '+e.message;}
 ok(!err,'오류 없음 '+err);
 if(fails.length){console.log('FAIL cards_three\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS cards_three');

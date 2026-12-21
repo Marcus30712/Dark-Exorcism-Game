@@ -375,7 +375,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
   <div id="bossbar" hidden><span id="bossname"></span><div class="bb" id="bossbb"><i id="bossfill"></i></div></div>
 </div>
 <div class="hudbtns" id="hudbtns" hidden>
-  <button id="callBtn" aria-label="신내림 (Space)" title="신내림 (Space)"><span id="callG">신내림</span></button>
+  <button id="callBtn" aria-label="성좌의 부름 (Space)" title="성좌의 부름 (Space)"><span id="callG">성좌의 부름</span></button>
   <button id="muteBtn" aria-label="소리 켜기/끄기">소리</button>
   <button id="statBtn" aria-label="상태창 (C)" title="상태창 (C)">상태</button>
   <button id="pauseBtn" aria-label="일시정지">정지</button>
@@ -390,7 +390,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <h1>어둠 <em>퇴마</em>록</h1>
     <div class="eyebrow">DARK EXORCISM</div>
     <p class="lede">가스등이 꺼지면 괴물이 몰려온다. 안개 낀 골목에서 새벽까지, 열 개의 막을 버텨라.</p>
-    <p class="hint mig" id="migNote" hidden>업데이트 안내: 이제 퇴마사는 퇴마록 과업을 이뤄야 열립니다. 예전 저장에서 저절로 열렸던 퇴마사는 다시 잠그고, 이미 이룬 과업으로 열린 퇴마사는 그대로 두었습니다. 완전히 새로 하려면 설정 → 「처음부터 다시」.</p>
+    <p class="hint mig" id="migNote" hidden>업데이트 안내: 이제 퇴마사는 퇴마 수첩 과업을 이뤄야 열립니다. 예전 저장에서 저절로 열렸던 퇴마사는 다시 잠그고, 이미 이룬 과업으로 열린 퇴마사는 그대로 두었습니다. 완전히 새로 하려면 설정 → 「처음부터 다시」.</p>
     <p class="hint mig" id="rescueBak" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없어, 마지막으로 제대로 저장된 진행으로 이어 갑니다.</p>
     <p class="hint mig" id="rescueNone" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없고 백업도 없어 처음부터 시작합니다. 저장 코드를 복사해 둔 것이 있다면 설정 → 「저장 코드」에서 불러오세요.</p>
     <div class="chars" id="chars"></div>
@@ -398,16 +398,16 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <div class="row">
       <button class="btn" id="startBtn" disabled>출정 준비</button>
       <button class="btn ghost" id="helpBtn">도움말 · 팁</button>
-      <button class="btn ghost" id="hubBtn">퇴마사 본부</button>
-      <button class="btn ghost" id="codexBtn">퇴마록</button>
+      <button class="btn ghost" id="hubBtn">퇴마사 클럽</button>
+      <button class="btn ghost" id="codexBtn">퇴마 수첩</button>
       <button class="btn ghost" id="archBtn">기록관</button>
-      <button class="btn ghost" id="shopBtn">수련 도장</button>
+      <button class="btn ghost" id="shopBtn">수련장</button>
       <button class="btn ghost" id="setBtn">설정</button>
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
     <p class="ver" id="verTag"><!--빌드가 GAME_VER로 채움--></p>
-    <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 성황당에 머물러 기도하면 신령이 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 도사 전우치가 돕습니다.<br>처음에는 선비만 출정할 수 있습니다. 퇴마록 과업을 이루면 다른 퇴마사가 열립니다.</p>
+    <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 퇴마 수첩 과업을 이루면 다른 퇴마사가 열립니다.</p>
   </section>
 
   <section class="screen" id="prep" hidden>
@@ -434,24 +434,24 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <div class="chips" id="diffChips"></div>
     </div>
     <div class="panel" id="panCurse">
-      <h3>액운 단계</h3>
+      <h3>불운 단계</h3>
       <p id="curseDesc"></p>
       <div class="chips" id="curseChips"></div>
     </div>
     <div class="panel" id="panKs">
-      <h3>정표</h3>
+      <h3>기념품</h3>
       <p id="ksDesc"></p>
       <div class="chips" id="ksChips"></div>
     </div>
     <div class="panel" id="panPae">
-      <h3 id="paeHead">점괘 패</h3>
-      <p>무당이 산통을 흔들어 패를 세 장까지 뽑습니다. 패는 이번 출정의 규칙을 바꿉니다. 과업을 이루면 패가 늘어납니다.</p>
+      <h3 id="paeHead">타로 카드</h3>
+      <p>무당이 카드 한 벌을 흔들어 패를 세 장까지 뽑습니다. 패는 이번 출정의 규칙을 바꿉니다. 과업을 이루면 패가 늘어납니다.</p>
       <div class="pae" id="paeList"></div>
       <div class="row"><button class="btn ghost small" id="paeRand">아무 패나 뽑기</button></div>
     </div>
     <div class="panel" id="panHyung">
-      <h3 id="hyungHead">흉괘</h3>
-      <p id="hyungDesc">나쁜 일만 일어나는 흉한 점괘입니다. 세 장까지 더 얹을 수 있고, 한 장마다 실링을 15% 더 얻습니다.</p>
+      <h3 id="hyungHead">불길한 카드</h3>
+      <p id="hyungDesc">나쁜 일만 일어나는 흉한 타로입니다. 세 장까지 더 얹을 수 있고, 한 장마다 실링을 15% 더 얻습니다.</p>
       <div class="pae" id="hyungList"></div>
     </div>
     <div class="row">
@@ -465,11 +465,11 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <h2 id="luTitle">수련의 결실</h2>
     <div class="cards" id="luCards"></div>
     <div class="tools">
-      <button id="rrBtn">산통 흔들기 <span id="rrN"></span> <kbd>R</kbd></button>
+      <button id="rrBtn">카드 섞기 <span id="rrN"></span> <kbd>R</kbd></button>
       <button id="skBtn">물리기 <span id="skN"></span> <kbd>X</kbd></button>
       <button id="bnBtn" aria-pressed="false">봉인 <span id="bnN"></span> <kbd>B</kbd></button>
     </div>
-    <p class="hint" id="luHint">산통 흔들기는 선택지를 새로 뽑고, 물리기는 5실링을 받고 넘깁니다. 봉인을 켜고 카드를 누르면 그 항목이 이번 출정에서 다시 나오지 않습니다.</p>
+    <p class="hint" id="luHint">카드 섞기는 선택지를 새로 뽑고, 물리기는 5실링을 받고 넘깁니다. 봉인을 켜고 카드를 누르면 그 항목이 이번 출정에서 다시 나오지 않습니다.</p>
   </section>
 
   <section class="screen" id="adv" hidden>
@@ -495,8 +495,8 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 
   <section class="screen" id="bless" hidden>
     <div class="eyebrow">SHRINE BLESSING</div>
-    <h2 id="blessTitle">신령께 비나이다</h2>
-    <p class="lede">신령 하나를 골라 축복을 받습니다. 같은 신령을 거듭 고르면 축복이 세 번까지 깊어집니다.</p>
+    <h2 id="blessTitle">별자리께 비나이다</h2>
+    <p class="lede">별자리 하나를 골라 축복을 받습니다. 같은 별자리를 거듭 고르면 축복이 세 번까지 깊어집니다.</p>
     <div class="cards" id="blessCards"></div>
   </section>
 
@@ -566,13 +566,13 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <div class="goals" id="overGoals"></div>
     <div class="row">
       <button class="btn" id="againBtn">다시 출정</button>
-      <button class="btn ghost" id="homeBtn">본부로</button>
+      <button class="btn ghost" id="homeBtn">클럽으로</button>
     </div>
   </section>
 
   <section class="screen" id="shop" hidden>
     <div class="eyebrow">TRAINING HALL</div>
-    <h2>수련 도장</h2>
+    <h2>수련장</h2>
     <p class="lede">실링으로 수련을 쌓는다. 수련마다 갑·을 두 가지 길이 있고, 쌓은 단계는 그대로 둔 채 언제든 길을 바꿀 수 있다.</p>
     <p class="coinline" id="shopCoins"></p>
     <div class="shop" id="shopList"></div>
@@ -581,7 +581,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 
   <section class="screen" id="hub" hidden>
     <div class="eyebrow">EXORCISTS' HOUSE</div>
-    <h2>퇴마사 본부</h2>
+    <h2>퇴마사 클럽</h2>
     <p class="lede" id="hubLede"></p>
     <p class="coinline" id="hubCoins"></p>
     <p class="hubgoals" id="hubGoals"></p>
@@ -605,7 +605,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 
   <section class="screen" id="codex" hidden>
     <div class="eyebrow">RECORDS OF EXORCISM</div>
-    <h2>퇴마록</h2>
+    <h2>퇴마 수첩</h2>
     <div class="tabs" role="tablist">
       <button role="tab" id="tabTask" aria-selected="true">과업</button>
       <button role="tab" id="tabDogam" aria-selected="false">괴물 도감</button>

@@ -2,7 +2,7 @@
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 {
 ok(EN.songaksi.ai==='shoot','손각시 ai = shoot (본 값 '+EN.songaksi.ai+')');
-ok(/출처: 한국민족문화대백과사전 「손각시」/.test(EN.songaksi.d)&&/게임 속 각색/.test(EN.songaksi.d),'도감 설명에 출처·각색 표시');
+ok(/출처: 유럽 여러 성과 수도원에 전하는 「흰 옷의 여인」 전설/.test(EN.songaksi.d)&&/게임 속 각색/.test(EN.songaksi.d),'도감 설명에 출처·각색 표시');
 ok(EN.songaksi.hp===30&&EN.songaksi.spd===26&&EN.songaksi.dmg===10,'체력·속도·피해 그대로');
 // 다른 막 구성 그대로: 쏘는 괴물이 있는 막
 const sh=STAGES.map((s,i)=>[...s.early,...s.late].some(id=>EN[id].ai==='shoot')?i+1:0).filter(Boolean);

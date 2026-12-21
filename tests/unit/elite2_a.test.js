@@ -1,14 +1,14 @@
-// v19.4 작업 2: 1막 객귀(들러붙어 느리게) · 2막 죽통 나그네(대통 여인 소환) — 설계 3장 시작값
+// v19.4 작업 2: 1막 사슬 찬 유령(들러붙어 느리게) · 2막 죽통 나그네(대통 여인 소환) — 설계 3장 시작값
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const set=(st)=>{newGame('professor',null,0,'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.P.hp=G.P.maxHp=1e9;};
 const run=(sec,each)=>{for(let i=0;i<Math.round(sec*60);i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;G.spawnT=999;if(each)each(i);update(1/60);}};
-ok(STAGES[0].elite2==='gaekgwi'&&STAGES[1].elite2==='juktong','1·2막 elite2');ok(EN.gaekgwi.hp===115,'객귀 체력 115(v19.5 균형: 기존 엘리트보다 너무 빨리 잡힘)');
+ok(STAGES[0].elite2==='gaekgwi'&&STAGES[1].elite2==='juktong','1·2막 elite2');ok(EN.gaekgwi.hp===115,'사슬 찬 유령 체력 115(v19.5 균형: 기존 엘리트보다 너무 빨리 잡힘)');
 ok(typeof playerMoveMul==='function','playerMoveMul');
 for(const id of ['gaekgwi','juktong'])ok(ESPR2[id]&&ESPR2[id].length===3&&ESPR2[id].every(v=>v.w===12&&v.hgt===16),id+' 세 장 12×16');
 ok(EN.juknyeo&&EN.juknyeo.helper&&ESPR.juknyeo&&!DOGAM_IDS.includes('juknyeo'),'대통 여인 = 보조물');
 if(EN.gaekgwi&&typeof playerMoveMul==='function'){
- // ① 객귀: 경고 뒤 붙음 → 이동 0.65, 3초 뒤 1, 물러남, 6초 안에는 다시 안 붙음
- set(0);spawnElite();const e=G.enemies.find(x=>x.elite);ok(e&&e.kind==='gaekgwi','1막 중간 보스 뒤 객귀');
+ // ① 사슬 찬 유령: 경고 뒤 붙음 → 이동 0.65, 3초 뒤 1, 물러남, 6초 안에는 다시 안 붙음
+ set(0);spawnElite();const e=G.enemies.find(x=>x.elite);ok(e&&e.kind==='gaekgwi','1막 중간 보스 뒤 사슬 찬 유령');
  e.x=G.P.x+14;e.y=G.P.y;const P=G.P;P.iframe=0;let warned=false,clungAt=-1;
  run(1.5,i=>{P.iframe=0;if(G.warns.length)warned=true;if(clungAt<0&&playerMoveMul()<0.99)clungAt=i/60;});
  ok(warned,'붙기 전 경고');ok(clungAt>0,'붙음 → 느려짐');ok(Math.abs(playerMoveMul()-0.65)<1e-9,'이동 0.65: '+playerMoveMul());

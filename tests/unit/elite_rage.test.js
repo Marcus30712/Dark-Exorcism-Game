@@ -18,6 +18,6 @@ for(const id of IDS){
 }
 // 경고 피해가 그 엘리트 몫으로 기록됨
 {const e=mk('gaekgwi');G.P.iframe=0;const s=G.rs.taken||{};warn({x:G.P.x,y:G.P.y,r:30,t:0.01,dmg:10,own:'gaekgwi'});G.warns[G.warns.length-1].t=0;resolveWarn(G.warns[G.warns.length-1]);
- ok(JSON.stringify(G.rs).includes('gaekgwi'),'경고 피해가 객귀 몫으로 기록');}
+ ok(JSON.stringify(G.rs).includes('gaekgwi'),'경고 피해가 사슬 찬 유령 몫으로 기록');}
 }
 if(fails.length){console.log('FAIL elite_rage\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS elite_rage');

@@ -1,4 +1,4 @@
-// 밸런스 표(v19.9): 점괘 패·액운·난이도·유물·축복의 숫자는 02_data 표에만 있고, 설명 글의 숫자가 표와 맞아야 한다.
+// 밸런스 표(v19.9): 타로 카드·불운·난이도·유물·축복의 숫자는 02_data 표에만 있고, 설명 글의 숫자가 표와 맞아야 한다.
 // 표의 값 하나가 설명의 숫자 하나를 차지한다(같은 숫자가 두 번이면 설명에도 두 번). 두 배(×2)·절반(×0.5)은 글로 쓴다.
 // 설명에 없는 효과는 UNDESCRIBED에 적어 둔다(바꾸면 이 목록도 함께 고칠 것).
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
@@ -18,13 +18,13 @@ function consume(src,tokens,where){let d=src;
   ok(!left.length,`${where}: 설명의 ${left.join(', ')} 에 맞는 표 값이 없음 — 「${src}」`);}
 const fxTokens=fx=>Object.entries(fx).map(([k,v])=>[fxToken(k,v),k]).filter(t=>t[0]);
 
-// 점괘 패
-for(const id in CARDS){const c=CARDS[id];ok(c.fx&&typeof c.fx==='object',`점괘 패 ${id}에 fx가 없음`);if(c.fx)consume(c.d,fxTokens(c.fx),'card:'+id);}
-// v21.2 흉괘
-for(const id in HYUNG){const c=HYUNG[id];ok(c.fx&&typeof c.fx==='object',`흉괘 ${id}에 fx가 없음`);if(c.fx)consume(c.d,fxTokens(c.fx),'hyung:'+id);}
-// 액운: CURSES와 같은 자리, 0단계는 비어 있음
+// 타로 카드
+for(const id in CARDS){const c=CARDS[id];ok(c.fx&&typeof c.fx==='object',`타로 카드 ${id}에 fx가 없음`);if(c.fx)consume(c.d,fxTokens(c.fx),'card:'+id);}
+// v21.2 불길한 카드
+for(const id in HYUNG){const c=HYUNG[id];ok(c.fx&&typeof c.fx==='object',`불길한 카드 ${id}에 fx가 없음`);if(c.fx)consume(c.d,fxTokens(c.fx),'hyung:'+id);}
+// 불운: CURSES와 같은 자리, 0단계는 비어 있음
 ok(CURSE_FX.length===CURSES.length,`CURSE_FX ${CURSE_FX.length}칸 · CURSES ${CURSES.length}칸`);
-ok(!Object.keys(CURSE_FX[0]).length,'액운 0단계는 효과 없음');
+ok(!Object.keys(CURSE_FX[0]).length,'불운 0단계는 효과 없음');
 for(let i=1;i<CURSES.length;i++)consume(CURSES[i],fxTokens(CURSE_FX[i]||{}),'curse:'+i);
 // 난이도: 출정 뒤 실링(coin)도 설명에 있어야 함
 for(const id in DIFFS){const D=DIFFS[id];const t=fxTokens(D.fx||{});if(D.coin!==1)t.push([r1(Math.abs(D.coin-1))+'%','coin']);consume(D.d,t,'diff:'+id);}

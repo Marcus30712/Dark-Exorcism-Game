@@ -8,7 +8,7 @@ ok(typeof swapOutW==='function'&&typeof swapInW==='function'&&typeof doSwapW==='
 if(S&&M&&typeof openSwap==='function'){
   newGame('professor','gilil',0,'normal','normal');show(null);
   G.stage=8;G.tavBuy={};ok(tavPrice(S)===Math.round(30*(1+8*0.3))&&tavPrice(M)===Math.round(25*(1+8*0.3)),'값: 기본 30·25 × (1+0.3×막) (지금 '+tavPrice(S)+'·'+tavPrice(M)+')');
-  // 무기 만들기: 시작 무기(먹탄) + 일반 무기 둘 + 진화 무기(인장)
+  // 무기 만들기: 시작 무기(잉크 탄환) + 일반 무기 둘 + 진화 무기(인장)
   const start=CHARS.professor.start;
   const others=Object.keys(WD).filter(id=>WD[id].type==='w'&&!WD[id].fuse&&jobOk(WD[id])&&wUnlocked(id)&&id!==start);
   ok(others.length>=6,'일반 무기 넉넉함');

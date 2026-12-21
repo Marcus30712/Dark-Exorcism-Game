@@ -4,7 +4,7 @@ const UPG = [
     id: 'hp',
     name: '단단한 몸',
     desc: '시작 최대 체력 +10',
-    b: {name: '맑은 기혈', desc: '초당 체력 회복 +0.1'},
+    b: {name: '맑은 피', desc: '초당 체력 회복 +0.1'},
     max: 5,
     cost: l => 30 + l * 30
   },
@@ -18,7 +18,7 @@ const UPG = [
   },
   {
     id: 'spd',
-    name: '경공',
+    name: '가벼운 발',
     desc: '이동 속도 +4%',
     b: {name: '끌어당김', desc: '줍는 범위 +12%'},
     max: 4,
@@ -34,17 +34,17 @@ const UPG = [
   },
   {
     id: 'rr',
-    name: '산통 손질',
-    desc: '출정마다 산통 흔들기 +1',
+    name: '카드 손질',
+    desc: '출정마다 카드 섞기 +1',
     b: {name: '물리기 손질', desc: '출정마다 물리기 +1'},
     max: 2,
     cost: l => 80 + l * 80
   },
   {
     id: 'revive',
-    name: '혼백 부적',
+    name: '은 로켓 목걸이',
     desc: '쓰러지면 한 번 되살아난다',
-    b: {name: '금강 부적', desc: '받는 피해 −10%'},
+    b: {name: '강철 로켓 목걸이', desc: '받는 피해 −10%'},
     max: 1,
     cost: () => 220
   }
@@ -104,22 +104,22 @@ const ENDING = {
     {
       title: '그림자가 무너지다',
       art: 'en:geuseunde',
-      t: '근정전 앞뜰에서 그슨대가 무너지자, 그 속에서 수많은 그림자가 흩어져 나왔다. 도깨비 웃음소리, 여우 울음, 쇠를 씹는 소리. 모두 어디선가 들어 본 이야기의 소리였다.'
+      t: '근정전 앞뜰에서 밤의 백작이 무너지자, 그 속에서 수많은 그림자가 흩어져 나왔다. 요정 웃음소리, 여우 울음, 쇠를 씹는 소리. 모두 어디선가 들어 본 이야기의 소리였다.'
     },
     {
-      title: '그슨대의 정체',
+      title: '백작의 정체',
       art: 'en:dokkaebi',
-      t: '할머니 무릎에서 듣던 이야기, 장터 이야기꾼의 입담, 굿판의 무가. 더는 아무도 들려주지 않게 된 이야기들이 갈 곳을 잃고 밤마다 쌓였다. 그 밤이 그슨대였다.'
+      t: '할머니 무릎에서 듣던 이야기, 장터 이야기꾼의 입담, 난롯가의 노래. 더는 아무도 들려주지 않게 된 이야기들이 갈 곳을 잃고 밤마다 쌓였다. 그 밤이 밤의 백작였다.'
     },
     {
-      title: '퇴마록이 펼쳐지다',
+      title: '퇴마 수첩이 펼쳐지다',
       art: 'prop:scroll',
-      t: '퇴마록이 저절로 펼쳐졌다. 지난밤 물리친 괴물의 이름이 한 줄씩 적혀 있었다. 이름이 적힌 그림자는 더는 사람을 덮치지 않고, 책장 속으로 돌아가 조용히 누웠다.'
+      t: '퇴마 수첩이 저절로 펼쳐졌다. 지난밤 물리친 괴물의 이름이 한 줄씩 적혀 있었다. 이름이 적힌 그림자는 더는 사람을 덮치지 않고, 책장 속으로 돌아가 조용히 누웠다.'
     },
     {
       title: '새벽',
       art: 'prop:dawn',
-      t: '동이 텄다. 저잣거리에 첫 장이 서고, 선술집 굴뚝에서 국밥 김이 올랐다. 누군가 아이를 무릎에 앉히고 입을 열었다. "옛날 옛적, 괴물이 들끓던 조선 팔도에……"'
+      t: '동이 텄다. 저잣거리에 첫 장이 서고, 선술집 굴뚝에서 스튜 김이 올랐다. 누군가 아이를 무릎에 앉히고 입을 열었다. "옛날 옛적, 괴물이 들끓던 조선 팔도에……"'
     }
   ],
   epi: {
@@ -129,9 +129,9 @@ const ENDING = {
 };
 /* 설화 막 규칙: start(막 시작) · tick(매 프레임) · ready(보스가 나와도 되는가) · hud(위쪽 진행 글). 동작은 아래 TALE_RULE_FN에서 붙인다 */
 const TALE_RULES = {
-  jwAlly: {n: '전우치와 함께'},
+  jwAlly: {n: '마술사와 함께'},
   grain: {n: '곡식 나누기'},
-  clones: {n: '도술 그림자'},
+  clones: {n: '마술 그림자'},
   dark: {n: '어두운 굴'},
   well: {n: '힘내는 물'},
   noHeal: {n: '돌아갈 길 없음'},
@@ -225,7 +225,7 @@ meta.stats = meta.stats || {};
 meta.seen = meta.seen || {};
 meta.done = meta.done || [];
 meta.curseMax = meta.curseMax || 0;
-meta.hyungWon = Array.isArray(meta.hyungWon) ? meta.hyungWon.filter(id => HYUNG[id]) : []; // v21.2 흉괘를 낀 채 깬 종류
+meta.hyungWon = Array.isArray(meta.hyungWon) ? meta.hyungWon.filter(id => HYUNG[id]) : []; // v21.2 불길한 카드를 낀 채 깬 종류
 /* 설정 기본값 합치기(옛 저장에 없는 칸은 기본값 · 있는 값은 그대로) — v21.0 배경음 bgm 60 */
 function metaSetDefaults(set) {
   return Object.assign(
@@ -253,7 +253,7 @@ meta.set = metaSetDefaults(meta.set);
 function hdOn() {
   return meta.set.ent > 1 && !LOW && !entOff;
 }
-/* v17.1 그림 배율: 플레이어·펫·전우치(인자 없음)·괴물은 설정값, 보스는 1.5배까지, 따로 그리는 큰 보스는 1배. 판정(r)은 건드리지 않는다 */
+/* v17.1 그림 배율: 플레이어·펫·마술사(인자 없음)·괴물은 설정값, 보스는 1.5배까지, 따로 그리는 큰 보스는 1배. 판정(r)은 건드리지 않는다 */
 function entK(e) {
   if (!hdOn()) return 1;
   const k = meta.set.ent;

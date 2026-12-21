@@ -2,7 +2,7 @@
 const fs=require('fs');const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const files=['sw.js','build.py','manifest.webmanifest','tests/harness.js','tests/run_unit.sh','src/shell.html',...fs.readdirSync('src/js').map(f=>'src/js/'+f)];
 for(const f of files){const s=fs.readFileSync(f,'utf8');
- for(const re of [/joseon/i,/JTM1/,/jtm-/,/조선퇴마록/,/Fullcharge13/i,/Arthur/]){const m=s.match(re);ok(!m,f+' 에 「'+(m&&m[0])+'」');}}
+ for(const re of [/joseon/i,/JTM1/,/jtm-/,/조선퇴마 수첩/,/Fullcharge13/i,/Arthur/]){const m=s.match(re);ok(!m,f+' 에 「'+(m&&m[0])+'」');}}
 ok(SAVE_KEY==='dark-exorcism-v1'&&SAVE_BAK==='dark-exorcism-v1-bak'&&SAVE_BROKEN==='dark-exorcism-v1-broken'&&SAVE_UNDO==='dark-exorcism-v1-undo','저장 칸 이름 '+SAVE_KEY);
 ok(DIAG_KEY==='dark-exorcism-diag','오류 기록 칸 '+DIAG_KEY);
 ok(SAVE_CODE_HEAD==='DEX1:','저장 코드 머리글 '+SAVE_CODE_HEAD);

@@ -1,6 +1,6 @@
-"""점괘 패 세 장 화면 시험(v19.3, Playwright, PC 1280×720·휴대폰 390×844)
+"""타로 카드 세 장 화면 시험(v19.3, Playwright, PC 1280×720·휴대폰 390×844)
 사용: python3 tests/browser/cards_three.py [게임.html]   캡처 → tests/browser/out/cards/
- 출정 준비 화면에서 실제로 눌러 본다: 세 장 켜짐 · 제목 「점괘 패 3/3」 · 넷째 패와 「아무 패나 뽑기」 꺼짐 ·
+ 출정 준비 화면에서 실제로 눌러 본다: 세 장 켜짐 · 제목 「타로 카드 3/3」 · 넷째 패와 「아무 패나 뽑기」 꺼짐 ·
  다시 누르면 꺼짐 · 뽑기로 한 장 더함 · 「패 없음」으로 모두 풂 · 세 장으로 출정하면 판에 세 장 · 가로 넘침 0 · 화면 오류 0"""
 import sys, pathlib
 from playwright.sync_api import sync_playwright

@@ -148,7 +148,7 @@ function goalsHTML(R) {
   if (!list.length) h += _t('<p class="gdone">모든 과업을 이루었다.</p>');
   else
     h += `<h3>${near ? _t('가까운 과업') : _t('이번 출정으로 가까워진 과업')}</h3><ul>${list.map(goalLine).join('')}</ul>`;
-  return h + _t('<button class="btn ghost small" id="goalsMore" type="button">퇴마록에서 모두 보기</button>');
+  return h + _t('<button class="btn ghost small" id="goalsMore" type="button">퇴마 수첩에서 모두 보기</button>');
 }
 function hubGoalsHTML() {
   const g = nextGoals(3);
@@ -166,60 +166,60 @@ const TASK_IC = {
   k100: ['enemy', 'dokkaebi'],
   k5000: ['enemy', 'dokchief'],
   k20000: ['enemy', 'gumiho'],
-  k50000: ['seal', '百', '#7a2018'],
-  s2: ['seal', '二', '#2f6b5a'],
-  s5: ['seal', '五', '#2f6b5a'],
-  s8: ['seal', '八', '#2f6b5a'],
-  clear: ['seal', '曉', '#9a6a10'],
-  curse5: ['seal', '厄', '#7a2018'],
-  elite2_all: ['seal', '精', '#5a3a6a'],
-  curse10: ['seal', '厄', '#1a1418'],
+  k50000: ['seal', 'C', '#7a2018'],
+  s2: ['seal', '2', '#2f6b5a'],
+  s5: ['seal', '5', '#2f6b5a'],
+  s8: ['seal', '8', '#2f6b5a'],
+  clear: ['seal', '☀', '#9a6a10'],
+  curse5: ['seal', '☠', '#7a2018'],
+  elite2_all: ['seal', '♛', '#5a3a6a'],
+  curse10: ['seal', '☠', '#1a1418'],
   elite10: ['icon', 'chest'],
-  mid10: ['seal', '中', '#7a2018'],
+  mid10: ['seal', '♜', '#7a2018'],
   tteok20: ['icon', 'tteok'],
-  pot30: ['seal', '甕', '#8a5a2b'],
-  shrine5: ['seal', '神', '#2f6b5a'],
-  shrine20: ['seal', '神', '#9a6a10'],
+  pot30: ['seal', '◍', '#8a5a2b'],
+  shrine5: ['seal', '★', '#2f6b5a'],
+  shrine20: ['seal', '★', '#9a6a10'],
   tav100: ['icon', 'makgeolli'],
   evo1: ['icon', 'inkshot'],
-  evo6: ['seal', '進', '#3a5f9e'],
-  evo12: ['seal', '進', '#9a6a10'],
-  lv30: ['seal', '卅', '#3a5f9e'],
-  lv100: ['seal', '百', '#3a5f9e'],
+  evo6: ['seal', '↑', '#3a5f9e'],
+  evo12: ['seal', '↑', '#9a6a10'],
+  lv30: ['seal', 'X', '#3a5f9e'],
+  lv100: ['seal', 'C', '#3a5f9e'],
   pet10: ['pet', 'tiger'],
-  dogam30: ['seal', '鑑', '#4a3a30'],
-  dogam58: ['seal', '鑑', '#9a6a10'],
-  awk1: ['seal', '覺', '#7a2018'],
-  ult1: ['seal', '極', '#7a2018'],
-  duo1: ['seal', '雙', '#3a1a4a'],
-  call30: ['seal', '降', '#9a6a10'],
-  fuse1: ['seal', '合', '#7a2018'],
-  seal10: ['seal', '印', '#7a2018'],
-  graze100: ['seal', '掠', '#3a5f9e'],
-  graze1000: ['seal', '風', '#3a5f9e'],
-  loop1: ['seal', '夜', '#1a1418'],
-  loop3: ['seal', '夜', '#3a1a4a'],
-  rush1: ['seal', '征', '#7a2018'],
-  rush10: ['seal', '征', '#9a6a10'],
-  var100: ['seal', '變', '#2a2228'],
-  anom6: ['seal', '怪', '#3a1a4a'],
-  anom12: ['seal', '怪', '#9a6a10'],
-  temper1: ['seal', '鍛', '#9a4a10'],
-  temper10: ['seal', '鍛', '#7a2018'],
-  dk1: ['seal', '鬼', '#2a6a6a'],
-  dk10: ['seal', '鬼', '#1a4a4a'],
-  quest10: ['seal', '依', '#2f6b5a'],
-  quest30: ['seal', '依', '#9a6a10'],
-  combo300: ['seal', '連', '#9a6a10'],
-  combo1000: ['seal', '連', '#7a2018'],
-  ks3: ['seal', '情', '#7a2018'],
-  allchar: ['seal', '六', '#9a6a10'],
-  runs30: ['seal', '卅', '#4a3a30']
+  dogam30: ['seal', '◎', '#4a3a30'],
+  dogam58: ['seal', '◎', '#9a6a10'],
+  awk1: ['seal', '✦', '#7a2018'],
+  ult1: ['seal', '✶', '#7a2018'],
+  duo1: ['seal', '∞', '#3a1a4a'],
+  call30: ['seal', '↓', '#9a6a10'],
+  fuse1: ['seal', '⊕', '#7a2018'],
+  seal10: ['seal', '◈', '#7a2018'],
+  graze100: ['seal', '∿', '#3a5f9e'],
+  graze1000: ['seal', '≋', '#3a5f9e'],
+  loop1: ['seal', '☾', '#1a1418'],
+  loop3: ['seal', '☾', '#3a1a4a'],
+  rush1: ['seal', '⚑', '#7a2018'],
+  rush10: ['seal', '⚑', '#9a6a10'],
+  var100: ['seal', 'Δ', '#2a2228'],
+  anom6: ['seal', '?', '#3a1a4a'],
+  anom12: ['seal', '?', '#9a6a10'],
+  temper1: ['seal', '⚒', '#9a4a10'],
+  temper10: ['seal', '⚒', '#7a2018'],
+  dk1: ['seal', '☘', '#2a6a6a'],
+  dk10: ['seal', '☘', '#1a4a4a'],
+  quest10: ['seal', '✉', '#2f6b5a'],
+  quest30: ['seal', '✉', '#9a6a10'],
+  combo300: ['seal', '×', '#9a6a10'],
+  combo1000: ['seal', '×', '#7a2018'],
+  ks3: ['seal', '♥', '#7a2018'],
+  allchar: ['seal', '6', '#9a6a10'],
+  runs30: ['seal', 'X', '#4a3a30']
 };
 const TALE_TASK_IC = {
-  t_frag1: ['seal', '話', '#9a6a10'],
-  t_tale1: ['seal', '說', '#2f4a7a'],
-  t_ending: ['seal', '曉', '#7a2018']
+  t_frag1: ['seal', '❝', '#9a6a10'],
+  t_tale1: ['seal', '§', '#2f4a7a'],
+  t_ending: ['seal', '☀', '#7a2018']
 };
 function taskSpec(t) {
   if (TASK_IC[t.id]) return TASK_IC[t.id];
@@ -234,8 +234,8 @@ function taskSpec(t) {
   if (k.startsWith('kills_')) return ['char', k.slice(6)];
   if (k.startsWith('clear_')) return ['char', k.slice(6), 'dawn'];
   if (k.startsWith('card:') || (t.rw.unlock || '').startsWith('card:'))
-    return ['seal', CARDS[(t.rw.unlock || '').slice(5)] ? CARDS[t.rw.unlock.slice(5)].n[0] : '卦', '#2a2228'];
-  return ['seal', '功', '#4a3a30'];
+    return ['seal', CARDS[(t.rw.unlock || '').slice(5)] ? CARDS[t.rw.unlock.slice(5)].n[0] : '♠', '#2a2228'];
+  return ['seal', '✓', '#4a3a30'];
 }
 const BADGE_BG = {char: '#3a4a6a', tier: '#5a4a7a', enemy: '#6a2a22', icon: '#4a3a2a', pet: '#3a5a3a', seal: '#2a2228'};
 const badgeCache = {};
@@ -327,7 +327,7 @@ function taskToast(t) {
   snd(880, 0.12, 'triangle', 0.04);
   setTimeout(() => snd(1320, 0.18, 'triangle', 0.035), 110);
 }
-/* 출정이 끝날 때 받는 실링. 흉괘는 줍는 실링(G.mods.coin)과 함께 막·처치·평정 보너스에도 장마다 ×HYUNG_COIN(v21.2 검토) */
+/* 출정이 끝날 때 받는 실링. 불길한 카드는 줍는 실링(G.mods.coin)과 함께 막·처치·평정 보너스에도 장마다 ×HYUNG_COIN(v21.2 검토) */
 function runEarned(cleared) {
   const hy = Math.pow(HYUNG_COIN, (G.hyung || []).length);
   return Math.round(
@@ -888,7 +888,7 @@ function openAdv() {
       bb.className = 'card advpick';
       bb.id = 'adv' + i;
       bb.innerHTML = _t(
-        '<span class="ic"><span class="seal" style="background:#2f6b5a">修</span></span><div class="cm"><span class="badge cls">함께 받을 수련</span><b>{n}</b><p>고르면 {name}(으)로 전직한다.</p></div><kbd>{p}</kbd>',
+        '<span class="ic"><span class="seal" style="background:#2f6b5a">▲</span></span><div class="cm"><span class="badge cls">함께 받을 수련</span><b>{n}</b><p>고르면 {name}(으)로 전직한다.</p></div><kbd>{p}</kbd>',
         {n: bn.n, name: t.name, p: i + 1}
       );
       bb.onclick = () => grantTier(P.branch, bn);
@@ -911,7 +911,7 @@ function openBless(title) {
   const box = $('#blessCards');
   box.innerHTML = '';
   blessPick = [];
-  $('#blessTitle').textContent = title || _t('신령께 비나이다');
+  $('#blessTitle').textContent = title || _t('별자리께 비나이다');
   const ids = Object.keys(BLESS)
     .filter(id => (G.bless[id] || 0) < 3)
     .sort(() => rand() - 0.5)
@@ -931,7 +931,7 @@ function openBless(title) {
     const bt = document.createElement('button');
     bt.className = 'card';
     bt.innerHTML = _t(
-      '<span class="ic"><span class="seal" style="background:#3a1a4a;font-size:15px">{p}</span></span><div class="cm"><span class="badge duo">쌍신 축복 · {n}+{n2}</span><b>{n3}</b><p>{d}</p></div><kbd>{p2}</kbd>',
+      '<span class="ic"><span class="seal" style="background:#3a1a4a;font-size:15px">{p}</span></span><div class="cm"><span class="badge duo">쌍성의 가호 · {n}+{n2}</span><b>{n3}</b><p>{d}</p></div><kbd>{p2}</kbd>',
       {p: duoG(id), n: BLESS[u.a].n, n2: BLESS[u.b].n, n3: u.n, d: u.d, p2: ids.length + 1}
     );
     const f = () => {
@@ -939,7 +939,7 @@ function openBless(title) {
       G.rs.duo = (G.rs.duo || 0) + 1;
       recompute();
       refreshSlots();
-      toast(_t('쌍신 축복 · {n}', {n: u.n}), 'big');
+      toast(_t('쌍성의 가호 · {n}', {n: u.n}), 'big');
       flash('220,180,255', 0.3);
       done();
     };
@@ -1054,7 +1054,7 @@ function openChest(n, cb) {
   if (rand() < 0.4) {
     G.queue.push('seal');
     list.innerHTML += _t(
-      '<div><span class="ic"><span class="seal" style="background:#7a2018">印</span></span><b>인장 하나</b>&nbsp;상자를 닫으면 새긴다</div>'
+      '<div><span class="ic"><span class="seal" style="background:#7a2018">◈</span></span><b>인장 하나</b>&nbsp;상자를 닫으면 새긴다</div>'
     );
   }
   refreshSlots();
@@ -1065,10 +1065,10 @@ function openChest(n, cb) {
 
 /* --- 선술집 between stages --- */
 const TAVERN = [
-  {id: 'gukbap', n: '국밥 한 그릇', d: '체력을 60% 회복한다.', p: 12, f: () => heal((G.P.maxHp * 0.6) / G.P.healM)},
+  {id: 'gukbap', n: '스튜 한 그릇', d: '체력을 60% 회복한다.', p: 12, f: () => heal((G.P.maxHp * 0.6) / G.P.healM)},
   {
     id: 'makgeolli',
-    n: '막걸리 한 사발',
+    n: '브랜디 한 잔',
     d: '다음 막 동안 공격력 +20%.',
     p: 18,
     f: () => {
@@ -1078,8 +1078,8 @@ const TAVERN = [
   },
   {
     id: 'santong',
-    n: '새 산통',
-    d: '산통 흔들기 +2.',
+    n: '새 카드 한 벌',
+    d: '카드 섞기 +2.',
     p: 10,
     f: () => {
       G.rr += 2;
@@ -1087,7 +1087,7 @@ const TAVERN = [
   },
   {
     id: 'bujeok',
-    n: '봉인 부적',
+    n: '봉인 밀랍',
     d: '봉인 +1.',
     p: 10,
     f: () => {
@@ -1105,7 +1105,7 @@ const TAVERN = [
   },
   {
     id: 'bottari',
-    n: '보부상 보따리',
+    n: '행상의 보따리',
     d: '가진 무기나 유물 하나를 무작위로 강화한다.',
     p: 25,
     why: () => (bottariOpts().length ? null : _t('더 키울 무기·유물이 없다.')),
@@ -1120,8 +1120,8 @@ const TAVERN = [
   },
   {
     id: 'jeonghwa',
-    n: '정화수 한 그릇',
-    d: '신령께 올려 축복 하나를 고른다.',
+    n: '별빛 물 한 잔',
+    d: '별자리께 올려 축복 하나를 고른다.',
     p: 35,
     why: () => (blessLeft() ? null : _t('받을 축복이 남지 않았다.')),
     f: () => {
@@ -1160,7 +1160,7 @@ const TAVERN = [
     }
   }
 ];
-/* 보부상 보따리가 키울 수 있는 것 — 상자와 같은 규칙(Lv 5 전 → 진화 Lv·숙련 → 다 키운 무기 한계 돌파) */
+/* 행상 보따리가 키울 수 있는 것 — 상자와 같은 규칙(Lv 5 전 → 진화 Lv·숙련 → 다 키운 무기 한계 돌파) */
 function bottariOpts() {
   const c = [];
   for (const w of G.weapons) if (w.lv < WD[w.id].max) c.push({k: 'wup', id: w.id});
@@ -1169,7 +1169,7 @@ function bottariOpts() {
   if (!c.length) for (const w of G.weapons) if (wFull(w)) c.push({k: 'lb', id: w.id}); // 키울 게 없으면 상자처럼 한계 돌파
   return c;
 }
-/* 받을 축복이 남았는지(보통 축복 3단계 전 또는 쌍신 축복) */
+/* 받을 축복이 남았는지(보통 축복 3단계 전 또는 쌍성의 가호) */
 function blessLeft() {
   return (
     Object.keys(BLESS).some(id => (G.bless[id] || 0) < 3) ||
@@ -1260,7 +1260,7 @@ function doSwapP(dropId, id) {
 function openSwap(it, back) {
   const isW = it.swap === 'w',
     stop = {
-      ic: '<span class="seal" style="background:#4a3a30">止</span>',
+      ic: '<span class="seal" style="background:#4a3a30">‖</span>',
       badge: _t('그만두기'),
       bc: 'door',
       name: _t('그만두기'),
@@ -1343,7 +1343,7 @@ function openTavern() {
   $('#tavTitle').textContent = _t('{name} 평정 · 선술집', {name: s.name});
   const n = STAGES[G.stage + 1];
   $('#tavLede').textContent = _t(
-    '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name}(으)로 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련 도장에서 쓰는 실링이 된다.',
+    '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name}(으)로 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련장에서 쓰는 실링이 된다.',
     {kills: G.kills, sub: n.sub, name: n.name}
   );
   renderTavern();
@@ -1358,11 +1358,11 @@ function renderTavern() {
     d.className = 'it';
     const K = G.ks ? KS[G.ks] : null;
     d.innerHTML = _t(
-      '<span class="ic"><span class="seal" style="background:{p}">{p2}</span></span><div class="cm"><b>정표 바꾸기</b><p>{p3}</p></div><button id="tav-ks">바꾸기</button>',
+      '<span class="ic"><span class="seal" style="background:{p}">{p2}</span></span><div class="cm"><b>기념품 바꾸기</b><p>{p3}</p></div><button id="tav-ks">바꾸기</button>',
       {
         p: K ? NPCS[K.npc].col : '#4a3a30',
-        p2: K ? NPCS[K.npc].g : '情',
-        p3: K ? _t('지금 「{n}」 — {d}', {n: K.n, d: K.d}) : _t('지금은 정표를 차지 않았다.')
+        p2: K ? NPCS[K.npc].g : '♥',
+        p3: K ? _t('지금 「{n}」 — {d}', {n: K.n, d: K.d}) : _t('지금은 기념품을 차지 않았다.')
       }
     );
     d.querySelector('button').onclick = () =>
@@ -1404,7 +1404,7 @@ function renderTavern() {
           renderTavern();
           show('tavern');
         };
-        openBless(_t('정화수를 올리다'));
+        openBless(_t('별빛 물을 올리다'));
         return;
       }
       if (G.tavSeal) {
@@ -1475,9 +1475,9 @@ function statHTML() {
     [_t('직업'), className(), 1],
     [_t('펫'), G.pet ? `${PETS[G.pet.type].n} Lv ${G.pet.lv}` : _t('없음|칸'), 1],
     [_t('난이도'), DIFFS[G.diff].n, 1],
-    [_t('액운'), G.curse],
-    [_t('점괘 패'), G.cards.length ? cardNames(G.cards) : _t('없음'), 1],
-    ...((G.hyung || []).length ? [[_t('흉괘'), G.hyung.map(h => HYUNG[h].n).join('·'), 1]] : []),
+    [_t('불운'), G.curse],
+    [_t('타로 카드'), G.cards.length ? cardNames(G.cards) : _t('없음'), 1],
+    ...((G.hyung || []).length ? [[_t('불길한 카드'), G.hyung.map(h => HYUNG[h].n).join('·'), 1]] : []),
     [_t('공격력'), Math.round(P.might * 100) + '%'],
     [_t('치명타'), Math.round(P.crit * 100) + '%']
   ]
@@ -1494,7 +1494,7 @@ function buildHTML() {
         const d = WD[w.id];
         return d.type === 'c'
           ? `<div class="slot cls${w.awk ? ' awk' : ''}" title="${w.awk ? AWK[w.awk].n + _t('의 ') : ''}${d.name}"><span class="si" style="background:${d.col}">${d.g}</span><b>${w.lv}${w.mas ? '·' + w.mas : ''}${w.lb ? '+' + w.lb : ''}</b></div>`
-          : `<div class="slot ${d.fuse ? 'fuse' : w.evo ? 'evo' : ''}" title="${wName(w)}${w.tm ? _t(' · 담금질 ') + TEMPER[w.tm].n : ''}${(w.seals || []).length ? _t(' · 인장 ') + w.seals.map(k => SEALS[k].g).join('') : ''}"><img src="${wIcon(w)}" alt="${wName(w)}">${(w.seals || []).length ? `<i class="sl">${'•'.repeat(w.seals.length)}</i>` : ''}${w.tm ? `<i class="tm">${TEMPER[w.tm].g}</i>` : ''}<b>${d.fuse ? '合' + (w.ev2 || '') : w.evo ? '★' + (w.ev2 || '') : w.lv}${w.lb ? '+' + w.lb : ''}</b></div>`;
+          : `<div class="slot ${d.fuse ? 'fuse' : w.evo ? 'evo' : ''}" title="${wName(w)}${w.tm ? _t(' · 담금질 ') + TEMPER[w.tm].n : ''}${(w.seals || []).length ? _t(' · 인장 ') + w.seals.map(k => SEALS[k].g).join('') : ''}"><img src="${wIcon(w)}" alt="${wName(w)}">${(w.seals || []).length ? `<i class="sl">${'•'.repeat(w.seals.length)}</i>` : ''}${w.tm ? `<i class="tm">${TEMPER[w.tm].g}</i>` : ''}<b>${d.fuse ? '⊕' + (w.ev2 || '') : w.evo ? '★' + (w.ev2 || '') : w.lv}${w.lb ? '+' + w.lb : ''}</b></div>`;
       })
       .join('') +
     Object.keys(G.passives)
@@ -1593,7 +1593,7 @@ function endGame(win) {
       ? _t('끝없는 밤 {p}바퀴 끝에 새벽을 맞았다', {p: G.loop + 1})
       : G.north && G.stage >= ACT2_END
         ? _t('촉음을 잠재우고 압록강에서 새벽을 맞았다')
-        : _t('그슨대를 걷어 내고 새벽을 맞았다')
+        : _t('밤의 백작을 걷어 내고 새벽을 맞았다')
     : G.loop
       ? _t('끝없는 밤 {p}바퀴 · {name}에서 쓰러졌다', {p: G.loop + 1, name: curStg().name})
       : _t('{name}에서 쓰러졌다', {name: curStg().name});
@@ -1613,7 +1613,7 @@ function overExtra(earned) {
     m = G.rs.mak || 0,
     top = r.dmg[0];
   return _t(
-    '<div><span>가져가는 실링</span><strong>+{earned}</strong></div><div><span>최대 연격</span><strong>{combo}</strong></div><div><span>막 의뢰</span><strong>{q}번</strong></div><div><span>막걸리</span><strong>+{m}병</strong></div>{p}<div><span>기록관</span><strong class="k">{j}</strong></div>',
+    '<div><span>가져가는 실링</span><strong>+{earned}</strong></div><div><span>최대 연격</span><strong>{combo}</strong></div><div><span>막 의뢰</span><strong>{q}번</strong></div><div><span>브랜디</span><strong>+{m}병</strong></div>{p}<div><span>기록관</span><strong class="k">{j}</strong></div>',
     {
       earned: earned,
       combo: r.combo,
@@ -1836,7 +1836,7 @@ function renderTalePrep() {
   go.disabled = tale && !prep.tale;
   $('#prepTitle').textContent = tale ? _t('설화 출정 준비') : _t('{name} · 출정 준비', {name: CHARS[selChar].name});
 }
-/* v19.3 점괘 패 세 장: 준비 화면 단추가 부르는 함수(시험이 화면 없이 부름) */
+/* v19.3 타로 카드 세 장: 준비 화면 단추가 부르는 함수(시험이 화면 없이 부름) */
 function prepCardOk(id) {
   return unlocked('card:' + id) && (prep.cards.includes(id) || prep.cards.length < CARD_MAX);
 }
@@ -1860,9 +1860,9 @@ function prepCardRand() {
   prep.cards.push(c[(rand() * c.length) | 0]);
 }
 function prepCardHead() {
-  return _t('점괘 패 {n}/{max}', {n: prep.cards.length, max: CARD_MAX});
+  return _t('타로 카드 {n}/{max}', {n: prep.cards.length, max: CARD_MAX});
 }
-/* v21.2 흉괘: 제10막을 한 번 깨면 열리는 따로 세 칸(시험이 화면 없이 부름) */
+/* v21.2 불길한 카드: 제10막을 한 번 깨면 열리는 따로 세 칸(시험이 화면 없이 부름) */
 function hyungOpen() {
   return (meta.stats.clears || 0) >= 1;
 }
@@ -1879,8 +1879,8 @@ function prepHyungToggle(id) {
 function prepHyungHead() {
   const n = (prep.hyung || []).length;
   return n
-    ? _t('흉괘 {n}/{max} · 실링 +{p}%', {n, max: HYUNG_MAX, p: Math.round((Math.pow(HYUNG_COIN, n) - 1) * 100)})
-    : _t('흉괘 {n}/{max}', {n, max: HYUNG_MAX});
+    ? _t('불길한 카드 {n}/{max} · 실링 +{p}%', {n, max: HYUNG_MAX, p: Math.round((Math.pow(HYUNG_COIN, n) - 1) * 100)})
+    : _t('불길한 카드 {n}/{max}', {n, max: HYUNG_MAX});
 }
 function renderPrep() {
   diffChips($('#diffChips'), $('#diffDesc'), renderPrep);
@@ -1915,14 +1915,14 @@ function renderPrep() {
     cc.appendChild(bt);
   }
   $('#curseDesc').textContent = prep.curse
-    ? _t('액운 {curse}: {p}. 출정 뒤 실링 +{p2}%.', {
+    ? _t('불운 {curse}: {p}. 출정 뒤 실링 +{p2}%.', {
         curse: prep.curse,
         p: CURSES.slice(1, prep.curse + 1).join(' · '),
         p2: prep.curse * 15
       })
     : meta.curseMax
-      ? _t('액운이 없는 평범한 밤. 높은 단계일수록 어렵고 실링을 더 받는다.')
-      : _t('제10막을 완주하면 액운 단계가 열린다. 액운이 높을수록 어렵고 실링을 더 받는다.');
+      ? _t('불운이 없는 평범한 밤. 높은 단계일수록 어렵고 실링을 더 받는다.')
+      : _t('제10막을 완주하면 불운 단계가 열린다. 불운이 높을수록 어렵고 실링을 더 받는다.');
   {
     const kc = $('#ksChips');
     kc.innerHTML = '';
@@ -1931,7 +1931,7 @@ function renderPrep() {
     for (const id of [null, ...own]) {
       const bt = document.createElement('button');
       bt.id = 'ks-' + (id || 'none');
-      bt.textContent = id ? KS[id].n : _t('없음|정표');
+      bt.textContent = id ? KS[id].n : _t('없음|기념품');
       bt.setAttribute('aria-pressed', meta.hub.ks === id);
       bt.onclick = () => {
         meta.hub.ks = id;
@@ -1941,10 +1941,10 @@ function renderPrep() {
       kc.appendChild(bt);
     }
     $('#ksDesc').textContent = meta.hub.ks
-      ? _t('{n}의 정표 · {d}', {n: NPCS[KS[meta.hub.ks].npc].n, d: KS[meta.hub.ks].d})
+      ? _t('{n}의 기념품 · {d}', {n: NPCS[KS[meta.hub.ks].npc].n, d: KS[meta.hub.ks].d})
       : own.length
-        ? _t('정표를 하나 차고 나가면 이번 출정 내내 효과가 이어진다. 선술집에서 바꿀 수 있다.')
-        : _t('퇴마사 본부의 식구에게 막걸리를 건네면 정표를 받는다.');
+        ? _t('기념품을 하나 차고 나가면 이번 출정 내내 효과가 이어진다. 선술집에서 바꿀 수 있다.')
+        : _t('퇴마사 클럽의 식구에게 브랜디를 건네면 기념품을 받는다.');
   }
   const pl = $('#paeList');
   pl.innerHTML = '';
@@ -1974,7 +1974,7 @@ function renderPrep() {
   renderHyungPrep();
   renderTalePrep();
 }
-/* v21.2 흉괘 묶음: 닫혀 있으면 안내 한 줄, 열리면 일곱 장 */
+/* v21.2 불길한 카드 묶음: 닫혀 있으면 안내 한 줄, 열리면 일곱 장 */
 function renderHyungPrep() {
   const hl = $('#hyungList'),
     open = hyungOpen();
@@ -1982,8 +1982,8 @@ function renderHyungPrep() {
   prep.hyung = (prep.hyung || []).filter(id => HYUNG[id]);
   $('#hyungHead').textContent = prepHyungHead();
   $('#hyungDesc').textContent = open
-    ? _t('나쁜 일만 일어나는 흉한 점괘입니다. 세 장까지 더 얹을 수 있고, 한 장마다 실링을 15% 더 얻습니다.')
-    : _t('제10막을 한 번 깨면 흉괘를 얹을 수 있습니다.');
+    ? _t('나쁜 일만 일어나는 흉한 타로입니다. 세 장까지 더 얹을 수 있고, 한 장마다 실링을 15% 더 얻습니다.')
+    : _t('제10막을 한 번 깨면 불길한 카드를 얹을 수 있습니다.');
   if (!open) return;
   for (const id in HYUNG) {
     const h = HYUNG[id],
@@ -2275,7 +2275,7 @@ const HELP_TABS = [
   ['pet', '펫'],
   ['weapon', '무기와 진화'],
   ['item', '유물과 축복'],
-  ['rule', '난이도·점괘·액운'],
+  ['rule', '난이도·타로·불운'],
   ['foe', '괴물과 보스']
 ];
 let helpTab = 'basic',
@@ -2290,7 +2290,7 @@ const lockText = k => {
   return t ? _t('과업 「{n}」({d})로 해금', {n: t.n, d: t.d}) : '';
 };
 const hcard = (h, body) => `<div class="hcard"><h3>${h}</h3>${body}</div>`;
-/* 도움말 그림(v17.3): 게임이 쓰는 도트를 정수 배율로 키워 그림으로 쓴다. 장판·경고·성황당은 실제 그리기 함수로 작은 장면을 그려 잘라 낸다 */
+/* 도움말 그림(v17.3): 게임이 쓰는 도트를 정수 배율로 키워 그림으로 쓴다. 장판·경고·점성술 천막은 실제 그리기 함수로 작은 장면을 그려 잘라 낸다 */
 const HELPIMG = {};
 function hpix(c, box = 32, sq = true) {
   const w = c.width,
@@ -2406,11 +2406,11 @@ function helpImgs() {
   ])
     H[k] = ic(k);
   H.evo = ICON.inkshot || H.inkshot;
-  H.ban = hseal('封', '#5a2a50');
-  H.btns = hseal('停', '#3a3a48');
-  H.status = hseal('狀', '#2f4a7a');
-  H.book = hseal('錄', '#7a2018');
-  H.hub = hseal('府', '#2f6b5a');
+  H.ban = hseal('⊘', '#5a2a50');
+  H.btns = hseal('◼', '#3a3a48');
+  H.status = hseal('i', '#2f4a7a');
+  H.book = hseal('≡', '#7a2018');
+  H.hub = hseal('⌂', '#2f6b5a');
   const el = STAGES[0].early.find(id => ESPR[id]) || 'dokkaebi';
   const sn = (w, h, fn, box) => {
     const c = hsnap(w, h, fn);
@@ -2506,7 +2506,7 @@ function renderHelp() {
         rw(
           I.zone,
           _t(
-            '내 장판은 점무늬로 채운 도트 원에 <b>점선 테두리가 돌고</b>, 위쪽 테두리에 <b>그 장판을 만든 무기·기술 아이콘</b>이 붙는다. 아이콘은 왼쪽 위 슬롯 아이콘과 같다. 펫이 깐 장판에는 펫 표식(虎·熊·鷹)이 붙는다.'
+            '내 장판은 점무늬로 채운 도트 원에 <b>점선 테두리가 돌고</b>, 위쪽 테두리에 <b>그 장판을 만든 무기·기술 아이콘</b>이 붙는다. 아이콘은 왼쪽 위 슬롯 아이콘과 같다. 펫이 깐 장판에는 펫 표식(T·B·F)이 붙는다.'
           )
         ) +
           rw(
@@ -2528,16 +2528,16 @@ function renderHelp() {
           r(
             I.btns,
             _t(
-              '일시정지: <b>ESC</b> 또는 <b>P</b>, 휴대폰은 오른쪽 아래 <b>정지</b> 버튼. 오른쪽 아래 버튼은 왼쪽부터 <b>신내림</b>·<b>소리</b>·<b>상태</b>·<b>정지</b>.'
+              '일시정지: <b>ESC</b> 또는 <b>P</b>, 휴대폰은 오른쪽 아래 <b>정지</b> 버튼. 오른쪽 아래 버튼은 왼쪽부터 <b>성좌의 부름</b>·<b>소리</b>·<b>상태</b>·<b>정지</b>.'
             )
           ) +
           r(
             I.status,
             _t(
-              '<b>캐릭터 상태창</b>: <b>C</b>(또는 Tab) 키나 오른쪽 아래 <b>상태</b> 버튼. 지금 쓰는 무기·직업 기술·유물·축복·정표와 능력치, 무기마다 이번 출정에서 준 피해와 비중을 본다. 열어 둔 동안 게임이 멈춘다. 일시정지 화면에서도 열 수 있다.'
+              '<b>캐릭터 상태창</b>: <b>C</b>(또는 Tab) 키나 오른쪽 아래 <b>상태</b> 버튼. 지금 쓰는 무기·직업 기술·유물·축복·기념품과 능력치, 무기마다 이번 출정에서 준 피해와 비중을 본다. 열어 둔 동안 게임이 멈춘다. 일시정지 화면에서도 열 수 있다.'
             )
           ) +
-          r(I.santong, _t('레벨업 화면: 숫자 키로 고르기, <b>R</b> 산통 흔들기, <b>X</b> 물리기, <b>B</b> 봉인.')) +
+          r(I.santong, _t('레벨업 화면: 숫자 키로 고르기, <b>R</b> 카드 섞기, <b>X</b> 물리기, <b>B</b> 봉인.')) +
           r(
             null,
             _t(
@@ -2565,14 +2565,14 @@ function renderHelp() {
         r(
           I.shrine,
           _t(
-            '<b>성황당</b>: 막마다 두 번 나타난다. 화면 가장자리의 금빛 화살표를 따라가 그 안에 3.5초 머물면 신령의 축복을 받는다.'
+            '<b>점성술 천막</b>: 막마다 두 번 나타난다. 화면 가장자리의 금빛 화살표를 따라가 그 안에 3.5초 머물면 별자리의 가호를 받는다.'
           )
         ) +
-        r(I.pot, _t('<b>옹기</b>: 아무 공격에나 깨진다. 빵, 실링, 복주머니, 큰 구슬이 나온다.')) +
+        r(I.pot, _t('<b>나무통</b>: 아무 공격에나 깨진다. 빵, 실링, 복주머니, 큰 구슬이 나온다.')) +
         r(I.tteok, _t('<b>빵</b>은 체력 회복, {p}<b>복주머니</b>는 화면의 구슬을 모두 끌어온다.', {p: inl(I.pouch)})) +
         r(
           I.tiger,
-          _t('레벨 10 전직 직후 <b>펫</b>({p}범·{p2}반달곰·{p3}해동청)을 고른다. 자세한 것은 「펫」 탭.', {
+          _t('레벨 10 전직 직후 <b>펫</b>({p}범·{p2}불곰·{p3}송골매)을 고른다. 자세한 것은 「펫」 탭.', {
             p: inl(I.tiger),
             p2: inl(I.bear),
             p3: inl(I.falcon)
@@ -2580,22 +2580,22 @@ function renderHelp() {
         ) +
         r(
           I.ob,
-          _t('막마다 장애물(장독, 대숲, 바위, 석등, 장승, 비석 등)이 길을 막는다. 날아다니는 괴물과 보스는 넘어온다.')
+          _t('막마다 장애물(나무통, 히스 덤불, 바위, 가스등, 허수아비, 비석 등)이 길을 막는다. 날아다니는 괴물과 보스는 넘어온다.')
         )
     );
     h += hcard(
-      _t('도사 전우치'),
+      _t('떠돌이 마술사'),
       r(
         I.jw,
         _t(
-          '체력이 <b>50%</b> 아래로 떨어지면 전우치가 구름을 타고 나타나 5초 동안 부적과 벼락으로 괴물을 친다. 보통 난이도 기준 {p}초에 한 번.',
+          '체력이 <b>50%</b> 아래로 떨어지면 마술사가 구름을 타고 나타나 5초 동안 부적과 벼락으로 괴물을 친다. 보통 난이도 기준 {p}초에 한 번.',
           {p: 45}
         )
       ) +
         r(
           I.jw,
           _t(
-            '체력이 <b>20%</b> 아래로 떨어지면 「금강불괴」 도술로 체력을 40% 채워 주고 10초 동안 방어 +5, 받는 피해 −30%를 걸어 준 뒤 5초 동안 함께 싸운다. 보통 난이도 기준 90초에 한 번.'
+            '체력이 <b>20%</b> 아래로 떨어지면 「강철 살갗」 마술로 체력을 40% 채워 주고 10초 동안 방어 +5, 받는 피해 −30%를 걸어 준 뒤 5초 동안 함께 싸운다. 보통 난이도 기준 90초에 한 번.'
           )
         ) +
         _t(
@@ -2607,26 +2607,26 @@ function renderHelp() {
       r(
         I.gukbap,
         _t(
-          '막 사이 선술집에서 이번 출정의 실링으로 국밥(회복), {p}막걸리(다음 막 공격력 +20%), {p2}산통·봉인 부적·물리기 패, {p3}보부상 보따리(무작위 강화), 정화수(신령 축복)를 산다. 같은 물건은 살수록 비싸진다.',
+          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 부적·물리기 패, {p3}행상 보따리(무작위 강화), 별빛 물(별자리 축복)를 산다. 같은 물건은 살수록 비싸진다.',
           {p: inl(I.makgeolli), p2: inl(I.santong), p3: inl(I.bottari)}
         )
       ) +
         r(
           I.coin,
           _t(
-            '출정이 끝나면 남은 실링과 처치 수, 도달한 막에 따라 <b>실링</b>을 받는다. 수련 도장에서 영구 강화를 산다.'
+            '출정이 끝나면 남은 실링과 처치 수, 도달한 막에 따라 <b>실링</b>을 받는다. 수련장에서 영구 강화를 산다.'
           )
         ) +
         r(
           I.book,
           _t(
-            '<b>퇴마록</b>의 과업을 이루면 퇴마사·무기·점괘 패가 해금되고 실링과 산통 같은 보상이 붙는다. 처음에는 <b>선비</b>만 출정할 수 있고, 의원·장수·기생·무당은 과업으로 하나씩 열린다.'
+            '<b>퇴마 수첩</b>의 과업을 이루면 퇴마사·무기·타로 카드가 해금되고 실링과 카드 한 벌 같은 보상이 붙는다. 처음에는 <b>교수</b>만 출정할 수 있고, 의원·장수·기생·무당은 과업으로 하나씩 열린다.'
           )
         ) +
         r(
           I.hub,
           _t(
-            '출정이 끝나면 <b>퇴마사 본부</b>로 돌아온다. 식구와 이야기하고 막걸리를 건네 <b>정표</b>를 받는다. 지난 출정은 <b>기록관</b>에 날짜와 함께 남는다.'
+            '출정이 끝나면 <b>퇴마사 클럽</b>로 돌아온다. 식구와 이야기하고 브랜디를 건네 <b>기념품</b>를 받는다. 지난 출정은 <b>기록관</b>에 날짜와 함께 남는다.'
           )
         )
     );
@@ -2635,7 +2635,7 @@ function renderHelp() {
       r(
         I.evo,
         _t(
-          '진화 조건: 무기 최대 레벨(5) + 짝 유물 보유 + 보물상자. 카드 아래 「진화 짝」을 보고 유물을 같이 모으자. (예: {p}먹탄 + {p2}서책 → {evoName})',
+          '진화 조건: 무기 최대 레벨(5) + 짝 유물 보유 + 보물상자. 카드 아래 「진화 짝」을 보고 유물을 같이 모으자. (예: {p}잉크 탄환 + {p2}낡은 장서 → {evoName})',
           {p: inl(I.inkshot), p2: inl(I.tome), evoName: WD.inkshot.evoName}
         )
       ) +
@@ -2654,7 +2654,7 @@ function renderHelp() {
       _t('5차 전직 이후의 성장'),
       _t('<p>5차 전직(Lv 50)을 마친 뒤에도 레벨업마다 성장이 이어진다.</p>') +
         _t(
-          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#7a2018">覺</span></span><div><p><b>오의 각성</b> · Lv {p}</p><p>직업 기술 하나를 골라 각성한다. 한 기술은 한 번만 각성한다. {p2} 늘 켜져 있는 기술(결계·소환·궤도형)은 극의만 고를 수 있다.</p></div></div>',
+          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#7a2018">✦</span></span><div><p><b>오의 각성</b> · Lv {p}</p><p>직업 기술 하나를 골라 각성한다. 한 기술은 한 번만 각성한다. {p2} 늘 켜져 있는 기술(결계·소환·궤도형)은 극의만 고를 수 있다.</p></div></div>',
           {
             p: AWK_LV.join('·'),
             p2: Object.values(AWK)
@@ -2663,7 +2663,7 @@ function renderHelp() {
           }
         ) +
         _t(
-          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#7a2018">極</span></span><div><p><b>궁극 오의</b> · Lv {ULT_LV} (각성 4번 이상)</p><p>{p} — 직업마다 하나. 24초마다 저절로 펼쳐진다.</p></div></div>',
+          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#7a2018">✶</span></span><div><p><b>궁극 오의</b> · Lv {ULT_LV} (각성 4번 이상)</p><p>{p} — 직업마다 하나. 24초마다 저절로 펼쳐진다.</p></div></div>',
           {
             ULT_LV: ULT_LV,
             p: Object.values(ULT)
@@ -2672,7 +2672,7 @@ function renderHelp() {
           }
         ) +
         _t(
-          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#9a6a10">破</span></span><div><p><b>진화 성장 · 숙련 · 한계 돌파</b></p><p>무기 칸은 넷, 유물 칸도 넷이다. 진화·합공 무기는 진화 Lv 1~5로 더 자라고(레벨마다 피해 +10%, 3·5에 재사용 −5%), 직업 기술은 Lv 5 뒤 숙련 1~3(단계마다 피해 +10%, 숙련 3에 재사용 −10%)을 더 쌓는다. 진화 Lv·숙련이 한 단계 오를 때마다 몸도 단련되어 최대 체력 +6, 초당 회복 +0.075. 합공 무기는 두 무기 중 높은 진화 Lv를 이어받는다. 다 키운 무기·기술만 Lv 50부터(또는 더 올릴 것이 없을 때) 「한계 돌파」가 나온다. 돌파마다 피해 +5%, 5번마다 범위 +10%. 막을 평정할 때 받는 보물 상자는 강화 둘이다.</p></div></div>'
+          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#9a6a10">✹</span></span><div><p><b>진화 성장 · 숙련 · 한계 돌파</b></p><p>무기 칸은 넷, 유물 칸도 넷이다. 진화·합공 무기는 진화 Lv 1~5로 더 자라고(레벨마다 피해 +10%, 3·5에 재사용 −5%), 직업 기술은 Lv 5 뒤 숙련 1~3(단계마다 피해 +10%, 숙련 3에 재사용 −10%)을 더 쌓는다. 진화 Lv·숙련이 한 단계 오를 때마다 몸도 단련되어 최대 체력 +6, 초당 회복 +0.075. 합공 무기는 두 무기 중 높은 진화 Lv를 이어받는다. 다 키운 무기·기술만 Lv 50부터(또는 더 올릴 것이 없을 때) 「한계 돌파」가 나온다. 돌파마다 피해 +5%, 5번마다 범위 +10%. 막을 평정할 때 받는 보물 상자는 강화 둘이다.</p></div></div>'
         )
     );
     for (const id in CHARS) {
@@ -2860,9 +2860,9 @@ function renderHelp() {
           .join('')
       );
     h += hcard(
-      _t('신내림'),
+      _t('성좌의 부름'),
       _t(
-        '<p>괴물을 잡으면 오른쪽 아래 <b>신내림</b> 버튼의 게이지가 찬다 (보통 괴물 0.25, 엘리트 6, 중간 보스 25, 막 보스 40, 맞을 때 2). 가득 차면 <b>Space</b> 또는 버튼을 눌러 신령의 힘을 빌린다. 축복을 가장 많이 받은 신령(같으면 먼저 받은 신령)의 기술이 나간다.</p>'
+        '<p>괴물을 잡으면 오른쪽 아래 <b>성좌의 부름</b> 버튼의 게이지가 찬다 (보통 괴물 0.25, 엘리트 6, 중간 보스 25, 막 보스 40, 맞을 때 2). 가득 차면 <b>Space</b> 또는 버튼을 눌러 별자리의 힘을 빌린다. 축복을 가장 많이 받은 별자리(같으면 먼저 받은 별자리)의 기술이 나간다.</p>'
       ) +
         Object.keys(CALL)
           .map(
@@ -2872,9 +2872,9 @@ function renderHelp() {
           .join('')
     );
     h += hcard(
-      _t('쌍신 축복'),
+      _t('쌍성의 가호'),
       _t(
-        '<p>짝이 맞는 두 신령의 축복을 모두 받으면, 다음 축복 고르기에 두 신령이 함께 내리는 쌍신 축복이 섞여 나온다.</p>'
+        '<p>짝이 맞는 두 별자리의 가호를 모두 받으면, 다음 축복 고르기에 두 별자리가 함께 내리는 쌍성의 가호가 섞여 나온다.</p>'
       ) +
         Object.keys(DUO)
           .map(
@@ -2884,9 +2884,9 @@ function renderHelp() {
           .join('')
     );
     h += hcard(
-      _t('신령 축복'),
+      _t('별자리 축복'),
       _t(
-        '<p>성황당에서 기도하거나 선술집에서 정화수를 사면 신령 셋 가운데 하나의 축복을 고른다. 같은 신령은 3단계까지 깊어진다.</p>'
+        '<p>점성술 천막에서 기도하거나 선술집에서 별빛 물을 사면 별자리 셋 가운데 하나의 축복을 고른다. 같은 별자리는 3단계까지 깊어진다.</p>'
       ) +
         Object.keys(BLESS)
           .map(id =>
@@ -2902,7 +2902,7 @@ function renderHelp() {
     h += hcard(
       _t('명장의 담금질'),
       _t(
-        '<p>갈림길의 <b>대장간(鍛)</b> 길을 고르고 막을 평정하면, 무기 하나를 골라 움직임을 바꾼다. 무기마다 한 번만 담글 수 있고, 담근 무기는 슬롯 오른쪽 위에 글자가 붙는다. 투사체를 쏘는 무기와 장판을 까는 무기는 그에 맞는 담금질이 더 자주 나온다. 합공하면 담금질이 이어진다.</p>'
+        '<p>갈림길의 <b>대장간(⚒)</b> 길을 고르고 막을 평정하면, 무기 하나를 골라 움직임을 바꾼다. 무기마다 한 번만 담글 수 있고, 담근 무기는 슬롯 오른쪽 위에 글자가 붙는다. 투사체를 쏘는 무기와 장판을 까는 무기는 그에 맞는 담금질이 더 자주 나온다. 합공하면 담금질이 이어진다.</p>'
       ) +
         Object.keys(TEMPER)
           .map(
@@ -2912,9 +2912,9 @@ function renderHelp() {
           .join('')
     );
     h += hcard(
-      _t('도깨비 샛길'),
+      _t('요정 샛길'),
       _t(
-        '<p>막마다 절반 확률로, 40~110초 사이 청록색 도깨비불 문이 열린다(청록 화살표). 1.2초 서 있으면 도깨비가 거래를 건다. 들어가면 체력 15%를 내고 그 막이 끝날 때까지 <b>짐</b> 하나를 진다. 막을 평정하면 갈림길 보상보다 먼저 <b>도깨비 보물</b> 셋 가운데 하나를 고른다. 문은 45초 뒤 꺼진다.</p><p><b>짐</b>: {p}</p>',
+        '<p>막마다 절반 확률로, 40~110초 사이 청록색 요정의 불 문이 열린다(청록 화살표). 1.2초 서 있으면 요정이 거래를 건다. 들어가면 체력 15%를 내고 그 막이 끝날 때까지 <b>짐</b> 하나를 진다. 막을 평정하면 갈림길 보상보다 먼저 <b>요정의 보물</b> 셋 가운데 하나를 고른다. 문은 45초 뒤 꺼진다.</p><p><b>짐</b>: {p}</p>',
         {
           p: Object.values(DKC)
             .map(c => `${c.n}(${c.d})`)
@@ -2931,7 +2931,7 @@ function renderHelp() {
     h += hcard(
       _t('막 의뢰'),
       _t(
-        '<p>막마다 마을에서 의뢰 하나가 들어온다. 오른쪽 위 정보창에 진행이 보이고, 끝내면 곧바로 실링과 <b>막걸리 한 병</b>을 받는다. 막걸리는 퇴마사 본부 식구에게 건네는 선물이다. 제5막·제10막 보스를 쓰러뜨려도 한 병씩 보내온다.</p><p>{p}</p>',
+        '<p>막마다 마을에서 의뢰 하나가 들어온다. 오른쪽 위 정보창에 진행이 보이고, 끝내면 곧바로 실링과 <b>브랜디 한 병</b>을 받는다. 브랜디는 퇴마사 클럽 식구에게 건네는 선물이다. 제5막·제10막 보스를 쓰러뜨려도 한 병씩 보내온다.</p><p>{p}</p>',
         {
           p: Object.values(QUESTS)
             .map(q => q.n)
@@ -2955,34 +2955,34 @@ function renderHelp() {
       )
     );
     h += hcard(
-      _t('퇴마사 본부와 정표'),
+      _t('퇴마사 클럽과 기념품'),
       _t(
-        '<p>출정이 끝나면 본부로 돌아온다. 식구들은 출정을 거듭할수록, 정이 깊어질수록 새 이야기를 들려준다(이야기 버튼에 ! 표시). 막걸리를 건네면 정이 한 칸(최대 다섯 칸) 깊어지고, 처음 건넬 때 <b>정표</b>를 준다. 출정 준비나 본부에서 정표 하나를 차고 나가며, 선술집에서 바꿀 수 있다.</p>'
+        '<p>출정이 끝나면 클럽으로 돌아온다. 식구들은 출정을 거듭할수록, 정이 깊어질수록 새 이야기를 들려준다(이야기 버튼에 ! 표시). 브랜디를 건네면 정이 한 칸(최대 다섯 칸) 깊어지고, 처음 건넬 때 <b>기념품</b>를 준다. 출정 준비나 클럽에서 기념품 하나를 차고 나가며, 선술집에서 바꿀 수 있다.</p>'
       ) +
         Object.keys(NPCS)
           .map(id =>
             _t(
-              '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:{col}">{g}</span></span><div><p><b>{n}</b> · 정표 「{n2}」 — {d}{p}</p></div></div>',
+              '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:{col}">{g}</span></span><div><p><b>{n}</b> · 기념품 「{n2}」 — {d}{p}</p></div></div>',
               {
                 col: NPCS[id].col,
                 g: NPCS[id].g,
                 n: NPCS[id].n,
                 n2: NPCS[id].ks.n,
                 d: NPCS[id].ks.d,
-                p: NPCS[id].appear ? _t(' <small>(도깨비 샛길에 한 번 들어간 뒤 나타난다)</small>') : ''
+                p: NPCS[id].appear ? _t(' <small>(요정 샛길에 한 번 들어간 뒤 나타난다)</small>') : ''
               }
             )
           )
           .join('')
     );
     h += hcard(
-      _t('수련 도장'),
+      _t('수련장'),
       _t(
         '<p>실링으로 사는 영구 수련. 수련마다 <b>갑</b>·<b>을</b> 두 길이 있고, 쌓은 단계는 그대로 둔 채 언제든 공짜로 바꿀 수 있다.</p>'
       ) +
         UPG.map(u =>
           _t(
-            '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:14px;background:#3a5f9e">修</span></span><div><p><b>갑 {name}</b> {desc} ↔ <b>을 {name2}</b> {desc2} <small>(최대 {max}단계)</small></p></div></div>',
+            '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:14px;background:#3a5f9e">▲</span></span><div><p><b>갑 {name}</b> {desc} ↔ <b>을 {name2}</b> {desc2} <small>(최대 {max}단계)</small></p></div></div>',
             {name: u.name, desc: u.desc, name2: u.b.name, desc2: u.b.desc, max: u.max}
           )
         ).join('')
@@ -2990,7 +2990,7 @@ function renderHelp() {
     h += hcard(
       _t('기록관'),
       _t(
-        '<p>출정이 끝날 때마다 퇴마사, 직업, 결과, 버틴 시간, 처치 수, 레벨, 연격, 무기·유물 조합, 주력 무기의 피해 비중을 날짜와 함께 남긴다. 날짜는 간지 해와 열두 시각(자시~해시)으로 적는다.</p><ul><li><b>명예록</b>: 가장 빠른 새벽, 최다 처치, 가장 높은 레벨, 가장 오래 버틴 밤, 가장 긴 연격, 가장 큰 피해, 가장 높은 액운 평정, 가장 먼 끝없는 밤, 가장 빠른 원정.</li><li><b>퇴마사별</b>: 출정·새벽 횟수, 가장 좋았던 판의 조합, 분당 피해가 가장 큰 무기·기술 셋.</li><li><b>출정 일지</b>: 최근 50번의 출정.</li></ul>'
+        '<p>출정이 끝날 때마다 퇴마사, 직업, 결과, 버틴 시간, 처치 수, 레벨, 연격, 무기·유물 조합, 주력 무기의 피해 비중을 날짜와 함께 남긴다. 날짜는 간지 해와 열두 시각(자시~해시)으로 적는다.</p><ul><li><b>명예록</b>: 가장 빠른 새벽, 최다 처치, 가장 높은 레벨, 가장 오래 버틴 밤, 가장 긴 연격, 가장 큰 피해, 가장 높은 불운 평정, 가장 먼 끝없는 밤, 가장 빠른 원정.</li><li><b>퇴마사별</b>: 출정·새벽 횟수, 가장 좋았던 판의 조합, 분당 피해가 가장 큰 무기·기술 셋.</li><li><b>출정 일지</b>: 최근 50번의 출정.</li></ul>'
       )
     );
     h += hcard(
@@ -3019,9 +3019,9 @@ function renderHelp() {
         })
     );
     h += hcard(
-      _t('액운 변종'),
+      _t('불운 변종'),
       _t(
-        '<p>액운 단계마다 변종 괴물이 나올 확률이 3%씩 오른다(어려움 +5%, 끝없는 밤 바퀴마다 +5%, 최대 45%). 변종은 발밑에 색 고리가 돈다.</p>'
+        '<p>불운 단계마다 변종 괴물이 나올 확률이 3%씩 오른다(어려움 +5%, 끝없는 밤 바퀴마다 +5%, 최대 45%). 변종은 발밑에 색 고리가 돈다.</p>'
       ) +
         Object.keys(VARIANTS)
           .map(
@@ -3033,19 +3033,19 @@ function renderHelp() {
     h += hcard(
       _t('괴이 조사'),
       _t(
-        '<p>막마다 한 번, 무대의 물건 하나가 이상하게 군다(거꾸로 서거나, 피눈물을 흘리거나, 혼자 돈다). 보라색 화살표를 따라가 곁에 2.5초 머물면 조사해 실링·신내림·깨달음·인장 가운데 하나를 받는다. 조사한 괴이는 퇴마록의 「괴이록」에 남고, 2·5·8·12종을 모으면 퇴마사마다 이야기 조각이 열린다.</p>'
+        '<p>막마다 한 번, 무대의 물건 하나가 이상하게 군다(거꾸로 서거나, 피눈물을 흘리거나, 혼자 돈다). 보라색 화살표를 따라가 곁에 2.5초 머물면 조사해 실링·성좌의 부름·깨달음·인장 가운데 하나를 받는다. 조사한 괴이는 퇴마 수첩의 「괴이록」에 남고, 2·5·8·12종을 모으면 퇴마사마다 이야기 조각이 열린다.</p>'
       )
     );
     h += hcard(
       _t('끝없는 밤'),
       _t(
-        '<p>제10막을 평정하면 판의금부사의 전갈이 온다. <b>북으로</b> 가면 제11막부터 제15막 압록강까지 다섯 막을 더 치르고, 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수도 있다. 제15막을 평정한 뒤에도 끝없는 밤을 고를 수 있다. 이어 가면 제1막부터 다시 돌며(2부를 거친 판은 제15막까지), 바퀴마다 괴물 체력 ×1.9·받는 피해 ×1.3·실링 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 150실링이 더해진다. 결과 화면과 퇴마록에 가장 멀리 간 바퀴가 남는다.</p>'
+        '<p>제10막을 평정하면 판의금부사의 전갈이 온다. <b>북으로</b> 가면 제11막부터 제15막 압록강까지 다섯 막을 더 치르고, 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수도 있다. 제15막을 평정한 뒤에도 끝없는 밤을 고를 수 있다. 이어 가면 제1막부터 다시 돌며(2부를 거친 판은 제15막까지), 바퀴마다 괴물 체력 ×1.9·받는 피해 ×1.3·실링 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 150실링이 더해진다. 결과 화면과 퇴마 수첩에 가장 멀리 간 바퀴가 남는다.</p>'
       )
     );
     h += hcard(
       _t('스치기'),
       _t(
-        '<p>괴물 탄을 맞지 않고 아슬아슬하게 스쳐 지나가면 「스침」이 뜬다. 스칠 때마다 신내림 게이지가 1.2 차고, 2초 동안 모든 무기의 재사용 대기가 15% 짧아진다. 탄막 사이를 누비며 다닐수록 강해진다.</p>'
+        '<p>괴물 탄을 맞지 않고 아슬아슬하게 스쳐 지나가면 「스침」이 뜬다. 스칠 때마다 성좌의 부름 게이지가 1.2 차고, 2초 동안 모든 무기의 재사용 대기가 15% 짧아진다. 탄막 사이를 누비며 다닐수록 강해진다.</p>'
       )
     );
     h += hcard(
@@ -3061,9 +3061,9 @@ function renderHelp() {
           .join('')
     );
     h += hcard(
-      _t('하늘 신령의 강림'),
+      _t('하늘 별자리의 강림'),
       _t(
-        '<p>환웅을 따라 내려온 풍백·우사·운사 가운데 한 분이 막마다 한 번, 30~95초 사이 아무 때나 구름을 타고 내려온다. 셋 가운데 한 가지 가호를 무작위로 내리며 {SKY_T}초 동안 이어진다. 남은 시간은 오른쪽 위 정보창에 나온다.</p>',
+        '<p>환웅을 따라 내려온 실프·운디네·님부스 가운데 한 분이 막마다 한 번, 30~95초 사이 아무 때나 구름을 타고 내려온다. 셋 가운데 한 가지 가호를 무작위로 내리며 {SKY_T}초 동안 이어진다. 남은 시간은 오른쪽 위 정보창에 나온다.</p>',
         {SKY_T: SKY_T}
       ) +
         Object.keys(SKY)
@@ -3083,7 +3083,7 @@ function renderHelp() {
         .join('') + _t('<p>모든 난이도에서 막 보스는 중간 보스를 토벌한 뒤에 나타난다.</p>')
     );
     h += hcard(
-      _t('점괘 패'),
+      _t('타로 카드'),
       _t('<p>출정 준비 화면에서 세 장까지 고른다. 고른 패의 효과가 모두 함께 이번 출정의 규칙을 바꾼다.</p>') +
         Object.keys(CARDS)
           .map(id => {
@@ -3094,7 +3094,7 @@ function renderHelp() {
           .join('')
     );
     h += hcard(
-      _t('액운 단계'),
+      _t('불운 단계'),
       _t(
         '<p>제10막을 완주하면 다음 단계가 열린다. 단계는 앞 단계의 효과를 모두 안고 간다. 단계마다 출정 뒤 실링 +15%.</p><ol>{p}</ol>',
         {
@@ -3114,11 +3114,11 @@ function renderHelp() {
           '괴물 이름과 유래는 공개 자료를 따랐고 일부는 게임에서 지었다(괴물 도감에 출처 표기). 게임 속 행동은 놀이에 맞게 지어냈다.'
         ),
         _t('중간 보스와 막 보스는 아래 기술을 섞어 쓴다. 어려움에서는 다른 보스의 기술 두 가지가 무작위로 더해진다.'),
-        _t('막 보스는 체력 60%와 25%에서 필살기를 쓴다(그슨대는 70%·40%·15%).'),
+        _t('막 보스는 체력 60%와 25%에서 필살기를 쓴다(밤의 백작은 70%·40%·15%).'),
         _t(
           '보스 체력은 그때까지 내가 보여 준 화력(최근 20초 동안 준 피해)에 맞춰 정해진다. 너무 빨리 녹지 않도록, 보스는 1초에 최대 체력의 6%(중간 보스 10%)까지만 피해를 받는다.'
         ),
-        _t('자세한 설명과 처치 수는 퇴마록의 괴물 도감에서 본다.')
+        _t('자세한 설명과 처치 수는 퇴마 수첩의 괴물 도감에서 본다.')
       ])
     );
     STAGES.forEach(s => {
@@ -3523,7 +3523,7 @@ $('#saveCodeUndo').onclick = () => {
 $('#resetBtn').onclick = () => {
   if (
     !confirm(
-      _t('실링·과업·해금·본부·기록관을 모두 지우고 처음(선비만)부터 다시 시작합니다. 되돌릴 수 없습니다. 지울까요?')
+      _t('실링·과업·해금·클럽·기록관을 모두 지우고 처음(교수만)부터 다시 시작합니다. 되돌릴 수 없습니다. 지울까요?')
     )
   )
     return;

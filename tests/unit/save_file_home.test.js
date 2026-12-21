@@ -47,7 +47,7 @@ ok(of({proto:'file:'})==='none'&&of({sw:false})==='none','파일로 열었거나
 ok(of({proto:'http:',host:'localhost',ready:true})==='ready','localhost도 됨');
 }
 {
-// ---- 화면 틀에 같은 id가 둘 없음(v20.7 만들 때 「본부로」 단추와 id가 겹쳐 그 단추를 덮어쓴 것을 막음) ----
+// ---- 화면 틀에 같은 id가 둘 없음(v20.7 만들 때 「클럽으로」 단추와 id가 겹쳐 그 단추를 덮어쓴 것을 막음) ----
 const ids={};for(const m of html.split('<script>')[0].matchAll(/\sid="([^"]+)"/g))ids[m[1]]=(ids[m[1]]||0)+1;
 const dup=Object.keys(ids).filter(k=>ids[k]>1);ok(dup.length===0,'겹친 id 없음: '+dup.join(','));
 }

@@ -3,11 +3,11 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const set=(st,mode)=>{newGame('professor',null,0,'normal',mode||'normal');G.queue.length=0;show(null);G.stage=st;G.midDone=true;G.mid=null;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;};
 const step=(n,each)=>{for(let i=0;i<n;i++){G.P.hp=G.P.maxHp;G.P.xp=0;G.queue.length=0;if(modal)show(null);G.eliteT=999;G.spawnT=999;G.potT=999;if(each)each(i);update(1/60);}};
 {   /* 전역 이름(b·c·d 등)과 겹치지 않게 한 묶음 안에 */
-// ① 심각: 실제처럼(무적을 지우지 않고) 서 있어도 객귀가 실제로 들러붙는다(5초 안)
-set(0);spawnElite();const g=G.enemies.find(x=>x.elite);g.x=G.P.x+40;g.y=G.P.y;let clung=false;step(300,()=>{if(g.clT>0&&playerMoveMul()<0.99)clung=true;});ok(clung,'객귀가 실제 판에서 들러붙음');
-// ② 중요: 들러붙은 객귀가 쓰러지면 느려짐도 바로 풀림 · 다음 막으로 넘어가도 남지 않음
+// ① 심각: 실제처럼(무적을 지우지 않고) 서 있어도 사슬 찬 유령이 실제로 들러붙는다(5초 안)
+set(0);spawnElite();const g=G.enemies.find(x=>x.elite);g.x=G.P.x+40;g.y=G.P.y;let clung=false;step(300,()=>{if(g.clT>0&&playerMoveMul()<0.99)clung=true;});ok(clung,'사슬 찬 유령이 실제 판에서 들러붙음');
+// ② 중요: 들러붙은 사슬 찬 유령이 쓰러지면 느려짐도 바로 풀림 · 다음 막으로 넘어가도 남지 않음
 set(0);spawnElite();const g2=G.enemies.find(x=>x.elite);g2.x=G.P.x+40;g2.y=G.P.y;step(300,()=>{});let k=false;for(let i=0;i<400&&!k;i++){step(1);if(g2.clT>0){kill(g2);k=true;}}
-step(2);ok(k&&Math.abs(playerMoveMul()-1)<1e-9,'객귀가 쓰러지면 느려짐 풀림 '+playerMoveMul());
+step(2);ok(k&&Math.abs(playerMoveMul()-1)<1e-9,'사슬 찬 유령이 쓰러지면 느려짐 풀림 '+playerMoveMul());
 G.P.clingT=2;nextStage();ok(!(G.P.clingT>0),'다음 막에 느려짐 남지 않음');
 // ③ 중요: 얼린 엘리트는 행동하지 않음(범 도약·길달 순간이동)
 set(2);spawnElite();const b=G.enemies.find(x=>x.elite);b.x=G.P.x+60;b.y=G.P.y;b.inv=true;b.pT=0;step(5);const bx=b.x,by=b.y;b.frz=5;step(120,()=>{b.frz=5;});ok(Math.hypot(b.x-bx,b.y-by)<1,'얼린 범은 도약하지 않음 '+Math.hypot(b.x-bx,b.y-by).toFixed(1));
@@ -20,6 +20,6 @@ let cards=0;{const h=(()=>{openCodex('title');codexTab='dogam';renderCodex();ret
 // ⑥ 결정: 설화 출정은 막의 기존 엘리트 그대로(이야기 막의 짜임을 바꾸지 않음)
 // 사소(같이 고침): 보조물은 변종이 되지 않음 · 도움말 막 표에 새 엘리트
 set(1);G.curse=10;G.loop=3;const r0=Math.random;Math.random=()=>0.001;let vr=false;try{for(let i=0;i<20;i++){const h=spawnEnemy('juknyeo');if(h.vr)vr=true;}}finally{Math.random=r0;}ok(!vr,'대통 여인은 변종 안 됨');
-meta.seen.gaekgwi={s:1,k:1};meta.seen.gildal={s:1,k:1};openHelp('title');helpTab='foe';renderHelp();const hh=$('#helpBody').innerHTML;ok(/객귀/.test(hh)&&/길달/.test(hh),'도움말 막 표에 새 엘리트');
+meta.seen.gaekgwi={s:1,k:1};meta.seen.gildal={s:1,k:1};openHelp('title');helpTab='foe';renderHelp();const hh=$('#helpBody').innerHTML;ok(/사슬 찬 유령/.test(hh)&&/푸카/.test(hh),'도움말 막 표에 새 엘리트');
 }
 if(fails.length){console.log('FAIL elite2_fix\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS elite2_fix');

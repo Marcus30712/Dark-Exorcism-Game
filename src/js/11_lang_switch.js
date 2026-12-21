@@ -55,8 +55,6 @@ const L10N_TABLES = () => ({
   TIER_NAME,
   FLOWERS,
   GRADES,
-  JMON,
-  JDAY
 });
 const L10N_ORIG = new WeakMap(),
   HANGUL = /[가-힣]/;
