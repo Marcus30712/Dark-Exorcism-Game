@@ -124,17 +124,31 @@ function drawOb(k, x, y, r) {
       break;
     }
     case 'rock':
+      // 고갯길 바위: 각진 바위 둘과 이끼
+      b.fillStyle = '#4a4a54';
+      b.fillRect(x - rr, y - R(rr * 0.9), R(rr * 1.3), R(rr * 0.9));
+      b.fillStyle = '#5e5e6a';
+      b.fillRect(x - R(rr * 0.2), y - R(rr * 1.4), rr, R(rr * 1.4));
+      b.fillStyle = '#7a7a88';
+      b.fillRect(x - R(rr * 0.2), y - R(rr * 1.4), rr, 1);
+      b.fillRect(x - rr, y - R(rr * 0.9), R(rr * 0.8), 1);
+      b.fillStyle = '#4a6a4a';
+      b.fillRect(x - rr + 1, y - 2, 3, 1);
+      break;
     case 'reef':
-      b.fillStyle = k === 'reef' ? '#2a3a40' : '#5a5448';
+      // 북해 절벽: 뾰족한 검은 바위와 흰 물거품
+      b.fillStyle = '#20282e';
       b.beginPath();
-      b.ellipse(x, y - rr * 0.6, rr, rr * 0.8, 0, 0, TAU);
+      b.moveTo(x - rr, y);
+      b.lineTo(x - R(rr * 0.5), y - R(rr * 1.5));
+      b.lineTo(x, y - R(rr * 0.7));
+      b.lineTo(x + R(rr * 0.5), y - R(rr * 1.2));
+      b.lineTo(x + rr, y);
       b.fill();
-      b.fillStyle = k === 'reef' ? '#4a6a7a' : '#7a7262';
-      b.fillRect(x - rr * 0.5, y - rr * 1.2, rr * 0.6, 2);
-      if (k === 'reef') {
-        b.fillStyle = '#8fd3ff';
-        b.fillRect(x - rr, y, rr * 2, 1);
-      }
+      b.fillStyle = '#3a4a56';
+      b.fillRect(x - R(rr * 0.5), y - R(rr * 1.5), 1, R(rr * 0.8));
+      b.fillStyle = '#e8ecf4';
+      for (let i = -rr; i < rr; i += 3) b.fillRect(x + i, y - ((i / 3) & 1), 2, 1);
       break;
     case 'bollard': {
       // 제4막 부두: 밧줄 감긴 말뚝과 나무통
@@ -188,27 +202,35 @@ function drawOb(k, x, y, r) {
       break;
     }
     case 'pine':
-      b.fillStyle = '#4a3a30';
-      b.fillRect(x - 1, y - 6, 2, 6);
-      b.fillStyle = '#2a4a3a';
-      for (let i = 0; i < 3; i++) {
-        b.beginPath();
-        b.moveTo(x, y - 26 + i * 6);
-        b.lineTo(x - rr + i, y - 12 + i * 4);
-        b.lineTo(x + rr - i, y - 12 + i * 4);
-        b.fill();
+      // 알프스 전나무: 층층이 처진 가지에 눈이 얹힘
+      b.fillStyle = '#3a2a20';
+      b.fillRect(x - 1, y - 5, 2, 5);
+      for (let i = 0; i < 4; i++) {
+        const w = 2 + i * 2,
+          yy = y - 26 + i * 6;
+        b.fillStyle = '#1f3a34';
+        b.fillRect(x - w, yy + 2, w * 2, 4);
+        b.fillRect(x - w + 1, yy, w * 2 - 2, 2);
+        b.fillStyle = '#e8ecf4';
+        b.fillRect(x - w + 1, yy, w * 2 - 3, 1);
       }
-      b.fillStyle = '#e8ecf4';
-      b.fillRect(x - 3, y - 24, 6, 1);
-      b.fillRect(x - 5, y - 17, 4, 1);
       break;
     case 'stele':
-      b.fillStyle = '#3a3540';
-      b.fillRect(x - 4, y - 16, 8, 16);
-      b.fillStyle = '#4a4552';
-      b.fillRect(x - 5, y - 18, 10, 3);
-      b.fillStyle = '#8a8494';
-      for (let i = 0; i < 4; i++) b.fillRect(x - 2, y - 13 + i * 3, 4, 1);
+      // 지하 묘지: 머리가 둥근 묘석과 이끼, 발치의 해골
+      b.fillStyle = '#4a4a56';
+      b.fillRect(x - 4, y - 13, 9, 13);
+      b.fillRect(x - 3, y - 15, 7, 2);
+      b.fillRect(x - 1, y - 16, 3, 1);
+      b.fillStyle = '#2e2e38';
+      b.fillRect(x - 2, y - 11, 5, 1);
+      b.fillRect(x - 2, y - 8, 4, 1);
+      b.fillStyle = '#3a5a3a';
+      b.fillRect(x - 4, y - 2, 3, 2);
+      b.fillStyle = '#d8d0c0';
+      b.fillRect(x + 5, y - 3, 3, 3);
+      b.fillStyle = '#1a1418';
+      b.fillRect(x + 5, y - 2, 1, 1);
+      b.fillRect(x + 7, y - 2, 1, 1);
       break;
     default:
       // 제10막 성 안뜰: 받침대 위 돌 항아리
@@ -1609,12 +1631,14 @@ function render() {
         a = Math.atan2(p.vy, p.vx);
       switch (p.kind) {
         case 'ink': {
+          // 잉크 방울: 남색 물방울 + 흰 반짝임 + 날아온 쪽으로 꼬리
           const r = Math.max(2, R(p.r));
-          b.fillStyle = '#0a080c';
+          b.fillStyle = '#14203a';
           b.beginPath();
           b.arc(x, y, r, 0, TAU);
           b.fill();
-          b.fillStyle = '#3a3540';
+          b.fillRect(R(x - Math.cos(a) * (r + 2)), R(y - Math.sin(a) * (r + 2)), 1, 1);
+          b.fillStyle = '#5a7ac8';
           b.fillRect(x - 1, y - 1, 1, 1);
           break;
         }
@@ -1638,10 +1662,19 @@ function render() {
           b.fillRect(x - 1, y - 1, 2, 2);
           break;
         case 'rocket':
-          b.fillStyle = '#ffb04a';
+          // 콩그리브 로켓: 쇠 몸통 + 긴 막대 + 불꼬리
+          b.strokeStyle = '#4a3a30';
+          b.lineWidth = 1;
+          b.beginPath();
+          b.moveTo(x - Math.cos(a) * 7, y - Math.sin(a) * 7);
+          b.lineTo(x, y);
+          b.stroke();
+          b.fillStyle = '#8a8494';
           b.fillRect(x - 1, y - 1, 3, 3);
-          b.fillStyle = '#fff3c0';
-          b.fillRect(x, y, 1, 1);
+          b.fillStyle = '#c23b2a';
+          b.fillRect(R(x + Math.cos(a) * 2), R(y + Math.sin(a) * 2), 1, 1);
+          b.fillStyle = '#ffb04a';
+          b.fillRect(R(x - Math.cos(a) * 3), R(y - Math.sin(a) * 3), 2, 2);
           break;
         case 'ball':
           b.fillStyle = '#1a1418';
@@ -1708,17 +1741,17 @@ function render() {
           b.globalAlpha = 1;
           break;
         case 'letter':
+          // 전보: 접은 종이 띠에 글자 줄과 붉은 도장
           b.save();
           b.translate(x, y);
           b.rotate(a);
           b.fillStyle = p.bill ? '#f6e7b0' : '#efe6d2';
-          b.fillRect(-3, -2, 6, 4);
-          b.fillStyle = '#c23b2a';
-          if (p.bill) {
-            b.fillRect(-2, -1, 2, 2);
-            b.fillStyle = '#9a6a10';
-            b.fillRect(1, -1, 2, 1);
-          } else b.fillRect(0, -1, 1, 2);
+          b.fillRect(-4, -2, 8, 4);
+          b.fillStyle = '#1a1418';
+          b.fillRect(-3, -1, 4, 1);
+          b.fillRect(-3, 1, 3, 1);
+          b.fillStyle = p.bill ? '#9a6a10' : '#c23b2a';
+          b.fillRect(2, -1, 2, 2);
           b.restore();
           break;
         case 'dice':
@@ -2053,21 +2086,49 @@ function render() {
 }
 let titleT = 0;
 function drawTitleBg() {
+  // 시작 화면: 안개 낀 밤하늘의 달, 흘러가는 안개 점, 굴뚝과 시계탑이 선 도시의 윤곽
   titleT += 0.016;
-  b.fillStyle = '#15121a';
+  b.fillStyle = '#0d0f17';
   b.fillRect(0, 0, W, H);
-  for (let i = 0; i < 40; i++) {
-    const x = (hash(i, 1) * W + titleT * 6 * (0.3 + hash(i, 2))) % W,
-      y = hash(i, 3) * H + Math.sin(titleT + i) * 4;
-    b.fillStyle = i % 3 ? 'rgba(143,211,255,0.5)' : 'rgba(224,176,72,0.5)';
-    b.fillRect(R(x), R(y), 1, 1);
-  }
-  b.fillStyle = '#0d0b10';
+  const mx = R(W * 0.78),
+    my = R(H * 0.2);
+  b.fillStyle = 'rgba(232,223,200,0.10)';
   b.beginPath();
-  b.moveTo(0, H);
-  for (let x = 0; x <= W; x += 8) b.lineTo(x, H * 0.72 + Math.sin(x * 0.03) * 10 + Math.sin(x * 0.011) * 14);
-  b.lineTo(W, H);
+  b.arc(mx, my, 26, 0, TAU);
   b.fill();
+  b.fillStyle = '#d8d0b8';
+  b.beginPath();
+  b.arc(mx, my, 12, 0, TAU);
+  b.fill();
+  for (let i = 0; i < 36; i++) {
+    const x = (hash(i, 1) * W + titleT * 4 * (0.3 + hash(i, 2))) % W,
+      y = H * 0.35 + hash(i, 3) * H * 0.45 + Math.sin(titleT * 0.7 + i) * 3;
+    b.fillStyle = i % 4 ? 'rgba(160,170,190,0.28)' : 'rgba(201,162,74,0.45)';
+    b.fillRect(R(x), R(y), i % 4 ? 2 : 1, 1);
+  }
+  b.fillStyle = '#07080d';
+  const base = R(H * 0.8);
+  for (let x = 0, i = 0; x < W; i++) {
+    const w = 10 + R(hash(i, 7) * 18),
+      h = 8 + R(hash(i, 8) * 30);
+    b.fillRect(x, base - h, w, H - base + h);
+    if (hash(i, 9) > 0.5) b.fillRect(x + 2, base - h - 5, 3, 5); // 굴뚝
+    if (hash(i, 10) > 0.72) {
+      b.fillStyle = 'rgba(224,176,72,0.55)';
+      b.fillRect(x + R(w / 2), base - R(h / 2), 1, 2); // 불 켜진 창
+      b.fillStyle = '#07080d';
+    }
+    x += w;
+  }
+  const tx = R(W * 0.22);
+  b.fillRect(tx, base - 70, 12, 70); // 시계탑
+  b.beginPath();
+  b.moveTo(tx - 1, base - 70);
+  b.lineTo(tx + 6, base - 86);
+  b.lineTo(tx + 13, base - 70);
+  b.fill();
+  b.fillStyle = 'rgba(224,176,72,0.7)';
+  b.fillRect(tx + 4, base - 62, 4, 4);
 }
 function blit() {
   if (!buf.width || !buf.height || !cvs.width || !cvs.height) return;
