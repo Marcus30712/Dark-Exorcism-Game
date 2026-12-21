@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'tests/browser/out'); OUT.mkdir(parents=True, exist_ok=True)
 JS = r"""
 (() => {
-  const cv = document.createElement('canvas'); cv.id = 'sheet'; cv.width = 1200; cv.height = 1700;
+  const cv = document.createElement('canvas'); cv.id = 'sheet'; cv.width = 1200; cv.height = 1760;
   const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#2a2d36'; x.fillRect(0, 0, cv.width, cv.height);
   x.font = '13px sans-serif'; x.textBaseline = 'top';
   const img = s => (s && (s.n || s)), put = (s, px, py, sc, label) => { const c = img(s); if (!c || !c.width) return; x.drawImage(c, px, py, c.width * sc, c.height * sc); x.fillStyle = '#efe6d2'; x.fillText(label, px, py + c.height * sc + 3); };
@@ -17,12 +17,12 @@ JS = r"""
   head('그 밖'); for (const [k, n] of [['tteok', '빵'], ['makgeolli', '브랜디'], ['santong', '카드 한 벌'], ['gukbap', '스튜'], ['coin', '실링'], ['chest', '상자']]) { put(ICS[k], px, py, 6, n); px += 96; } py += 80;
   head('교수와 전직'); const C = CHARS.professor; put(charSpr(C.look), px, py, 4, C.name); px += 100;
   for (const b of C.branches) for (const t of b.tiers) { put(charSpr(t.look), px, py, 4, t.name); px += 100; } py += 100;
-  STAGES.forEach((s, i) => { head((i + 1) + '막 ' + s.name); for (const id of [...new Set([...s.early, ...s.late, s.elite, s.elite2, s.mid, s.boss])]) { const sp = ESPR[id] || (typeof ESPR2 !== 'undefined' && ESPR2[id]); const c = img(sp); const sc = c && c.height > 22 ? 2 : 3; put(sp, px, py, sc, EN[id].n); px += Math.max(150, (c ? c.width * sc : 0) + 30); } py += 92; });
+  STAGES.forEach((s, i) => { head((i + 1) + '막 ' + s.name); for (const id of [...new Set([...s.early, ...s.late, s.elite, s.elite2, s.mid, s.boss])]) { const sp = ESPR[id] || (typeof ESPR2 !== 'undefined' && ESPR2[id]); const c = img(sp); const sc = 4; put(sp, px, py, sc, EN[id].n); px += 132; } py += 96; });
   document.body.innerHTML = ''; document.body.style.background = '#000'; document.body.appendChild(cv);
 })()
 """
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1220, 'height': 1720})
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1220, 'height': 1780})
     pg.goto((ROOT / 'index.html').as_uri()); pg.wait_for_timeout(500); pg.evaluate(JS); pg.wait_for_timeout(200)
     pg.locator('#sheet').screenshot(path=str(OUT / 'sheet.png')); b.close()
 print('sheet →', OUT / 'sheet.png')
