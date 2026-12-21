@@ -1123,21 +1123,9 @@ addElite2('hwama', {
     ]
   ]
 });
+// 성 안뜰의 돌 수반(받침대 위 물그릇)
 const DEUMEU_SPR = variants(
-  mk(
-    [
-      '..kkkkkk..',
-      '.kxxxxxxk.',
-      'kXccccccXk',
-      'kXccwcccXk',
-      'kXcccccwXk',
-      'kXXXXXXXXk',
-      '.kXXXXXXk.',
-      '.kXkkkkXk.',
-      '.kk....kk.'
-    ],
-    PAL
-  )
+  mk(['.xxxxxxxx.', 'xXccccccXx', 'xXccwcccXx', '.xXXXXXXx.', '...xXXx...', '...xXXx...', '..xxXXxx..', '.xxxxxxxx.', '..........'], PAL)
 );
 ELITE_AI.fire = (e, dt, P, vx, vy) => {
   if (!e.dmInit) {

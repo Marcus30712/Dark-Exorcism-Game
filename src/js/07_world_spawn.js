@@ -397,7 +397,7 @@ function spawnShrine() {
     a = rand() * TAU,
     d = rnd(120, 150);
   G.shrine = {x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d * 0.8, prog: 0, need: G.ks === 'ocheon' ? 2.1 : 3.5};
-  toast(_t('어디선가 점성술 천막의 방울 소리가 들린다'));
+  toast(_t('어디선가 점성술 천막의 종소리가 들린다'));
   guideSay('shrine', G.shrine, 'appear');
 }
 
@@ -2722,7 +2722,8 @@ const PROP = {
     ['...nn....', '..oyyo...', '.oyyyyo..', 'oyyoyyyo.', 'oyyyyoyo.', 'oyoyyyyo.', '.oyyyyo..', '..oooo...'],
     PAL
   ),
-  dawn: mk(['..........', '....yy....', '...yyyy...', 'rrryyyyrrr', 'RRRRRRRRRR', 'nnnnnnnnnn', 'kknkknkknk'], PAL)
+  // 새벽: 지붕과 굴뚝 너머로 뜨는 해
+  dawn: mk(['....yy....', '...yyyy...', '..yyyyyy..', 'rryyyyyyrr', 'k.kkRRkk.k', 'kkkkkkkkkk', 'kXkkXkkXkk'], PAL)
 };
 ICS.grain = PROP.grain;
 function artSpr(a) {

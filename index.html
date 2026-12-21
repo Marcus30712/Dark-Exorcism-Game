@@ -415,7 +415,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.4</p>
+    <p class="ver" id="verTag">v0.5</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 다른 퇴마사는 뒤 판에서 더해집니다.</p>
   </section>
 
@@ -1079,7 +1079,8 @@ const HATS = {
   buckle: ['...HHHH...', '...HhhH...', '.HHHHHHHH.']
 };
 const FACE = ['...ssss...', '...sksk...', '...ssss...'];
-const BODY = ['..AAAAAA..', '.AAATTAAA.', '.sAAAAAAs.', '..ALLLLA..', '..AAAAAA..', '..AA..AA..', '..kk..kk..'];
+// 몸: 앞섶이 트인 긴 웃옷(T = 셔츠와 넥타이, L = 조끼)
+const BODY = ['..AATTAA..', '.AAATTAAA.', '.sAATTAAs.', '..AALLAA..', '..AAAAAA..', '..AA..AA..', '..kk..kk..'];
 const col = (x, y0, y1, c) => {
   const a = [];
   for (let y = y0; y <= y1; y++) a.push([x, y, c]);
@@ -1323,74 +1324,39 @@ const LEFT_FACING = new Set(['rat', 'fox', 'fish']);
 
 const IR = {
   inkshot: ['......kk', '.....kxk', '....kxk.', '...kxk..', '..kkk...', '.kyk....', '.kk..b..', '....bbb.'],
-  chim: ['.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.x.x.x..', '.w.w.w..', '.y.y.y..'],
-  bujeok: ['.yyyyyy.', '.yrrrry.', '.yyryyy.', '.yrrrry.', '.yyryyy.', '.yrryry.', '.yyyyyy.', '...yy...'],
-  hwando: ['.......w', '......wx', '.....wx.', '....wx..', '.y.wx...', '..yx....', '.nyy....', 'n..y....'],
-  handbell: ['...nn...', '..yyyy..', '.yyyyyy.', '.yyyyyy.', 'yyyyyyyy', 'yyyyyyyy', '...kk...', '........'],
+  handbell: ['...nn...', '...nn...', '..xxxx..', '.xxxxxx.', '.xwxxxx.', 'xxxxxxxx', 'xxxxxxxx', '...yy...'],
   revolver: ['........', 'xxxxxx..', 'xXXXxxx.', '.xxxn...', '..x.nn..', '....nn..', '.....n..', '........'],
-  congreve: ['......rr', '.....rrr', '....nrr.', '...nn...', '..nn....', '.yn.....', 'yyo.....', '.o......'],
-  reagent: ['..oooo..', '.o....o.', '.gggggg.', 'ogwggwgo', 'oggggggo', 'oggggggo', '.oooooo.', '........'],
+  congreve: ['.....rr.', '....rxxr', '...xxxx.', '..xxxx..', '.nxx....', 'n.y.....', '..yy....', '.y......'],
+  reagent: ['...ww...', '...ww...', '...ww...', '..wppw..', '.wppppw.', 'wppwpppw', 'wppppppw', '.wwwwww.'],
   watch: ['...yy...', '..xxxx..', '.xwwwwx.', 'xwwkwwwx', 'xwwkkwwx', 'xwwwwwwx', '.xwwwwx.', '..xxxx..'],
   umbrella: ['...kk...', '.kkkkkk.', 'kkkkkkkk', 'k.kk.kk.', '...n....', '...n....', '...n..n.', '...nnnn.'],
-  telegram: ['........', 'wwwwwwww', 'wkwwwwkw', 'wwkwwkww', 'wwwkkwww', 'wwwwwwww', 'wwwwrrww', '........'],
-  buhang: ['........', '..xxxx..', '.x....x.', '.x....x.', '.xrrrrx.', '.xrrrrx.', '..xxxx..', '........'],
-  jakdu: ['xxxxxxx.', 'xwwwwwx.', '.xxxxxxn', '......nn', '.....nn.', '....nn..', '........', '........'],
-  hwanyak: ['........', '..nnnn..', '.nooonn.', 'nooyoonn', 'noooooon', '.nooonn.', '..nnnn..', '........'],
-  singal: ['......xw', '.....xw.', '....xw..', '...xw...', '.rrx....', '.rr.....', 'y.r.....', '........'],
-  bara: ['..yyyy..', '.yyyyyy.', 'yyynnyyy', 'yyynnyyy', '.yyyyyy.', '..yyyy..', '...rr...', '..r..r..'],
-  myeongdu: ['..yyyy..', '.yccccy.', 'ycwcccyy', 'ycccccyy', 'yccccccy', '.yccccy.', '..yyyy..', '........'],
-  pyeongon: ['.......n', '......n.', '.....n..', '....n...', '...x....', '..xxx...', '.xxxxx..', '..xxx...'],
-  deungpae: ['..oooo..', '.oyyyyo.', 'oyyrryyo', 'oyrkkryo', 'oyyrryyo', '.oyyyyo.', '..oooo..', '........'],
-  jincheon: ['....y...', '...y....', '..kk....', '.kXXkk..', 'kXXXXXk.', 'kXXXXXk.', '.kXXXk..', '..kkk...'],
+  telegram: ['wwwwwwww', 'wkkwkkkw', 'wwwwwwww', 'wkkkwkww', 'wwwwwwww', 'wkwkkwrr', 'wwwwwwrr', '........'],
   tonic: ['...nn...', '...xx...', '..gggg..', '.gggggg.', '.gwwwwg.', '.gwrrwg.', '.gwwwwg.', '.gggggg.'],
   boots: ['..nnn...', '..non...', '..non...', '..non...', '..noon..', '..nooonn', '..nnnnnn', '..kkkkkk'],
   tophat: ['..kkkk..', '..kkkk..', '..kkkk..', '..rrrr..', '..kkkk..', 'kkkkkkkk', '........', '........'],
-  compass: ['.oooooo.', 'oyyyyyyo', 'oyyryyyo', 'oyrrryyo', 'oyyrkyyo', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.'],
-  tome: ['bbbbbbb.', 'bwwwwwb.', 'bwkkkwb.', 'bwwwwwb.', 'bwkkwwb.', 'bwwwwwb.', 'bbbbbbb.', '........'],
+  compass: ['..yyyy..', '.ywwwwy.', 'ywwrwwwy', 'ywwrwwwy', 'ywwwkwwy', 'ywwwkwwy', '.ywwwwy.', '..yyyy..'],
+  tome: ['.nnnnnn.', 'noooooon', 'noyyyyon', 'noooooon', 'noooooyn', 'noyyyoon', 'noooooon', '.wwwwww.'],
   greatcoat: ['..B..B..', '.BBBBBB.', 'BBByBBBB', 'BBBBBBBB', '.BByBBB.', '.BBBBBB.', '.BByBBB.', '.BB..BB.'],
-  powder: ['...kk...', '..nkkn..', '.nnnnnn.', 'nnnnnnnn', 'nnrrnnnn', 'nnnnnnnn', '.nnnnnn.', '........'],
+  powder: ['....y...', '...n....', '..oooo..', '.onnnno.', '.oooooo.', '.onnnno.', '.oooooo.', '..oooo..'],
   hipflask: ['...xx...', '...xx...', '.xxxxxx.', '.xwxxxx.', '.xwxxxx.', '.xxxxxx.', '.xxxxxx.', '..xxxx..'],
   fob: ['x.......', '.x......', '..x.....', '...x....', '....x...', '....yyy.', '....yky.', '....yyy.'],
   diploma: ['.wwwwww.', '.wkkkkw.', '.wwwwww.', '.wkkkww.', '.wwwwww.', '.wwrrww.', '..wrrw..', '...rr...'],
   signet: ['..rrrr..', '.rryyrr.', '.rrrrrr.', '..yyyy..', '.y....y.', '.y....y.', '.y....y.', '..yyyy..'],
-  gamcho: ['.....g..', '....gg..', '...oo...', '..oo....', '.oo.....', 'oo......', 'o.......', '........'],
-  nogyong: ['o..o..o.', 'o..o..o.', '.o.o.o..', '..ooo...', '...o....', '...o....', '..oo....', '........'],
-  sahyang: ['...kk...', '..pkkp..', '.pppppp.', 'pppwpppp', 'pppppppp', '.pppppp.', '..pppp..', '........'],
-  myeongtae: ['........', 'x.....xx', 'xx..xxxx', 'xxxxxxkx', 'xxxxxxxx', 'xx..xxxx', 'x.....xx', '........'],
-  osaek: ['rrrrrrrr', 'yyyyyyyy', 'gggggggg', 'bbbbbbbb', 'wwwwwwww', 'rrrrrrrr', '.y.g.b..', '........'],
-  jeonghwasu: ['........', '........', 'cccccccc', 'wwwwwwww', '.wwwwww.', '..wwww..', '...ww...', '........'],
-  tugu: ['...rr...', '...rr...', '..xxxx..', '.xxxxxx.', 'xxXXXXxx', 'x......x', '........', '........'],
-  gunryeong: ['n.......', 'nrrrrrr.', 'nryyyrr.', 'nrryrrr.', 'nrrrrrr.', 'n.......', 'n.......', 'n.......'],
-  jeonma: ['......oo', '.....ooo', 'oooooooo', 'ooooooo.', '.oooooo.', '.o.o.o.o', '.o.o.o.o', '........'],
-  gayageum: ['.......o', '......oo', '.....owo', '....owo.', '...owo..', '..owo...', '.owo....', 'oo......'],
-  geommu: ['w.....w.', '.x...x..', '..x.x...', '...x....', '..x.x...', '.y...y..', 'r.....r.', '........'],
-  buchaechum: ['p.p.p.p.', '.pppppp.', '.pwpwpw.', '..pppp..', '..pwpw..', '...pp...', '...nn...', '...nn...'],
-  janggu: ['rrr..rrr', 'rwr..rwr', 'rwrrrrwr', 'rwr..rwr', 'rrr..rrr', '.n....n.', '........', '........'],
-  norigae: ['...yy...', '..yrry..', '...yy...', '...rr...', '..rrrr..', '..rrrr..', '..r.r.r.', '.r..r..r'],
-  binyeo: ['......yy', '.....yry', '....yy..', '...yy...', '..yy....', '.yy.....', 'yy......', '........'],
   skyrocket: ['..r.....', '.rrr....', '.ryr....', '.rrr....', '..n.y...', '..n..y.y', '..n...y.', '..n.....'],
   dice: ['wwww....', 'wkww....', 'wwkw....', 'wwww....', '....wwww', '....wkwk', '....wwww', '....wkwk'],
   raven: ['........', '..kkk...', '.kkwkyy.', '.kkkk...', 'kkkkkk..', 'kkkkkkk.', '.kkkk.kk', '..n.n...'],
   shuttle: ['w.w.w.w.', 'w.w.w.w.', '.wwwww..', '.wwwww..', '..www...', '..rrr...', '..ooo...', '...o....'],
-  jupan: ['oooooooo', 'o.y.k.yo', 'oooooooo', 'oy.k.y.o', 'oooooooo', 'o.k.y.ko', 'oooooooo', '........'],
-  yeopjeon: ['..yyyy..', '.yykkyy.', '.yk..ky.', '.yykkyy.', '..yyyy..', '...rr...', '..r..r..', '........'],
-  jige: ['o......o', 'o......o', 'oooooooo', 'o..nn..o', 'o.nnnn.o', 'oooooooo', 'o......o', 'o......o'],
-  doe: ['........', '.oooooo.', '.owwwwo.', '.owwwwo.', '.oooooo.', '..oooo..', '........', '........'],
-  jangbu: ['bbbbbbb.', 'bwwwwwb.', 'bwkkkwb.', 'bwwwwwb.', 'bwkwkwb.', 'bwwwwwb.', 'bbbbbbb.', '.y.y.y..'],
-  jeondae: ['........', '.rrrrrr.', 'rryyyyrr', 'ryykkyyr', 'rryyyyrr', '.rrrrrr.', '..r..r..', '........'],
-  jeoul: ['...n....', '.xxnxx..', '.x.n.x..', 'xx.n.xx.', '...n....', '...n....', '.nnnnn..', '........'],
-  hwagwan: ['.r.p.r..', 'rprprpr.', 'yyyyyyy.', 'y.....y.', '........', '........', '........', '........'],
   tteok: ['........', '..oooo..', '.oyoyoo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.', '........', '........'],
   coin: ['..xxxx..', '.xwwwwx.', 'xwwxxwwx', 'xwxxxxwx', 'xwxxxxwx', 'xwwxxwwx', '.xwwwwx.', '..xxxx..'],
-  chest: ['.yyyyyy.', 'yrrrrrry', 'yrrrrrry', 'yyyyyyyy', 'yrryyrry', 'yrrrrrry', 'yrrrrrry', 'yyyyyyyy'],
+  chest: ['.nnnnnn.', 'noooooon', 'nxxxxxxn', 'noooooon', 'nooyyoon', 'nooyyoon', 'noooooon', 'nnnnnnnn'],
   pouch: ['...nn...', '..n..n..', '...oo...', '..oooo..', '.oooooo.', '.ooyyoo.', '.oooooo.', '..oooo..'],
   pot: ['.nnnnnn.', 'noooooon', 'kkkkkkkk', 'noooooon', 'noooooon', 'kkkkkkkk', 'noooooon', '.nnnnnn.'],
-  gukbap: ['........', '.wwwwww.', 'yywwwwyy', 'oooooooo', '.oooooo.', '..oooo..', '........', '........'],
+  gukbap: ['......n.', '.....n..', 'kkkkkkkk', '.kooook.', '.kooook.', '.kkkkkk.', '..k..k..', '........'],
   makgeolli: ['...nn...', '...yy...', '...oo...', '..oooo..', '..owwo..', '..owwo..', '..oooo..', '..oooo..'],
   santong: ['.wwwww..', '.wrwww..', '.wwwwwww', '.wwrwwkw', '.wwwwwww', '.wwwrwkw', '.wwwwwww', '...wwwww'],
   bottari: ['........', '..nnnn..', '.n....n.', 'oooooooo', 'oooyyooo', 'oooooooo', 'oooooooo', '........'],
-  moru: ['...xxx..', '...xxxn.', '......n.', '.......n', 'xxxxxxx.', '.kxxxxk.', '..xxxx..', '.xxxxxx.'], // v22.6 대장장이(모루와 망치)
-  bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 유물상(진열 선반)
+  moru: ['........', 'xxxxxxx.', 'xxxxxxxx', '.xxxxxx.', '...xx...', '...xx...', '..xxxx..', '.xxxxxx.'],
+  bopan: ['.nnnnnn.', 'nwwwwwwn', 'nwywrwbn', 'nwwwwwwn', 'nwgwywpn', 'nwwwwwwn', 'nnnnnnnn', '.n....n.']
 };
 const ICS = {},
   ICON = {};
@@ -5285,7 +5251,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.4',
+const GAME_VER = 'v0.5',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -6581,28 +6547,28 @@ const GICON = (() => {
       '..........'
     ],
     anom: [
-      'n........n',
-      'nyyyyyyyyn',
-      'n.r.k.w.rn',
-      'n........n',
-      'n..pppp..n',
-      'n.pp..pp.n',
-      'n..pppp..n',
-      'n........n',
-      'n........n',
-      '..........'
+      '..........',
+      '..xxxx....',
+      '.x....x...',
+      'x..pp..x..',
+      'x.p..p.x..',
+      'x...p..x..',
+      '.x..p.x...',
+      '..xxxxn...',
+      '....p..nn.',
+      '.........n'
     ],
     dk: [
       '...c..c...',
       '..cwccwc..',
       '...c..c...',
-      '..........',
+      '....gg....',
+      '..gg..gg..',
+      '..gggggg..',
+      '....gg....',
+      '...oyyo...',
       '...oooo...',
-      '...onoo...',
-      '...ooono..',
-      '....oo....',
-      '....nn....',
-      '....nn....'
+      '..........'
     ]
   };
   const o = {};
@@ -7765,7 +7731,7 @@ function spawnShrine() {
     a = rand() * TAU,
     d = rnd(120, 150);
   G.shrine = {x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d * 0.8, prog: 0, need: G.ks === 'ocheon' ? 2.1 : 3.5};
-  toast(_t('어디선가 점성술 천막의 방울 소리가 들린다'));
+  toast(_t('어디선가 점성술 천막의 종소리가 들린다'));
   guideSay('shrine', G.shrine, 'appear');
 }
 
@@ -10090,7 +10056,8 @@ const PROP = {
     ['...nn....', '..oyyo...', '.oyyyyo..', 'oyyoyyyo.', 'oyyyyoyo.', 'oyoyyyyo.', '.oyyyyo..', '..oooo...'],
     PAL
   ),
-  dawn: mk(['..........', '....yy....', '...yyyy...', 'rrryyyyrrr', 'RRRRRRRRRR', 'nnnnnnnnnn', 'kknkknkknk'], PAL)
+  // 새벽: 지붕과 굴뚝 너머로 뜨는 해
+  dawn: mk(['....yy....', '...yyyy...', '..yyyyyy..', 'rryyyyyyrr', 'k.kkRRkk.k', 'kkkkkkkkkk', 'kXkkXkkXkk'], PAL)
 };
 ICS.grain = PROP.grain;
 function artSpr(a) {
@@ -11757,21 +11724,9 @@ addElite2('hwama', {
     ]
   ]
 });
+// 성 안뜰의 돌 수반(받침대 위 물그릇)
 const DEUMEU_SPR = variants(
-  mk(
-    [
-      '..kkkkkk..',
-      '.kxxxxxxk.',
-      'kXccccccXk',
-      'kXccwcccXk',
-      'kXcccccwXk',
-      'kXXXXXXXXk',
-      '.kXXXXXXk.',
-      '.kXkkkkXk.',
-      '.kk....kk.'
-    ],
-    PAL
-  )
+  mk(['.xxxxxxxx.', 'xXccccccXx', 'xXccwcccXx', '.xXXXXXXx.', '...xXXx...', '...xXXx...', '..xxXXxx..', '.xxxxxxxx.', '..........'], PAL)
 );
 ELITE_AI.fire = (e, dt, P, vx, vy) => {
   if (!e.dmInit) {
@@ -17333,85 +17288,85 @@ function bindLangSw() {
 const STAGE_VFX = [
   {
     night: 0.2,
-    tint: '#2a1428',
-    lamp: 'chorong',
-    weather: 'glow',
-    ground: {k: 'road', c: ['#4e3e30', '#62503e', '#2c231e']},
-    grass: ['#3d4528', '#55603a', '#76844a']
-  }, // 1 한양 저잣거리 · 해 질 녘 · 저녁놀
+    tint: '#101828',
+    lamp: 'gas',
+    weather: 'mist',
+    ground: {k: 'puddle', c: ['#12161e', '#5a6a80', '#1a2028']},
+    grass: ['#2a3430', '#3a4840', '#52625a']
+  }, // 1 안개 낀 런던 골목 · 가스등과 젖은 돌길
   {
     night: 0.28,
-    tint: '#0e1c18',
+    tint: '#1a1226',
     lamp: 'firefly',
-    weather: 'leaf',
-    ground: {k: 'leaf', c: ['#24301f', '#8a5a2a', '#6a7a2a']},
-    grass: ['#1f3a28', '#2f5a3a', '#4a7a50']
-  }, // 2 히스 덤불 오솔길 · 초저녁 · 날리는 댓잎
+    weather: 'mote',
+    ground: {k: 'leaf', c: ['#221a2a', '#6a4a7a', '#4a5a3a']},
+    grass: ['#3a2f48', '#5a4a6a', '#7a6a8a']
+  }, // 2 황무지 오솔길 · 히스 꽃과 날벌레
   {
     night: 0.32,
-    tint: '#1e1610',
-    lamp: 'torch',
-    weather: 'dust',
-    ground: {k: 'gravel', c: ['#3e382c', '#5e5646', '#22201a']},
-    grass: ['#4a4428', '#6a6236', '#8a8248']
-  }, // 3 범 나오는 고개 · 흙바람
+    tint: '#141418',
+    lamp: 'lantern',
+    weather: 'snow',
+    ground: {k: 'gravel', c: ['#34343a', '#52525c', '#1e1e22']},
+    grass: ['#2e3430', '#444c46', '#5e6860']
+  }, // 3 늑대 우는 고갯길 · 싸락눈
   {
     night: 0.4,
-    tint: '#0c1622',
-    lamp: 'boat',
+    tint: '#0c1820',
+    lamp: 'lantern',
     weather: 'mist',
     ground: {k: 'puddle', c: ['#0c141c', '#6a9ab0', '#16222c']},
     grass: ['#26383a', '#3a5258', '#5a7a7a']
-  }, // 4 안개 낀 나루 · 밤 · 물안개
+  }, // 4 안개 낀 부두 · 물안개
   {
     night: 0.48,
-    tint: '#14121e',
-    lamp: 'seokdeung',
-    weather: 'ash',
-    ground: {k: 'crack', c: ['#1c1c24', '#3a3a46']},
+    tint: '#10161a',
+    lamp: 'candelabra',
+    weather: 'leaf',
+    ground: {k: 'crack', c: ['#1c2420', '#3a463e']},
     grass: null
-  }, // 5 폐허가 된 산사 · 한밤 · 떨어지는 재(돌바닥)
+  }, // 5 폐허가 된 수도원 · 지는 잎과 금 간 판석
   {
     night: 0.5,
-    tint: '#1c1a0c',
-    lamp: 'candle',
-    weather: 'mote',
+    tint: '#1a180c',
+    lamp: 'brazier',
+    weather: 'ash',
     ground: {k: 'dry', c: ['#24200f', '#4a4230']},
     grass: ['#4a4224', '#625a30', '#7e7440']
-  }, // 6 역병 도는 마을 · 누런 먼지
+  }, // 6 역병 도는 마을 · 재
   {
     night: 0.5,
-    tint: '#0e1426',
+    tint: '#101a28',
     lamp: 'snow',
     weather: 'snow',
     ground: {k: 'drift', c: ['#8a94a8', '#a8b2c6']},
     grass: null
-  }, // 7 백두산 골짜기 · 눈발(눈 덮인 땅)
+  }, // 7 알프스 빙하 골짜기 · 눈
   {
     night: 0.52,
-    tint: '#0a1418',
-    lamp: 'fishfire',
+    tint: '#0c141c',
+    lamp: 'brazier',
     weather: 'spray',
-    ground: {k: 'sand', c: ['#4a4636', '#d8d0b8', '#8a8270']},
-    grass: ['#3a4a3a', '#4e6450', '#6e8466']
-  }, // 8 동해 바닷가 · 물보라
+    ground: {k: 'gravel', c: ['#2a3138', '#48525c', '#161b20']},
+    grass: ['#2a3a34', '#3e5248', '#587062']
+  }, // 8 북해 절벽 · 물보라
   {
     night: 0.6,
-    tint: '#120a1e',
+    tint: '#0a060c',
     lamp: 'neokbul',
-    weather: 'soul',
-    ground: {k: 'rift', c: ['#08060c', '#8a5ab0']},
+    weather: 'dust',
+    ground: {k: 'crack', c: ['#16121a', '#3a3040']},
     grass: ['#2e2a34', '#423c4a', '#5a5266']
-  }, // 9 저세상길 · 가장 깊음 · 넋 안개
+  }, // 9 지하 묘지 · 먼지
   {
     night: 0.56,
     tint: '#1a0c12',
-    lamp: 'palace',
+    lamp: 'candelabra',
     dawn: true,
-    weather: 'none',
-    ground: {k: 'bakseok', c: ['#3e2e32', '#2a1e22']},
+    weather: 'glow',
+    ground: {k: 'bakseok', c: ['#3a2228', '#24141a']},
     grass: null
-  } // 10 근정전 앞뜰 · 보스 뒤 새벽(박석)
+  } // 10 백작의 성 안뜰 · 불티 · 보스 뒤 새벽
 ];
 // v18.3 날씨(보기만): n=입자 수(켬) · c=색 · vx,vy=흐름(px/초) · sw=흔들림 · w,h=입자 크기 · a=불투명도 · fog=[색,덩어리 수,불투명도] · sky=위쪽 빛
 const VFX_WX = {
@@ -17627,37 +17582,42 @@ function vfxGrass(cx, cy, soft) {
 // 무늬는 세상 좌표의 함수라 조각 경계에서도 이어진다. 보기만 하는 것이고 길을 막지 않는다. 끔·절약 모드는 예전 그리기 그대로.
 const VFX_CH = 128;
 function vfxGroundTiles(g, st, ox, oy, x0, y0, x1, y1) {
+  // 바닥 칸: 포장된 막은 엇갈린 자갈돌(둥근 모서리 · 군데군데 젖은 돌), 그 밖은 흙바닥에 잔돌과 풀 자국
   const gr = st.gr,
-    T = 16; // 09_render drawGround의 칸 그리기와 같은 규칙(g 위에, ox,oy만큼 옮겨)
+    T = 16;
   for (let ty = Math.floor(y0 / T); ty <= Math.floor((y1 - 1) / T); ty++)
     for (let tx = Math.floor(x0 / T); tx <= Math.floor((x1 - 1) / T); tx++) {
       const h = hash(tx, ty),
         sx = tx * T - ox,
         sy = ty * T - oy;
       if (st.paved) {
-        g.fillStyle = h < 0.4 ? gr[1] : gr[0];
-        g.fillRect(sx, sy, T, T);
         g.fillStyle = gr[2];
-        g.fillRect(sx, sy + T - 1, T, 1);
-        g.fillRect(sx + (ty & 1 ? 8 : 0), sy, 1, T);
-        if (h > 0.85) {
-          g.fillRect(sx + 4, sy + 5, 5, 1);
-          g.fillRect(sx + 8, sy + 6, 1, 3);
+        g.fillRect(sx, sy, T, T);
+        for (let r = 0; r < 2; r++) {
+          const off = (ty * 2 + r) & 1 ? 4 : 0;
+          for (let c = -1; c < 2; c++) {
+            const px = sx + off + c * 8,
+              py = sy + r * 8,
+              hh = hash(tx * 2 + c, ty * 2 + r);
+            g.fillStyle = hh < 0.35 ? gr[1] : hh > 0.9 ? gr[3] : gr[0];
+            g.fillRect(Math.max(sx, px + 1), py + 1, Math.min(sx + T, px + 7) - Math.max(sx, px + 1), 6);
+          }
         }
       } else {
-        if (h < 0.3) {
+        if (h < 0.26) {
           g.fillStyle = gr[1];
-          g.fillRect(sx, sy, T, T);
+          g.fillRect(sx + 2, sy + 1, T - 3, T - 2);
         }
-        if (h > 0.82) {
+        if (h > 0.8) {
           g.fillStyle = gr[3];
-          g.fillRect(sx + 3, sy + 5, 2, 1);
-          g.fillRect(sx + 10, sy + 11, 1, 1);
+          g.fillRect(sx + 4, sy + 6, 2, 2);
+          g.fillRect(sx + 11, sy + 10, 1, 1);
         }
-        if (h > 0.6 && h < 0.66) {
+        if (h > 0.55 && h < 0.62) {
           g.fillStyle = gr[3];
-          g.fillRect(sx + 6, sy + 8, 1, 3);
-          g.fillRect(sx + 8, sy + 7, 1, 4);
+          g.fillRect(sx + 7, sy + 7, 1, 3);
+          g.fillRect(sx + 9, sy + 8, 1, 2);
+          g.fillRect(sx + 5, sy + 9, 1, 1);
         }
       }
     }
@@ -17940,41 +17900,47 @@ function vfxLights(cx, cy) {
 }
 // 땅에 선 빛나는 물건의 몸체(작은 도트)
 function vfxLampBody(k, x, y, t, tx) {
+  // 등불 몸체(빛은 따로 그린다): gas 가스등 · lantern 기둥에 건 손등 · brazier 화톳불 · candelabra 촛대 · window 불 켜진 창
   const sw = Math.round(Math.sin(t * 1.6 + tx) * 0.6),
     fl = Math.sin(t * 14 + tx) > 0;
   b.fillStyle = 'rgba(0,0,0,0.35)';
   b.fillRect(x - 3, y, 8, 2);
-  if (k === 'chorong' || k === 'palace') {
-    b.fillStyle = '#3a2a20';
-    b.fillRect(x, y - 18, 1, 18);
+  if (k === 'gas') {
+    b.fillStyle = '#1c1c24';
+    b.fillRect(x, y - 2, 5, 2);
+    b.fillRect(x + 2, y - 17, 1, 15);
     b.fillRect(x, y - 18, 5, 1);
-    b.fillStyle = k === 'palace' ? '#8a1e1a' : '#1d3f8a';
-    b.fillRect(x + 3 + sw, y - 17, 4, 2);
-    b.fillStyle = '#c8402c';
-    b.fillRect(x + 3 + sw, y - 15, 4, 3);
-    b.fillStyle = '#ffd27a';
-    b.fillRect(x + 4 + sw, y - 15, 2, 2);
-  } else if (k === 'torch' || k === 'fishfire' || k === 'boat') {
-    b.fillStyle = '#4a3424';
-    b.fillRect(x + 4, y - 12, 1, 12);
-    b.fillStyle = fl ? '#ffb040' : '#ff7a30';
-    b.fillRect(x + 3, y - 15, 3, 3);
-    b.fillStyle = '#ffe08a';
-    b.fillRect(x + 4, y - 14, 1, 1);
-  } else if (k === 'seokdeung') {
-    b.fillStyle = '#6a6a72';
-    b.fillRect(x + 2, y - 4, 5, 4);
-    b.fillRect(x + 3, y - 9, 3, 5);
-    b.fillStyle = '#4a4a52';
-    b.fillRect(x + 1, y - 12, 7, 2);
+    b.fillRect(x + 1, y - 23, 3, 1);
+    b.fillStyle = fl ? '#ffe08a' : '#ffd27a';
+    b.fillRect(x + 1, y - 22, 3, 4);
+  } else if (k === 'lantern') {
+    b.fillStyle = '#3a2a20';
+    b.fillRect(x, y - 16, 1, 16);
+    b.fillRect(x, y - 16, 4, 1);
+    b.fillStyle = '#1c1c24';
+    b.fillRect(x + 3 + sw, y - 15, 3, 1);
+    b.fillRect(x + 3 + sw, y - 10, 3, 1);
     b.fillStyle = fl ? '#ffd27a' : '#ffb84a';
-    b.fillRect(x + 4, y - 8, 1, 2);
-  } else if (k === 'candle') {
-    for (const o of [0, 4]) {
+    b.fillRect(x + 3 + sw, y - 14, 3, 4);
+  } else if (k === 'brazier') {
+    b.fillStyle = '#2a2a30';
+    b.fillRect(x + 1, y - 6, 6, 3);
+    b.fillRect(x + 2, y - 3, 1, 3);
+    b.fillRect(x + 5, y - 3, 1, 3);
+    b.fillStyle = fl ? '#ffb040' : '#ff7a30';
+    b.fillRect(x + 2, y - 9, 4, 3);
+    b.fillStyle = '#ffe08a';
+    b.fillRect(x + 3 + (fl ? 0 : 1), y - 11, 1, 2);
+  } else if (k === 'candelabra') {
+    b.fillStyle = '#8a6a3a';
+    b.fillRect(x + 3, y - 8, 1, 8);
+    b.fillRect(x, y - 8, 7, 1);
+    b.fillRect(x + 2, y - 1, 3, 1);
+    for (const o of [0, 3, 6]) {
       b.fillStyle = '#e8dcc0';
-      b.fillRect(x + o + 1, y - 4, 2, 4);
+      b.fillRect(x + o, y - 11, 1, 3);
       b.fillStyle = fl ? '#ffd040' : '#ff9a30';
-      b.fillRect(x + o + 1, y - 6, 1, 2);
+      b.fillRect(x + o, y - 13, 1, 2);
     }
   }
 }
@@ -18231,17 +18197,31 @@ function drawOb(k, x, y, r) {
       break;
     }
     case 'rock':
+      // 고갯길 바위: 각진 바위 둘과 이끼
+      b.fillStyle = '#4a4a54';
+      b.fillRect(x - rr, y - R(rr * 0.9), R(rr * 1.3), R(rr * 0.9));
+      b.fillStyle = '#5e5e6a';
+      b.fillRect(x - R(rr * 0.2), y - R(rr * 1.4), rr, R(rr * 1.4));
+      b.fillStyle = '#7a7a88';
+      b.fillRect(x - R(rr * 0.2), y - R(rr * 1.4), rr, 1);
+      b.fillRect(x - rr, y - R(rr * 0.9), R(rr * 0.8), 1);
+      b.fillStyle = '#4a6a4a';
+      b.fillRect(x - rr + 1, y - 2, 3, 1);
+      break;
     case 'reef':
-      b.fillStyle = k === 'reef' ? '#2a3a40' : '#5a5448';
+      // 북해 절벽: 뾰족한 검은 바위와 흰 물거품
+      b.fillStyle = '#20282e';
       b.beginPath();
-      b.ellipse(x, y - rr * 0.6, rr, rr * 0.8, 0, 0, TAU);
+      b.moveTo(x - rr, y);
+      b.lineTo(x - R(rr * 0.5), y - R(rr * 1.5));
+      b.lineTo(x, y - R(rr * 0.7));
+      b.lineTo(x + R(rr * 0.5), y - R(rr * 1.2));
+      b.lineTo(x + rr, y);
       b.fill();
-      b.fillStyle = k === 'reef' ? '#4a6a7a' : '#7a7262';
-      b.fillRect(x - rr * 0.5, y - rr * 1.2, rr * 0.6, 2);
-      if (k === 'reef') {
-        b.fillStyle = '#8fd3ff';
-        b.fillRect(x - rr, y, rr * 2, 1);
-      }
+      b.fillStyle = '#3a4a56';
+      b.fillRect(x - R(rr * 0.5), y - R(rr * 1.5), 1, R(rr * 0.8));
+      b.fillStyle = '#e8ecf4';
+      for (let i = -rr; i < rr; i += 3) b.fillRect(x + i, y - ((i / 3) & 1), 2, 1);
       break;
     case 'bollard': {
       // 제4막 부두: 밧줄 감긴 말뚝과 나무통
@@ -18295,27 +18275,35 @@ function drawOb(k, x, y, r) {
       break;
     }
     case 'pine':
-      b.fillStyle = '#4a3a30';
-      b.fillRect(x - 1, y - 6, 2, 6);
-      b.fillStyle = '#2a4a3a';
-      for (let i = 0; i < 3; i++) {
-        b.beginPath();
-        b.moveTo(x, y - 26 + i * 6);
-        b.lineTo(x - rr + i, y - 12 + i * 4);
-        b.lineTo(x + rr - i, y - 12 + i * 4);
-        b.fill();
+      // 알프스 전나무: 층층이 처진 가지에 눈이 얹힘
+      b.fillStyle = '#3a2a20';
+      b.fillRect(x - 1, y - 5, 2, 5);
+      for (let i = 0; i < 4; i++) {
+        const w = 2 + i * 2,
+          yy = y - 26 + i * 6;
+        b.fillStyle = '#1f3a34';
+        b.fillRect(x - w, yy + 2, w * 2, 4);
+        b.fillRect(x - w + 1, yy, w * 2 - 2, 2);
+        b.fillStyle = '#e8ecf4';
+        b.fillRect(x - w + 1, yy, w * 2 - 3, 1);
       }
-      b.fillStyle = '#e8ecf4';
-      b.fillRect(x - 3, y - 24, 6, 1);
-      b.fillRect(x - 5, y - 17, 4, 1);
       break;
     case 'stele':
-      b.fillStyle = '#3a3540';
-      b.fillRect(x - 4, y - 16, 8, 16);
-      b.fillStyle = '#4a4552';
-      b.fillRect(x - 5, y - 18, 10, 3);
-      b.fillStyle = '#8a8494';
-      for (let i = 0; i < 4; i++) b.fillRect(x - 2, y - 13 + i * 3, 4, 1);
+      // 지하 묘지: 머리가 둥근 묘석과 이끼, 발치의 해골
+      b.fillStyle = '#4a4a56';
+      b.fillRect(x - 4, y - 13, 9, 13);
+      b.fillRect(x - 3, y - 15, 7, 2);
+      b.fillRect(x - 1, y - 16, 3, 1);
+      b.fillStyle = '#2e2e38';
+      b.fillRect(x - 2, y - 11, 5, 1);
+      b.fillRect(x - 2, y - 8, 4, 1);
+      b.fillStyle = '#3a5a3a';
+      b.fillRect(x - 4, y - 2, 3, 2);
+      b.fillStyle = '#d8d0c0';
+      b.fillRect(x + 5, y - 3, 3, 3);
+      b.fillStyle = '#1a1418';
+      b.fillRect(x + 5, y - 2, 1, 1);
+      b.fillRect(x + 7, y - 2, 1, 1);
       break;
     default:
       // 제10막 성 안뜰: 받침대 위 돌 항아리
@@ -19716,12 +19704,14 @@ function render() {
         a = Math.atan2(p.vy, p.vx);
       switch (p.kind) {
         case 'ink': {
+          // 잉크 방울: 남색 물방울 + 흰 반짝임 + 날아온 쪽으로 꼬리
           const r = Math.max(2, R(p.r));
-          b.fillStyle = '#0a080c';
+          b.fillStyle = '#14203a';
           b.beginPath();
           b.arc(x, y, r, 0, TAU);
           b.fill();
-          b.fillStyle = '#3a3540';
+          b.fillRect(R(x - Math.cos(a) * (r + 2)), R(y - Math.sin(a) * (r + 2)), 1, 1);
+          b.fillStyle = '#5a7ac8';
           b.fillRect(x - 1, y - 1, 1, 1);
           break;
         }
@@ -19745,10 +19735,19 @@ function render() {
           b.fillRect(x - 1, y - 1, 2, 2);
           break;
         case 'rocket':
-          b.fillStyle = '#ffb04a';
+          // 콩그리브 로켓: 쇠 몸통 + 긴 막대 + 불꼬리
+          b.strokeStyle = '#4a3a30';
+          b.lineWidth = 1;
+          b.beginPath();
+          b.moveTo(x - Math.cos(a) * 7, y - Math.sin(a) * 7);
+          b.lineTo(x, y);
+          b.stroke();
+          b.fillStyle = '#8a8494';
           b.fillRect(x - 1, y - 1, 3, 3);
-          b.fillStyle = '#fff3c0';
-          b.fillRect(x, y, 1, 1);
+          b.fillStyle = '#c23b2a';
+          b.fillRect(R(x + Math.cos(a) * 2), R(y + Math.sin(a) * 2), 1, 1);
+          b.fillStyle = '#ffb04a';
+          b.fillRect(R(x - Math.cos(a) * 3), R(y - Math.sin(a) * 3), 2, 2);
           break;
         case 'ball':
           b.fillStyle = '#1a1418';
@@ -19815,17 +19814,17 @@ function render() {
           b.globalAlpha = 1;
           break;
         case 'letter':
+          // 전보: 접은 종이 띠에 글자 줄과 붉은 도장
           b.save();
           b.translate(x, y);
           b.rotate(a);
           b.fillStyle = p.bill ? '#f6e7b0' : '#efe6d2';
-          b.fillRect(-3, -2, 6, 4);
-          b.fillStyle = '#c23b2a';
-          if (p.bill) {
-            b.fillRect(-2, -1, 2, 2);
-            b.fillStyle = '#9a6a10';
-            b.fillRect(1, -1, 2, 1);
-          } else b.fillRect(0, -1, 1, 2);
+          b.fillRect(-4, -2, 8, 4);
+          b.fillStyle = '#1a1418';
+          b.fillRect(-3, -1, 4, 1);
+          b.fillRect(-3, 1, 3, 1);
+          b.fillStyle = p.bill ? '#9a6a10' : '#c23b2a';
+          b.fillRect(2, -1, 2, 2);
           b.restore();
           break;
         case 'dice':
@@ -20160,21 +20159,49 @@ function render() {
 }
 let titleT = 0;
 function drawTitleBg() {
+  // 시작 화면: 안개 낀 밤하늘의 달, 흘러가는 안개 점, 굴뚝과 시계탑이 선 도시의 윤곽
   titleT += 0.016;
-  b.fillStyle = '#15121a';
+  b.fillStyle = '#0d0f17';
   b.fillRect(0, 0, W, H);
-  for (let i = 0; i < 40; i++) {
-    const x = (hash(i, 1) * W + titleT * 6 * (0.3 + hash(i, 2))) % W,
-      y = hash(i, 3) * H + Math.sin(titleT + i) * 4;
-    b.fillStyle = i % 3 ? 'rgba(143,211,255,0.5)' : 'rgba(224,176,72,0.5)';
-    b.fillRect(R(x), R(y), 1, 1);
-  }
-  b.fillStyle = '#0d0b10';
+  const mx = R(W * 0.78),
+    my = R(H * 0.2);
+  b.fillStyle = 'rgba(232,223,200,0.10)';
   b.beginPath();
-  b.moveTo(0, H);
-  for (let x = 0; x <= W; x += 8) b.lineTo(x, H * 0.72 + Math.sin(x * 0.03) * 10 + Math.sin(x * 0.011) * 14);
-  b.lineTo(W, H);
+  b.arc(mx, my, 26, 0, TAU);
   b.fill();
+  b.fillStyle = '#d8d0b8';
+  b.beginPath();
+  b.arc(mx, my, 12, 0, TAU);
+  b.fill();
+  for (let i = 0; i < 36; i++) {
+    const x = (hash(i, 1) * W + titleT * 4 * (0.3 + hash(i, 2))) % W,
+      y = H * 0.35 + hash(i, 3) * H * 0.45 + Math.sin(titleT * 0.7 + i) * 3;
+    b.fillStyle = i % 4 ? 'rgba(160,170,190,0.28)' : 'rgba(201,162,74,0.45)';
+    b.fillRect(R(x), R(y), i % 4 ? 2 : 1, 1);
+  }
+  b.fillStyle = '#07080d';
+  const base = R(H * 0.8);
+  for (let x = 0, i = 0; x < W; i++) {
+    const w = 10 + R(hash(i, 7) * 18),
+      h = 8 + R(hash(i, 8) * 30);
+    b.fillRect(x, base - h, w, H - base + h);
+    if (hash(i, 9) > 0.5) b.fillRect(x + 2, base - h - 5, 3, 5); // 굴뚝
+    if (hash(i, 10) > 0.72) {
+      b.fillStyle = 'rgba(224,176,72,0.55)';
+      b.fillRect(x + R(w / 2), base - R(h / 2), 1, 2); // 불 켜진 창
+      b.fillStyle = '#07080d';
+    }
+    x += w;
+  }
+  const tx = R(W * 0.22);
+  b.fillRect(tx, base - 70, 12, 70); // 시계탑
+  b.beginPath();
+  b.moveTo(tx - 1, base - 70);
+  b.lineTo(tx + 6, base - 86);
+  b.lineTo(tx + 13, base - 70);
+  b.fill();
+  b.fillStyle = 'rgba(224,176,72,0.7)';
+  b.fillRect(tx + 4, base - 62, 4, 4);
 }
 function blit() {
   if (!buf.width || !buf.height || !cvs.width || !cvs.height) return;

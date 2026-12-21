@@ -9,85 +9,85 @@
 const STAGE_VFX = [
   {
     night: 0.2,
-    tint: '#2a1428',
-    lamp: 'chorong',
-    weather: 'glow',
-    ground: {k: 'road', c: ['#4e3e30', '#62503e', '#2c231e']},
-    grass: ['#3d4528', '#55603a', '#76844a']
-  }, // 1 한양 저잣거리 · 해 질 녘 · 저녁놀
+    tint: '#101828',
+    lamp: 'gas',
+    weather: 'mist',
+    ground: {k: 'puddle', c: ['#12161e', '#5a6a80', '#1a2028']},
+    grass: ['#2a3430', '#3a4840', '#52625a']
+  }, // 1 안개 낀 런던 골목 · 가스등과 젖은 돌길
   {
     night: 0.28,
-    tint: '#0e1c18',
+    tint: '#1a1226',
     lamp: 'firefly',
-    weather: 'leaf',
-    ground: {k: 'leaf', c: ['#24301f', '#8a5a2a', '#6a7a2a']},
-    grass: ['#1f3a28', '#2f5a3a', '#4a7a50']
-  }, // 2 히스 덤불 오솔길 · 초저녁 · 날리는 댓잎
+    weather: 'mote',
+    ground: {k: 'leaf', c: ['#221a2a', '#6a4a7a', '#4a5a3a']},
+    grass: ['#3a2f48', '#5a4a6a', '#7a6a8a']
+  }, // 2 황무지 오솔길 · 히스 꽃과 날벌레
   {
     night: 0.32,
-    tint: '#1e1610',
-    lamp: 'torch',
-    weather: 'dust',
-    ground: {k: 'gravel', c: ['#3e382c', '#5e5646', '#22201a']},
-    grass: ['#4a4428', '#6a6236', '#8a8248']
-  }, // 3 범 나오는 고개 · 흙바람
+    tint: '#141418',
+    lamp: 'lantern',
+    weather: 'snow',
+    ground: {k: 'gravel', c: ['#34343a', '#52525c', '#1e1e22']},
+    grass: ['#2e3430', '#444c46', '#5e6860']
+  }, // 3 늑대 우는 고갯길 · 싸락눈
   {
     night: 0.4,
-    tint: '#0c1622',
-    lamp: 'boat',
+    tint: '#0c1820',
+    lamp: 'lantern',
     weather: 'mist',
     ground: {k: 'puddle', c: ['#0c141c', '#6a9ab0', '#16222c']},
     grass: ['#26383a', '#3a5258', '#5a7a7a']
-  }, // 4 안개 낀 나루 · 밤 · 물안개
+  }, // 4 안개 낀 부두 · 물안개
   {
     night: 0.48,
-    tint: '#14121e',
-    lamp: 'seokdeung',
-    weather: 'ash',
-    ground: {k: 'crack', c: ['#1c1c24', '#3a3a46']},
+    tint: '#10161a',
+    lamp: 'candelabra',
+    weather: 'leaf',
+    ground: {k: 'crack', c: ['#1c2420', '#3a463e']},
     grass: null
-  }, // 5 폐허가 된 산사 · 한밤 · 떨어지는 재(돌바닥)
+  }, // 5 폐허가 된 수도원 · 지는 잎과 금 간 판석
   {
     night: 0.5,
-    tint: '#1c1a0c',
-    lamp: 'candle',
-    weather: 'mote',
+    tint: '#1a180c',
+    lamp: 'brazier',
+    weather: 'ash',
     ground: {k: 'dry', c: ['#24200f', '#4a4230']},
     grass: ['#4a4224', '#625a30', '#7e7440']
-  }, // 6 역병 도는 마을 · 누런 먼지
+  }, // 6 역병 도는 마을 · 재
   {
     night: 0.5,
-    tint: '#0e1426',
+    tint: '#101a28',
     lamp: 'snow',
     weather: 'snow',
     ground: {k: 'drift', c: ['#8a94a8', '#a8b2c6']},
     grass: null
-  }, // 7 백두산 골짜기 · 눈발(눈 덮인 땅)
+  }, // 7 알프스 빙하 골짜기 · 눈
   {
     night: 0.52,
-    tint: '#0a1418',
-    lamp: 'fishfire',
+    tint: '#0c141c',
+    lamp: 'brazier',
     weather: 'spray',
-    ground: {k: 'sand', c: ['#4a4636', '#d8d0b8', '#8a8270']},
-    grass: ['#3a4a3a', '#4e6450', '#6e8466']
-  }, // 8 동해 바닷가 · 물보라
+    ground: {k: 'gravel', c: ['#2a3138', '#48525c', '#161b20']},
+    grass: ['#2a3a34', '#3e5248', '#587062']
+  }, // 8 북해 절벽 · 물보라
   {
     night: 0.6,
-    tint: '#120a1e',
+    tint: '#0a060c',
     lamp: 'neokbul',
-    weather: 'soul',
-    ground: {k: 'rift', c: ['#08060c', '#8a5ab0']},
+    weather: 'dust',
+    ground: {k: 'crack', c: ['#16121a', '#3a3040']},
     grass: ['#2e2a34', '#423c4a', '#5a5266']
-  }, // 9 저세상길 · 가장 깊음 · 넋 안개
+  }, // 9 지하 묘지 · 먼지
   {
     night: 0.56,
     tint: '#1a0c12',
-    lamp: 'palace',
+    lamp: 'candelabra',
     dawn: true,
-    weather: 'none',
-    ground: {k: 'bakseok', c: ['#3e2e32', '#2a1e22']},
+    weather: 'glow',
+    ground: {k: 'bakseok', c: ['#3a2228', '#24141a']},
     grass: null
-  } // 10 근정전 앞뜰 · 보스 뒤 새벽(박석)
+  } // 10 백작의 성 안뜰 · 불티 · 보스 뒤 새벽
 ];
 // v18.3 날씨(보기만): n=입자 수(켬) · c=색 · vx,vy=흐름(px/초) · sw=흔들림 · w,h=입자 크기 · a=불투명도 · fog=[색,덩어리 수,불투명도] · sky=위쪽 빛
 const VFX_WX = {
@@ -303,37 +303,42 @@ function vfxGrass(cx, cy, soft) {
 // 무늬는 세상 좌표의 함수라 조각 경계에서도 이어진다. 보기만 하는 것이고 길을 막지 않는다. 끔·절약 모드는 예전 그리기 그대로.
 const VFX_CH = 128;
 function vfxGroundTiles(g, st, ox, oy, x0, y0, x1, y1) {
+  // 바닥 칸: 포장된 막은 엇갈린 자갈돌(둥근 모서리 · 군데군데 젖은 돌), 그 밖은 흙바닥에 잔돌과 풀 자국
   const gr = st.gr,
-    T = 16; // 09_render drawGround의 칸 그리기와 같은 규칙(g 위에, ox,oy만큼 옮겨)
+    T = 16;
   for (let ty = Math.floor(y0 / T); ty <= Math.floor((y1 - 1) / T); ty++)
     for (let tx = Math.floor(x0 / T); tx <= Math.floor((x1 - 1) / T); tx++) {
       const h = hash(tx, ty),
         sx = tx * T - ox,
         sy = ty * T - oy;
       if (st.paved) {
-        g.fillStyle = h < 0.4 ? gr[1] : gr[0];
-        g.fillRect(sx, sy, T, T);
         g.fillStyle = gr[2];
-        g.fillRect(sx, sy + T - 1, T, 1);
-        g.fillRect(sx + (ty & 1 ? 8 : 0), sy, 1, T);
-        if (h > 0.85) {
-          g.fillRect(sx + 4, sy + 5, 5, 1);
-          g.fillRect(sx + 8, sy + 6, 1, 3);
+        g.fillRect(sx, sy, T, T);
+        for (let r = 0; r < 2; r++) {
+          const off = (ty * 2 + r) & 1 ? 4 : 0;
+          for (let c = -1; c < 2; c++) {
+            const px = sx + off + c * 8,
+              py = sy + r * 8,
+              hh = hash(tx * 2 + c, ty * 2 + r);
+            g.fillStyle = hh < 0.35 ? gr[1] : hh > 0.9 ? gr[3] : gr[0];
+            g.fillRect(Math.max(sx, px + 1), py + 1, Math.min(sx + T, px + 7) - Math.max(sx, px + 1), 6);
+          }
         }
       } else {
-        if (h < 0.3) {
+        if (h < 0.26) {
           g.fillStyle = gr[1];
-          g.fillRect(sx, sy, T, T);
+          g.fillRect(sx + 2, sy + 1, T - 3, T - 2);
         }
-        if (h > 0.82) {
+        if (h > 0.8) {
           g.fillStyle = gr[3];
-          g.fillRect(sx + 3, sy + 5, 2, 1);
-          g.fillRect(sx + 10, sy + 11, 1, 1);
+          g.fillRect(sx + 4, sy + 6, 2, 2);
+          g.fillRect(sx + 11, sy + 10, 1, 1);
         }
-        if (h > 0.6 && h < 0.66) {
+        if (h > 0.55 && h < 0.62) {
           g.fillStyle = gr[3];
-          g.fillRect(sx + 6, sy + 8, 1, 3);
-          g.fillRect(sx + 8, sy + 7, 1, 4);
+          g.fillRect(sx + 7, sy + 7, 1, 3);
+          g.fillRect(sx + 9, sy + 8, 1, 2);
+          g.fillRect(sx + 5, sy + 9, 1, 1);
         }
       }
     }
@@ -616,41 +621,47 @@ function vfxLights(cx, cy) {
 }
 // 땅에 선 빛나는 물건의 몸체(작은 도트)
 function vfxLampBody(k, x, y, t, tx) {
+  // 등불 몸체(빛은 따로 그린다): gas 가스등 · lantern 기둥에 건 손등 · brazier 화톳불 · candelabra 촛대 · window 불 켜진 창
   const sw = Math.round(Math.sin(t * 1.6 + tx) * 0.6),
     fl = Math.sin(t * 14 + tx) > 0;
   b.fillStyle = 'rgba(0,0,0,0.35)';
   b.fillRect(x - 3, y, 8, 2);
-  if (k === 'chorong' || k === 'palace') {
-    b.fillStyle = '#3a2a20';
-    b.fillRect(x, y - 18, 1, 18);
+  if (k === 'gas') {
+    b.fillStyle = '#1c1c24';
+    b.fillRect(x, y - 2, 5, 2);
+    b.fillRect(x + 2, y - 17, 1, 15);
     b.fillRect(x, y - 18, 5, 1);
-    b.fillStyle = k === 'palace' ? '#8a1e1a' : '#1d3f8a';
-    b.fillRect(x + 3 + sw, y - 17, 4, 2);
-    b.fillStyle = '#c8402c';
-    b.fillRect(x + 3 + sw, y - 15, 4, 3);
-    b.fillStyle = '#ffd27a';
-    b.fillRect(x + 4 + sw, y - 15, 2, 2);
-  } else if (k === 'torch' || k === 'fishfire' || k === 'boat') {
-    b.fillStyle = '#4a3424';
-    b.fillRect(x + 4, y - 12, 1, 12);
-    b.fillStyle = fl ? '#ffb040' : '#ff7a30';
-    b.fillRect(x + 3, y - 15, 3, 3);
-    b.fillStyle = '#ffe08a';
-    b.fillRect(x + 4, y - 14, 1, 1);
-  } else if (k === 'seokdeung') {
-    b.fillStyle = '#6a6a72';
-    b.fillRect(x + 2, y - 4, 5, 4);
-    b.fillRect(x + 3, y - 9, 3, 5);
-    b.fillStyle = '#4a4a52';
-    b.fillRect(x + 1, y - 12, 7, 2);
+    b.fillRect(x + 1, y - 23, 3, 1);
+    b.fillStyle = fl ? '#ffe08a' : '#ffd27a';
+    b.fillRect(x + 1, y - 22, 3, 4);
+  } else if (k === 'lantern') {
+    b.fillStyle = '#3a2a20';
+    b.fillRect(x, y - 16, 1, 16);
+    b.fillRect(x, y - 16, 4, 1);
+    b.fillStyle = '#1c1c24';
+    b.fillRect(x + 3 + sw, y - 15, 3, 1);
+    b.fillRect(x + 3 + sw, y - 10, 3, 1);
     b.fillStyle = fl ? '#ffd27a' : '#ffb84a';
-    b.fillRect(x + 4, y - 8, 1, 2);
-  } else if (k === 'candle') {
-    for (const o of [0, 4]) {
+    b.fillRect(x + 3 + sw, y - 14, 3, 4);
+  } else if (k === 'brazier') {
+    b.fillStyle = '#2a2a30';
+    b.fillRect(x + 1, y - 6, 6, 3);
+    b.fillRect(x + 2, y - 3, 1, 3);
+    b.fillRect(x + 5, y - 3, 1, 3);
+    b.fillStyle = fl ? '#ffb040' : '#ff7a30';
+    b.fillRect(x + 2, y - 9, 4, 3);
+    b.fillStyle = '#ffe08a';
+    b.fillRect(x + 3 + (fl ? 0 : 1), y - 11, 1, 2);
+  } else if (k === 'candelabra') {
+    b.fillStyle = '#8a6a3a';
+    b.fillRect(x + 3, y - 8, 1, 8);
+    b.fillRect(x, y - 8, 7, 1);
+    b.fillRect(x + 2, y - 1, 3, 1);
+    for (const o of [0, 3, 6]) {
       b.fillStyle = '#e8dcc0';
-      b.fillRect(x + o + 1, y - 4, 2, 4);
+      b.fillRect(x + o, y - 11, 1, 3);
       b.fillStyle = fl ? '#ffd040' : '#ff9a30';
-      b.fillRect(x + o + 1, y - 6, 1, 2);
+      b.fillRect(x + o, y - 13, 1, 2);
     }
   }
 }
