@@ -2,7 +2,7 @@
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 {
 // ---- 저장 파일: 내용은 저장 코드 그대로, 이름에 날짜 ----
-ok(typeof saveFileName==='function'&&saveFileName(new Date(2026,10,6))==='조선퇴마록-저장-2026-11-06.txt','파일 이름 = 조선퇴마록-저장-YYYY-MM-DD.txt ('+(typeof saveFileName==='function'?saveFileName(new Date(2026,10,6)):'-')+')');
+ok(typeof saveFileName==='function'&&saveFileName(new Date(2026,10,6))==='dark-exorcism-save-2026-11-06.txt','파일 이름 = dark-exorcism-save-YYYY-MM-DD.txt ('+(typeof saveFileName==='function'?saveFileName(new Date(2026,10,6)):'-')+')');
 meta.coins=4321;meta.stats.kills=55;
 const txt=typeof saveFileText==='function'?saveFileText():'';
 ok(txt.trim()===saveCode(),'파일 내용 = 지금 저장 코드');
@@ -10,15 +10,15 @@ const back=typeof saveFileRead==='function'?saveFileRead(txt):null;
 ok(back&&back.coins===4321&&back.stats.kills===55,'파일을 다시 읽으면 같은 진행');
 // 메모 앱을 거쳐 앞뒤에 글이 붙거나 줄이 나뉜 파일도 읽음
 const code=saveCode();
-ok(typeof saveFileRead==='function'&&saveFileRead('조선퇴마록 저장\r\n'+code.slice(0,30)+'\r\n'+code.slice(30)+'\r\n')!==null,'앞에 글·줄바꿈(CRLF)이 섞여도 읽음');
+ok(typeof saveFileRead==='function'&&saveFileRead('어둠 퇴마록 저장\r\n'+code.slice(0,30)+'\r\n'+code.slice(30)+'\r\n')!==null,'앞에 글·줄바꿈(CRLF)이 섞여도 읽음');
 ok(typeof saveFileRead==='function'&&saveFileRead('﻿'+code)!==null,'BOM이 붙어도 읽음');
-for(const bad of ['','아무 글','JTM1:@@@','{"coins":1}'])ok(typeof saveFileRead==='function'&&saveFileRead(bad)===null,'엉뚱한 파일은 거름: '+JSON.stringify(bad));
+for(const bad of ['','아무 글','DEX1:@@@','{"coins":1}'])ok(typeof saveFileRead==='function'&&saveFileRead(bad)===null,'엉뚱한 파일은 거름: '+JSON.stringify(bad));
 // 가져오기는 불러오기와 같은 흐름(확인 → 바꿈, 앞 진행은 되돌리기 칸에). 다시 시작은 단추 쪽에서 'ok'일 때만
 const before=localStorage.getItem(SAVE_KEY);
 let asked='';const cf=globalThis.confirm;globalThis.confirm=m=>{asked=m;return false;};
 const r1=typeof saveLoadFlow==='function'?saveLoadFlow(code):'-';
 ok(/4321/.test(asked)&&r1==='cancel'&&localStorage.getItem(SAVE_KEY)===before,'확인 창에 엽전 수 · 아니요면 그대로 ('+r1+')');
-const r2=typeof saveLoadFlow==='function'?saveLoadFlow('JTM1:@@@'):'-';
+const r2=typeof saveLoadFlow==='function'?saveLoadFlow('DEX1:@@@'):'-';
 ok(r2==='bad'&&localStorage.getItem(SAVE_KEY)===before,'깨진 파일이면 안내만 · 진행 그대로 ('+r2+')');
 globalThis.confirm=()=>true;
 const r3=typeof saveLoadFlow==='function'?saveLoadFlow(code):'-';

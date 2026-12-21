@@ -174,7 +174,7 @@ function taleNorm() {
   const AP = (meta.ap = plainObj(meta.ap)); // v22.1 견습 장면을 본 적
   AP.seen = !!AP.seen;
 }
-const SAVE_KEY = 'joseon-toema-v1',
+const SAVE_KEY = 'dark-exorcism-v1',
   SAVE_BAK = SAVE_KEY + '-bak',
   SAVE_BROKEN = SAVE_KEY + '-broken',
   SAVE_UNDO = SAVE_KEY + '-undo'; // v20.4 저장 코드를 불러오기 전 진행
@@ -313,8 +313,8 @@ function saveMeta() {
     localStorage.setItem(SAVE_KEY, JSON.stringify(meta));
   } catch (e) {}
 }
-/* v19.8 저장 코드: 진행 전체를 「JTM1:」+base64(UTF-8 JSON) 글자로. 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 한다 */
-const SAVE_CODE_HEAD = 'JTM1:';
+/* v19.8 저장 코드: 진행 전체를 「DEX1:」+base64(UTF-8 JSON) 글자로. 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 한다 */
+const SAVE_CODE_HEAD = 'DEX1:';
 function saveCode() {
   const u = new TextEncoder().encode(JSON.stringify(meta));
   let s = '';
@@ -331,10 +331,10 @@ function saveDecode(code) {
     return null;
   }
 }
-/* v20.7 저장 파일: 내용은 저장 코드 그대로(메모 앱을 거쳐 앞뒤 글·줄바꿈·BOM이 붙어도 JTM1: 부터 읽음) */
+/* v20.7 저장 파일: 내용은 저장 코드 그대로(메모 앱을 거쳐 앞뒤 글·줄바꿈·BOM이 붙어도 DEX1: 부터 읽음) */
 function saveFileName(d = new Date()) {
   const p = n => String(n).padStart(2, '0');
-  return `조선퇴마록-저장-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.txt`;
+  return `dark-exorcism-save-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.txt`;
 }
 function saveFileText() {
   return saveCode() + '\n';
@@ -394,8 +394,8 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v22.8',
-  DIAG_KEY = 'joseon-toema-diag',
+const GAME_VER = 'v0.1',
+  DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
 try {
@@ -486,7 +486,7 @@ function diagDevice() {
 function diagText() {
   if (!DIAG.log.length) return '';
   return [
-    _t('조선퇴마록 {GAME_VER} 오류 기록 · {p}', {GAME_VER: GAME_VER, p: diagNow()}),
+    _t('어둠 퇴마록 {GAME_VER} 오류 기록 · {p}', {GAME_VER: GAME_VER, p: diagNow()}),
     _t('기기: {p}', {p: diagDevice()}),
     ...DIAG.log.map(
       (e, i) =>

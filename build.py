@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""조선퇴마록 빌드: src/ 를 합쳐 배포용 index.html 한 장을 만든다 (v18.0).
+"""어둠 퇴마록 빌드: src/ 를 합쳐 배포용 index.html 한 장을 만든다 (v18.0).
   python3 build.py           # index.html 을 새로 만든다
   python3 build.py --check   # 만들 결과가 지금 index.html·sw.js 와 같은지만 본다(다르면 실패)
 src/shell.html 의 <!--JS--> 자리에 src/i18n/*.js 와 src/js/*.js 를 이름 순서대로 이어 붙인다.
-판 번호는 src/js/05_meta_save.js 의 GAME_VER 한 곳에만 쓴다. sw.js 의 캐시 이름(joseon-<판>)(v20.0.1)과
+판 번호는 src/js/05_meta_save.js 의 GAME_VER 한 곳에만 쓴다. sw.js 의 캐시 이름(dark-<판>)(v20.0.1)과
 시작 화면 판 표시(shell.html 의 verTag)(v20.2.1)는 빌드가 맞춘다.
 """
 import sys, pathlib, hashlib, json, re
@@ -13,7 +13,7 @@ OUT = ROOT / 'index.html'
 SW = ROOT / 'sw.js'
 MARK = '<!--JS-->\n'
 VER_RE = re.compile(r"^const GAME_VER = '(v[\w.]+)'", re.M)
-CACHE_RE = re.compile(r"^const CACHE='joseon-[^']*';", re.M)
+CACHE_RE = re.compile(r"^const CACHE='dark-[^']*';", re.M)
 VERTAG_RE = re.compile(r'(<p class="ver" id="verTag">).*?(</p>)')   # v20.2.1 시작 화면 판 표시
 
 def game_ver():
@@ -23,8 +23,8 @@ def game_ver():
 
 def sw_text(ver):
     s = SW.read_text(encoding='utf8')
-    if len(CACHE_RE.findall(s)) != 1: raise SystemExit("sw.js 에 const CACHE='joseon-…'; 줄이 정확히 한 번 있어야 합니다")
-    return CACHE_RE.sub(f"const CACHE='joseon-{ver}';", s)
+    if len(CACHE_RE.findall(s)) != 1: raise SystemExit("sw.js 에 const CACHE='dark-…'; 줄이 정확히 한 번 있어야 합니다")
+    return CACHE_RE.sub(f"const CACHE='dark-{ver}';", s)
 
 def build_text():
     shell = (SRC / 'shell.html').read_text(encoding='utf8')
@@ -73,7 +73,7 @@ def main():
             print(f'FAIL build --check: sw.js 캐시 이름이 판 {ver} 과 다름 — python3 build.py 로 다시 만드세요'); sys.exit(1)
         print('PASS build --check', ver, hashlib.sha256(text.encode()).hexdigest()[:12]); return
     OUT.write_text(text, encoding='utf8')
-    if SW.read_text(encoding='utf8') != sw: SW.write_text(sw, encoding='utf8'); print('sw.js 캐시 →', f'joseon-{ver}')
+    if SW.read_text(encoding='utf8') != sw: SW.write_text(sw, encoding='utf8'); print('sw.js 캐시 →', f'dark-{ver}')
     print('built index.html', ver, len(text.encode()) // 1024, 'KB')
 
 if __name__ == '__main__':

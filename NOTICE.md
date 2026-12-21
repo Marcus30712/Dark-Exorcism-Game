@@ -1,0 +1,9 @@
+# Notice
+
+Copyright © 2026 Marcus30712. All rights reserved. See [LICENSE](LICENSE).
+
+- **Origin.** Dark Exorcism (어둠 퇴마록) was derived from *Joseon Exorcism Game* (조선퇴마록) v22.8 by the same author.
+- **Fonts.** Fonts are not included in this repository. They are loaded from Google Fonts and remain under their own licenses.
+- **Sources.** Monster names and motifs come from nineteenth-century literature and folklore that are in the public domain. Each monster's source is listed in the in-game codex and in the README. All behaviours, skills and descriptions were newly written for the game.
+- **Acknowledgement.** The hue-shifted outline idea used for sprite polishing was inspired by [mankidev/codixel](https://github.com/mankidev/codixel) (MIT License). No code or art was taken from it.
+- **Name.** The game's name and logo may not be used without permission.

@@ -3376,6 +3376,8 @@ $('#saveCodeCopy').onclick = () => {
 /* v20.7 불러오기 흐름 하나(저장 코드 글상자·저장 파일이 함께 씀): 'bad' 맞지 않음 · 'cancel' 아니요 · 'ok' 바꿈(부른 쪽이 다시 시작) · 'fail' */
 function saveLoadFlow(code) {
   const s = saveDecode(code);
+  // 다른 게임(조선판)의 저장 코드는 머리글이 다르다: 풀지 않고 따로 알린다
+  if (!s && /^[A-Z]{2,4}\d:/.test(String(code || '').trim()) && !String(code).trim().startsWith(SAVE_CODE_HEAD)) return 'foreign';
   if (!s) return 'bad';
   if (
     !confirm(
@@ -3394,7 +3396,8 @@ $('#saveCodeLoad').onclick = () => {
   const n = $('#saveCodeN'),
     r = saveLoadFlow($('#saveCodeText').value);
   if (r === 'ok') location.reload();
-  else if (r === 'bad') n.textContent = _t('저장 코드가 맞지 않습니다 (JTM1: 로 시작하는 글 전체를 붙여넣으세요)');
+  else if (r === 'bad') n.textContent = _t('저장 코드가 맞지 않습니다 (DEX1: 로 시작하는 글 전체를 붙여넣으세요)');
+  else if (r === 'foreign') n.textContent = _t('이 게임의 저장 코드가 아닙니다');
   else if (r === 'fail') n.textContent = _t('불러오지 못했습니다');
 };
 /* v20.7 저장 파일 내보내기·가져오기 */
@@ -3427,10 +3430,10 @@ $('#saveFilePick').onchange = e => {
   const go = t => {
     const r = saveLoadFlow(saveFileCode(t) || '');
     if (r === 'ok') location.reload();
-    else if (r === 'bad') n.textContent = _t('조선퇴마록 저장 파일이 아닙니다');
+    else if (r === 'bad') n.textContent = _t('어둠 퇴마록 저장 파일이 아닙니다');
     else if (r === 'fail') n.textContent = _t('불러오지 못했습니다');
   };
-  if (f.size > 2e6) return void (n.textContent = _t('조선퇴마록 저장 파일이 아닙니다'));
+  if (f.size > 2e6) return void (n.textContent = _t('어둠 퇴마록 저장 파일이 아닙니다'));
   const rd = new FileReader();
   rd.onload = () => go(String(rd.result || ''));
   rd.onerror = () => (n.textContent = _t('파일을 읽지 못했습니다'));

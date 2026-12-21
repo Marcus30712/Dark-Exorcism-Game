@@ -35,9 +35,9 @@ else{
  // 글로 옮기기
  const tx=diagText();ok(tx.includes(GAME_VER)&&/항목 29/.test(tx)&&/node/i.test(tx),'복사용 글에 버전·내용·브라우저 정보');
  // 지우기
- diagClear();ok(DIAG.log.length===0&&JSON.parse(localStorage.getItem('joseon-toema-diag')).log.length===0,'지우기');
+ diagClear();ok(DIAG.log.length===0&&JSON.parse(localStorage.getItem('dark-exorcism-diag')).log.length===0,'지우기');
  // 5초마다 마지막 상태, 숨기면 표시
- newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);step(6);const hb=JSON.parse(localStorage.getItem('joseon-toema-diag')).hb;
+ newGame('seonbi','gilil',0,'normal');G.queue.length=0;show(null);step(6);const hb=JSON.parse(localStorage.getItem('dark-exorcism-diag')).hb;
  ok(hb&&hb.playing===true&&hb.st&&hb.st.cid==='seonbi','게임 중 마지막 상태를 남김 ('+JSON.stringify(hb)+')');
 }
 console.log(fails.length?'FAIL | '+fails.join(' | '):'PASS diag '+(want||'base'));

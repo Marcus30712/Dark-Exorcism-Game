@@ -112,7 +112,7 @@ function l10nDom() {
     }
 }
 // prettier-ignore
-const TITLE_KO='조선퇴마록'; //i18n-skip
+const TITLE_KO='어둠 퇴마록 · DARK EXORCISM'; //i18n-skip
 function l10nFont() {
   if (
     LANG !== 'zh' ||
