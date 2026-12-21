@@ -370,6 +370,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 .btn.ghost{border-color:var(--line)}
 .eyebrow{font:13px var(--f-latin);letter-spacing:.42em}
 .screen h1{text-shadow:0 2px 0 #000,0 0 26px #9c1f2640}
+.story-text{font-size:15px;line-height:1.9;max-width:34em;margin:0 auto;text-align:left;word-break:keep-all}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -415,7 +416,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.5</p>
+    <p class="ver" id="verTag">v0.6</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 다른 퇴마사는 뒤 판에서 더해집니다.</p>
   </section>
 
@@ -522,6 +523,13 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <p class="hint">무기와 진화 짝 유물을 골라 바로 시작합니다. 「상자 진화」는 무기 최대 레벨 + 짝 유물을 들고 보물상자 앞에서, 「카드 보기」는 짝 유물 카드가 나온 레벨업 창에서 시작합니다. 받는 피해가 없고, <b>이 주소에서는 아무것도 저장되지 않습니다.</b></p>
     <div class="sheet"><div class="lablist" id="labList"></div></div>
     <div class="row"><button class="btn ghost" id="labBack">돌아가기</button></div>
+  </section>
+
+  <section class="screen" id="story" hidden>
+    <div class="eyebrow" id="storyEye"></div>
+    <h2 id="storyTitle"></h2>
+    <div class="sheet"><p id="storyText" class="story-text"></p></div>
+    <div class="row"><button class="btn" id="storyOk">출정</button></div>
   </section>
 
   <section class="screen" id="chest" hidden>
@@ -642,6 +650,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <label>효과음 크기 <input type="range" id="setVol" min="0" max="100" step="5"></label>
       <label hidden>배경음 크기 <input type="range" id="setBgm" min="0" max="100" step="5"></label>
       <label>화면 흔들림 <input type="checkbox" id="setShake"></label>
+      <label>막 이야기 팝업 <input type="checkbox" id="setStory"></label>
       <label>피해 숫자 표시 <input type="checkbox" id="setNums"></label>
       <label hidden>말풍선 <input type="checkbox" id="setApTalk"></label>
       <label>화면 번쩍임 <input type="checkbox" id="setFlash"></label>
@@ -5090,6 +5099,7 @@ function metaSetDefaults(set) {
       vol: 70,
       bgm: 60,
       shake: true,
+      story: true,
       nums: true,
       flash: true,
       scale: 'mid',
@@ -5251,7 +5261,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.5',
+const GAME_VER = 'v0.6',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -5756,6 +5766,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   questPlan();
   dkPlan();
   if (mode === 'rush') rushStart();
+  openStory('start');
 }
 /* v19.9 효과 표 적용: {'+B.xpGain':0.2,'*M.eHp':1.15,'=M.noTteok':true} — 연산(+ * =)·대상(B 기본·M 판 규칙·P 퇴마사)·칸 */
 function applyFx(fx) {
@@ -8993,7 +9004,10 @@ function update(dt) {
       G.clearT = undefined;
       if (G.mode === 'rush') rushReward();
       else if (G.mode === 'tale') taleCleared();
-      else claimDk(() => claimPath(() => openChest(STAGE_CHEST + (G.mods.chestPlus || 0), () => openTavern())));
+      else
+        openStory('end', () =>
+          claimDk(() => claimPath(() => openChest(STAGE_CHEST + (G.mods.chestPlus || 0), () => openTavern())))
+        );
       if (modal) return;
     }
   } // 막을 끝맺는 창이 열렸으면 이번 걸음은 여기서 멈춘다(같은 걸음에 주운 상자 창이 덮어쓰지 않게)
@@ -13410,6 +13424,77 @@ function renderStatus() {
   }
   body.innerHTML = h;
 }
+/* v0.6 막 이야기 — 막이 시작할 때와 평정했을 때 뜨는 글 (docs/scenario-draft.md)
+   본편 첫 바퀴에서만 뜬다. 규칙·보상·시간은 건드리지 않는다. 10막의 끝은 결말 창(ENDING)이 맡는다. */
+const ACT_STORY = [
+  {
+    start: '가스등이 하나둘 꺼지는 밤이다. 경찰은 골목 어귀에 줄만 쳐 놓고 돌아갔다. 쪽지의 첫 줄에는 이렇게 적혀 있다. 「안개가 가장 짙은 골목. 점잖은 신사가 들어가고, 다른 것이 나온다.」',
+    end: '쓰러진 사내의 손에서 약병 하나가 굴러 나왔다. 하이드 씨, 라고 수첩에 적었다. 약병의 꼬리표에는 약종상의 이름 대신 지명이 하나 적혀 있었다. 북쪽 황무지였다.'
+  },
+  {
+    start: '마차는 황무지 어귀에서 더 가지 않겠다고 했다. 히스 덤불 사이로 난 길에는 검은 개가 나온다는 것이다. 쪽지의 둘째 줄. 「성에 손님이 든 뒤로 마을 처녀들이 시들어 간다.」',
+    end: '귀부인이 누워 있던 관에는 흙이 깔려 있었다. 이 땅의 흙이 아니었다. 훨씬 먼 동쪽, 산맥 너머의 검은 흙이었다. 누군가 그것을 배로 실어 온 것이다.'
+  },
+  {
+    start: '산맥을 넘는 고갯길이다. 마부는 해가 지기 전에 넘어야 한다며 말을 재촉했지만, 늑대 소리가 먼저 고개에 닿았다. 쪽지의 셋째 줄. 「폭풍 치는 밤, 사냥 나팔 소리가 들리면 문을 잠글 것.」',
+    end: '사냥꾼의 나팔이 눈 위에 떨어져 있었다. 나팔에는 문장이 새겨져 있었다. 날개를 편 박쥐. 고개 아래 여관 주인은 그 문장을 보자 말없이 문빗장을 걸었다. 그는 손가락으로 강 하류, 항구 쪽을 가리켰다.'
+  },
+  {
+    start: '항구에는 돛이 찢어진 배 한 척이 들어와 있었다. 선원은 한 사람도 없고, 키에는 죽은 선장의 손이 묶여 있었다고 한다. 쪽지의 넷째 줄. 「배는 짐을 내렸다. 흙이 든 상자 쉰 개.」',
+    end: '바다뱀이 가라앉은 자리에 빈 상자 하나가 떠올랐다. 상자 바닥에 붙은 송장에는 받는 곳이 적혀 있었다. 폐허가 된 수도원. 상자들은 이미 뭍으로 올라간 뒤였다.'
+  },
+  {
+    start: '지붕이 내려앉은 수도원이다. 수도사들이 떠난 지 삼백 년이 넘었다는데, 밤이면 회랑에 촛불이 켜진다고 한다. 쪽지의 다섯째 줄. 「잠든 사람의 가슴에 올라앉는 것이 있다. 쳐다보지 말 것.」',
+    end: '악몽이 걷히자 제단 아래 지하실로 내려가는 문이 보였다. 상자는 거기 없었다. 수레바퀴 자국만 남아 있었다. 바퀴 자국은 아랫마을로 이어졌고, 마을 쪽에서는 종이 울리고 있었다. 장례 종이었다.'
+  },
+  {
+    start: '마을 어귀에 붉은 천이 걸려 있다. 돌림병이 돈다는 표시다. 의사는 달아났고, 우물가에는 쇠붙이를 주워 먹는 커다란 것이 돌아다닌다고 한다. 쪽지의 여섯째 줄. 「가면을 쓴 손님을 무도회에 들이지 말 것.」',
+    end: '증기 인간의 가슴판을 열자 석탄 대신 흙이 쏟아졌다. 관에 깔려 있던 바로 그 흙이다. 누군가 이 쇳덩이에게 상자를 지키게 한 것이다. 가슴판 안쪽에는 만든 곳이 새겨져 있었다. 산 위, 빙하 아래 공방.'
+  },
+  {
+    start: '빙하 위로 난 길이다. 안내인은 여기서부터 혼자 가라고 했다. 얼음 위를 사람보다 빠르게 건너는 것을 보았다는 것이다. 쪽지의 일곱째 줄. 「산의 왕은 손님을 좋아한다. 돌려보내지 않을 뿐.」',
+    end: '산의 왕의 궁전에는 온 세상에서 모은 것들이 쌓여 있었다. 그 가운데 낡은 책 한 권이 있었다. 표지에 내 수첩과 같은 무늬가 찍혀 있었다. 마지막 장에는 바다 건너 절벽의 등대가 그려져 있었다.'
+  },
+  {
+    start: '등대는 꺼져 있었다. 등대지기는 밤마다 해를 쫓는 늑대가 하늘을 달린다고, 그래서 불을 켜도 소용없다고 했다. 쪽지의 여덟째 줄. 「새 그림자가 달을 가리면 절벽에서 물러날 것.」',
+    end: '록의 둥지에서 등대의 렌즈를 찾았다. 렌즈를 제자리에 끼우고 불을 켜자, 절벽 아래 바위틈으로 내려가는 계단이 드러났다. 계단은 바다 밑이 아니라 땅 밑으로 이어져 있었다.'
+  },
+  {
+    start: '계단 끝은 뼈로 벽을 쌓은 지하 묘지였다. 촛불 없이도 길이 보인다. 푸른 불이 앞서 가기 때문이다. 쪽지의 아홉째 줄. 「삐걱대는 수레 소리가 들리면 이름을 대답하지 말 것.」',
+    end: '앙쿠의 수레에는 명부가 실려 있었다. 내 이름도 있었다. 그 아래에, 쪽지에서 지워져 있던 마지막 줄이 또렷하게 적혀 있었다. 「성 안뜰. 이야기가 끝나는 곳.」 묘지의 반대편 출구로 달빛이 들어오고 있었다.'
+  },
+  {
+    start: '성문은 열려 있었다. 안뜰에는 흙이 든 상자 쉰 개가 가지런히 놓여 있고, 창마다 불이 켜져 있다. 가면무도회가 한창이다. 검은 옷을 입은 키 큰 주인이 계단 위에서 내려다보며 말했다. 「어서 오시오, 교수. 그 수첩을 오래 기다렸소.」',
+    end: ''
+  },
+];
+let storyCb = null;
+function storyOn() {
+  return !!(G && G.mode === 'normal' && !G.loop && meta.set.story && ACT_STORY[G.stage]);
+}
+/* kind: 'start' | 'end'. 띄울 글이 없으면 곧바로 cb. */
+function openStory(kind, cb) {
+  const a = storyOn() ? ACT_STORY[G.stage] : null;
+  const text = a ? a[kind] : '';
+  if (!text) {
+    if (cb) cb();
+    return;
+  }
+  const s = STAGES[G.stage];
+  storyCb = cb || null;
+  $('#storyEye').textContent = kind === 'start' ? _t('수첩 · 길 위에서') : _t('수첩 · 평정 뒤');
+  $('#storyTitle').textContent = `${s.sub} · ${s.name}`;
+  $('#storyText').textContent = text;
+  $('#storyOk').textContent = kind === 'start' ? _t('출정') : _t('계속');
+  $('#toast').innerHTML = ''; // 막 이름 큰 알림이 팝업 제목 뒤에 겹쳐 보이지 않게
+  show('story');
+}
+$('#storyOk').onclick = () => {
+  const cb = storyCb;
+  storyCb = null;
+  show(null);
+  if (cb) cb();
+};
 /* ======================= tasks & codex ======================= */
 function V(key) {
   if (key === 'anomKinds') return anomFound();
@@ -14875,6 +14960,7 @@ function nextStage() {
   show(null);
   stageToast();
   checkTasks();
+  openStory('start');
 }
 function statHTML() {
   const P = G.P;
@@ -15557,6 +15643,7 @@ function openSettings(from) {
   $('#setVol').value = s.vol;
   $('#setBgm').value = s.bgm;
   $('#setShake').checked = s.shake;
+  $('#setStory').checked = s.story;
   $('#setNums').checked = s.nums;
   $('#setApTalk').checked = s.apTalk;
   $('#setFlash').checked = s.flash;
@@ -15613,6 +15700,10 @@ function bindSettings() {
   };
   $('#setShake').onchange = e => {
     s.shake = e.target.checked;
+    save();
+  };
+  $('#setStory').onchange = e => {
+    s.story = e.target.checked;
     save();
   };
   $('#setNums').onchange = e => {
@@ -17104,6 +17195,7 @@ const L10N_TABLES = () => ({
   TAVERN,
   DKB,
   ENDING,
+  ACT_STORY,
   GIFTS,
   BOSS,
   KS,

@@ -3,6 +3,7 @@
 // 그리기·소리·잔상(파티클)처럼 보이기만 하는 것은 따로 된 난수를 써서 판의 난수를 건드리지 않아야 한다.
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 function pick(){
+  if(modal==='story')return $('#storyOk').onclick(),1;   // v0.6 막 이야기 팝업
   if(modal==='levelup')return pickOpt(0),1;
   if(modal==='adv'&&advPick.length)return advPick[0](),1;
   if(modal==='bless'&&blessPick.length)return blessPick[0](),1;

@@ -4,7 +4,8 @@
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const seenModal=new Set();let errs=0;const oe=console.error;console.error=(...a)=>{errs++;oe(...a);};
 for(const seed of [11,22]){
- newGame('professor',null,0,'normal','normal',seed);show(null);god();
+ let storyN=0;const sh0=show;show=id=>{if(id==='story')storyN++;return sh0(id);};   // v0.6 막 이야기 팝업 세기
+ meta.set.story=true;newGame('professor',null,0,'normal','normal',seed);show(null);god();
  const bosses=[],mids=[];
  for(let st=0;st<10;st++){
   ok(G.stage===st,'씨앗 '+seed+': '+(st+1)+'막 차례 (지금 '+(G.stage+1)+')');
@@ -15,6 +16,7 @@ for(const seed of [11,22]){
    if(G.boss){if(!bosses.includes(G.boss.kind))bosses.push(G.boss.kind);kill(G.boss);}
    if(G.stage>st||G.over)got=true;}
   ok(got,'씨앗 '+seed+': '+(st+1)+'막을 넘지 못함 (modal '+modal+', time '+Math.round(G.time)+')');if(!got)break;}
+ show=sh0;ok(storyN===19,'씨앗 '+seed+': 막 이야기 팝업 19번(시작 10 + 끝 9) (본 값 '+storyN+')');
  ok(bosses.length===10,'씨앗 '+seed+': 막 보스 열 ('+bosses.join()+')');ok(mids.length===10,'씨앗 '+seed+': 중간 보스 열 ('+mids.length+')');
  ok(modal==='pick'&&/밤의 백작/.test($('#pickTitle').textContent),'씨앗 '+seed+': 결말 뒤 끝없는 밤 고르기 (modal '+modal+')');
 }

@@ -1463,6 +1463,7 @@ function nextStage() {
   show(null);
   stageToast();
   checkTasks();
+  openStory('start');
 }
 function statHTML() {
   const P = G.P;
@@ -2145,6 +2146,7 @@ function openSettings(from) {
   $('#setVol').value = s.vol;
   $('#setBgm').value = s.bgm;
   $('#setShake').checked = s.shake;
+  $('#setStory').checked = s.story;
   $('#setNums').checked = s.nums;
   $('#setApTalk').checked = s.apTalk;
   $('#setFlash').checked = s.flash;
@@ -2201,6 +2203,10 @@ function bindSettings() {
   };
   $('#setShake').onchange = e => {
     s.shake = e.target.checked;
+    save();
+  };
+  $('#setStory').onchange = e => {
+    s.story = e.target.checked;
     save();
   };
   $('#setNums').onchange = e => {
