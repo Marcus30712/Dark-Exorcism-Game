@@ -985,65 +985,55 @@ const GNPC = (() => {
       )
     );
   };
-  const pojol = [
-    '......rr....',
-    '.....rrrr...',
-    '....rrrr....',
-    '.....kk.....',
-    '..kkkkkkkk..',
-    '.kkkkkkkkkk.',
-    '....ssss....',
-    '....sksk....',
-    '....ssss....',
-    '...AAwwAA...',
-    '..wAAwwAAw..',
-    '..wAAwwAAw..',
-    '..sbbbbbbs..',
-    '...AAbbAA...',
-    '...AA..AA...',
+  // 괴이 안내인: 긴 장대를 든 가스등 점등원
+  const lighter = [
+    '...........y',
+    '....kkkk...n',
+    '...kkkkkk..n',
+    '..kkkkkkkk.n',
+    '....ssss...n',
+    '....sksk...n',
+    '....ssss...n',
+    '...AAAAAA..n',
+    '..AAAyAAAA.n',
+    '..AAAAAAAAsn',
+    '..sAAyAAA..n',
+    '...AAAAAA..n',
+    '...AAAAAA..n',
+    '...BB..BB..n',
     '...BB..BB...',
     '...kk..kk...'
-  ].map(r => r.split('')); // 사용자 사진 바탕: 전립·상모·쾌자·허리띠
-  for (const [x, y, c] of [
-    [10, 9, 'n'],
-    [10, 10, 'o'],
-    [10, 11, 'o'],
-    [10, 12, 'o'],
-    [10, 13, 'o']
-  ])
-    pojol[y][x] = c;
+  ];
   return {
-    halmi: npc(
-      ['..........', '...HHHH...', '..HHHHHHh.'],
-      {H: '#d8d4cc', h: '#c23b2a', A: '#e6dccb', T: '#7a5a8a', L: '#7a5a8a'},
-      [...col(11, 6, 12, 'n'), [10, 6, 'n']]
-    ),
-    pojol: variants(
-      mk(
-        pojol.map(r => r.join('')),
-        {...PAL, A: '#24284a', w: '#efe6d2', b: '#3a6fd0', B: '#1a1c30', r: '#d0281c'}
-      )
-    ),
-    dokkaebi: npc(
-      HATS.paraengi,
-      {H: '#a08850', h: '#6a5a30', A: '#4a5a48', T: '#8a7a50', L: '#2a1a14'},
-      [[10, 4, 'o'], [11, 4, 'o'], [10, 5, 'o'], [11, 5, 'n'], [10, 6, 'o'], [11, 6, 'o'], ...col(11, 7, 11, 'n')],
-      {s: '#a8d0b8', k: '#f0e060'}
-    )
+    // 점성술 천막 안내인: 머릿수건을 두르고 수정 구슬을 든 점술 노파
+    halmi: npc(HATS.scarf, {H: '#6a3a7a', h: '#e0b048', A: '#3a2a4a', T: '#c23b2a', L: '#e0b048'}, [
+      [10, 8, 'c'],
+      [11, 8, 'c'],
+      [10, 9, 'c'],
+      [11, 9, 'w']
+    ]),
+    pojol: variants(mk(lighter, {...PAL, A: '#3a4a5a', B: '#2a2a30'})),
+    // 요정 샛길 안내인: 버클 달린 모자와 초록 코트의 레프러콘, 손에는 금화 단지
+    dokkaebi: npc(HATS.buckle, {H: '#2f6b48', h: '#e0b048', A: '#2f7a4a', T: '#e0b048', L: '#1a1418'}, [
+      [10, 9, 'y'],
+      [11, 9, 'y'],
+      [10, 10, 'n'],
+      [11, 10, 'n']
+    ])
   };
 })();
 const GICON = (() => {
   const I = {
     shrine: [
-      '...gggg...',
-      '.gggggggg.',
-      'gggggggggg',
-      '.gbryywgg.',
-      '..b.nn.r..',
-      '....nn....',
-      '....nn....',
-      '..xxnnxx..',
-      '.xxxxxxxxx',
+      '....y.....',
+      '....r.....',
+      '...rwr....',
+      '..rwrwr...',
+      '.rwrwrwr..',
+      'rwrwrwrwr.',
+      '.rwrkkwr..',
+      '.rwrkkwr..',
+      '.rwrkkwr..',
       '..........'
     ],
     anom: [

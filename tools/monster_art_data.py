@@ -53,7 +53,12 @@ T = {
 'trollking': ["..y.y..y.y..","..yyyyyyyy..","..AAAAAAAA..",".AAwkAAkwAA.",".AAAAkkAAAA.",".AAwAAAAwAA.","AAAAAAAAAAAA","AABBBBBBBBAA","A.BBBBBBBB.A","A.BBByyBBB.A","..BBBBBBBB..","..AAA..AAA..",".kkk....kkk."],
 'roc': ["AA..........AA","AAAA..ww..AAAA",".AAAAAwkwAAAA.","..AAAAAwyyAAA.","...AAAAAAAAA..","....BAAAAAB...",".....BAAAB....","......y.y.....",".....yy.yy...."],
 }
-LEFT = ['rat','fox','wolf','barghest','hound','skoll','grim','gevaudan','fish','whale','lobster','boar','huntsman','lambton','seaserpent','leech','maggot']
+T.update({
+'mastiff': ["..A.A.......",".AAAAA......","AAkAAAA...A.","AAAAAAAAAAA.","BBwAAAAAAAA.",".rrAAAAAAAA.","..AAA..AAA..","..AA....AA..","..kk....kk.."],
+'blackcat': ["A.A.......","AAA......A","AyAy.....A","AAAA....AA",".AAAAAAAA.",".AAAAAAAA.",".AAAAAAA..",".A.A..A.A.",".k.k..k.k."],
+'petowl': ["AA........AA","AAAA.AA.AAAA",".AAAAAAAAAA.","..AAyAAyAA..","...AAkkAA...","....AAAA....",".....yy....."],
+})
+LEFT = ['mastiff','blackcat','rat','fox','wolf','barghest','hound','skoll','grim','gevaudan','fish','whale','lobster','boar','huntsman','lambton','seaserpent','leech','maggot']
 # id → (몸틀, A, B)
 USE = {'gwihwa':('wisp','#8fd3ff','#3a5f9e'),'gwigok':('candle','#9fe0d0','#3a8a7a'),'jigwi':('burnman','#ff8a3a','#c23b2a'),'kkeomeok':('soot','#2a2630','#1a1418'),
 'dokkaebi':('imp','#3f9a5a','#2a5a3a'),'jomagu':('kobold','#6a5a4a','#8a3a2a'),'dudu':('redcap','#4a4a54','#2a2a30'),'yagwang':('jack','#2a2a3a','#1a1a26'),'dokchief':('hyde','#3a2a30','#1a1418'),

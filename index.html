@@ -12,7 +12,7 @@
 <title>어둠 퇴마록 · DARK EXORCISM</title>
 <!-- Dark Exorcism (어둠 퇴마록) · Copyright © 2026 Marcus30712. All rights reserved. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&family=Silkscreen&family=IM+Fell+English+SC&display=swap">
 <style>
 /* Layout: full-screen pixel canvas under a thin HUD; menus are hanji sheets laid over the night scene. Single deliberate night look. */
 :root{
@@ -25,7 +25,6 @@
   color-scheme:dark;
 }
 [hidden]{display:none!important}
-html:lang(zh-CN){--f-disp:"Noto Serif SC","Song Myung","Noto Serif CJK SC",serif;--f-body:"Noto Sans SC","Gowun Dodum","PingFang SC","Microsoft YaHei",sans-serif}
 .langsw{display:flex;gap:6px;justify-content:center;margin:0 0 6px}.langsw .btn{min-width:72px}.langsw .btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 *,*::before,*::after{box-sizing:border-box}
 img{max-width:100%}
@@ -361,6 +360,16 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 .upg2 button{min-width:0 !important;padding:4px 8px !important;font:11px var(--f-pix) !important;background:#d9ccb0 !important;color:var(--sumi) !important}
 .upg2 button[aria-pressed="true"]{background:var(--red) !important;color:var(--hanji) !important}
 @media (prefers-reduced-motion:reduce){.achv{animation:none}.advpicks.nudge .card{animation:none}#toast div,#task div{animation-duration:3s}.ch{transition:none}}
+/* v0.4 고딕풍 화면 틀: 밤의 남색 바탕 · 빛바랜 양피지 · 짙은 밀랍 붉은색 · 둥근 봉인 · 카드 겹줄 테두리 */
+:root{--ink:#0d0f17;--panel:#191b27;--line:#343a4e;--hanji:#e8dfc8;--sumi:#1e1a1c;--dim:#a39b8a;--red:#9c1f26;--gold:#c9a24a;--f-latin:"IM Fell English SC","IM Fell English",Georgia,"Times New Roman",serif}
+.adv,.sheet,.hcard{position:relative}
+.ch,.card,.adv,.sheet,.hcard{background:linear-gradient(180deg,#efe7d2 0%,#e2d7bb 100%);box-shadow:0 0 0 1px #2a2218,4px 4px 0 #00000066}
+.ch::after,.card::after,.adv::after,.sheet::after,.hcard::after{content:"";position:absolute;inset:5px;border:1px solid #7a6a4a66;outline:1px solid #7a6a4a2e;outline-offset:2px;pointer-events:none}
+.seal{border-radius:50%;background:radial-gradient(circle at 35% 30%,#c8343c 0%,#9c1f26 55%,#6a1218 100%);box-shadow:inset 0 0 0 2px #00000026,1px 1px 0 #00000055}
+.btn{border:1px solid #5a0f14;letter-spacing:.04em}
+.btn.ghost{border-color:var(--line)}
+.eyebrow{font:13px var(--f-latin);letter-spacing:.42em}
+.screen h1{text-shadow:0 2px 0 #000,0 0 26px #9c1f2640}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -406,7 +415,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.3</p>
+    <p class="ver" id="verTag">v0.4</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 다른 퇴마사는 뒤 판에서 더해집니다.</p>
   </section>
 
@@ -1060,17 +1069,14 @@ const HATS = {
   wig: ['..HHHHHH..', '.HHHHHHHH.', '.HH....HH.'],
   mortar: ['.HHHHHHHH.', '...HHHH..h', '...HHHH..h'],
   grayhair: ['..........', '...HHHH...', '..HHHHHH..'],
-  tang: ['..........', '...HHHH...', '...HHHH...'],
-  flower: ['..hHHHHh..', '.HHHHHHHH.', '..........'],
-  gokkal: ['....H.....', '...HHH....', '..HHHHH...'],
   bicorne: ['....hh....', '..HHHHHH..', 'HHHHHHHHHH'],
-  helm: ['....hh....', '...HHHH...', '..HHHHHH..'],
-  crown: ['.h.h.h.h..', '.HHHHHHHH.', '..........'],
   hood: ['..HHHHHH..', '.HHHHHHHH.', '.HH....HH.'],
-  gache: ['.HHHHHHHH.', 'HHhHHHHhHH', '.HH....HH.'],
-  hwagwan: ['.hrhrhrh..', '.HHHHHHHH.', '..H....H..'],
-  jokduri: ['...hhh....', '..hHhHh...', '.HHHHHHHH.'],
-  paraengi: ['...HHHH...', 'h.HHHHHH.h', 'HHHHHHHHHH']
+  kerchief: ['..HHHHHH..', '.HHHHHHHH.', '.H......H.'],
+  flatcap: ['..........', '..HHHHHH..', '.HHHHHHh..'],
+  starhat: ['....hH....', '...HHHH...', '..HHHHHH..'],
+  wreath: ['..........', '..hHhHhH..', '..HHHHHH..'],
+  scarf: ['...HHHH...', '..HHHHHH..', '..HhHHhH..'],
+  buckle: ['...HHHH...', '...HhhH...', '.HHHHHHHH.']
 };
 const FACE = ['...ssss...', '...sksk...', '...ssss...'];
 const BODY = ['..AAAAAA..', '.AAATTAAA.', '.sAAAAAAs.', '..ALLLLA..', '..AAAAAA..', '..AA..AA..', '..kk..kk..'];
@@ -1098,13 +1104,6 @@ const ITEMS = {
     [10, 10, 'o'],
     [11, 10, 'n']
   ],
-  fan: [
-    [10, 6, 'y'],
-    [11, 6, 'y'],
-    [10, 7, 'y'],
-    [11, 7, 'r'],
-    [10, 8, 'n']
-  ],
   bell: [
     [10, 8, 'n'],
     [10, 9, 'y'],
@@ -1122,14 +1121,6 @@ const ITEMS = {
     [11, 9, 'o']
   ],
   staff: [[11, 0, 'y'], ...col(11, 1, 12, 'o')],
-  gourd: [
-    [10, 7, 'n'],
-    [10, 8, 'p'],
-    [10, 9, 'p'],
-    [11, 9, 'p'],
-    [10, 10, 'p'],
-    [11, 10, 'p']
-  ],
   cloth: [...col(11, 3, 12, 'w'), ...col(10, 4, 8, 'w')],
   gayageum: [
     [10, 7, 'o'],
@@ -1159,7 +1150,26 @@ const ITEMS = {
     [11, 10, 'y']
   ],
   jige: [...col(11, 2, 11, 'o'), [10, 4, 'o'], [10, 8, 'o'], [11, 12, 'o']],
-  mulmi: [...col(11, 0, 11, 'n'), [11, 12, 'x']]
+  mulmi: [...col(11, 0, 11, 'n'), [11, 12, 'x']],
+  wand: [[11, 3, 'w'], ...col(11, 4, 9, 'k')],
+  mug: [
+    [10, 8, 'o'],
+    [11, 8, 'o'],
+    [10, 9, 'o'],
+    [11, 9, 'w']
+  ],
+  scope: [
+    [10, 6, 'y'],
+    [11, 5, 'y'],
+    [10, 7, 'n'],
+    [10, 8, 'n']
+  ],
+  orb: [
+    [10, 8, 'c'],
+    [11, 8, 'c'],
+    [10, 9, 'c'],
+    [11, 9, 'w']
+  ]
 };
 const charCache = {};
 function charPal(L) {
@@ -1248,35 +1258,6 @@ function charGrid(L) {
 
 /* --- monster templates (A = main colour, B = secondary) --- */
 const TPL = {
-  wisp: ['...A...', '..AAA..', '.ABABA.', '.AAABA.', 'ABAwABA', 'ABwwwBA', '.AwwwA.', '..AAA..'],
-  blob: ['..AAAA..', '.AAAAAA.', 'AAwAAwAA', 'AArAArAA', 'AAAAAAAA', '.AAAAAA.', 'A.A..A.A'],
-  goblin: [
-    '....y.....',
-    '...AAA....',
-    '..AAAAAB..',
-    '..AwAwAB..',
-    '..AAAAA.B.',
-    '..ArrrA.B.',
-    '.AAAAAAA..',
-    '.A.AAA.A..',
-    '...AAA....',
-    '...A.A....',
-    '..kk.kk...'
-  ],
-  ghost: [
-    '..kkkk..',
-    '.kkkkkk.',
-    '.kAkkAk.',
-    '.kAAAAk.',
-    '.krAArk.',
-    '.kAAAAk.',
-    '.BBBBBB.',
-    'BBBBBBBB',
-    '.BBBBBB.',
-    '.BBBBBB.',
-    '..B.BB.B',
-    '.B..B...'
-  ],
   ghostHat: [
     '..kkkk..',
     '..krrk..',
@@ -1290,140 +1271,6 @@ const TPL = {
     '.BBBBBB.',
     '..B.BB.B',
     '.B..B...'
-  ],
-  egg: [
-    '..AAAA..',
-    '.AAAAAA.',
-    '.AAAAAA.',
-    '.AAAAAA.',
-    '..AAAA..',
-    '.BBBBBB.',
-    'BBBBBBBB',
-    'sBBBBBBs',
-    '.BB..BB.',
-    '.kk..kk.'
-  ],
-  fox: [
-    '.A.A........',
-    '.AAA......ww',
-    'AAkAA....wAw',
-    'AAAAAAAAAAA.',
-    '.AAAAAAAAA..',
-    '.AwwAAAAAA..',
-    '..A.A..A.A..',
-    '..k.k..k.k..'
-  ],
-  fox9: [
-    '.A.A......ww',
-    '.AAA.....wAw',
-    'AAkAA...wwAw',
-    'AAAAAAAAAAAw',
-    '.AAAAAAAAAww',
-    '.AwwAAAAAA..',
-    '..A.A..A.A..',
-    '..k.k..k.k..'
-  ],
-  dog: ['.A........', 'AAA.......', 'AkAA...A..', 'AAAAAAAAA.', '.AAAAAAAAA', '.ABAAAAAA.', '.A.A..A.A.', '.k.k..k.k.'],
-  dog3: [
-    '.A........',
-    'AAA.......',
-    'rkrA...A..',
-    'AAAAAAAAA.',
-    '.AAAAAAAAA',
-    '.ABAAAAAA.',
-    '.A.A..A.A.',
-    '.k.k..k.k.'
-  ],
-  tiger: [
-    '.A.A........',
-    '.AAA.....AA.',
-    'AkAkA...A...',
-    'AAwAAAAAA...',
-    '.AAAAAAAAA..',
-    '.ABABABABA..',
-    '.AAAAAAAAA..',
-    '.A.A...A.A..',
-    '.k.k...k.k..'
-  ],
-  rat: ['.A.A.....', 'AAAA.....', 'AkAAAAA..', 'AAAAAAAAB', '.k.k.k...'],
-  fishman: [
-    '..AAAA..',
-    '.AkAAkA.',
-    '.AAAAAA.',
-    '..AwwA..',
-    '.BBBBBB.',
-    'BABBBBAB',
-    '.BBBBBB.',
-    '..BBBB..',
-    '..B..B..',
-    '.B....B.',
-    'BB....BB'
-  ],
-  fish: ['....B.....', '.AAAAAA..B', 'AkAAAAAABB', 'AAAAAAAAAB', '.AwwwAA..B', '....B.....'],
-  bird: [
-    'A........A',
-    'AA......AA',
-    'AAA.ss.AAA',
-    '.AAsssAAA.',
-    '..AskksA..',
-    '...ArrA...',
-    '...A..A...',
-    '..k....k..'
-  ],
-  worm: ['..A..A..', '.AAAAAA.', 'AkABABAA', 'AAAAAAA.', '.A.A.A..'],
-  worm4: ['A.A..A.A', 'AAAAAAAA', 'kAkAAkAk', 'AAAAAAAA', '.ABABAB.', '..AAAA..'],
-  yaksha: [
-    '.y......y.',
-    '.yAAAAAAy.',
-    '..AwAAwA..',
-    '..AAAAAA..',
-    '..ArrrrA..',
-    '.AAAAAAAA.',
-    'AABBBBBBAA',
-    'A.BBBBBB.A',
-    'A.BBBBBB.A',
-    '..BBBBBB..',
-    '..AA..AA..',
-    '..AA..AA..',
-    '..kk..kk..'
-  ],
-  giant: [
-    '..AAAAAA..',
-    '.AAAAAAAA.',
-    '..AwAAwA..',
-    '..AAAAAA..',
-    '..ArrrrA..',
-    '.AAAAAAAA.',
-    'AABBBBBBAA',
-    'A.BBBBBB.A',
-    'A.BBBBBB.A',
-    '..BBBBBB..',
-    '..AA..AA..',
-    '..AA..AA..',
-    '..kk..kk..'
-  ],
-  pig: [
-    '.A........A.',
-    'AAAAAAAAAAA.',
-    'AkAAAAAAAAAA',
-    'AwwAAAAAAAAA',
-    'AAAAAAAAAAA.',
-    '.AAAAAAAAA..',
-    '.A.A...A.A..',
-    '.k.k...k.k..'
-  ],
-  beast: [
-    '..B......B..',
-    '.BAB....BAB.',
-    '.AAAAAAAAAA.',
-    'AArAAAAAArAA',
-    'AAAAAAAAAAAA',
-    'AwkwkwkwkwkA',
-    'AAAAAAAAAAAA',
-    'ABABABABABAA',
-    'AAAAAAAAAAAA',
-    '.AA.AAAA.AA.',
-    '.kk.k..k.kk.'
   ],
   reaper: [
     '...kkkk...x',
@@ -1439,90 +1286,6 @@ const TPL = {
     '..kkkkkk...',
     '..kk..kk...'
   ],
-  mask: [
-    '..AAAAAA..',
-    '.AAAAAAAA.',
-    'AAwkAAkwAA',
-    'AAAAAAAAAA',
-    'AAArrrrAAA',
-    '.AAAAAAAA.',
-    '..BBBBBB..',
-    '.BBBBBBBB.',
-    'BBBBBBBBBB',
-    '.BB....BB.',
-    '.kk....kk.'
-  ],
-  tall: [
-    '..kk..',
-    '.kkkk.',
-    '.kAAk.',
-    '.krrk.',
-    '.kkkk.',
-    '.BBBB.',
-    'BBBBBB',
-    '.BBBB.',
-    '.BBBB.',
-    '.BBBB.',
-    '.BBBB.',
-    '.BBBB.',
-    '.BBBB.',
-    '.B..B.',
-    '.B..B.',
-    '.k..k.'
-  ],
-  child: ['.kkkk.', 'kAAAAk', 'kArrAk', 'kAAAAk', '.BBBB.', 'BBBBBB', '.BBBB.', '.B..B.'],
-  heads3: [
-    '.y..y..y..y.',
-    'AAA.AAA.AAA.',
-    'AwA.AwA.AwA.',
-    'AAA.AAA.AAA.',
-    '.AAAAAAAAA..',
-    'AAABBBBBAAA.',
-    'A.BBBBBBB.A.',
-    'A.BBBBBBB.A.',
-    '..BBBBBBB...',
-    '..AA...AA...',
-    '..kk...kk...'
-  ],
-  eagle3: [
-    'A..A..A.....',
-    'Ay.Ay.Ay....',
-    'AAAAAAAA....',
-    '.AAAAAAAAA.A',
-    '..AAAAAAAAAA',
-    '...AAAAAA..A',
-    '.....AA.....',
-    '.....y......',
-    '....yyy.....'
-  ],
-  shadow: [
-    '..AAAA..',
-    '.AAAAAA.',
-    '.ArAArA.',
-    '.AAAAAA.',
-    'AAAAAAAA',
-    'AAAAAAAA',
-    'AAAAAAAA',
-    'AAAAAAAA',
-    'AAAAAAAA',
-    '.A.AA.A.'
-  ],
-  // v22.3 어둑시니: 쳐다볼수록 부풀어 오르는 둥근 어둠(금빛 눈·보랏빛 연기 C)
-  gloom: [
-    '...C...C....',
-    '....C.C..C..',
-    '...CCAAACC..',
-    '..CAAAAAAAC.',
-    '.CAAAAAAAAAC',
-    '.CAyyAAAyyAC',
-    'CAAAyAAAyAAC',
-    'CAAAAAAAAAAC',
-    'CAAACCCCAAAC',
-    '.CAAAAAAAAC.',
-    '..CCACACCC..',
-    '.C..C..C..C.'
-  ],
-  // v22.3 밤의 백작: 밤길을 막고 선 키 큰 그림자, 두 팔을 벌려 덮침(붉은 눈·팔 C)
   tallshade: [
     '.....AA.....',
     '....wwww....',
@@ -1541,55 +1304,6 @@ const TPL = {
     '.AACAAAACAA.',
     'A.A.AA.A.A.A'
   ],
-  // v22.3 강철이: 뿔과 구름 갈기의 용 머리 짐승, 번개 무늬(B)
-  stormbeast: [
-    '..y.y.........',
-    '..yyy..w.w....',
-    '.AAAAAwwwww...',
-    'AAArAAwwAAAA..',
-    'wAAAAAAAAAAAA.',
-    'kwkAAAAyAAAAww',
-    '..AAAAyyAAyAww',
-    '..AAAAAyAyyAAw',
-    '..AAAAAAAyAAA.',
-    '..AA.AA..AA.A.',
-    '..kk.kk..kk.k.'
-  ],
-  // v22.3 증기 인간: 길게 늘어진 코, 쇠바늘 돋은 등, 쇳빛 몸(B 어두운 쇠)
-  ironbeast: [
-    '.....k.k.k.k..',
-    '....kBkBkBkBk.',
-    '..BBAAAAAAAAAB',
-    '.BAwAAAAAAAAAA',
-    '.ArAAAAwAAAwAA',
-    'BAAAAAAAAAAAAk',
-    'BA.AAAAAAAAAA.',
-    'B..AAwAAAAwAA.',
-    'B..AAAAAAAAAA.',
-    'Bk.AAA.AA.AAA.',
-    '...kkk.kk.kkk.'
-  ],
-  bear: [
-    '.AA.......',
-    'AAAA......',
-    'AkAAA.....',
-    'AAAwAAAAA.',
-    '.AAAAAAAAA',
-    '.ABBBAAAAA',
-    '.AAAAAAAAA',
-    '.AA.AA.AA.',
-    '.kk.kk.kk.'
-  ],
-  serpent: [
-    '..AAAA....',
-    '.AwAAwA...',
-    'AAAAAAAA..',
-    '.ArrA.AA..',
-    '......AA..',
-    '.....AA...',
-    '....AA....',
-    '...AAAA...'
-  ],
   lady: [
     '...kkkk...',
     '..kkkkkk..',
@@ -1605,7 +1319,7 @@ const TPL = {
     'AAAAAAAAAA'
   ]
 };
-const LEFT_FACING = new Set(['fox', 'fox9', 'dog', 'dog3', 'tiger', 'rat', 'fish', 'pig', 'bear']);
+const LEFT_FACING = new Set(['rat', 'fox', 'fish']);
 
 const IR = {
   inkshot: ['......kk', '.....kxk', '....kxk.', '...kxk..', '..kkk...', '.kyk....', '.kk..b..', '....bbb.'],
@@ -1667,14 +1381,14 @@ const IR = {
   jeoul: ['...n....', '.xxnxx..', '.x.n.x..', 'xx.n.xx.', '...n....', '...n....', '.nnnnn..', '........'],
   hwagwan: ['.r.p.r..', 'rprprpr.', 'yyyyyyy.', 'y.....y.', '........', '........', '........', '........'],
   tteok: ['........', '..oooo..', '.oyoyoo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.', '........', '........'],
-  coin: ['..yyyy..', '.yyyyyy.', 'yyykkyyy', 'yyk..kyy', 'yyk..kyy', 'yyykkyyy', '.yyyyyy.', '..yyyy..'],
+  coin: ['..xxxx..', '.xwwwwx.', 'xwwxxwwx', 'xwxxxxwx', 'xwxxxxwx', 'xwwxxwwx', '.xwwwwx.', '..xxxx..'],
   chest: ['.yyyyyy.', 'yrrrrrry', 'yrrrrrry', 'yyyyyyyy', 'yrryyrry', 'yrrrrrry', 'yrrrrrry', 'yyyyyyyy'],
-  pouch: ['...yy...', '..rrrr..', '.rrrrrr.', 'rrryyrrr', 'rryrryrr', 'rrrrrrrr', '.rrrrrr.', '........'],
-  pot: ['..nnnn..', '.noooon.', 'noooooon', 'nonoonon', 'noooooon', 'noooooon', '.noooon.', '..nnnn..'],
+  pouch: ['...nn...', '..n..n..', '...oo...', '..oooo..', '.oooooo.', '.ooyyoo.', '.oooooo.', '..oooo..'],
+  pot: ['.nnnnnn.', 'noooooon', 'kkkkkkkk', 'noooooon', 'noooooon', 'kkkkkkkk', 'noooooon', '.nnnnnn.'],
   gukbap: ['........', '.wwwwww.', 'yywwwwyy', 'oooooooo', '.oooooo.', '..oooo..', '........', '........'],
   makgeolli: ['...nn...', '...yy...', '...oo...', '..oooo..', '..owwo..', '..owwo..', '..oooo..', '..oooo..'],
   santong: ['.wwwww..', '.wrwww..', '.wwwwwww', '.wwrwwkw', '.wwwwwww', '.wwwrwkw', '.wwwwwww', '...wwwww'],
-  bottari: ['...yy...', '..b..b..', '.bbbbbb.', 'bbwbbwbb', 'bbbbbbbb', 'bbbbbbbb', '.bbbbbb.', '........'],
+  bottari: ['........', '..nnnn..', '.n....n.', 'oooooooo', 'oooyyooo', 'oooooooo', 'oooooooo', '........'],
   moru: ['...xxx..', '...xxxn.', '......n.', '.......n', 'xxxxxxx.', '.kxxxxk.', '..xxxx..', '.xxxxxx.'], // v22.6 대장장이(모루와 망치)
   bopan: ['oooooooo', 'o.y.r.bo', 'oooooooo', 'o.g.p.yo', 'oooooooo', 'o.w.y.ro', 'oooooooo', '.o....o.'] // v22.6 유물상(진열 선반)
 };
@@ -2414,9 +2128,40 @@ Object.assign(TPL, {
     '.....BAAAB....',
     '......y.y.....',
     '.....yy.yy....'
+  ],
+  mastiff: [
+    '..A.A.......',
+    '.AAAAA......',
+    'AAkAAAA...A.',
+    'AAAAAAAAAAA.',
+    'BBwAAAAAAAA.',
+    '.rrAAAAAAAA.',
+    '..AAA..AAA..',
+    '..AA....AA..',
+    '..kk....kk..'
+  ],
+  blackcat: [
+    'A.A.......',
+    'AAA......A',
+    'AyAy.....A',
+    'AAAA....AA',
+    '.AAAAAAAA.',
+    '.AAAAAAAA.',
+    '.AAAAAAA..',
+    '.A.A..A.A.',
+    '.k.k..k.k.'
+  ],
+  petowl: [
+    'AA........AA',
+    'AAAA.AA.AAAA',
+    '.AAAAAAAAAA.',
+    '..AAyAAyAA..',
+    '...AAkkAA...',
+    '....AAAA....',
+    '.....yy.....'
   ]
 });
-for (const k of ["rat", "fox", "wolf", "barghest", "hound", "skoll", "grim", "gevaudan", "fish", "whale", "lobster", "boar", "huntsman", "lambton", "seaserpent", "leech", "maggot"]) LEFT_FACING.add(k);
+for (const k of ["mastiff", "blackcat", "rat", "fox", "wolf", "barghest", "hound", "skoll", "grim", "gevaudan", "fish", "whale", "lobster", "boar", "huntsman", "lambton", "seaserpent", "leech", "maggot"]) LEFT_FACING.add(k);
 /* ======================= monsters =======================
    v22.7 이름과 유래는 공개 자료(src)를 따른다. 대조표: docs/specs/2026-12-03-괴물-출처-정리.md
    참고 문헌: 고성배, 『한국 괴물 도감』(위즈덤하우스, 2019) */
@@ -3222,56 +2967,56 @@ for (const id in EN) {
 }
 const DOGAM_IDS = Object.keys(EN).filter(id => !EN[id].tale);
 const PSPR = {
-  tiger: variants(mk(TPL.tiger, {...PAL, A: '#d8862a', B: '#1a1418', k: '#1a1418', w: '#efe6d2'})),
-  bear: variants(mk(TPL.bear, {...PAL, A: '#5a3e2a', B: '#efe6d2', k: '#1a1418', w: '#2a1a12'})),
-  falcon: variants(mk(TPL.bird, {...PAL, A: '#8a8494', s: '#c8c4cc', k: '#e0b048', r: '#e0b048'}))
+  tiger: variants(mk(TPL.mastiff, {...PAL, A: '#a8845a', B: '#5a4030'})),
+  bear: variants(mk(TPL.blackcat, {...PAL, A: '#1c1c24', k: '#3a3540', y: '#e0d048'})),
+  falcon: variants(mk(TPL.petowl, {...PAL, A: '#8a7a5a', k: '#1a1418'}))
 };
 const PETS = {
   tiger: {
-    n: '벵골 호랑이',
-    kind: '호랑이',
-    col: '#d8862a',
-    d: '앞장서 달려들어 할퀴는 산군. 몇 마리에 큰 피해를 몰아준다.',
+    n: '마스티프',
+    kind: '개',
+    col: '#a8845a',
+    d: '앞장서 달려들어 물어뜯는 큰 사냥개. 몇 마리에 큰 피해를 몰아준다.',
     sk: {
       a: [
-        {lv: 1, n: '할퀴기', d: '가까운 괴물에게 달려들어 할퀸다.'},
-        {lv: 5, n: '호랑이 발톱 연격', d: '괴물 셋을 차례로 덮쳐 할퀸다.'}
+        {lv: 1, n: '물어뜯기', d: '가까운 괴물에게 달려들어 문다.'},
+        {lv: 5, n: '연속 물어뜯기', d: '괴물 셋을 차례로 덮쳐 문다.'}
       ],
       h: [
-        {lv: 2, n: '포효', d: '포효로 둘레의 괴물을 1.5초 얼어붙게 한다.'},
-        {lv: 6, n: '산을 울리는 포효', d: '더 넓게, 2.5초 동안 얼어붙게 한다.'}
+        {lv: 2, n: '짖기', d: '사납게 짖어 둘레의 괴물을 1.5초 얼어붙게 한다.'},
+        {lv: 6, n: '골목을 울리는 짖음', d: '더 넓게, 2.5초 동안 얼어붙게 한다.'}
       ],
       u: [
-        {lv: 4, n: '밀림의 왕', d: '화면의 괴물 다섯을 차례로 덮친다.'},
-        {lv: 8, n: '흰 호랑이 현신', d: '흰 범으로 변해 괴물 여덟을 덮친다.'}
+        {lv: 4, n: '사냥 개시', d: '화면의 괴물 다섯을 차례로 덮친다.'},
+        {lv: 8, n: '유령 사냥개', d: '유령 사냥개로 변해 괴물 여덟을 덮친다.'}
       ]
     }
   },
   bear: {
-    n: '불곰',
-    kind: '곰',
-    col: '#6a4a30',
-    d: '곁을 지키는 우직한 짐승. 괴물을 끌어모아 붙잡고 땅을 울린다.',
+    n: '검은 고양이',
+    kind: '고양이',
+    col: '#4a4552',
+    d: '곁을 지키는 노란 눈의 고양이. 괴물을 홀려 붙잡고 울음으로 땅을 울린다.',
     sk: {
       a: [
-        {lv: 1, n: '앞발치기', d: '곁에 다가온 괴물을 앞발로 쳐서 날려 버린다.'},
-        {lv: 5, n: '곰발 내려치기', d: '더 넓게, 더 세게 내려친다.'}
+        {lv: 1, n: '앞발 후리기', d: '곁에 다가온 괴물을 앞발로 쳐서 날려 버린다.'},
+        {lv: 5, n: '발톱 내려치기', d: '더 넓게, 더 세게 내려친다.'}
       ],
       h: [
-        {lv: 2, n: '움켜쥐기', d: '둘레의 괴물을 끌어당겨 2초 붙잡는다.'},
-        {lv: 6, n: '곰의 품', d: '더 넓게 끌어당겨 3초 붙잡는다.'}
+        {lv: 2, n: '홀리는 눈', d: '노란 눈으로 둘레의 괴물을 끌어당겨 2초 붙잡는다.'},
+        {lv: 6, n: '깊은 눈', d: '더 넓게 끌어당겨 3초 붙잡는다.'}
       ],
       u: [
-        {lv: 4, n: '산 무너뜨리기', d: '땅을 세 번 내리쳐 큰 진동을 일으킨다.'},
-        {lv: 8, n: '불곰 대지진', d: '네 번 내리치고, 5초 동안 내가 받는 피해를 30% 줄인다.'}
+        {lv: 4, n: '한밤의 울음', d: '세 번 울어 땅을 울리는 큰 진동을 일으킨다.'},
+        {lv: 8, n: '아홉 목숨', d: '네 번 울고, 5초 동안 내가 받는 피해를 30% 줄인다.'}
       ]
     }
   },
   falcon: {
-    n: '송골매',
-    kind: '매',
-    col: '#8a8494',
-    d: '하늘을 도는 사냥매. 멀리 있는 괴물을 내리꽂아 잡고 바람으로 묶는다.',
+    n: '올빼미',
+    kind: '올빼미',
+    col: '#8a7a5a',
+    d: '소리 없이 하늘을 도는 올빼미. 멀리 있는 괴물을 내리꽂아 잡고 바람으로 묶는다.',
     sk: {
       a: [
         {lv: 1, n: '급강하', d: '괴물 하나에게 내리꽂힌다.'},
@@ -3279,11 +3024,11 @@ const PETS = {
       ],
       h: [
         {lv: 2, n: '날개 회오리', d: '괴물 무리 위에 회오리를 일으켜 3초 붙잡는다.'},
-        {lv: 6, n: '송골매 회오리', d: '더 큰 회오리로 4초 붙잡는다.'}
+        {lv: 6, n: '큰 날개 회오리', d: '더 큰 회오리로 4초 붙잡는다.'}
       ],
       u: [
-        {lv: 4, n: '송골매 폭풍', d: '화면 곳곳에 여덟 번 내리꽂힌다.'},
-        {lv: 8, n: '천리 송골매', d: '열네 번 내리꽂힌다.'}
+        {lv: 4, n: '밤 사냥', d: '화면 곳곳에 여덟 번 내리꽂힌다.'},
+        {lv: 8, n: '달 없는 밤', d: '열네 번 내리꽂힌다.'}
       ]
     }
   }
@@ -5540,7 +5285,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.3',
+const GAME_VER = 'v0.4',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -6784,65 +6529,55 @@ const GNPC = (() => {
       )
     );
   };
-  const pojol = [
-    '......rr....',
-    '.....rrrr...',
-    '....rrrr....',
-    '.....kk.....',
-    '..kkkkkkkk..',
-    '.kkkkkkkkkk.',
-    '....ssss....',
-    '....sksk....',
-    '....ssss....',
-    '...AAwwAA...',
-    '..wAAwwAAw..',
-    '..wAAwwAAw..',
-    '..sbbbbbbs..',
-    '...AAbbAA...',
-    '...AA..AA...',
+  // 괴이 안내인: 긴 장대를 든 가스등 점등원
+  const lighter = [
+    '...........y',
+    '....kkkk...n',
+    '...kkkkkk..n',
+    '..kkkkkkkk.n',
+    '....ssss...n',
+    '....sksk...n',
+    '....ssss...n',
+    '...AAAAAA..n',
+    '..AAAyAAAA.n',
+    '..AAAAAAAAsn',
+    '..sAAyAAA..n',
+    '...AAAAAA..n',
+    '...AAAAAA..n',
+    '...BB..BB..n',
     '...BB..BB...',
     '...kk..kk...'
-  ].map(r => r.split('')); // 사용자 사진 바탕: 전립·상모·쾌자·허리띠
-  for (const [x, y, c] of [
-    [10, 9, 'n'],
-    [10, 10, 'o'],
-    [10, 11, 'o'],
-    [10, 12, 'o'],
-    [10, 13, 'o']
-  ])
-    pojol[y][x] = c;
+  ];
   return {
-    halmi: npc(
-      ['..........', '...HHHH...', '..HHHHHHh.'],
-      {H: '#d8d4cc', h: '#c23b2a', A: '#e6dccb', T: '#7a5a8a', L: '#7a5a8a'},
-      [...col(11, 6, 12, 'n'), [10, 6, 'n']]
-    ),
-    pojol: variants(
-      mk(
-        pojol.map(r => r.join('')),
-        {...PAL, A: '#24284a', w: '#efe6d2', b: '#3a6fd0', B: '#1a1c30', r: '#d0281c'}
-      )
-    ),
-    dokkaebi: npc(
-      HATS.paraengi,
-      {H: '#a08850', h: '#6a5a30', A: '#4a5a48', T: '#8a7a50', L: '#2a1a14'},
-      [[10, 4, 'o'], [11, 4, 'o'], [10, 5, 'o'], [11, 5, 'n'], [10, 6, 'o'], [11, 6, 'o'], ...col(11, 7, 11, 'n')],
-      {s: '#a8d0b8', k: '#f0e060'}
-    )
+    // 점성술 천막 안내인: 머릿수건을 두르고 수정 구슬을 든 점술 노파
+    halmi: npc(HATS.scarf, {H: '#6a3a7a', h: '#e0b048', A: '#3a2a4a', T: '#c23b2a', L: '#e0b048'}, [
+      [10, 8, 'c'],
+      [11, 8, 'c'],
+      [10, 9, 'c'],
+      [11, 9, 'w']
+    ]),
+    pojol: variants(mk(lighter, {...PAL, A: '#3a4a5a', B: '#2a2a30'})),
+    // 요정 샛길 안내인: 버클 달린 모자와 초록 코트의 레프러콘, 손에는 금화 단지
+    dokkaebi: npc(HATS.buckle, {H: '#2f6b48', h: '#e0b048', A: '#2f7a4a', T: '#e0b048', L: '#1a1418'}, [
+      [10, 9, 'y'],
+      [11, 9, 'y'],
+      [10, 10, 'n'],
+      [11, 10, 'n']
+    ])
   };
 })();
 const GICON = (() => {
   const I = {
     shrine: [
-      '...gggg...',
-      '.gggggggg.',
-      'gggggggggg',
-      '.gbryywgg.',
-      '..b.nn.r..',
-      '....nn....',
-      '....nn....',
-      '..xxnnxx..',
-      '.xxxxxxxxx',
+      '....y.....',
+      '....r.....',
+      '...rwr....',
+      '..rwrwr...',
+      '.rwrwrwr..',
+      'rwrwrwrwr.',
+      '.rwrkkwr..',
+      '.rwrkkwr..',
+      '.rwrkkwr..',
       '..........'
     ],
     anom: [
@@ -10130,12 +9865,12 @@ const SKY = {
     t: '바람을 다스리는 신',
     col: '#bfe8ff',
     rgb: '191,232,255',
-    look: lk('crown', '#dfeef8', {
-      H: '#efe6d2',
-      h: '#8fd3ff',
+    look: lk('wreath', '#dfeef8', {
+      H: '#e8d890',
+      h: '#7fd0a0',
       T: '#8fd3ff',
       L: '#3a6fd0',
-      item: 'fan',
+      item: 'wand',
       aura: '#bfe8ff'
     }),
     fx: [
@@ -10149,7 +9884,7 @@ const SKY = {
     t: '비를 다스리는 신',
     col: '#7fb0ff',
     rgb: '127,176,255',
-    look: lk('grayhair', '#3a5f9e', {T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'gourd', aura: '#7fb0ff'}),
+    look: lk('hood', '#3a5f9e', {H: '#5a8ac8', T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'orb', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
       {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
@@ -10161,7 +9896,7 @@ const SKY = {
     t: '구름을 다스리는 신',
     col: '#efe6d2',
     rgb: '239,230,210',
-    look: lk('hwagwan', '#efe6d2', {
+    look: lk('grayhair', '#efe6d2', {
       H: '#efe6d2',
       h: '#b0b8c8',
       T: '#b0b8c8',
@@ -10289,7 +10024,7 @@ function drawSky() {
   drawSpr(charSpr(god.look), g.x, g.y - 1 + Math.sin(G.time * 2) * 1.5, g.x > G.P.x);
   b.globalAlpha = 1;
 }
-const JW_LOOK = lk('tophat', '#4a5a7a', {T: '#e0b048', L: '#c23b2a', C: '#efe6d2', item: 'fan'});
+const JW_LOOK = lk('tophat', '#1c1c24', {H: '#1a1a22', h: '#c23b2a', T: '#efe6d2', L: '#c23b2a', C: '#7a2018', item: 'wand'});
 ESPR.jwclone = ESPR.jwshade = charSpr(JW_LOOK);
 /* 설화 소품 도트(흔적·규칙 소품·장면 그림) */
 const PROP = {
@@ -10574,7 +10309,7 @@ const PETSK = {
       const big = pt.lv >= 8,
         n = big ? 8 : 5;
       if (big) pt.white = n * 0.16 + 0.3;
-      toast(big ? _t('벵골 호랑이 · 흰 호랑이 현신') : _t('벵골 호랑이 · 밀림의 왕'));
+      toast(big ? _t('마스티프 · 유령 사냥개') : _t('마스티프 · 사냥 개시'));
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.16,
@@ -10636,7 +10371,7 @@ const PETSK = {
     u(pt) {
       const big = pt.lv >= 8,
         k = big ? 4 : 3;
-      toast(big ? _t('불곰 · 대지진') : _t('불곰 · 산 무너뜨리기'));
+      toast(big ? _t('검은 고양이 · 아홉 목숨') : _t('검은 고양이 · 한밤의 울음'));
       if (big) G.petGuard = 5;
       for (let i = 0; i < k; i++)
         qpush({
@@ -10705,7 +10440,7 @@ const PETSK = {
       if (!randomEnemy()) return false;
       const big = pt.lv >= 8,
         n = big ? 14 : 8;
-      toast(big ? _t('송골매 · 천리 송골매') : _t('송골매 · 송골매 폭풍'));
+      toast(big ? _t('올빼미 · 달 없는 밤') : _t('올빼미 · 밤 사냥'));
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.1,
@@ -12704,7 +12439,7 @@ const NPCS = {
     col: '#9a4a2a',
     n: '안주인 마사',
     role: '선술집 주인',
-    look: () => lk('hood', '#9a6a4a', {T: '#efe6d2', item: 'gourd'}),
+    look: () => lk('kerchief', '#7a4a3a', {H: '#efe6d2', T: '#efe6d2', L: '#efe6d2', item: 'mug'}),
     ks: {id: 'gukja', n: '주석 국자', d: '빵 회복량 +50%.'},
     lines: [
       {
@@ -12777,7 +12512,7 @@ const NPCS = {
     col: '#6a4a3a',
     n: '대장장이 휴',
     role: '명장',
-    look: () => lk('hood', '#5a4a3a', {T: '#3a3030', item: 'staff'}),
+    look: () => lk('flatcap', '#5a4a3a', {H: '#3a3030', h: '#1a1418', T: '#3a3030', L: '#6a4a2a', item: 'staff'}),
     ks: {id: 'mangchi', n: '작은 망치', d: '갈림길에 대장간이 꼭 나오고, 출정 10초 뒤 담금질 하나를 받는다.'},
     lines: [
       {r: {}, t: '…무기 가져와. 두드려 줄게. 갈림길에서 내 대장간 표시(⚒)를 보면 들러.'},
@@ -12802,7 +12537,7 @@ const NPCS = {
     col: '#7a2018',
     n: '늙은 점성술사',
     role: '카드 점술가',
-    look: () => lk('gokkal', '#efe6d2', {T: '#c23b2a', item: 'bell'}),
+    look: () => lk('scarf', '#3a2a4a', {H: '#6a3a7a', h: '#e0b048', T: '#c23b2a', L: '#e0b048', item: 'orb'}),
     ks: {id: 'handbell', n: '낡은 별 지도', d: '출정마다 카드 섞기 +2 · 물리기 +1.'},
     lines: [
       {r: {}, t: '카드 한번 섞어 볼까? 쯧, 패가 험하구나. 그래도 나가겠지. 다들 그래.'},
@@ -12824,7 +12559,7 @@ const NPCS = {
     col: '#2f6b5a',
     n: '천막의 별지기',
     role: '별지기',
-    look: () => lk('crown', '#2f6b5a', {T: '#e0b048', item: 'flag'}),
+    look: () => lk('starhat', '#1a2b4a', {H: '#1a2b4a', h: '#e0b048', T: '#e0b048', L: '#e0b048', item: 'scope'}),
     ks: {id: 'ocheon', n: '오색 리본', d: '점성술 천막 기도 시간 −40% · 성좌의 부름 게이지 30으로 시작.'},
     lines: [
       {r: {}, t: '(천막 꼭대기의 풍향계가 바람도 없이 돈다) …이 거리를 지키는 자가 또 하나 늘었구나.'},
@@ -16222,7 +15957,7 @@ function renderHelp() {
         rw(
           I.zone,
           _t(
-            '내 장판은 점무늬로 채운 도트 원에 <b>점선 테두리가 돌고</b>, 위쪽 테두리에 <b>그 장판을 만든 무기·기술 아이콘</b>이 붙는다. 아이콘은 왼쪽 위 슬롯 아이콘과 같다. 펫이 깐 장판에는 펫 표식(T·B·F)이 붙는다.'
+            '내 장판은 점무늬로 채운 도트 원에 <b>점선 테두리가 돌고</b>, 위쪽 테두리에 <b>그 장판을 만든 무기·기술 아이콘</b>이 붙는다. 아이콘은 왼쪽 위 슬롯 아이콘과 같다. 펫이 깐 장판에는 펫 표식(D·C·O)이 붙는다.'
           )
         ) +
           rw(
@@ -16288,7 +16023,7 @@ function renderHelp() {
         r(I.tteok, _t('<b>빵</b>은 체력 회복, {p}<b>복주머니</b>는 화면의 구슬을 모두 끌어온다.', {p: inl(I.pouch)})) +
         r(
           I.tiger,
-          _t('레벨 10 전직 직후 <b>펫</b>({p}범·{p2}불곰·{p3}송골매)을 고른다. 자세한 것은 「펫」 탭.', {
+          _t('레벨 10 전직 직후 <b>펫</b>({p}마스티프·{p2}검은 고양이·{p3}올빼미)을 고른다. 자세한 것은 「펫」 탭.', {
             p: inl(I.tiger),
             p2: inl(I.bear),
             p3: inl(I.falcon)
@@ -18704,7 +18439,7 @@ function embInfo(src) {
     return {
       bg: {tiger: '#b0702e', bear: '#5a3e2a', falcon: '#3a5f9e'}[t] || '#2a2228',
       bd: '#efe6d2',
-      g: {tiger: 'T', bear: 'B', falcon: 'F'}[t] || '♞'
+      g: {tiger: 'D', bear: 'C', falcon: 'O'}[t] || '♞'
     };
   }
   const d = WD[src];
@@ -19046,18 +18781,8 @@ const SPR_UB = variants(
   ])
 ); // v19.0 붉은 옷 의병
 const SPR_YJ = variants(
-  mk([
-    '..kkkk..',
-    '.kkkkkk.',
-    '..ssss..',
-    '..skks..',
-    '..ssss..',
-    '.kkkkkk.',
-    'skrrrrks',
-    '.kkkkkk.',
-    '.kk..kk.',
-    '.kk..kk.'
-  ])
+  // 순경: 높은 투구와 남색 제복, 은단추
+  mk(['...BB...', '..BBBB..', '..BxxB..', '..ssss..', '..skks..', '.BBBBBB.', 'sBBxBBBs', '.BBxBBB.', '.BB..BB.', '.kk..kk.'])
 );
 const NAVY = variants(
   mk([
@@ -19239,66 +18964,45 @@ function drawWarn(w) {
 }
 /* v17.5 점성술 천막: 서낭나무(오색 천·금줄) + 돌무더기 + 허수아비 + 당 지기 할머니 */
 function shrineStatic(g, x, y) {
+  // 점성술 천막: 붉고 흰 줄무늬 천막, 금빛 술, 꼭대기의 별 깃발
   g.fillStyle = 'rgba(224,176,72,0.14)';
   g.beginPath();
   g.ellipse(x, y, 30, 20, 0, 0, TAU);
   g.fill();
-  g.fillStyle = '#4a3020';
-  g.fillRect(x + 7, y - 40, 4, 40);
-  g.fillRect(x + 3, y - 30, 5, 2);
-  g.fillRect(x + 11, y - 34, 6, 2);
-  g.fillStyle = '#1f4a34';
-  for (const [ox, oy, r] of [
-    [9, -44, 10],
-    [0, -40, 7],
-    [18, -40, 7],
-    [5, -50, 6],
-    [14, -50, 6]
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = i % 2 ? '#efe6d2' : '#7a2018';
+    g.fillRect(x - 16 + i * 4, y - 26, 4, 26);
+  }
+  g.fillStyle = '#7a2018';
+  g.beginPath();
+  g.moveTo(x, y - 48);
+  g.lineTo(x - 20, y - 26);
+  g.lineTo(x + 20, y - 26);
+  g.fill();
+  g.fillStyle = '#efe6d2';
+  for (const [l, r] of [
+    [-14, -8],
+    [-3, 3],
+    [8, 14]
   ]) {
     g.beginPath();
-    g.arc(x + ox, y + oy, r, 0, TAU);
+    g.moveTo(x, y - 48);
+    g.lineTo(x + l, y - 26);
+    g.lineTo(x + r, y - 26);
     g.fill();
   }
-  g.fillStyle = '#2f6b48';
-  for (const [ox, oy, r] of [
-    [7, -47, 5],
-    [15, -44, 4],
-    [2, -42, 3]
-  ]) {
-    g.beginPath();
-    g.arc(x + ox, y + oy, r, 0, TAU);
-    g.fill();
-  }
-  g.fillStyle = '#c8a860';
-  g.fillRect(x + 6, y - 22, 6, 1);
-  g.fillStyle = '#6a6458';
-  for (const [ox, oy, r] of [
-    [-6, 0, 5],
-    [4, 0, 5],
-    [-1, -5, 5],
-    [-3, -10, 4],
-    [1, -14, 3]
-  ]) {
-    g.beginPath();
-    g.arc(x - 4 + ox, y + oy, r, 0, TAU);
-    g.fill();
-  }
-  g.fillStyle = '#8a8478';
-  for (const [ox, oy] of [
-    [-8, -2],
-    [2, -3],
-    [-3, -8],
-    [0, -15]
-  ])
-    g.fillRect(x - 4 + ox, y + oy, 2, 1);
-  g.fillStyle = '#7a5a3a';
-  g.fillRect(x - 24, y - 20, 5, 20);
+  g.fillStyle = '#e0b048';
+  for (let i = -20; i < 20; i += 4) g.fillRect(x + i, y - 27, 2, 2);
   g.fillStyle = '#1a1418';
-  g.fillRect(x - 24, y - 21, 5, 2);
-  g.fillRect(x - 23, y - 16, 1, 1);
-  g.fillRect(x - 21, y - 16, 1, 1);
-  g.fillStyle = '#c23b2a';
-  g.fillRect(x - 23, y - 12, 3, 1);
+  g.fillRect(x - 5, y - 18, 10, 18);
+  g.fillStyle = '#3a1a4a';
+  g.fillRect(x - 5, y - 18, 3, 18);
+  g.fillStyle = '#4a3020';
+  g.fillRect(x - 1, y - 57, 1, 10);
+  g.fillStyle = '#1a2b4a';
+  g.fillRect(x, y - 57, 6, 4);
+  g.fillStyle = '#e0b048';
+  g.fillRect(x + 2, y - 56, 2, 2);
 }
 const guideCache = (w, h, fn) => {
   let c = null;
@@ -19318,12 +19022,9 @@ function drawShrine(s) {
     y = R(s.y),
     t = LOW ? 0 : G.time;
   b.drawImage(SHRINE_IMG(), x - 32, y - 62);
-  const cl = ['#3a6fd0', '#d04030', '#e0b048', '#efe6d2', '#3f9a5a'];
-  for (let i = 0; i < 5; i++) {
-    const sw = Math.round(Math.sin(t * 3 + i));
-    b.fillStyle = cl[i];
-    b.fillRect(x + 1 + i * 4 + sw, y - 34 + (i % 2) * 2, 2, 7 + (i % 3) * 2);
-  }
+  // 입구 옆 등불이 깜빡인다
+  b.fillStyle = Math.sin(t * 5) > 0 ? '#ffd880' : '#e0b048';
+  b.fillRect(x - 9, y - 16, 2, 3);
   drawGuideNpc('shrine', x, y, s.say);
   if (s.prog > 0) {
     b.strokeStyle = '#e0b048';

@@ -622,6 +622,37 @@ Object.assign(TPL, {
     '.....BAAAB....',
     '......y.y.....',
     '.....yy.yy....'
+  ],
+  mastiff: [
+    '..A.A.......',
+    '.AAAAA......',
+    'AAkAAAA...A.',
+    'AAAAAAAAAAA.',
+    'BBwAAAAAAAA.',
+    '.rrAAAAAAAA.',
+    '..AAA..AAA..',
+    '..AA....AA..',
+    '..kk....kk..'
+  ],
+  blackcat: [
+    'A.A.......',
+    'AAA......A',
+    'AyAy.....A',
+    'AAAA....AA',
+    '.AAAAAAAA.',
+    '.AAAAAAAA.',
+    '.AAAAAAA..',
+    '.A.A..A.A.',
+    '.k.k..k.k.'
+  ],
+  petowl: [
+    'AA........AA',
+    'AAAA.AA.AAAA',
+    '.AAAAAAAAAA.',
+    '..AAyAAyAA..',
+    '...AAkkAA...',
+    '....AAAA....',
+    '.....yy.....'
   ]
 });
-for (const k of ["rat", "fox", "wolf", "barghest", "hound", "skoll", "grim", "gevaudan", "fish", "whale", "lobster", "boar", "huntsman", "lambton", "seaserpent", "leech", "maggot"]) LEFT_FACING.add(k);
+for (const k of ["mastiff", "blackcat", "rat", "fox", "wolf", "barghest", "hound", "skoll", "grim", "gevaudan", "fish", "whale", "lobster", "boar", "huntsman", "lambton", "seaserpent", "leech", "maggot"]) LEFT_FACING.add(k);
