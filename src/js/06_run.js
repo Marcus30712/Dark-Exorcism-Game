@@ -414,7 +414,8 @@ const FUSE = [
     }
   },
   ...DOCTOR_FUSE, // v0.13 의사(04c_doctor.js)
-  ...HUNTER_FUSE // v0.14 사냥꾼(04d_hunter.js)
+  ...HUNTER_FUSE, // v0.14 사냥꾼(04d_hunter.js)
+  ...GRAVE_FUSE // v0.15 묘지기(04e_gravedigger.js)
 ];
 for (const f of FUSE) {
   WD[f.id] = {
@@ -570,38 +571,22 @@ const SEAL_OFF = {
   'leech': 'gwang',
   'leech*': 'gwang',
   'pill': 'gwang',
-  'bujeok': 'jil',
-  'bujeok*': 'sok jil',
-  'singal': 'gwang',
-  'singal*': 'gwang',
-  'bara': 'raven jil',
-  'bara*': 'raven jil',
-  'myeongdu': 'sok raven jil',
-  'myeongdu*': 'sok raven jil',
-  'hwando': 'raven jil',
-  'hwando*': 'raven jil',
-  'pyeongon': 'raven jil',
-  'pyeongon*': 'raven jil',
-  'deungpae': 'sok raven jil',
-  'deungpae*': 'sok raven jil',
-  'jincheon': 'jil',
-  'jincheon*': 'jil',
-  'gayageum': 'gwang',
-  'gayageum*': 'gwang',
-  'geommu': 'jil',
-  'geommu*': 'jil',
-  'buchaechum': 'raven jil',
-  'buchaechum*': 'raven jil',
-  'janggu': 'raven jil',
-  'janggu*': 'raven jil',
-  'jupan': 'gwang',
-  'jupan*': 'gwang',
-  'yeopjeon': 'gwang',
-  'yeopjeon*': 'gwang',
-  'doe': 'raven jil',
-  'doe*': 'raven jil',
-  'jige': 'raven jil',
-  'jige*': 'raven jil',
+  'spade': 'raven jil',
+  'spade*': 'raven jil',
+  'lantern': 'raven jil',
+  'lantern*': 'raven jil',
+  'cofflid': 'sok raven jil',
+  'cofflid*': 'sok raven jil',
+  'oilcan': 'jil',
+  'oilcan*': 'jil',
+  'shotgun': 'gwang',
+  'shotgun*': 'gwang',
+  'hound': 'gwang',
+  'hound*': 'gwang',
+  'trap': 'raven jil',
+  'trap*': 'raven jil',
+  'gunstock': 'raven jil',
+  'gunstock*': 'raven jil',
   'skyrocket': 'jil',
   'skyrocket*': 'jil',
   'dice': 'gwang',
@@ -617,13 +602,11 @@ const SEAL_OFF = {
   'congreve*': 'jil',
   'reagent': 'jil',
   'reagent*': 'jil',
-  'f_ilwolbara': 'raven jil',
-  'f_ssangryong': 'raven jil',
-  'f_cheolbyeok': 'jil',
-  'f_hwagwanmu': 'jil',
+  'f_spadechain': 'raven jil',
+  'f_lidfire': 'jil',
   'f_chime': 'jil',
-  'f_cheonnyang': 'gwang',
-  'f_hanjim': 'raven jil'
+  'f_packfire': 'gwang',
+  'f_deadfall': 'raven jil'
 };
 function sealOk(w, k) {
   const o = SEAL_OFF[WD[w.id].fuse ? w.id : w.id + (w.evo ? '*' : '')];
@@ -1137,6 +1120,12 @@ const STORY = {
     '사냥개는 냄새를 따라갔고, 그는 이야기를 따라갔다. 둘은 늘 같은 곳에 닿았다.',
     '어떤 발자국은 사람의 것으로 시작해 짐승의 것으로 끝났다. 덫은 그 사이에 놓았다.',
     '마지막 벽보를 떼어 내자 그 밑에 더 오래된 벽보가 있었다. 사냥은 그보다 먼저 시작된 일이었다.'
+  ],
+  gravedigger: [
+    '그해 겨울에는 판 무덤보다 비어 있는 무덤이 하나 더 많았다. 안에서 연 흔적이었다.',
+    '도굴꾼을 쫓던 밤, 그는 도굴꾼이 무엇에 쫓기고 있는지를 먼저 보았다.',
+    '이름이 지워진 묘비 앞에만 서리가 내리지 않았다. 잊힌 것들은 거기서 일어났다.',
+    '마지막 삽을 땅에 꽂고 그는 묘비마다 이름을 다시 새겼다. 그날 밤은 아무도 일어나지 않았다.'
   ]
 };
 const STORY_AT = [2, 5, 8, 12];

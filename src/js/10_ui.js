@@ -2402,7 +2402,7 @@ function helpImgs() {
     'bottari',
     'inkshot',
     'tome',
-    'deungpae'
+    'cofflid'
   ])
     H[k] = ic(k);
   H.evo = ICON.inkshot || H.inkshot;

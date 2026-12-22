@@ -3,8 +3,9 @@ const fsT=require('fs');const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 ok(typeof titleMoon==='function','titleMoon(가로, 세로)');
 if(typeof titleMoon==='function'){
  for(const [w,h] of [[195,422],[180,390],[240,520]]){const m=titleMoon(w,h);
-  ok(m.x>w*0.6&&m.x+m.r<w,'세로 화면 '+w+'x'+h+': 달은 오른쪽(퇴마사 카드 옆 빈 곳) x='+m.x);
-  ok(m.y-m.r*2.6>h*0.26&&m.y<h*0.55,'세로 화면: 달과 달무리가 제목(위쪽 26%) 아래에 있음 y='+m.y+' r='+m.r);
+  // v0.15 퇴마사 카드가 넷이 되어 카드 옆 빈 곳이 없어짐 → 제목 오른쪽 위 구석(카드는 화면의 30%쯤에서 시작)
+  ok(m.x-m.r>w*0.785&&m.x+m.r<w,'세로 화면 '+w+'x'+h+': 달이 제목 글자 오른쪽 바깥 x='+m.x+' r='+m.r);
+  ok(m.y-m.r>h*0.06&&m.y+m.r<h*0.26,'세로 화면: 달이 시계줄 아래, 퇴마사 카드 위 y='+m.y+' r='+m.r);
   ok(m.r>=14,'세로 화면: 달이 충분히 큼 r='+m.r);}
  for(const [w,h] of [[480,300],[640,400],[400,225]]){const m=titleMoon(w,h);
   ok(m.x-m.r*2.6>w*0.68,'가로 화면 '+w+'x'+h+': 달과 달무리가 가운데 제목 오른쪽 바깥 x='+m.x+' r='+m.r);ok(m.y>m.r&&m.y<h*0.4,'가로 화면: 달은 위쪽 y='+m.y);ok(m.r>=14,'가로 화면: 달 크기 r='+m.r);}
@@ -26,6 +27,10 @@ if(typeof drawTitleScene==='function'){
   ok(new Set(ops.map(o=>o.c)).size>=14,'색을 14가지 이상 쓴 풍경 ('+new Set(ops.map(o=>o.c)).size+')');
   ok(ops.filter(o=>o.k==='r'&&o.y<h*0.3&&o.w>=w*0.9).length>=4,'하늘이 한 가지 색이 아니라 띠로 물듦');}
 }else ok(false,'drawTitleScene(그릴 곳, 가로, 세로, 시간)');
+// v0.15 화면을 내리면 달이 옅어져 단추 뒤로 비치지 않는다
+ok(titleMoonAlpha(0,800)===1&&titleMoonAlpha(20,800)===1,'맨 위에서는 달이 그대로');ok(titleMoonAlpha(80,800)>0&&titleMoonAlpha(80,800)<1,'내리는 동안 옅어짐');ok(titleMoonAlpha(130,800)===0&&titleMoonAlpha(600,800)===0,'화면의 16%를 내리면 사라짐');ok(titleMoonAlpha(0,0)===1,'높이를 모르면 그대로');
+{const al=[];const r={fillStyle:'',globalAlpha:1,fillRect(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},arc(x,y,rr){this._a=[x,y,rr];},fill(){if(this._a){al.push([this.globalAlpha,...this._a]);this._a=null;}},save(){},restore(){}};
+ drawTitleScene(r,195,422,1,0);const m=titleMoon(195,422);const on=al.filter(o=>Math.abs(o[1]-m.x)<2&&Math.abs(o[2]-m.y)<2);ok(on.length>=4&&on.every(o=>o[0]===0),'옅기 0이면 달과 달무리를 안 그림');ok(r.globalAlpha===1,'다른 그림에는 옅기가 남지 않음');}
 const sh=fsT.readFileSync('src/shell.html','utf8');
 ok(/#overlay:has\(#title:not\(\[hidden\]\)\)/.test(sh),'시작 화면에서는 배경이 비쳐 보이게 덮개를 옅게');
 console.log(fails.length?'FAIL title_bg ('+fails.length+')\n - '+fails.slice(0,20).join('\n - '):'PASS title_bg');process.exitCode=fails.length?1:0;
