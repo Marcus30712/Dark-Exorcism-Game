@@ -15,6 +15,8 @@ for(const f of fs.readdirSync('src/js')){const s=fs.readFileSync('src/js/'+f,'ut
 ok(n>120,'찾은 격자 수 '+n);ok(same.length===0,'조선판과 같은 격자 '+same.length+'개: '+same.slice(0,30).join(', '));
 // 2) 그리기 코드: 그림을 그리는 함수·갈래 가운데 아래 것은 조선판과 달라야 한다(엔진 도구 — 체력 막대·숫자·확대 같은 것 — 은 대상이 아님)
 const MUST=['vfxLampBody','vfxGroundTiles','drawTitleBg','case pine','case reef','case stele','case ink','case letter','case rocket','shrineStatic','case needle','case cup','case blade','case pill','case bead','case coin','drawCart','case ball','case bomb','drawShip'];
+// v0.22 바다뱀·악몽·밤의 백작은 조선판 그리기 코드가 이름만 바뀌지 않고 남아 있었는데 이 목록에 없어서 놓쳤다. 이제는 그 함수가 아예 없어야 한다
+for(const gone of ['drawImugi','drawEoduk','drawGeuseunde'])ok(!new RegExp('function '+gone+'\\(').test(fs.readdirSync('src/js').map(f=>fs.readFileSync('src/js/'+f,'utf8')).join('\n')),gone+' 이 남아 있음');
 const src=fs.readdirSync('src/js').map(f=>fs.readFileSync('src/js/'+f,'utf8')).join('\n');
 function body(name){let i;if(name.startsWith('case ')){i=src.indexOf("case '"+name.slice(5)+"':");if(i<0)return null;let j=i+6,stop=src.length;const re=/\n\s*(case '|default:)/g;re.lastIndex=i+5;
    // 같은 switch의 다음 갈래까지(갈래가 함께 묶인 경우 다음 줄부터)

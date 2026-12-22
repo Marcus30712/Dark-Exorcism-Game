@@ -6,6 +6,8 @@ out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 SHOTS = [(0, 'dokchief', 'caneFlurry', 600), (0, 'dokchief', 'potion', 700), (1, 'gumiho', 'prowl', 700), (1, 'gumiho', 'threeNames', 500), (2, 'gangcheol', 'huntHorn', 1050),
          (3, 'imugi', 'straightPass', 1300), (5, 'bulgasari', 'whistle', 400), (6, 'jiha', 'trollSwarm', 1400), (6, 'jiha', 'hallCollapse', 900), (7, 'samdu', 'boulderDrop', 900),
          (7, 'samdu', 'mate', 1150), (8, 'saja', 'cart', 1050), (8, 'saja', 'turningHead', 900), (9, 'geuseunde', 'batSwarm', 1150),
+         # v0.22 새 그림과 기술
+         (3, 'imugi', 'humps', 950), (3, 'imugi', 'tailWave', 1500), (4, 'eoduk', 'impLeap', 900), (4, 'eoduk', 'curtains', 1900), (7, 'samdu', 'shadowTalon', 800), (7, 'samdu', 'wreck', 1220), (9, 'geuseunde', 'soilBox', 900), (9, 'geuseunde', 'wingSweep', 1300),
          # v0.9 중간 보스
          (0, 'yagwang', 'blueFlame', 700), (1, 'jangsan', 'howl', 500), (2, 'geumdwaeji', 'sevenPiglets', 1000), (3, 'geodaeha', 'scissor', 500),
          (4, 'yeommae', 'wail', 900), (5, 'yeoksin', 'sevenRooms', 1500), (6, 'baekdusan', 'torch', 1500), (7, 'bulgae', 'moonChaser', 1100),

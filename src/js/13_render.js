@@ -1272,76 +1272,6 @@ function drawGuideUI() {
   }
   ctx.restore();
 }
-function drawImugi(e) {
-  for (let i = e.segs.length - 1; i >= 0; i--) {
-    const s = e.segs[i],
-      r = Math.max(3, 9 - i * 0.4);
-    b.fillStyle = i % 2 ? '#1d4d42' : '#2f6b5a';
-    b.beginPath();
-    b.arc(R(s.x), R(s.y - 4), r, 0, TAU);
-    b.fill();
-    b.fillStyle = '#a8c890';
-    b.fillRect(R(s.x - 1), R(s.y - 4 - r + 1), 2, 1);
-  }
-  const x = R(e.x),
-    y = R(e.y - 5);
-  b.fillStyle = e.flash > 0 ? '#fff' : '#2f7d6b';
-  b.beginPath();
-  b.arc(x, y, 11, 0, TAU);
-  b.fill();
-  b.fillStyle = '#e0b048';
-  b.fillRect(x - 5, y - 3, 3, 3);
-  b.fillRect(x + 2, y - 3, 3, 3);
-  b.fillStyle = '#1a1418';
-  b.fillRect(x - 4, y - 2, 1, 2);
-  b.fillRect(x + 3, y - 2, 1, 2);
-  b.fillStyle = '#efe6d2';
-  b.fillRect(x - 6, y - 12, 2, 4);
-  b.fillRect(x + 4, y - 12, 2, 4);
-  b.fillStyle = '#c23b2a';
-  b.fillRect(x - 3, y + 4, 6, 2);
-}
-function drawEoduk(e) {
-  const r = R(e.sc * 4.5),
-    x = R(e.x),
-    y = R(e.y - r);
-  b.globalAlpha = 0.92;
-  b.fillStyle = e.flash > 0 ? '#5a5060' : '#0a0810';
-  b.beginPath();
-  b.arc(x, y, r, 0, TAU);
-  b.fill();
-  b.strokeStyle = '#5a3a7a';
-  b.lineWidth = 1;
-  b.globalAlpha = 0.5 + Math.sin(G.time * 5) * 0.3;
-  b.beginPath();
-  b.arc(x, y, r + 1 + Math.sin(G.time * 3) * 1.5, 0, TAU);
-  b.stroke();
-  b.globalAlpha = 1;
-  b.fillStyle = '#e0b048';
-  b.fillRect(x - R(r * 0.4), y - 2, 3, 2);
-  b.fillRect(x + R(r * 0.4) - 2, y - 2, 3, 2);
-}
-function drawGeuseunde(e) {
-  const w = R(e.sc * 5),
-    h = R(e.sc * 16),
-    x = R(e.x),
-    y = R(e.y);
-  b.fillStyle = e.flash > 0 ? '#4a4050' : '#0c0810';
-  b.beginPath();
-  b.moveTo(x - w, y);
-  for (let i = 0; i <= 8; i++) {
-    const yy = y - (h * i) / 8;
-    b.lineTo(x - w + Math.sin(G.time * 3 + i) * 1.5 * (i > 0), yy);
-  }
-  b.arc(x, y - h, w, Math.PI, 0);
-  for (let i = 8; i >= 0; i--) {
-    b.lineTo(x + w + Math.sin(G.time * 3 + i + 1) * 1.5 * (i > 0), y - (h * i) / 8);
-  }
-  b.fill();
-  b.fillStyle = '#ff4a3a';
-  b.fillRect(x - R(w * 0.45), y - h - 1, 2, 2);
-  b.fillRect(x + R(w * 0.45) - 1, y - h - 1, 2, 2);
-}
 function edgeArrow(tx, ty, cx, cy, c) {
   const sx = tx - cx,
     sy = ty - cy;
@@ -1518,7 +1448,7 @@ function render() {
       if (e.hidden || e.x < vx0 || e.x > vx1 || e.y < vy0 || e.y > vy1) continue;
       if (e.boss) {
         const pk = EN[e.kind].proc;
-        if (pk === 'imugi' || pk === 'eoduk' || pk === 'geuseunde') continue;
+        if (B4_KIND.has(e.kind)) continue;
       }
       const r = e.prop ? 4 : e.r * entK(e);
       b.rect(R(e.x - r), R(e.y - 1), R(r * 2), 2);
@@ -1533,16 +1463,8 @@ function render() {
       continue;
     }
     const pk = EN[e.kind].proc;
-    if (pk === 'imugi' && e.boss) {
-      drawImugi(e);
-      continue;
-    }
-    if (pk === 'eoduk' && e.boss) {
-      drawEoduk(e);
-      continue;
-    }
-    if (pk === 'geuseunde' && e.boss) {
-      drawGeuseunde(e);
+    if (e.boss && B4_KIND.has(e.kind)) {
+      drawB4(e); // v0.22
       continue;
     }
     const s = ESPR2[e.spr2 || e.kind] ? ESPR2[e.spr2 || e.kind][eliteFrame(e)] : ESPR[e.spr] || ESPR[e.kind],
