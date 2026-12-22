@@ -210,6 +210,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
     }
   };
   C.base(G.base);
+  if (cid === 'hunter') G.mods.coin *= 1.3; // v0.14 현상금 사냥꾼(조선판 상인과 같은 식)
   const B = G.base,
     M = G.mods;
   {
@@ -412,7 +413,8 @@ const FUSE = [
       heal(P.maxHp * 0.03);
     }
   },
-  ...DOCTOR_FUSE // v0.13 의사(04c_doctor.js)
+  ...DOCTOR_FUSE, // v0.13 의사(04c_doctor.js)
+  ...HUNTER_FUSE // v0.14 사냥꾼(04d_hunter.js)
 ];
 for (const f of FUSE) {
   WD[f.id] = {
@@ -1129,6 +1131,12 @@ const STORY = {
     '약과 독은 한 뿌리라는 스승의 말을, 그는 괴물 앞에서 처음 이해했다.',
     '어떤 병은 사람에게서 오지 않았다. 메스 끝이 떨리는 곳마다 괴이한 것이 있었다.',
     '모든 괴물을 적고 나서야 알았다. 그가 고친 것은 병이 아니라 세상에 난 금이었다.'
+  ],
+  hunter: [
+    '현상금 벽보 맨 아래 줄에는 그림이 없었다. 본 사람이 살아 돌아온 적이 없어서였다.',
+    '사냥개는 냄새를 따라갔고, 그는 이야기를 따라갔다. 둘은 늘 같은 곳에 닿았다.',
+    '어떤 발자국은 사람의 것으로 시작해 짐승의 것으로 끝났다. 덫은 그 사이에 놓았다.',
+    '마지막 벽보를 떼어 내자 그 밑에 더 오래된 벽보가 있었다. 사냥은 그보다 먼저 시작된 일이었다.'
   ]
 };
 const STORY_AT = [2, 5, 8, 12];

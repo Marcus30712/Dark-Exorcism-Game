@@ -133,6 +133,7 @@ function castUlt() {
       });
     }
   } else if (G.cid === 'doctor') doctorUlt(P, D); // v0.13
+  else if (G.cid === 'hunter') hunterUlt(P, D); // v0.14
   CUR_SRC = pv;
 }
 function awkOptions() {
