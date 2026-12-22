@@ -94,6 +94,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @keyframes tst{0%{opacity:0;transform:translateY(8px) scale(1.06)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 
 #overlay{position:fixed;inset:0;background:rgba(10,8,14,.74);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding-block:max(24px,env(safe-area-inset-top,0px));padding-inline:16px}
+/* v0.12 시작 화면에서는 뒤의 밤 풍경이 비쳐 보이게 덮개를 옅게(위는 더 옅게, 글이 많은 아래는 조금 짙게) */
+#overlay:has(#title:not([hidden])){background:linear-gradient(rgba(10,8,14,.18),rgba(10,8,14,.42) 55%,rgba(10,8,14,.6))}
 .screen{width:100%;max-width:920px;margin-block:auto;display:flex;flex-direction:column;gap:18px;padding-block:12px}
 .screen h1,.screen h2{font-family:var(--f-disp);font-weight:400;text-wrap:balance;margin:0;text-align:center}
 .screen h1{font-size:clamp(44px,10vw,84px);letter-spacing:.06em;color:var(--hanji);line-height:1}
@@ -419,7 +421,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.11</p>
+    <p class="ver" id="verTag">v0.12</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 다른 퇴마사는 뒤 판에서 더해집니다.</p>
   </section>
 
@@ -5267,7 +5269,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.11',
+const GAME_VER = 'v0.12',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -22274,50 +22276,218 @@ function render() {
   }
 }
 let titleT = 0;
-function drawTitleBg() {
-  // 시작 화면: 안개 낀 밤하늘의 달, 흘러가는 안개 점, 굴뚝과 시계탑이 선 도시의 윤곽
-  titleT += 0.016;
-  b.fillStyle = '#0d0f17';
-  b.fillRect(0, 0, W, H);
-  const mx = R(W * 0.78),
-    my = R(H * 0.2);
-  b.fillStyle = 'rgba(232,223,200,0.10)';
-  b.beginPath();
-  b.arc(mx, my, 26, 0, TAU);
-  b.fill();
-  b.fillStyle = '#d8d0b8';
-  b.beginPath();
-  b.arc(mx, my, 12, 0, TAU);
-  b.fill();
-  for (let i = 0; i < 36; i++) {
-    const x = (hash(i, 1) * W + titleT * 4 * (0.3 + hash(i, 2))) % W,
-      y = H * 0.35 + hash(i, 3) * H * 0.45 + Math.sin(titleT * 0.7 + i) * 3;
-    b.fillStyle = i % 4 ? 'rgba(160,170,190,0.28)' : 'rgba(201,162,74,0.45)';
-    b.fillRect(R(x), R(y), i % 4 ? 2 : 1, 1);
+/* v0.12 시작 화면의 달이 놓일 자리 — 제목 글자와 겹치지 않게.
+   세로 화면: 퇴마사 카드 오른쪽 빈 곳. 가로 화면: 오른쪽 위 구석. */
+function titleMoon(w, h) {
+  if (h > w) {
+    const r = Math.max(14, Math.round(w * 0.085));
+    return {x: Math.round(w * 0.77), y: Math.round(h * 0.26 + r * 2.6 + h * 0.08), r};
   }
-  b.fillStyle = '#07080d';
-  const base = R(H * 0.8);
-  for (let x = 0, i = 0; x < W; i++) {
-    const w = 10 + R(hash(i, 7) * 18),
-      h = 8 + R(hash(i, 8) * 30);
-    b.fillRect(x, base - h, w, H - base + h);
-    if (hash(i, 9) > 0.5) b.fillRect(x + 2, base - h - 5, 3, 5); // 굴뚝
-    if (hash(i, 10) > 0.72) {
-      b.fillStyle = 'rgba(224,176,72,0.55)';
-      b.fillRect(x + R(w / 2), base - R(h / 2), 1, 2); // 불 켜진 창
-      b.fillStyle = '#07080d';
+  const r = Math.max(14, Math.round(h * 0.075));
+  return {x: Math.round(Math.max(w * 0.86, w * 0.68 + r * 2.6 + 4)), y: Math.round(h * 0.2), r};
+}
+/* v0.12 시작 화면 배경: 고딕풍 밤 풍경 — 물든 밤하늘과 별, 달무리 진 보름달과 흘러가는 구름, 박쥐,
+   언덕 위의 성, 뾰족탑과 시계탑이 선 도시, 낮게 깔린 안개, 쇠 울타리와 가스등.
+   판의 난수는 쓰지 않는다(hash와 시간만). c: 그릴 곳, t: 흐른 시간(초) */
+function drawTitleScene(c, w, h, t) {
+  const R2 = Math.round,
+    base = R2(h * 0.82),
+    M = titleMoon(w, h);
+  const disc = (x, y, r, col) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+    c.fill();
+  };
+  // 밤하늘: 위는 남빛, 지평선으로 갈수록 보랏빛
+  const SKY = ['#0a0c1a', '#0d0f20', '#111226', '#15142c', '#1a1632', '#201938', '#271c3c', '#2e1f3e'];
+  for (let i = 0; i < SKY.length; i++) {
+    c.fillStyle = SKY[i];
+    c.fillRect(0, R2((base * i) / SKY.length), w, R2(base / SKY.length) + 1);
+  }
+  // 별
+  for (let i = 0; i < 60; i++) {
+    const x = R2(hash(i, 21) * w),
+      y = R2(hash(i, 22) * base * 0.85),
+      tw = 0.35 + 0.35 * Math.sin(t * (0.6 + hash(i, 23)) + i);
+    c.fillStyle = i % 7 ? `rgba(214,220,240,${tw.toFixed(2)})` : `rgba(255,236,190,${(tw + 0.2).toFixed(2)})`;
+    c.fillRect(x, y, 1, 1);
+    if (i % 13 === 0) c.fillRect(x - 1, y, 3, 1);
+  }
+  // 달무리(하늘보다 밝은 빛 세 겹) → 달 → 달의 바다
+  disc(M.x, M.y, M.r * 2.6, 'rgba(226,220,236,0.05)');
+  disc(M.x, M.y, M.r * 1.9, 'rgba(232,226,236,0.08)');
+  disc(M.x, M.y, M.r * 1.35, 'rgba(240,234,220,0.14)');
+  disc(M.x, M.y, M.r, '#efe7cf');
+  disc(M.x - M.r * 0.12, M.y - M.r * 0.12, M.r * 0.86, '#f6efd9'); // 밝은 쪽
+  for (const [dx, dy, rr, col] of [
+    [-0.38, -0.3, 0.24, '#d3caaf'],
+    [0.22, -0.42, 0.16, '#d9d0b6'],
+    [0.34, 0.12, 0.26, '#cfc6aa'],
+    [-0.18, 0.4, 0.2, '#d6cdb2'],
+    [-0.52, 0.16, 0.11, '#d9d0b6']
+  ])
+    disc(M.x + dx * M.r, M.y + dy * M.r, rr * M.r, col);
+  // 달 앞을 흘러가는 구름
+  for (let i = 0; i < 4; i++) {
+    const cw = R2(w * (0.3 + hash(i, 31) * 0.25)),
+      cx = ((hash(i, 32) * (w + cw) + t * (3 + i * 1.5)) % (w + cw)) - cw,
+      cy = R2(M.y - M.r * 1.2 + i * M.r * 0.8);
+    c.fillStyle = 'rgba(38,32,58,0.5)';
+    c.fillRect(R2(cx), cy, cw, 2);
+    c.fillStyle = 'rgba(58,48,80,0.35)';
+    c.fillRect(R2(cx + cw * 0.15), cy - 1, R2(cw * 0.6), 1);
+    c.fillRect(R2(cx + cw * 0.3), cy + 2, R2(cw * 0.5), 1);
+  }
+  // 박쥐 세 마리
+  c.fillStyle = '#08070e';
+  for (let i = 0; i < 3; i++) {
+    const p = (t * (0.035 + i * 0.012) + hash(i, 41)) % 1,
+      bx = R2(w * (1.1 - p * 1.2)),
+      by = R2(M.y - M.r + i * M.r * 0.9 + Math.sin(t * 2 + i * 2) * 4),
+      up = Math.sin(t * 9 + i) > 0 ? -1 : 0;
+    c.fillRect(bx - 3, by + up, 2, 1);
+    c.fillRect(bx - 1, by + 1, 3, 1);
+    c.fillRect(bx + 2, by + up, 2, 1);
+  }
+  // 땅 위의 풍경은 화면이 클수록 도트를 키워 그린다(휴대폰은 화면 점이 촘촘해 그대로 그리면 너무 작다)
+  const u = Math.max(1, Math.round(Math.min(w, h) / 240));
+  if (u > 1 && c.scale) {
+    c.save();
+    c.scale(u, u);
+  }
+  drawTitleGround(c, w / u, h / u, t, M.x / u);
+  if (u > 1 && c.scale) c.restore();
+}
+function drawTitleGround(c, w, h, t, moonX) {
+  const R2 = Math.round,
+    base = R2(h * 0.82);
+  const disc = (x, y, r, col) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+    c.fill();
+  };
+  // 먼 언덕과 성
+  const hx = R2(moonX),
+    hw = R2(w * 0.42),
+    hh = R2(h * 0.1);
+  c.fillStyle = '#17142a';
+  for (let x = -hw; x <= hw; x += 2) {
+    const yy = R2(hh * (1 - (x / hw) * (x / hw)));
+    c.fillRect(hx + x, base - yy, 2, yy + 2);
+  }
+  const cb = base - hh; // 성이 선 언덕 꼭대기
+  c.fillStyle = '#0f0d1c';
+  c.fillRect(hx - 16, cb - 14, 32, 16); // 본채
+  for (let i = -16; i < 16; i += 4) c.fillRect(hx + i, cb - 16, 2, 2); // 성가퀴
+  for (const [tx, tw2, th] of [
+    [-22, 7, 26],
+    [15, 7, 30],
+    [-4, 8, 38]
+  ]) {
+    c.fillRect(hx + tx, cb - th, tw2, th + 2);
+    c.beginPath(); // 고깔 지붕
+    c.moveTo(hx + tx - 1, cb - th);
+    c.lineTo(hx + tx + tw2 / 2, cb - th - 9);
+    c.lineTo(hx + tx + tw2 + 1, cb - th);
+    c.fill();
+  }
+  for (const [wx, wy, k] of [
+    [-19, 18, 1],
+    [18, 22, 2],
+    [-1, 30, 3],
+    [-9, 8, 4],
+    [8, 7, 5]
+  ]) {
+    c.fillStyle = Math.sin(t * 1.3 + k * 2.1) > -0.7 ? 'rgba(236,178,74,0.9)' : 'rgba(236,178,74,0.35)';
+    c.fillRect(hx + wx, cb - wy, 1, 2);
+  }
+  // 도시 지붕과 굴뚝, 불 켜진 창
+  for (let x = 0, i = 0; x < w; i++) {
+    const bw = 9 + R2(hash(i, 7) * 16),
+      bh = 6 + R2(hash(i, 8) * 22);
+    c.fillStyle = '#0a0913';
+    c.fillRect(x, base - bh, bw, h - base + bh);
+    c.beginPath(); // 맞배지붕
+    c.moveTo(x - 1, base - bh);
+    c.lineTo(x + bw / 2, base - bh - 4 - R2(hash(i, 11) * 4));
+    c.lineTo(x + bw + 1, base - bh);
+    c.fill();
+    if (hash(i, 9) > 0.45) {
+      c.fillRect(x + 2, base - bh - 6, 3, 6); // 굴뚝
+      const sp = (t * 0.25 + hash(i, 12)) % 1; // 굴뚝 연기
+      c.fillStyle = `rgba(150,150,170,${(0.22 * (1 - sp)).toFixed(2)})`;
+      c.fillRect(x + 2 + R2(sp * 5), base - bh - 8 - R2(sp * 12), 2, 2);
     }
-    x += w;
+    if (hash(i, 10) > 0.55) {
+      c.fillStyle = 'rgba(232,176,72,0.75)';
+      c.fillRect(x + R2(bw / 2), base - R2(bh / 2), 1, 2);
+      if (bw > 16) c.fillRect(x + R2(bw / 2) + 4, base - R2(bh / 2) + 3, 1, 2);
+    }
+    x += bw;
   }
-  const tx = R(W * 0.22);
-  b.fillRect(tx, base - 70, 12, 70); // 시계탑
-  b.beginPath();
-  b.moveTo(tx - 1, base - 70);
-  b.lineTo(tx + 6, base - 86);
-  b.lineTo(tx + 13, base - 70);
-  b.fill();
-  b.fillStyle = 'rgba(224,176,72,0.7)';
-  b.fillRect(tx + 4, base - 62, 4, 4);
+  // 대성당의 쌍둥이 뾰족탑과 장미창
+  const gx = R2(w * 0.16);
+  c.fillStyle = '#07060e';
+  c.fillRect(gx - 9, base - 30, 18, 30);
+  for (const d of [-9, 5]) {
+    c.fillRect(gx + d, base - 46, 4, 20);
+    c.beginPath();
+    c.moveTo(gx + d - 1, base - 46);
+    c.lineTo(gx + d + 2, base - 62);
+    c.lineTo(gx + d + 5, base - 46);
+    c.fill();
+  }
+  c.beginPath();
+  c.moveTo(gx - 10, base - 30);
+  c.lineTo(gx, base - 40);
+  c.lineTo(gx + 10, base - 30);
+  c.fill();
+  disc(gx, base - 22, 3, 'rgba(120,150,210,0.7)');
+  disc(gx, base - 22, 1.2, 'rgba(236,178,74,0.9)');
+  // 시계탑
+  const kx = R2(w * 0.4);
+  c.fillStyle = '#07060e';
+  c.fillRect(kx - 5, base - 58, 10, 58);
+  c.fillRect(kx - 6, base - 46, 12, 2);
+  c.beginPath();
+  c.moveTo(kx - 6, base - 58);
+  c.lineTo(kx, base - 74);
+  c.lineTo(kx + 6, base - 58);
+  c.fill();
+  disc(kx, base - 52, 3.2, 'rgba(240,222,170,0.92)');
+  c.fillStyle = '#07060e';
+  c.fillRect(kx, base - 54, 1, 2); // 시곗바늘
+  c.fillRect(kx, base - 52, 2, 1);
+  // 낮게 깔린 안개
+  for (let i = 0; i < 9; i++) {
+    const fw = R2(w * (0.35 + hash(i, 51) * 0.4)),
+      fx = ((hash(i, 52) * (w + fw) + t * (2 + hash(i, 53) * 3)) % (w + fw)) - fw;
+    c.fillStyle = i % 2 ? 'rgba(150,160,196,0.07)' : 'rgba(176,160,200,0.06)';
+    c.fillRect(R2(fx), base - 10 + i * 3, fw, 3);
+  }
+  // 앞쪽: 땅, 쇠 울타리, 가스등
+  c.fillStyle = '#050409';
+  c.fillRect(0, h - 10, w, 10);
+  for (let x = 2; x < w; x += 6) {
+    c.fillRect(x, h - 20, 1, 10);
+    c.fillRect(x - 1, h - 21, 3, 1);
+  }
+  c.fillRect(0, h - 17, w, 1);
+  const lx = R2(w * 0.07);
+  disc(lx, h - 37, 13, 'rgba(240,190,96,0.07)');
+  disc(lx, h - 37, 7, 'rgba(240,190,96,0.13)');
+  c.fillStyle = '#050409';
+  c.fillRect(lx, h - 34, 1, 26);
+  c.fillRect(lx - 2, h - 40, 5, 1);
+  c.fillRect(lx - 3, h - 34, 7, 1);
+  c.fillStyle = Math.sin(t * 7) > -0.9 ? '#f4c66a' : '#c89a48';
+  c.fillRect(lx - 1, h - 39, 3, 5);
+}
+function drawTitleBg() {
+  titleT += 0.016;
+  drawTitleScene(b, W, H, titleT);
 }
 function blit() {
   if (!buf.width || !buf.height || !cvs.width || !cvs.height) return;
