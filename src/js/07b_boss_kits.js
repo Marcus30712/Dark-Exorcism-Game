@@ -415,7 +415,7 @@ Object.assign(BSK, {
     mv: 0
   },
 
-  /* ── 제5막 악몽: 가슴에 올라앉아 누름 · 열쇠 구멍으로 들어옴 · 쳐다볼수록 커짐(게임 속 각색) ── */
+  /* ── 제5막 악몽: 가슴에 올라앉아 누름 · 열쇠 구멍으로 들어옴 ── */
   pressDown: {
     label: '가위눌림',
     start(e) {
@@ -467,35 +467,6 @@ Object.assign(BSK, {
     },
     mv: 0
   },
-  gazeGrow: {
-    label: '쳐다볼수록',
-    start(e) {
-      e.gz0 = e.sc; // 이번에 커진 만큼만 도로 줄어든다(칠흑으로 커진 크기는 그대로)
-      e.k = 3.2;
-      e.kt = 0.45;
-      ringB(e, 10, 55, rand());
-    },
-    tick(e, dt) {
-      const P = G.P,
-        dx = e.x - P.x,
-        dy = e.y - P.y,
-        d = Math.hypot(dx, dy) || 1;
-      e.k -= dt;
-      e.kt -= dt;
-      if ((P.dirx * dx + P.diry * dy) / d > 0.3) {
-        // 교수가 악몽 쪽을 보고 있다
-        e.sc = Math.min(4.6, e.sc + 0.35 * dt);
-        if (e.kt <= 0) {
-          e.kt = 0.35;
-          ebul(e.x, e.y - 6, angTo(e, P), 75, {col: '#5a4a7a'});
-        }
-      } else e.sc = Math.max(e.gz0, e.sc - 0.5 * dt);
-      if (e.k <= 0) ringB(e, 12, 60, rand());
-      return e.k <= 0;
-    },
-    mv: 0.5
-  },
-
   /* ── 제6막 증기 인간: 코의 기적 · 달릴수록 빨라짐 · 마지막에 보일러가 터짐 ── */
   whistle: {
     label: '기적',
@@ -704,7 +675,7 @@ Object.assign(BSK, {
         e.lt = 2;
         const a = rand() * TAU;
         bkLine(P.x - Math.cos(a) * 220, P.y - Math.sin(a) * 220, a, 440, 22, 1.0, bdmg(), '#9a8a70');
-        bkRunner('samdu', P.x - Math.cos(a) * 220, P.y - Math.sin(a) * 220, a, 440, 1.0, 0.6, e.sc);
+        bkRunner('samdu', P.x - Math.cos(a) * 220, P.y - Math.sin(a) * 220, a, 440, 1.0, 0.6, 1);
       }
       return e.k <= 0;
     },
@@ -875,7 +846,7 @@ Object.assign(BSK, {
 });
 
 /* 악몽: 줄어든 채 다른 기술로 넘어가는 일을 막는다 */
-for (const k of ['pressDown', 'gazeGrow', 'summon', 'blackout']) {
+for (const k of ['pressDown', 'summon']) {
   const s0 = BSK[k].start;
   BSK[k].start = e => {
     bkWispOff(e);
@@ -901,36 +872,20 @@ BSK.heads.label = '세 갈래 숨결';
 /* 이제 아무도 쓰지 않는 조선판 필살기 */
 for (const k of ['goldRain', 'nineHeads', 'tripleDive', 'ironFeast', 'eat', 'hailStorm']) delete BSK[k];
 
-/* 막 보스 열 종의 기술표 */
+/* 막 보스 기술표 — 바다뱀·악몽·록·밤의 백작은 07d_boss_four.js(v0.22) */
 Object.assign(BOSS, {
   dokchief: {skills: ['trample', 'caneFlurry', 'potion'], ults: [{n: '약을 들이켜다', sk: 'drinkPotion'}]},
   gumiho: {skills: ['prowl', 'languor', 'lockedDoor'], ults: [{n: '세 개의 이름', sk: 'threeNames'}]},
   gangcheol: {skills: ['huntHorn', 'skyRide', 'hail'], ults: [{n: '거친 사냥', sk: 'wildHunt'}]},
-  imugi: {skills: ['straightPass', 'rearStrike', 'coil', 'pillars'], ults: [{n: '솟구치기', sk: 'ascend'}]},
-  eoduk: {
-    skills: ['pressDown', 'keyhole', 'gazeGrow', 'summon'],
-    minion: 'dalgyal',
-    ults: [{n: '칠흑', sk: 'blackout'}]
-  },
   bulgasari: {skills: ['whistle', 'sprint', 'overheat', 'slam'], ults: [{n: '보일러 폭발', sk: 'boilerBurst'}]},
   jiha: {
     skills: ['trollSwarm', 'sceptre', 'mountainEcho'],
     minion: 'baekduyacha',
     ults: [{n: '궁전이 무너진다', sk: 'hallCollapse'}]
   },
-  samdu: {skills: ['boulderDrop', 'dive', 'feather'], ults: [{n: '짝이 온다', sk: 'mate'}]},
   saja: {
     skills: ['cart', 'scythe', 'turningHead', 'gate'],
     minion: 'jibak',
     ults: [{n: '명부 집행', sk: 'judgement'}]
-  },
-  geuseunde: {
-    skills: ['nightChildren', 'batSwarm', 'mist', 'wallCrawl', 'shadowWall', 'grow'],
-    minion: 'kkeomeok',
-    ults: [
-      {n: '그림자 장막', sk: 'eclipse'},
-      {n: '칠흑', sk: 'blackout'}
-    ],
-    thr: [0.7, 0.4, 0.15]
   }
 });
