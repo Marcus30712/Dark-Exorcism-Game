@@ -1,6 +1,6 @@
 # 새 몸틀. 글자: A=주색 B=보조색 k검정 w흰 s살색 r빨강 y금 o주황갈 n고동 x은회 X짙은회 c하늘 g초록 b파랑
 T = {
-'wisp': ["...c...","..cAc..",".cAAAc.",".AAwAA.","cAwwwAc",".AAwAA.","..AAA..","...B..."],
+'wisp': ["....c....","..c.cc...","...cAAc..","..cAAAc.c",".cAAwAAc.",".cAkwkAc.",".cAwwwAc.","..cAwAc..","...ccc...",".B..c..B.","....B...."],
 'candle': ["...A...","..AAA..",".AAwAA.",".AwwwA.","..AwA..","...k...","..www..","..www..","..www.."],
 'burnman': ["....yy....","...yAAy...","..yAkkAy..","..AAkkAA..","...AAAA...",".yAAkkAAy.","yAAkkkkAAy",".AAkkkkAA.","..AkkkkA..","..Akk.kA..","..kk..kk..",".kk....kk."],
 'soot': ["...AA...",".AAAAAA.","AAAAAAAA","AwkAAwkA","AAAAAAAA",".AA.AAA.","A...A..."],

@@ -684,7 +684,7 @@ function npcReact(id) {
           p: l.kills.toLocaleString()
         });
   return l.win
-    ? _t('밤의 백작의 그림자가 걷히는 게 여기서도 보였네. {cls}(이)라… 이름값을 했어.', {cls: runCls(l)})
+    ? _t('밤의 백작의 그림자가 걷히는 게 여기서도 보였네. {cls}… 이름값을 했어.', {cls: runCls(l)})
     : _t('{where}이라. {lvl}레벨이면 나쁘지 않아. 다음엔 내가 조금 더 일찍 내려가 주지.', {
         where: runWhere(l),
         lvl: l.lvl

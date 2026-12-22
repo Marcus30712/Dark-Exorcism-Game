@@ -14,11 +14,11 @@ Object.assign(ITEMS, {
   const GRV_IR = {
     spade: ['nnn.....', '.nn.....', '...n....', '....n...', '.....xx.', '.....xwx', '....xxwx', '.....xx.'],
     lantern: ['x.......', '.x......', '..x.xx..', '...xxxx.', '...xyyx.', '...xywx.', '...xyyx.', '...xxxx.'],
-    cofflid: ['..nnnn..', '.noooon.', 'nooyyoon', 'noooooon', '.noooon.', '.noooon.', '..noon..', '..nnnn..'],
+    cofflid: ['...yy...', '..yooy..', '.yooooy.', '.yowwoy.', '.yooooy.', '..yooy..', '..yooy..', '...yy...'],
     oilcan: ['....rr..', '.xxxxr..', 'x.xx....', 'xrrrrx..', 'xryyrx..', 'xryyrx..', 'xrrrrx..', '.xxxx...'],
-    leathercap: ['........', '..nnnn..', '.noooon.', '.noooon.', 'nnnnnnnn', '.k....k.', '........', '........'],
+    leathercap: ['........', '..oooo..', '.oyyooo.', '.oooooo.', '.xxxxxx.', 'oooooooo', '.nn..nn.', '........'],
     gravebell: ['...nn...', '...yy...', '..yyyy..', '..ywyy..', '.yywyyy.', '.yyyyyy.', 'oooooooo', '...oo...'],
-    hearsehorse: ['....r.k.', '....rkkk', '...kkkwk', '.kkkkk..', 'kkkkkk..', 'k.k..k..', '..k..k..', '........']
+    hearsehorse: ['....r.x.', '....rxxx', '...xxxwx', '.xxxxx.x', 'xxxxxx..', 'x.xxxx..', '..x..x..', '..n..n..']
   };
   for (const k in GRV_IR) {
     IR[k] = GRV_IR[k];

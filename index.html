@@ -421,7 +421,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.15</p>
+    <p class="ver" id="verTag">v0.16</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -1096,6 +1096,8 @@ const HATS = {
   buckle: ['...HHHH...', '...HhhH...', '.HHHHHHHH.']
 };
 const FACE = ['...ssss...', '...sksk...', '...ssss...'];
+/* v0.16 얼굴을 가리는 모자: 부리 가면(가죽 가면 m · 둥근 유리 눈 q · 앞으로 길게 나온 부리). 오른쪽을 본다 */
+const MASKS = {beak: ['...mmmm...', '...mqmmmm.', '...mmmmmmm']};
 // 몸: 앞섶이 트인 긴 웃옷(T = 셔츠와 넥타이, L = 조끼)
 const BODY = ['..AATTAA..', '.AAATTAAA.', '.sAATTAAs.', '..AALLAA..', '..AAAAAA..', '..AA..AA..', '..kk..kk..'];
 const col = (x, y0, y1, c) => {
@@ -1199,6 +1201,8 @@ function charPal(L) {
     T: L.T || L.A,
     L: L.L || '#1a1418',
     C: L.C || L.A,
+    m: '#c9b088', // v0.16 부리 가면의 가죽
+    q: '#9c1f26',
     P: '#7a4a2a', // v21.2.2 백정 가죽 앞치마
     Q: '#5a3420'
   };
@@ -1260,7 +1264,7 @@ function heroFrames(L) {
 /* 모습 격자(글자 줄) — 모자·얼굴·몸 + 소매(C) + 앞치마(apron, 백정) + 든 물건. 시험이 화면 없이 봄 */
 const APRON = [[5, 7], [6, 7], [4, 8], [5, 8], [6, 8], [7, 8], [4, 9], [5, 9], [6, 9], [7, 9], [4, 10], [5, 10], [6, 10], [7, 10]];
 function charGrid(L) {
-  const g = [...HATS[L.hat], ...FACE, ...BODY].map(r => ('.' + r + '.').split(''));
+  const g = [...HATS[L.hat], ...(MASKS[L.hat] || FACE), ...BODY].map(r => ('.' + r + '.').split(''));
   if (L.C)
     for (let j = 7; j <= 10; j++) {
       g[j][1] = 'C';
@@ -1340,20 +1344,20 @@ const TPL = {
 const LEFT_FACING = new Set(['rat', 'fox', 'fish']);
 
 const IR = {
-  inkshot: ['......kk', '.....kxk', '....kxk.', '...kxk..', '..kkk...', '.kyk....', '.kk..b..', '....bbb.'],
+  inkshot: ['......xx', '.....xwx', '....xwx.', '...xwx..', '..xxx...', '.xyx....', '.xx..b..', '....bbb.'],
   handbell: ['...nn...', '...nn...', '..xxxx..', '.xxxxxx.', '.xwxxxx.', 'xxxxxxxx', 'xxxxxxxx', '...yy...'],
   revolver: ['........', 'xxxxxx..', 'xXXXxxx.', '.xxxn...', '..x.nn..', '....nn..', '.....n..', '........'],
   congreve: ['.....rr.', '....rxxr', '...xxxx.', '..xxxx..', '.nxx....', 'n.y.....', '..yy....', '.y......'],
   reagent: ['...ww...', '...ww...', '...ww...', '..wppw..', '.wppppw.', 'wppwpppw', 'wppppppw', '.wwwwww.'],
   watch: ['...yy...', '..xxxx..', '.xwwwwx.', 'xwwkwwwx', 'xwwkkwwx', 'xwwwwwwx', '.xwwwwx.', '..xxxx..'],
-  umbrella: ['...kk...', '.kkkkkk.', 'kkkkkkkk', 'k.kk.kk.', '...n....', '...n....', '...n..n.', '...nnnn.'],
+  umbrella: ['...xx...', '.xxxxxx.', 'xxkxxkxx', 'x.xx.xx.', '...oo...', '...oo...', '...oo.o.', '...oooo.'],
   telegram: ['wwwwwwww', 'wkkwkkkw', 'wwwwwwww', 'wkkkwkww', 'wwwwwwww', 'wkwkkwrr', 'wwwwwwrr', '........'],
   tonic: ['...nn...', '...xx...', '..gggg..', '.gggggg.', '.gwwwwg.', '.gwrrwg.', '.gwwwwg.', '.gggggg.'],
-  boots: ['..nnn...', '..non...', '..non...', '..non...', '..noon..', '..nooonn', '..nnnnnn', '..kkkkkk'],
-  tophat: ['..kkkk..', '..kkkk..', '..kkkk..', '..rrrr..', '..kkkk..', 'kkkkkkkk', '........', '........'],
+  boots: ['..ooo...', '..oyo...', '..oxo...', '..oxo...', '..oooo..', '..oooyoo', '..oooooo', '..nnnnnn'],
+  tophat: ['..xxxx..', '..xkkx..', '..xkkx..', '..rrrr..', '..xkkx..', 'xxxxxxxx', '.xxxxxx.', '........'],
   compass: ['..yyyy..', '.ywwwwy.', 'ywwrwwwy', 'ywwrwwwy', 'ywwwkwwy', 'ywwwkwwy', '.ywwwwy.', '..yyyy..'],
   tome: ['.nnnnnn.', 'noooooon', 'noyyyyon', 'noooooon', 'noooooyn', 'noyyyoon', 'noooooon', '.wwwwww.'],
-  greatcoat: ['..B..B..', '.BBBBBB.', 'BBByBBBB', 'BBBBBBBB', '.BByBBB.', '.BBBBBB.', '.BByBBB.', '.BB..BB.'],
+  greatcoat: ['..b..b..', '.bbbbbb.', 'bbbybbbb', 'bBbbbbBb', '.bbybbb.', '.bbbbbb.', '.bbybbb.', '.bb..bb.'],
   powder: ['....y...', '...n....', '..oooo..', '.onnnno.', '.oooooo.', '.onnnno.', '.oooooo.', '..oooo..'],
   hipflask: ['...xx...', '...xx...', '.xxxxxx.', '.xwxxxx.', '.xwxxxx.', '.xxxxxx.', '.xxxxxx.', '..xxxx..'],
   fob: ['x.......', '.x......', '..x.....', '...x....', '....x...', '....yyy.', '....yky.', '....yyy.'],
@@ -1361,19 +1365,21 @@ const IR = {
   signet: ['..rrrr..', '.rryyrr.', '.rrrrrr.', '..yyyy..', '.y....y.', '.y....y.', '.y....y.', '..yyyy..'],
   skyrocket: ['..r.....', '.rrr....', '.ryr....', '.rrr....', '..n.y...', '..n..y.y', '..n...y.', '..n.....'],
   dice: ['wwww....', 'wkww....', 'wwkw....', 'wwww....', '....wwww', '....wkwk', '....wwww', '....wkwk'],
-  raven: ['........', '..kkk...', '.kkwkyy.', '.kkkk...', 'kkkkkk..', 'kkkkkkk.', '.kkkk.kk', '..n.n...'],
+  raven: ['..xxx...', '.xkkkx..', '.xkwkyyy', '.xkkkx..', 'xkkkkkx.', 'xkxkxkx.', '.xxxxxxx', '..o.o.xx'],
   shuttle: ['w.w.w.w.', 'w.w.w.w.', '.wwwww..', '.wwwww..', '..www...', '..rrr...', '..ooo...', '...o....'],
   tteok: ['........', '..oooo..', '.oyoyoo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.', '........', '........'],
   coin: ['..xxxx..', '.xwwwwx.', 'xwwxxwwx', 'xwxxxxwx', 'xwxxxxwx', 'xwwxxwwx', '.xwwwwx.', '..xxxx..'],
   chest: ['.nnnnnn.', 'noooooon', 'nxxxxxxn', 'noooooon', 'nooyyoon', 'nooyyoon', 'noooooon', 'nnnnnnnn'],
   pouch: ['...nn...', '..n..n..', '...oo...', '..oooo..', '.oooooo.', '.ooyyoo.', '.oooooo.', '..oooo..'],
-  pot: ['.nnnnnn.', 'noooooon', 'kkkkkkkk', 'noooooon', 'noooooon', 'kkkkkkkk', 'noooooon', '.nnnnnn.'],
-  gukbap: ['......n.', '.....n..', 'kkkkkkkk', '.kooook.', '.kooook.', '.kkkkkk.', '..k..k..', '........'],
+  pot: ['.oooooo.', 'oyooooyo', 'xxxxxxxx', 'oooooooo', 'oooooooo', 'xxxxxxxx', 'oyooooyo', '.oooooo.'],
+  gukbap: ['..w..w..', '.w..w...', 'xxxxxxxx', 'xooyooox', 'xoyoooox', '.xxxxxx.', '..xxxx..', '........'],
   makgeolli: ['...nn...', '...yy...', '...oo...', '..oooo..', '..owwo..', '..owwo..', '..oooo..', '..oooo..'],
   santong: ['.wwwww..', '.wrwww..', '.wwwwwww', '.wwrwwkw', '.wwwwwww', '.wwwrwkw', '.wwwwwww', '...wwwww'],
   bottari: ['........', '..nnnn..', '.n....n.', 'oooooooo', 'oooyyooo', 'oooooooo', 'oooooooo', '........'],
   moru: ['........', 'xxxxxxx.', 'xxxxxxxx', '.xxxxxx.', '...xx...', '...xx...', '..xxxx..', '.xxxxxx.'],
-  bopan: ['.nnnnnn.', 'nwwwwwwn', 'nwywrwbn', 'nwwwwwwn', 'nwgwywpn', 'nwwwwwwn', 'nnnnnnnn', '.n....n.']
+  bopan: ['.nnnnnn.', 'nwwwwwwn', 'nwywrwbn', 'nwwwwwwn', 'nwgwywpn', 'nwwwwwwn', 'nnnnnnnn', '.n....n.'],
+  waxseal: ['..rrrr..', '.rrrrrr.', 'rrryyrrr', 'rryrryrr', 'rryrryrr', 'rrryyrrr', '.rrrrrr.', '..rr.rr.'],
+  starwater: ['..y...w.', '.....y..', '.wwwwww.', '.wbccbw.', '.wcyccw.', '.wccccw.', '..wccw..', '..wwww..']
 };
 const ICS = {},
   ICON = {};
@@ -1435,14 +1441,17 @@ function wIcon(w) {
    글자: A=주색 B=보조색(괴물 표의 A·B) · 나머지는 PAL. 격자는 tools/monster_art_data.py에서 만든다(직접 고치지 말 것). */
 Object.assign(TPL, {
   wisp: [
-    '...c...',
-    '..cAc..',
-    '.cAAAc.',
-    '.AAwAA.',
-    'cAwwwAc',
-    '.AAwAA.',
-    '..AAA..',
-    '...B...'
+    '....c....',
+    '..c.cc...',
+    '...cAAc..',
+    '..cAAAc.c',
+    '.cAAwAAc.',
+    '.cAkwkAc.',
+    '.cAwwwAc.',
+    '..cAwAc..',
+    '...ccc...',
+    '.B..c..B.',
+    '....B....'
   ],
   candle: [
     '...A...',
@@ -4825,12 +4834,12 @@ Object.assign(ITEMS, {
 {
   const DOC_IR = {
     scalpel: ['......w.', '.....xw.', '....xw..', '...xw...', '..nn....', '.nn.....', 'nn......', '........'],
-    leech: ['..xxxx..', '.xwwwwx.', '.x.kk.x.', '.xk..kx.', '.x.kk.x.', '.xk...x.', '.xxxxxx.', '........'],
+    leech: ['.nnnnnn.', '..wwww..', '.w....w.', '.w.rrrw.', '.wrr..w.', '.w.rrrw.', '.w....w.', '.wwwwww.'],
     bonesaw: ['nn......', 'nxxxxxxx', 'nxwwwwwx', 'nx.x.x.x', 'nn......', '........', '........', '........'],
     pill: ['........', '..rrww..', '.rrrwww.', '.rrrwww.', '.rrrwww.', '..rrww..', '........', '........'],
-    quinine: ['...nn...', '...ww...', '..wwww..', '.wwyyww.', '.wwyyww.', '.wwwwww.', '..wwww..', '........'],
-    codoil: ['...nn...', '..oooo..', '.oyyyyo.', '.oyyyyo.', '.oyyyyo.', '.oyyyyo.', '..oooo..', '........'],
-    ether: ['...kk...', '..bbbb..', '.bbccbb.', '.bcwwcb.', '.bcwwcb.', '.bbccbb.', '..bbbb..', '........']
+    quinine: ['...oo...', '...ww...', '..wwww..', '.wwwwww.', '.wggggw.', '.wgwwgw.', '.wggggw.', '.wwwwww.'],
+    codoil: ['...xx...', '...yy...', '..yyyy..', '.yywwyb.', '.ywwwbb.', '.yywwyb.', '.yyyyyy.', '.oooooo.'],
+    ether: ['.w...w..', '..w.w...', '...oo...', '...bb...', '..bbbb..', '.bccccb.', 'bcwccccb', '.bbbbbb.']
   };
   for (const k in DOC_IR) {
     IR[k] = DOC_IR[k];
@@ -5409,11 +5418,11 @@ Object.assign(ITEMS, {
 {
   const HUN_IR = {
     shotgun: ['......xx', '.....xx.', '....xx..', '...xx...', '..nx....', '.nn.....', 'nn......', '........'],
-    hound: ['........', 'n.....n.', 'nn...nnk', '.nnnnnn.', '.nnnnnn.', '.n.n.n..', '.n.n.n..', '........'],
+    hound: ['.o......', '.oo...oo', '.o...oyo', '.ooooooo', '.oooooo.', '.oooooo.', '.o.oo.o.', '.n.nn.n.'],
     trap: ['........', 'x.x.x.x.', 'xxxxxxx.', 'x.....x.', 'xxkkkxx.', 'x.....x.', 'xxxxxxx.', '.x.x.x..'],
-    gunstock: ['......xx', '.....xx.', '...nnx..', '..nnn...', '.nnnn...', '.nnn....', '.nn.....', '........'],
-    huntlog: ['.nnnnnn.', '.nwwwwn.', '.nwkkwn.', '.nwwwwn.', '.nwkkwn.', '.nwwwwn.', '.nnnnnn.', '........'],
-    purse: ['...nn...', '..nyyn..', '.nnnnnn.', '.noooon.', '.noyyon.', '.noooon.', '..nnnn..', '........'],
+    gunstock: ['......xx', '.....xw.', '....xx..', '..oox...', '.oyoo...', 'ooyoo...', 'oooo....', '.oo.....'],
+    huntlog: ['.oooooo.', '.owwwwo.', '.owkkwo.', '.owwwwo.', '.owkkwo.', '.owwwwo.', '.oooooo.', '........'],
+    purse: ['...oo...', '..oyyo..', '...oo...', '.oooooo.', 'ooyyyyoo', 'ooyyyyoo', '.oooooo.', '..oooo..'],
     scale: ['...xx...', 'xxxxxxxx', 'x..xx..x', 'x..xx..x', 'yyy.xyyy', '.y..x.y.', '...xx...', '..xxxx..'],
     bait: ['....x...', '....x...', '...xx...', '..rr....', '.rrrr...', '.rrwr...', '..rr....', '........']
   };
@@ -5965,11 +5974,11 @@ Object.assign(ITEMS, {
   const GRV_IR = {
     spade: ['nnn.....', '.nn.....', '...n....', '....n...', '.....xx.', '.....xwx', '....xxwx', '.....xx.'],
     lantern: ['x.......', '.x......', '..x.xx..', '...xxxx.', '...xyyx.', '...xywx.', '...xyyx.', '...xxxx.'],
-    cofflid: ['..nnnn..', '.noooon.', 'nooyyoon', 'noooooon', '.noooon.', '.noooon.', '..noon..', '..nnnn..'],
+    cofflid: ['...yy...', '..yooy..', '.yooooy.', '.yowwoy.', '.yooooy.', '..yooy..', '..yooy..', '...yy...'],
     oilcan: ['....rr..', '.xxxxr..', 'x.xx....', 'xrrrrx..', 'xryyrx..', 'xryyrx..', 'xrrrrx..', '.xxxx...'],
-    leathercap: ['........', '..nnnn..', '.noooon.', '.noooon.', 'nnnnnnnn', '.k....k.', '........', '........'],
+    leathercap: ['........', '..oooo..', '.oyyooo.', '.oooooo.', '.xxxxxx.', 'oooooooo', '.nn..nn.', '........'],
     gravebell: ['...nn...', '...yy...', '..yyyy..', '..ywyy..', '.yywyyy.', '.yyyyyy.', 'oooooooo', '...oo...'],
-    hearsehorse: ['....r.k.', '....rkkk', '...kkkwk', '.kkkkk..', 'kkkkkk..', 'k.k..k..', '..k..k..', '........']
+    hearsehorse: ['....r.x.', '....rxxx', '...xxxwx', '.xxxxx.x', 'xxxxxx..', 'x.xxxx..', '..x..x..', '..n..n..']
   };
   for (const k in GRV_IR) {
     IR[k] = GRV_IR[k];
@@ -6932,7 +6941,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.15',
+const GAME_VER = 'v0.16',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -7618,7 +7627,7 @@ for (const f of FUSE) {
     evoName: f.n,
     evoDesc: f.d,
     desc: [
-      `${WD[f.a].evoName}과(와) ${WD[f.b].evoName}이(가) 하나로 합쳐졌다. ${(p => (p ? `두 무기 피해 ${p > 0 ? '+' : '−'}${Math.abs(p)}%. ` : ''))(Math.round((1.2 * (f.dm || 1) - 1) * 100))}${f.d}`,
+      `${fillT('{a:과} {b:이} 하나로 합쳐졌다.', {a: WD[f.a].evoName, b: WD[f.b].evoName})} ${(p => (p ? `두 무기 피해 ${p > 0 ? '+' : '−'}${Math.abs(p)}%. ` : ''))(Math.round((1.2 * (f.dm || 1) - 1) * 100))}${f.d}`,
       '',
       '',
       '',
@@ -11916,7 +11925,7 @@ function pickPet(type) {
   G.pet = {type, lv: 1, x: P.x - 14, y: P.y, cdA: 0.5, cdH: 2, cdU: 4, ph: 0, hold: 0, white: 0};
   petGrow();
   show(null);
-  toast(_t('{n}이(가) 따라나섰다', {n: PETS[type].n}), 'big');
+  toast(_t('{n:이} 따라나섰다', {n: PETS[type].n}), 'big');
   refreshSlots();
 }
 function petJump(pt, x, y) {
@@ -15366,7 +15375,7 @@ function eliteRage(e, dt, P) {
     e.rage = true;
     e.rT = 1.2; // 성난 뒤 첫 행동까지 틈
     particle(e.x, e.y - 8, '#ff4a3a', 14, 70, 0.5);
-    toast(_t('{n}이(가) 성났다', {n: EN[e.kind].n}), 'red');
+    toast(_t('{n:이} 성났다', {n: EN[e.kind].n}), 'red');
     return;
   }
   e.rT -= dt;
@@ -16221,7 +16230,7 @@ function npcReact(id) {
           p: l.kills.toLocaleString()
         });
   return l.win
-    ? _t('밤의 백작의 그림자가 걷히는 게 여기서도 보였네. {cls}(이)라… 이름값을 했어.', {cls: runCls(l)})
+    ? _t('밤의 백작의 그림자가 걷히는 게 여기서도 보였네. {cls}… 이름값을 했어.', {cls: runCls(l)})
     : _t('{where}이라. {lvl}레벨이면 나쁘지 않아. 다음엔 내가 조금 더 일찍 내려가 주지.', {
         where: runWhere(l),
         lvl: l.lvl
@@ -17971,7 +17980,7 @@ function openAdv() {
     const br = C.branches[P.branch],
       t = br.tiers[P.tier],
       sk = WD[t.skill];
-    $('#advTitle').textContent = _t('{name}에서 {name2}(으)로', {name: br.tiers[P.tier - 1].name, name2: t.name});
+    $('#advTitle').textContent = _t('{name}에서 {name2:으로}', {name: br.tiers[P.tier - 1].name, name2: t.name});
     $('#advLede').textContent = _t('새 직업과 기술, 새 차림이 주어진다. 함께 받을 수련 하나를 고르면 전직이 끝난다.');
     const card = document.createElement('div');
     card.className = 'adv advinfo';
@@ -18001,7 +18010,7 @@ function openAdv() {
       bb.className = 'card advpick';
       bb.id = 'adv' + i;
       bb.innerHTML = _t(
-        '<span class="ic"><span class="seal" style="background:#2f6b5a">▲</span></span><div class="cm"><span class="badge cls">함께 받을 수련</span><b>{n}</b><p>고르면 {name}(으)로 전직한다.</p></div><kbd>{p}</kbd>',
+        '<span class="ic"><span class="seal" style="background:#2f6b5a">▲</span></span><div class="cm"><span class="badge cls">함께 받을 수련</span><b>{n}</b><p>고르면 {name:으로} 전직한다.</p></div><kbd>{p}</kbd>',
         {n: bn.n, name: t.name, p: i + 1}
       );
       bb.onclick = () => grantTier(P.branch, bn);
@@ -18307,10 +18316,10 @@ const TAV_ICON = {
   gukbap: 'gukbap',
   makgeolli: 'makgeolli',
   santong: 'santong',
-  bujeok: 'bujeok',
+  bujeok: 'waxseal', // v0.16 없는 그림을 가리켜 물음표 네모로 보이던 두 물건
   mul: 'santong',
   bottari: 'bottari',
-  jeonghwa: 'jeonghwasu',
+  jeonghwa: 'starwater',
   injang: 'signet',
   smith: 'moru',
   pmerch: 'bopan'
@@ -18456,7 +18465,7 @@ function openTavern() {
   $('#tavTitle').textContent = _t('{name} 평정 · 선술집', {name: s.name});
   const n = STAGES[G.stage + 1];
   $('#tavLede').textContent = _t(
-    '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name}(으)로 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련장에서 쓰는 실링이 된다.',
+    '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name:으로} 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련장에서 쓰는 실링이 된다.',
     {kills: G.kills, sub: n.sub, name: n.name}
   );
   renderTavern();
@@ -19567,7 +19576,7 @@ function helpImgs() {
     () => {
       pxArea(18, 13, 14, '#8fd3ff', 1, 0.3, false);
       const ry = 14 * 0.75;
-      emblem('bujeok', 18, 13 - ry, 1);
+      emblem('inkshot', 18, 13 - ry, 1);
     },
     72
   );

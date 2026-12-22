@@ -858,7 +858,7 @@ function openAdv() {
     const br = C.branches[P.branch],
       t = br.tiers[P.tier],
       sk = WD[t.skill];
-    $('#advTitle').textContent = _t('{name}에서 {name2}(으)로', {name: br.tiers[P.tier - 1].name, name2: t.name});
+    $('#advTitle').textContent = _t('{name}에서 {name2:으로}', {name: br.tiers[P.tier - 1].name, name2: t.name});
     $('#advLede').textContent = _t('새 직업과 기술, 새 차림이 주어진다. 함께 받을 수련 하나를 고르면 전직이 끝난다.');
     const card = document.createElement('div');
     card.className = 'adv advinfo';
@@ -888,7 +888,7 @@ function openAdv() {
       bb.className = 'card advpick';
       bb.id = 'adv' + i;
       bb.innerHTML = _t(
-        '<span class="ic"><span class="seal" style="background:#2f6b5a">▲</span></span><div class="cm"><span class="badge cls">함께 받을 수련</span><b>{n}</b><p>고르면 {name}(으)로 전직한다.</p></div><kbd>{p}</kbd>',
+        '<span class="ic"><span class="seal" style="background:#2f6b5a">▲</span></span><div class="cm"><span class="badge cls">함께 받을 수련</span><b>{n}</b><p>고르면 {name:으로} 전직한다.</p></div><kbd>{p}</kbd>',
         {n: bn.n, name: t.name, p: i + 1}
       );
       bb.onclick = () => grantTier(P.branch, bn);
@@ -1194,10 +1194,10 @@ const TAV_ICON = {
   gukbap: 'gukbap',
   makgeolli: 'makgeolli',
   santong: 'santong',
-  bujeok: 'bujeok',
+  bujeok: 'waxseal', // v0.16 없는 그림을 가리켜 물음표 네모로 보이던 두 물건
   mul: 'santong',
   bottari: 'bottari',
-  jeonghwa: 'jeonghwasu',
+  jeonghwa: 'starwater',
   injang: 'signet',
   smith: 'moru',
   pmerch: 'bopan'
@@ -1343,7 +1343,7 @@ function openTavern() {
   $('#tavTitle').textContent = _t('{name} 평정 · 선술집', {name: s.name});
   const n = STAGES[G.stage + 1];
   $('#tavLede').textContent = _t(
-    '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name}(으)로 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련장에서 쓰는 실링이 된다.',
+    '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name:으로} 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련장에서 쓰는 실링이 된다.',
     {kills: G.kills, sub: n.sub, name: n.name}
   );
   renderTavern();
@@ -2454,7 +2454,7 @@ function helpImgs() {
     () => {
       pxArea(18, 13, 14, '#8fd3ff', 1, 0.3, false);
       const ry = 14 * 0.75;
-      emblem('bujeok', 18, 13 - ry, 1);
+      emblem('inkshot', 18, 13 - ry, 1);
     },
     72
   );

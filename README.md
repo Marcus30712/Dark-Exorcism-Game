@@ -2,9 +2,9 @@
 
 **▶ 바로 플레이: https://marcus30712.github.io/Dark-Exorcism-Game/**
 
-<p align="center"><img src="docs/img/card-01-v0.12.png" alt="카드 1: 가스등이 꺼지면 괴물이 몰려온다 — 2막 보스전 화면" width="100%"></p>
-<p align="center"><img src="docs/img/card-02-v0.12.png" alt="카드 2: 책과 펜으로 밤을 건너는 노학자 — 교수의 두 갈래와 전직 열 가지" width="49%"> <img src="docs/img/card-03-v0.12.png" alt="카드 3: 런던 골목에서 백작의 성까지 — 막 10 · 괴물 68 · 강적 고유 공격 40" width="49%"></p>
-<p align="center"><img src="docs/img/card-04-v0.12.png" alt="카드 4: 고를 때마다 다른 판이 된다 — 별자리의 가호 12 · 타로 카드 11 · 과업 70" width="49%"> <img src="docs/img/card-05-v0.12.png" alt="카드 5: 옛 괴담을 수첩에 적다 — 저작권이 끝난 19세기 문학에서" width="49%"></p>
+<p align="center"><img src="docs/img/card-01-v0.16.png" alt="카드 1: 가스등이 꺼지면 괴물이 몰려온다 — 2막 보스전 화면" width="100%"></p>
+<p align="center"><img src="docs/img/card-02-v0.16.png" alt="카드 2: 밤을 건너는 퇴마사 넷 — 교수·의사·사냥꾼·묘지기, 전직 40 · 무기 24" width="49%"> <img src="docs/img/card-03-v0.16.png" alt="카드 3: 런던 골목에서 백작의 성까지 — 막 10 · 괴물 68 · 강적 고유 공격 40" width="49%"></p>
+<p align="center"><img src="docs/img/card-04-v0.16.png" alt="카드 4: 고를 때마다 다른 판이 된다 — 별자리의 가호 12 · 타로 카드 11 · 과업 94" width="49%"> <img src="docs/img/card-05-v0.16.png" alt="카드 5: 옛 괴담을 수첩에 적다 — 저작권이 끝난 19세기 문학에서" width="49%"></p>
 
 가스등이 꺼지면 괴물이 몰려옵니다. 19세기 고딕 호러를 무대로 한 **도트 그래픽 로그라이크 웹게임**입니다. 공격은 자동이고, 레벨업 때마다 무기와 유물을 골라 열 개의 막을 버팁니다. 휴대폰·PC 브라우저에서 설치 없이 합니다.
 

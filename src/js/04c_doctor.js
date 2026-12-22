@@ -13,12 +13,12 @@ Object.assign(ITEMS, {
 {
   const DOC_IR = {
     scalpel: ['......w.', '.....xw.', '....xw..', '...xw...', '..nn....', '.nn.....', 'nn......', '........'],
-    leech: ['..xxxx..', '.xwwwwx.', '.x.kk.x.', '.xk..kx.', '.x.kk.x.', '.xk...x.', '.xxxxxx.', '........'],
+    leech: ['.nnnnnn.', '..wwww..', '.w....w.', '.w.rrrw.', '.wrr..w.', '.w.rrrw.', '.w....w.', '.wwwwww.'],
     bonesaw: ['nn......', 'nxxxxxxx', 'nxwwwwwx', 'nx.x.x.x', 'nn......', '........', '........', '........'],
     pill: ['........', '..rrww..', '.rrrwww.', '.rrrwww.', '.rrrwww.', '..rrww..', '........', '........'],
-    quinine: ['...nn...', '...ww...', '..wwww..', '.wwyyww.', '.wwyyww.', '.wwwwww.', '..wwww..', '........'],
-    codoil: ['...nn...', '..oooo..', '.oyyyyo.', '.oyyyyo.', '.oyyyyo.', '.oyyyyo.', '..oooo..', '........'],
-    ether: ['...kk...', '..bbbb..', '.bbccbb.', '.bcwwcb.', '.bcwwcb.', '.bbccbb.', '..bbbb..', '........']
+    quinine: ['...oo...', '...ww...', '..wwww..', '.wwwwww.', '.wggggw.', '.wgwwgw.', '.wggggw.', '.wwwwww.'],
+    codoil: ['...xx...', '...yy...', '..yyyy..', '.yywwyb.', '.ywwwbb.', '.yywwyb.', '.yyyyyy.', '.oooooo.'],
+    ether: ['.w...w..', '..w.w...', '...oo...', '...bb...', '..bbbb..', '.bccccb.', 'bcwccccb', '.bbbbbb.']
   };
   for (const k in DOC_IR) {
     IR[k] = DOC_IR[k];
