@@ -19,4 +19,6 @@ for(const s of STAGES)for(const id of [...s.early,...s.late,s.elite,s.elite2,s.m
 ok(Object.keys(TALES).length===0,'설화 없음');
 for(const n of ['apTick','queueTier6','act2Tick','bgmTick','baekUlt'])ok(eval('typeof '+n)==='undefined',n+'가 남아 있음');
 ok(Object.keys(I18N.zh||{}).length===0,'간체 사전 없음');
+// v0.18 전직은 다섯 번뿐이다: 화면 글에 6차 전직을 예고하거나 레벨 60 전직이라고 적지 않는다
+{const T=require('fs').readFileSync('docs/i18n/원문.json','utf8')+require('fs').readFileSync('src/js/10_ui.js','utf8');for(const bad of ['6차</b>','6차 · 곧','40·50·60에'])ok(!T.includes(bad),'없는 6차 전직 안내가 남음: '+bad);}
 if(fails.length){console.log('FAIL trim_roster ('+fails.length+')\n  '+fails.slice(0,30).join('\n  '));process.exitCode=1;}else console.log('PASS trim_roster');
