@@ -371,6 +371,8 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 .eyebrow{font:13px var(--f-latin);letter-spacing:.42em}
 .screen h1{text-shadow:0 2px 0 #000,0 0 26px #9c1f2640}
 .story-text{font-size:15px;line-height:1.9;max-width:34em;margin:0 auto;text-align:left;word-break:keep-all}
+.updbar{margin:10px auto 4px;padding:8px 12px;max-width:30em;border:1px solid var(--gold);background:rgba(201,162,74,.12);color:var(--hanji);font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.updbar[hidden]{display:none}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -399,6 +401,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <div class="langsw" id="langSw" role="group" aria-label="Language" hidden></div>
     <h1>어둠 <em>퇴마</em>록</h1>
     <div class="eyebrow">DARK EXORCISM</div>
+    <div class="updbar" id="updBar" hidden><span id="updText"></span> <button class="btn small" id="updBtn">지금 받기</button></div>
     <p class="lede">가스등이 꺼지면 괴물이 몰려온다. 안개 낀 골목에서 새벽까지, 열 개의 막을 버텨라.</p>
     <p class="hint mig" id="migNote" hidden>업데이트 안내: 이제 퇴마사는 퇴마 수첩 과업을 이뤄야 열립니다. 예전 저장에서 저절로 열렸던 퇴마사는 다시 잠그고, 이미 이룬 과업으로 열린 퇴마사는 그대로 두었습니다. 완전히 새로 하려면 설정 → 「처음부터 다시」.</p>
     <p class="hint mig" id="rescueBak" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없어, 마지막으로 제대로 저장된 진행으로 이어 갑니다.</p>
@@ -683,6 +686,9 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <input type="file" id="saveFilePick" accept=".txt,text/plain" hidden>
       <p class="hint" id="saveFileN"></p>
       <p class="hint" id="offlineN"></p></div>
+    <div class="diagbox"><p class="hint"><b>업데이트</b> · 지금 판 <span id="updVer"></span></p>
+      <p class="hint">새 판이 나오면 시작 화면에 알림이 뜹니다. 지금 바로 확인할 수도 있습니다. 저장은 그대로 남습니다.</p>
+      <div class="row"><button class="btn ghost small" id="updCheckBtn">업데이트 확인</button></div></div>
     <div class="diagbox" id="a2hsBox"><p class="hint"><b>홈 화면에 추가</b></p>
       <p class="hint" id="a2hsN"></p>
       <div class="row"><button class="btn ghost small" id="a2hsBtn" hidden>홈 화면에 추가 방법</button></div>
