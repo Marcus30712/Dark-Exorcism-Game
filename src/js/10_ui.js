@@ -1436,7 +1436,9 @@ function nextStage() {
   G.deumeu = [];
   G.dawnT = null;
   VFXS.debris.length = 0;
+  if (G.stage >= 0) G.timeCut = (G.timeCut || 0) + (STAGE_T - stageLen()); // 조급한 밤: 짧아진 만큼 버틴 시간에서 뺌
   G.stage++;
+  G.mid2 = false;
   G.st = 0;
   G.bossDone = false;
   G.boss = null;
@@ -1483,6 +1485,7 @@ function statHTML() {
     [_t('펫'), G.pet ? `${PETS[G.pet.type].n} Lv ${G.pet.lv}` : _t('없음|칸'), 1],
     [_t('난이도'), DIFFS[G.diff].n, 1],
     [_t('불운'), G.curse],
+    ...(G.night.length ? [[_t('밤의 규칙'), G.night.map(k => NIGHT[k].n).join(' · ')]] : []),
     [_t('타로 카드'), G.cards.length ? cardNames(G.cards) : _t('없음'), 1],
     ...((G.hyung || []).length ? [[_t('불길한 카드'), G.hyung.map(h => HYUNG[h].n).join('·'), 1]] : []),
     [_t('공격력'), Math.round(P.might * 100) + '%'],
@@ -1529,7 +1532,7 @@ function buildHTML() {
 }
 function totalTime() {
   if (G.mode === 'tale') return G.time - G.tale.t0;
-  return (G.loop * (stageEnd() + 1) + G.stage) * STAGE_T + Math.min(G.st, STAGE_T);
+  return (G.loop * (stageEnd() + 1) + G.stage) * STAGE_T - (G.timeCut || 0) + Math.min(G.st, stageLen());
 }
 function endGame(win) {
   if (G.over) return;
@@ -3045,8 +3048,9 @@ function renderHelp() {
     h += hcard(
       _t('끝없는 밤'),
       _t(
-        '<p>제10막을 평정하면 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수 있다. 이어 가면 제1막부터 다시 돌며, 바퀴마다 괴물 체력 ×1.9·받는 피해 ×1.3·실링 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 150실링이 더해진다. 결과 화면과 퇴마 수첩에 가장 멀리 간 바퀴가 남는다.</p>'
-      )
+        '<p>제10막을 평정하면 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수 있다. 이어 가면 제1막부터 다시 돌며, 바퀴마다 괴물 체력 ×1.9·받는 피해 ×1.3·실링 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 150실링이 더해진다. 결과 화면과 퇴마 수첩에 가장 멀리 간 바퀴가 남는다.</p><p>바퀴를 시작할 때마다 <b>밤의 규칙</b> 셋 가운데 하나를 고른다. 고른 규칙은 다음 바퀴에도 쌓인다.</p>'
+      ) +
+        ul(Object.values(NIGHT).map(N => `<b>${N.n}</b> — ${N.d}`))
     );
     h += hcard(
       _t('스치기'),

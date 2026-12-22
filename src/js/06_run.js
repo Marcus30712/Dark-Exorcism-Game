@@ -131,6 +131,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
     skyGod: null,
     skyAt: rnd(32, 95),
     loop: 0,
+    night: [], // v0.25 고른 밤의 규칙
     clearRec: false,
     grazeT: 0,
     mode,
@@ -191,6 +192,8 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
       dmgIn: 1,
       elite: 1,
       choice: 0,
+      chestPlus: 0,
+      mobHp: 1,
       cls: 1,
       eBul: 1,
       bossHp: 1,
@@ -711,7 +714,7 @@ function endlessCards() {
       badge: _t('{p}바퀴', {p: n + 1}),
       bc: 'hard',
       name: _t('끝없는 밤으로'),
-      desc: _t('괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터.', {
+      desc: _t('괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터. 밤의 규칙 하나를 고른다.', {
         p: (1.9 ** n).toFixed(1),
         p2: (1.3 ** n).toFixed(1),
         p3: n * 25
@@ -725,10 +728,12 @@ function endlessCards() {
         M.dmgIn *= 1.3;
         M.eSpd *= 1.04;
         M.coin *= 1.25;
-        G.stage = -1;
-        nextStage();
-        G.P.hp = G.P.maxHp;
-        toastBig(_t('끝없는 밤'), _t('{p}바퀴째 · 제1막', {p: n + 1}));
+        openNight(() => {
+          G.stage = -1;
+          nextStage();
+          G.P.hp = G.P.maxHp;
+          if (modal !== 'story') toastBig(_t('끝없는 밤'), _t('{p}바퀴째 · 제1막', {p: n + 1}));
+        });
       }
     },
     {

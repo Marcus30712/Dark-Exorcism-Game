@@ -437,7 +437,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.24</p>
+    <p class="ver" id="verTag">v0.25</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 클럽 식구가 탈것을 몰고 와서 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -3946,7 +3946,7 @@ const TASKS = [
   T('combo300', '끊이지 않는 칼', '연격 300 잇기', 'comboMax', 300, {sk: 1}, '물리기 +1'),
   T('ks3', '정 많은 퇴마사', '기념품 3개 받기', 'ksN', 3, {coins: 150}, '실링 150'),
   T('k50000', '백 가지 밤을 끊다', '괴물 50,000마리 퇴치', 'kills', 50000, {coins: 500}, '실링 500'),
-  T('allchar', '여섯 퇴마사', '퇴마사 여섯 해금', 'charN', 6, {coins: 300}, '실링 300'),
+  T('allchar', '네 퇴마사', '퇴마사 넷을 모두 열기', 'charN', 4, {coins: 300}, '실링 300'),
   T('runs30', '서른 번의 밤', '출정 30번', 'runs', 30, {rr: 1}, '카드 섞기 +1'),
   T('combo1000', '천 번의 칼끝', '연격 1,000 잇기', 'comboMax', 1000, {coins: 200}, '실링 200'),
   T('loop3', '세 바퀴의 밤', '끝없는 밤 3바퀴 들어서기', 'bestLoop', 3, {coins: 400}, '실링 400'),
@@ -7664,7 +7664,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.24',
+const GAME_VER = 'v0.25',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -8054,6 +8054,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
     skyGod: null,
     skyAt: rnd(32, 95),
     loop: 0,
+    night: [], // v0.25 고른 밤의 규칙
     clearRec: false,
     grazeT: 0,
     mode,
@@ -8114,6 +8115,8 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
       dmgIn: 1,
       elite: 1,
       choice: 0,
+      chestPlus: 0,
+      mobHp: 1,
       cls: 1,
       eBul: 1,
       bossHp: 1,
@@ -8634,7 +8637,7 @@ function endlessCards() {
       badge: _t('{p}바퀴', {p: n + 1}),
       bc: 'hard',
       name: _t('끝없는 밤으로'),
-      desc: _t('괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터.', {
+      desc: _t('괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터. 밤의 규칙 하나를 고른다.', {
         p: (1.9 ** n).toFixed(1),
         p2: (1.3 ** n).toFixed(1),
         p3: n * 25
@@ -8648,10 +8651,12 @@ function endlessCards() {
         M.dmgIn *= 1.3;
         M.eSpd *= 1.04;
         M.coin *= 1.25;
-        G.stage = -1;
-        nextStage();
-        G.P.hp = G.P.maxHp;
-        toastBig(_t('끝없는 밤'), _t('{p}바퀴째 · 제1막', {p: n + 1}));
+        openNight(() => {
+          G.stage = -1;
+          nextStage();
+          G.P.hp = G.P.maxHp;
+          if (modal !== 'story') toastBig(_t('끝없는 밤'), _t('{p}바퀴째 · 제1막', {p: n + 1}));
+        });
       }
     },
     {
@@ -9750,6 +9755,119 @@ function flash(c, t) {
   if (!meta.set.flash) t *= 0.3;
   G.flash = {c, t};
 }
+/* ======================= v0.25 끝없는 밤 — 밤의 규칙 =======================
+   바퀴를 시작할 때 셋 가운데 하나를 고르고, 고른 규칙은 다음 바퀴에도 쌓인다. 바퀴마다 오르는 체력 1.9배·피해 1.3배는 그대로.
+   숫자는 fx(applyFx)에, 숫자로 안 되는 것은 G.mods의 표시를 읽는 곳에 있다. */
+const NIGHT = {
+  redmoon: {n: '붉은 달', g: '●', col: '#a01c2c', d: '엘리트가 두 배로 나온다. 막 끝의 보물상자도 두 배로 채워진다.', fx: {'*M.elite': 2, '+M.chestPlus': 2}},
+  fog: {n: '짙은 안개', g: '≈', col: '#6a7488', d: '안개가 껴서 멀리 보이지 않는다. 경험치 +40%.', fx: {'+B.xpGain': 0.4, '=M.fogNight': true}},
+  hunger: {n: '굶주린 밤', g: '○', col: '#6a4a2a', d: '빵이 나오지 않는다. 대신 체력이 1초에 2씩 저절로 찬다.', fx: {'=M.noTteok': true, '+B.regen': 2}},
+  storm: {n: '폭풍의 밤', g: 'ϟ', col: '#3a6ab0', d: '벼락이 쉼 없이 떨어진다. 괴물도 맞고 나도 맞는다.', fx: {'=M.stormNight': true}},
+  masque: {n: '가면무도회', g: '♠', col: '#7a3a8a', d: '다른 막의 괴물이 섞여 나온다. 실링 +50%.', fx: {'=M.masque': true, '*M.coin': 1.5}},
+  hollow: {n: '텅 빈 밤', g: '□', col: '#3a3a4a', d: '괴물의 수가 절반이 된다. 대신 한 마리의 체력과 경험치가 두 배다.', fx: {'*M.eCnt': 0.5, '*M.mobHp': 2}},
+  hasty: {n: '조급한 밤', g: '»', col: '#b0702e', d: '막이 30초 짧아진다. 레벨업 선택지가 하나 줄어든다. 실링 +30%.', fx: {'=M.hasty': 30, '+M.choice': -1, '*M.coin': 1.3}},
+  hunters: {n: '사냥꾼의 밤', g: '♞', col: '#2f6b5a', d: '중간 보스가 막마다 둘 나온다. 상자도 둘이다.', fx: {'=M.twoMids': true}},
+  quiet: {n: '고요한 밤', g: '☽', col: '#1a2b4a', d: '조력자가 오지 않는다. 공격력 +25%.', fx: {'=M.noHelp': true, '+B.might': 0.25}}
+};
+/* 2~4바퀴를 시작할 때 한 번씩 */
+const NIGHT_STORY = [
+  {
+    title: '두 번째 밤',
+    t: '새벽이 온 줄 알았다. 그런데 수첩을 덮자 가스등이 다시 꺼졌다. 첫 장에 없던 글씨가 배어 나왔다. 「끝을 읽은 사람은 처음으로 돌아온다.」 골목은 어젯밤 그대로인데, 안개만 조금 달라져 있었다.'
+  },
+  {
+    title: '세 번째 밤',
+    t: '이번에는 괴물들이 나를 알아보는 눈치였다. 명부를 다시 펼치자 내 이름 옆에 작은 글씨가 늘어 있었다. 「두 번 지나감.」 그 아래 빈 줄이 아직 많이 남아 있었다. 누군가 미리 줄을 그어 둔 것이다.'
+  },
+  {
+    title: '네 번째 밤',
+    t: '이제야 알 것 같다. 백작은 이야기의 끝을 기다린 것이 아니었다. 끝나지 않기를 바란 것이다. 아무도 읽지 않으면 사라지는 것은 그도 마찬가지니까. 나는 수첩의 새 장을 넘기고 등불을 켰다. 그렇다면 끝까지 읽어 주지.'
+  }
+];
+const stageLen = () => STAGE_T - ((G && G.mods && G.mods.hasty) || 0);
+function addNight(id) {
+  G.night.push(id);
+  applyFx(NIGHT[id].fx);
+  recompute();
+}
+/* 밤의 규칙 고르기 창. 남은 것이 없으면 곧바로 이어 간다 */
+function openNight(next) {
+  const c = Object.keys(NIGHT).filter(k => !G.night.includes(k)),
+    l = [];
+  while (l.length < 3 && c.length) l.push(c.splice((rand() * c.length) | 0, 1)[0]);
+  if (!l.length) {
+    next();
+    return;
+  }
+  openPick(
+    'ENDLESS NIGHT',
+    _t('{p}바퀴째 밤의 규칙', {p: G.loop + 1}),
+    _t('이 밤을 다스릴 규칙 하나를 고릅니다. 고른 규칙은 다음 바퀴에도 이어집니다.'),
+    l.map(k => {
+      const N = NIGHT[k];
+      return {
+        ic: `<span class="seal" style="background:${N.col}">${N.g}</span>`,
+        badge: _t('밤의 규칙'),
+        bc: 'hard',
+        name: N.n,
+        desc: N.d,
+        f: () => {
+          show(null);
+          addNight(k);
+          next();
+        }
+      };
+    })
+  );
+}
+/* 폭풍의 밤: 2초 안팎마다 예고 뒤 벼락 한 줄기. 그 자리의 괴물도 맞는다 */
+function nightTick(dt) {
+  if (!G.mods.stormNight || G.bossDone) return;
+  G.stormT = (G.stormT === undefined ? 2 : G.stormT) - dt;
+  if (G.stormT > 0) return;
+  G.stormT = 1.6 + rand() * 0.9;
+  const near1 = rand() < 0.4 ? null : randomEnemy(),
+    P = G.P,
+    x = near1 ? near1.x : P.x + rnd(-60, 60),
+    y = near1 ? near1.y : P.y + rnd(-60, 60);
+  warn({
+    x,
+    y,
+    r: 22,
+    t: 1.1,
+    dmg: bdmg(),
+    col: '#8fd3ff',
+    fx: 'bolt',
+    on2: w => aoe(w.x, w.y, 26, Math.max(60 + 60 * G.stage, playerDps() * 0.8), 40)
+  });
+}
+/* 가면무도회: 셋 가운데 하나꼴로 다른 막의 보통 괴물 */
+function nightMob(id) {
+  if (!G.mods.masque || rand() >= 0.35) return id;
+  const s = STAGES[(rand() * (ACT1_END + 1)) | 0],
+    l = s.early.concat(s.late);
+  return l[(rand() * l.length) | 0];
+}
+/* 사냥꾼의 밤: 첫 중간 보스가 쓰러지면 다른 막의 중간 보스가 이어서 나온다 */
+function nightSecondMid() {
+  if (!G.mods.twoMids || !G.midDone || G.mid || G.mid2 || G.boss) return;
+  G.mid2 = true;
+  const l = STAGES.slice(0, ACT1_END + 1).map(s => s.mid).filter(m => m !== curStg().mid);
+  spawnBoss(l[(rand() * l.length) | 0], true);
+}
+function drawFogNight(cx, cy) {
+  const P = G.P,
+    px = P.x - cx,
+    py = P.y - cy - 6,
+    r = Math.min(W, H) * 0.62,
+    g = b.createRadialGradient(px, py, r * 0.42, px, py, r);
+  g.addColorStop(0, 'rgba(120,130,150,0)');
+  g.addColorStop(0.6, 'rgba(92,100,120,0.55)');
+  g.addColorStop(1, 'rgba(70,78,98,0.92)');
+  b.fillStyle = g;
+  b.fillRect(0, 0, W, H);
+}
+const nightHud = () => (G.night.length ? `<br><span style="color:#c9a0e0">${_t('밤')} ${G.night.map(k => NIGHT[k].g).join(' ')}</span>` : '');
 /* ======================= world helpers ======================= */
 const CELL = 24;
 const grid = new Map();
@@ -10211,6 +10329,11 @@ function spawnEnemy(id, x, y, opt = {}) {
     left: LEFT_FACING.has(d.t)
   };
   Object.assign(e, opt);
+  if (G.mods.mobHp !== 1 && d.c === 'n' && !e.boss && !e.prop) {
+    // v0.25 텅 빈 밤: 수가 준 만큼 한 마리가 크다
+    e.hp = e.maxHp = e.maxHp * G.mods.mobHp;
+    e.xp = Math.round(e.xp * G.mods.mobHp);
+  }
   G.enemies.push(e);
   if (d.c === 'n' && !d.helper && !e.boss && !e.prop && !e.clone && !opt.novr) maybeVariant(e);
   if (!G.rs.seen[id] && !EN[id].tale && !EN[id].helper) G.rs.seen[id] = {s: 1, k: 0};
@@ -11504,6 +11627,7 @@ function update(dt) {
   if (P.hp < P.maxHp) heal(P.regen * dt);
   if (P.shieldCd) P.shieldT -= dt;
   updJW(dt);
+  nightTick(dt);
   updSky(dt);
   updCall(dt);
   updAnom(dt);
@@ -11525,7 +11649,8 @@ function update(dt) {
       G.midDone = true;
       spawnBoss(curStg().mid, true);
     }
-    if (G.mode === 'normal' && G.st >= STAGE_T && !G.boss) {
+    nightSecondMid();
+    if (G.mode === 'normal' && G.st >= stageLen() && !G.boss) {
       if (G.midDone && !G.mid) spawnBoss(curStg().boss, false);
       else if (!G.gateMsg) {
         G.gateMsg = true;
@@ -11548,7 +11673,7 @@ function update(dt) {
         list = G.st > 45 ? s.early.concat(s.late) : s.early;
       let n = Math.min(8, Math.ceil((target - alive) * 0.3));
       for (let i = 0; i < n; i++) {
-        const id = list[(rand() * list.length) | 0];
+        const id = nightMob(list[(rand() * list.length) | 0]);
         if (EN[id].ai === 'swarm') {
           const a = rand() * TAU,
             R0 = Math.hypot(W / 2, H / 2) + 16,
@@ -11564,7 +11689,7 @@ function update(dt) {
       G.eliteT = 45;
       spawnElite();
     }
-    if (G.mode !== 'rush' && !G.swarmDone && G.st > 90) {
+    if (G.mode !== 'rush' && !G.swarmDone && G.st > stageLen() - 30) {
       G.swarmDone = true;
       const s = curStg();
       toast(_t('괴물 떼가 몰려온다'), 'red');
@@ -12547,6 +12672,7 @@ function sceneNext() {
   if (cb) cb();
 }
 function updJW(dt) {
+  if (G.mods.noHelp && !G.helper) return; // v0.25 고요한 밤
   const P = G.P,
     J = G.jw,
     M = G.mods;
@@ -18617,6 +18743,20 @@ function storyOn() {
 }
 /* kind: 'start' | 'end'. 띄울 글이 없으면 곧바로 cb. */
 function openStory(kind, cb) {
+  const N = G && G.mode === 'normal' && G.loop && G.stage === 0 && kind === 'start' && meta.set.story ? NIGHT_STORY[G.loop - 1] : null;
+  if (N) {
+    // v0.25 끝없는 밤 2~4바퀴의 새 이야기
+    storyCb = cb || null;
+    $('#storyEye').textContent = _t('끝없는 밤 · {p}바퀴째', {p: G.loop + 1});
+    $('#storyTitle').textContent = N.title;
+    $('#storyText').textContent = N.t;
+    $('#storyOk').textContent = _t('출정');
+    setSceneBg($('#story'), 'n' + G.loop);
+    $('#toast').innerHTML = '';
+    show('story');
+    $('#overlay').scrollTop = 0;
+    return;
+  }
   const a = storyOn() ? ACT_STORY[G.stage] : null;
   const text = a ? a[kind] : '';
   if (!text) {
@@ -19140,6 +19280,34 @@ const SCENES = {
     for (let i = 0; i < 24; i++) g.mix(70 + hash(i, 93) * 60, 70 + hash(93, i) * 56, i % 2 ? '#5a4a7a' : '#ffffff', 0.7);
     for (let i = 0; i < 70; i++) g.r(hash(i, 95) * 200, 134 + hash(95, i) * 62, 2, 3, i % 3 ? '#6a4a54' : '#8a6a5a');
   }
+};
+/* v0.25 끝없는 밤의 새 이야기: 이미 본 장면이 조금 달라진 모습 */
+const snTint = (g, c, t) => {
+  for (let i = 0; i < g.m.length; i++) if (g.m[i]) g.m[i] = pxMix(g.m[i], c, t);
+};
+// 두 번째 밤: 불이 모두 꺼진 골목에 책장이 흩날린다
+SCENES.n1 = g => {
+  SCENES['0s'](g);
+  snTint(g, '#0a1a3a', 0.5);
+  for (const [x, y, a] of [[70, 60, 0.4], [118, 74, -0.5], [88, 40, 0.9], [134, 104, 0.2], [62, 100, -0.3], [108, 52, 0.1]]) {
+    const c = Math.cos(a) * 9, s = Math.sin(a) * 9;
+    g.glow(x, y, 16, '#a8c8ff', 0.35).p([[x - c, y - s], [x + s * 0.7, y - c * 0.7], [x + c, y + s], [x - s * 0.7, y + c * 0.7]], '#f0e8d0').l(x - c * 0.4, y - s * 0.4, x + c * 0.4, y + s * 0.4, '#8a7a5a');
+  }
+};
+// 세 번째 밤: 명부에 늘어난 줄, 붉은 달
+SCENES.n2 = g => {
+  SCENES['8e'](g);
+  snTint(g, '#3a0a1a', 0.42);
+  g.moon(160, 46, 14, '#ff6a5a');
+  for (let i = 0; i < 4; i++) g.l(74, 50 + i * 9, 111 - (i % 2) * 9, 44 + i * 9, '#d82a34', 2);
+};
+// 네 번째 밤: 해가 뜨지 않은 폐허, 등불을 켠 나그네
+SCENES.n3 = g => {
+  SCENES['9e'](g);
+  snTint(g, '#141034', 0.74);
+  g.e(100, 110, 25, 25, '#1c1838').moon(100, 58, 17, '#c8d0f0').stars(50, 100, 97);
+  snTraveler(g, 98, 136, 1.7, '#08070e');
+  g.glow(110, 124, 34, '#ffb85a', 0.45);
 };
 function snLedger(g) {
   // 수레 위에 펼쳐진 명부
@@ -20611,7 +20779,9 @@ function nextStage() {
   G.deumeu = [];
   G.dawnT = null;
   VFXS.debris.length = 0;
+  if (G.stage >= 0) G.timeCut = (G.timeCut || 0) + (STAGE_T - stageLen()); // 조급한 밤: 짧아진 만큼 버틴 시간에서 뺌
   G.stage++;
+  G.mid2 = false;
   G.st = 0;
   G.bossDone = false;
   G.boss = null;
@@ -20658,6 +20828,7 @@ function statHTML() {
     [_t('펫'), G.pet ? `${PETS[G.pet.type].n} Lv ${G.pet.lv}` : _t('없음|칸'), 1],
     [_t('난이도'), DIFFS[G.diff].n, 1],
     [_t('불운'), G.curse],
+    ...(G.night.length ? [[_t('밤의 규칙'), G.night.map(k => NIGHT[k].n).join(' · ')]] : []),
     [_t('타로 카드'), G.cards.length ? cardNames(G.cards) : _t('없음'), 1],
     ...((G.hyung || []).length ? [[_t('불길한 카드'), G.hyung.map(h => HYUNG[h].n).join('·'), 1]] : []),
     [_t('공격력'), Math.round(P.might * 100) + '%'],
@@ -20704,7 +20875,7 @@ function buildHTML() {
 }
 function totalTime() {
   if (G.mode === 'tale') return G.time - G.tale.t0;
-  return (G.loop * (stageEnd() + 1) + G.stage) * STAGE_T + Math.min(G.st, STAGE_T);
+  return (G.loop * (stageEnd() + 1) + G.stage) * STAGE_T - (G.timeCut || 0) + Math.min(G.st, stageLen());
 }
 function endGame(win) {
   if (G.over) return;
@@ -22220,8 +22391,9 @@ function renderHelp() {
     h += hcard(
       _t('끝없는 밤'),
       _t(
-        '<p>제10막을 평정하면 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수 있다. 이어 가면 제1막부터 다시 돌며, 바퀴마다 괴물 체력 ×1.9·받는 피해 ×1.3·실링 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 150실링이 더해진다. 결과 화면과 퇴마 수첩에 가장 멀리 간 바퀴가 남는다.</p>'
-      )
+        '<p>제10막을 평정하면 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수 있다. 이어 가면 제1막부터 다시 돌며, 바퀴마다 괴물 체력 ×1.9·받는 피해 ×1.3·실링 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 150실링이 더해진다. 결과 화면과 퇴마 수첩에 가장 멀리 간 바퀴가 남는다.</p><p>바퀴를 시작할 때마다 <b>밤의 규칙</b> 셋 가운데 하나를 고른다. 고른 규칙은 다음 바퀴에도 쌓인다.</p>'
+      ) +
+        ul(Object.values(NIGHT).map(N => `<b>${N.n}</b> — ${N.d}`))
     );
     h += hcard(
       _t('스치기'),
@@ -23023,6 +23195,8 @@ const L10N_TABLES = () => ({
   TAVERN,
   TAV_HI,
   HELPERS,
+  NIGHT,
+  NIGHT_STORY,
   DKB,
   ENDING,
   ACT_STORY,
@@ -26106,6 +26280,7 @@ function render() {
   if (window.__occ) window.__occ(cx, cy);
   b.restore();
   if (vig.width && vig.height) b.drawImage(vig, 0, 0);
+  if (G.mods.fogNight) drawFogNight(cx, cy); // v0.25 짙은 안개
   if (G.dark > 0) {
     const px = P.x - cx,
       py = P.y - cy - 6,
@@ -26393,14 +26568,14 @@ function hud() {
   const P = G.P;
   $('#xpfill').style.width = clamp(P.xp / P.next, 0, 1) * 100 + '%';
   $('#lvl').textContent = 'LV ' + P.lvl;
-  const rem = G.bossDone ? 0 : Math.max(0, STAGE_T - G.st);
+  const rem = G.bossDone ? 0 : Math.max(0, stageLen() - G.st);
   $('#clock').textContent = G.boss
     ? 'BOSS'
     : G.mode === 'rush'
       ? _t('원정 {p}/{length}', {p: G.stage + 1, length: ACT1_END + 1})
       : G.mode === 'tale'
         ? taleClock()
-        : G.st >= STAGE_T && G.mid
+        : G.st >= stageLen() && G.mid
           ? 'MID'
           : fmtT(rem);
   {
@@ -26441,7 +26616,7 @@ function hud() {
               n: G.cb.n
             })
           : '',
-      p6: G.dkC ? _t('<br><span style="color:#5af0d0">짐 {n}</span>', {n: DKC[G.dkC].n}) : '',
+      p6: nightHud() + (G.dkC ? _t('<br><span style="color:#5af0d0">짐 {n}</span>', {n: DKC[G.dkC].n}) : ''),
       p7:
         G.guardT > 0
           ? _t('<br>철갑 {p}s', {p: Math.ceil(G.guardT)})
