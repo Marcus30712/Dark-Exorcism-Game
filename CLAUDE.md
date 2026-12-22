@@ -1,7 +1,7 @@
 # 어둠 퇴마록 (Dark Exorcism) — 작업 메모
 
 - 시험: `bash tests/run_unit.sh` (전부 통과해야 「통과」). 화면 확인: `python3 tests/browser/shots.py`.
-- 빌드: `src/`를 고친 뒤 `python3 build.py`. **`index.html`을 직접 고치지 않는다.** 판 번호는 `src/js/05_meta_save.js`의 `GAME_VER` 한 곳.
+- 빌드: `src/`를 고친 뒤 `python3 build.py`. **`index.html`을 직접 고치지 않는다.** 판 번호는 `src/js/05_meta_save.js`의 `GAME_VER` 한 곳. 빌드가 `sw.js` 캐시 이름과 `version.json`(앱의 업데이트 확인이 읽음)을 맞춘다.
 - 화면 글을 고친 뒤에는 `NODE_PATH=<@babel/parser가 깔린 곳>/node_modules python3 tools/i18n_keys.py`로 원문 목록(`docs/i18n/원문.json`)을 다시 뽑아야 `no_joseon` 시험이 새 글을 본다.
 - 코드 속 괴물·별자리·타로 이름표(id)는 조선퇴마록 것 그대로다(예: `gumiho` = 흡혈 귀부인). 화면 이름은 표의 `n`·`name`. 짝은 `docs/sources.md`와 `tools/reskin_*.py`에 있다.
 - 규칙·수치는 조선퇴마록 v22.8과 같게 유지한다(`professor` 시험이 지킨다). 밸런스를 바꾸려면 먼저 사용자에게 묻는다.

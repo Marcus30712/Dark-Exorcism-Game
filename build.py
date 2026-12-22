@@ -63,6 +63,7 @@ def main():
     text = build_text()
     syntax_check(text.split('<script>',1)[1].rsplit('</script>',1)[0])
     ver = game_ver(); sw = sw_text(ver)
+    VJ = ROOT / 'version.json'; vj = json.dumps({'ver': ver}) + '\n'   # v0.11 홈 화면 앱의 업데이트 확인이 읽는 판 번호
     if '--check' in sys.argv:
         cur = OUT.read_text(encoding='utf8') if OUT.exists() else ''
         if cur != text:
@@ -71,8 +72,11 @@ def main():
             print(f'FAIL build --check: index.html 과 다름 (처음 다른 줄 {i+1}) — python3 build.py 로 다시 만드세요'); sys.exit(1)
         if SW.read_text(encoding='utf8') != sw:
             print(f'FAIL build --check: sw.js 캐시 이름이 판 {ver} 과 다름 — python3 build.py 로 다시 만드세요'); sys.exit(1)
+        if not VJ.exists() or VJ.read_text(encoding='utf8') != vj:
+            print(f'FAIL build --check: version.json 이 판 {ver} 과 다름 — python3 build.py 로 다시 만드세요'); sys.exit(1)
         print('PASS build --check', ver, hashlib.sha256(text.encode()).hexdigest()[:12]); return
     OUT.write_text(text, encoding='utf8')
+    VJ.write_text(vj, encoding='utf8')
     if SW.read_text(encoding='utf8') != sw: SW.write_text(sw, encoding='utf8'); print('sw.js 캐시 →', f'dark-{ver}')
     print('built index.html', ver, len(text.encode()) // 1024, 'KB')
 
