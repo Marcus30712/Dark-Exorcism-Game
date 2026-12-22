@@ -412,6 +412,7 @@ const FUSE = [
       heal(P.maxHp * 0.03);
     }
   },
+  ...DOCTOR_FUSE // v0.13 의사(04c_doctor.js)
 ];
 for (const f of FUSE) {
   WD[f.id] = {
@@ -562,11 +563,11 @@ const SEAL_OFF = {
   'inkshot*': 'jil',
   'telegram': 'gwang',
   'telegram*': 'gwang',
-  'chim': 'gwang',
-  'chim*': 'gwang',
-  'buhang': 'gwang',
-  'buhang*': 'gwang',
-  'hwanyak': 'gwang',
+  'scalpel': 'gwang',
+  'scalpel*': 'gwang',
+  'leech': 'gwang',
+  'leech*': 'gwang',
+  'pill': 'gwang',
   'bujeok': 'jil',
   'bujeok*': 'sok jil',
   'singal': 'gwang',
@@ -1123,7 +1124,12 @@ const STORY = {
     '해부학 강의실 창에 비친 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
     '스승은 말했다. 글은 마음을 담는 그릇이고, 괴물은 비어 있는 그릇에 깃든다고.',
     '마지막 괴이를 적어 넣자 수첩이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
-  ],
+  ],  doctor: [
+    '역병 도는 마을에서 살린 아이가 고맙다며 쥐여 준 것은 이름 모를 독초였다.',
+    '약과 독은 한 뿌리라는 스승의 말을, 그는 괴물 앞에서 처음 이해했다.',
+    '어떤 병은 사람에게서 오지 않았다. 메스 끝이 떨리는 곳마다 괴이한 것이 있었다.',
+    '모든 괴물을 적고 나서야 알았다. 그가 고친 것은 병이 아니라 세상에 난 금이었다.'
+  ]
 };
 const STORY_AT = [2, 5, 8, 12];
 function anomFound() {

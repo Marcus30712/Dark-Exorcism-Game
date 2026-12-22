@@ -132,7 +132,7 @@ function castUlt() {
         col: '#e0b048'
       });
     }
-  }
+  } else if (G.cid === 'doctor') doctorUlt(P, D); // v0.13
   CUR_SRC = pv;
 }
 function awkOptions() {

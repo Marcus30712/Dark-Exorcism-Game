@@ -3220,12 +3220,12 @@ function damagePlayer(dmg) {
   if (meta.set.shake) G.shake = 2;
   snd(160, 0.08, 'sawtooth', 0.04);
   if (P.hp <= 0) {
-    const hs = G.weapons.find(w => w.id === 'hoesaeng' && w.t <= 0);
+    const hs = G.weapons.find(w => w.id === 'revival' && w.t <= 0); // v0.13 의사의 소생술
     if (hs) {
       hs.t = L5(hs, [120, 105, 90, 80, 70]);
       P.hp = P.maxHp * 0.6;
       P.iframe = 2;
-      toast(_t('회생'), 'big');
+      toast(_t('소생술'), 'big');
       flash('150,255,180', 0.4);
       if (hs.lv >= 5)
         G.fx.push({

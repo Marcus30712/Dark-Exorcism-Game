@@ -1645,12 +1645,24 @@ function render() {
           break;
         }
         case 'needle':
-          b.strokeStyle = p.purple ? '#c080ff' : '#dfe6f0';
-          b.lineWidth = 1;
-          b.beginPath();
-          b.moveTo(x - Math.cos(a) * 4, y - Math.sin(a) * 4);
-          b.lineTo(x + Math.cos(a) * 2, y + Math.sin(a) * 2);
-          b.stroke();
+          // v0.13 의사의 메스: 검은 손잡이 + 은빛 날. 보랏빛은 독 주삿바늘(유리 몸통 + 가는 바늘)
+          b.save();
+          b.translate(x, y);
+          b.rotate(a);
+          if (p.purple) {
+            b.fillStyle = '#c080ff';
+            b.fillRect(-4, -1, 4, 2);
+            b.fillStyle = '#e8dfc8';
+            b.fillRect(-5, -1, 1, 2);
+            b.fillRect(0, 0, 4, 1);
+          } else {
+            b.fillStyle = '#2a2430';
+            b.fillRect(-5, 0, 4, 1);
+            b.fillStyle = '#dfe6f0';
+            b.fillRect(-1, -1, 3, 2);
+            b.fillRect(2, 0, 2, 1);
+          }
+          b.restore();
           break;
         case 'arrow':
           // 리볼버 총알: 짧은 은빛 꼬리 + 밝은 탄두
@@ -1809,31 +1821,46 @@ function render() {
           b.fillRect(x, y - 4, 1, 4);
           b.fillRect(x + 1, y - 4, 2, 1);
           break;
-        case 'cup':
-          b.fillStyle = '#8a8494';
-          b.fillRect(x - 2, y - 2, 4, 4);
-          b.fillStyle = '#c23b2a';
-          b.fillRect(x - 1, y, 2, 1);
+        case 'cup': {
+          // v0.13 의사의 거머리: 꿈틀대는 검붉은 몸 + 붉은 빨판
+          const wg = Math.sin(G.time * 14 + p.x * 0.3) > 0 ? 1 : 0;
+          b.fillStyle = '#1a0c10';
+          b.fillRect(x - 4, y - 2 + wg, 3, 4);
+          b.fillRect(x - 2, y - 2 - wg, 3, 4);
+          b.fillRect(x + 1, y - 2 + wg, 3, 4);
+          b.fillStyle = '#a8343c';
+          b.fillRect(x - 3, y - 1 + wg, 2, 2);
+          b.fillRect(x - 1, y - 1 - wg, 2, 2);
+          b.fillRect(x + 1, y - 1 + wg, 2, 2);
+          b.fillStyle = '#ff8a7a';
+          b.fillRect(x + 2, y - 1 + wg, 1, 1);
           break;
+        }
         case 'blade': {
           b.save();
           b.translate(x, y);
           b.rotate(p.spin || 0);
+          // v0.13 의사의 뼈톱: 은빛 톱날에 이가 줄지어 있고 한쪽 끝에 나무 손잡이
           const s = R(p.r);
           b.fillStyle = '#dfe6f0';
-          b.fillRect(-s, -1, s * 2, 2);
-          b.fillStyle = '#4a3a30';
-          b.fillRect(-1, -s * 0.6, 2, s * 1.2);
+          b.fillRect(-s, -1, s * 2 - 2, 2);
+          b.fillStyle = '#9aa2b0';
+          for (let i = -s; i < s - 2; i += 2) b.fillRect(i, 1, 1, 1);
+          b.fillStyle = '#6a4a2a';
+          b.fillRect(s - 2, -2, 3, 4);
           b.restore();
           break;
         }
         case 'pill':
-          b.fillStyle = p.boom ? '#e0b048' : '#8a5a2b';
+          // v0.13 의사의 알약: 흰 알에 붉은 반쪽. 터지는 것은 금박
+          b.fillStyle = p.boom ? '#e0b048' : '#efe6d2';
           b.beginPath();
           b.arc(x, y, 2.5, 0, TAU);
           b.fill();
-          b.fillStyle = '#fff3c0';
-          b.fillRect(x - 1, y - 1, 1, 1);
+          b.fillStyle = p.boom ? '#fff3c0' : '#b3262e';
+          b.fillRect(x - 2, y, 4, 2);
+          b.fillStyle = '#ffffff';
+          b.fillRect(x - 1, y - 2, 1, 1);
           break;
         case 'knife':
           b.save();
