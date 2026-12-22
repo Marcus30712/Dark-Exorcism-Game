@@ -127,9 +127,39 @@
 |---|---|---|
 | 검시관 · 독물 감정관의 부리 가면 | 17세기부터의 프랑스·이탈리아 역병 의사 차림. 19세기 영국 의사의 차림이 아님. 그림은 두고, 물려받은 17세기 가면이라는 설명을 전직 창과 도움말에 더함(v0.17) | https://www.uni-muenster.de/Religion-und-Politik/en/aktuelles/schwerpunkte/epidemien/03_Thema_Masken.shtml |
 
-### 이번에 자료를 찾지 못했거나 찾아보지 않은 것
+### 두 번째 조사에서 확인한 것 (2026-12-22)
 
-달군 인두 · 알약과 만병통치약 · 비소 연기 · 약초원 · 왕실 주치의 직함 · 간호 도구(구급상자) / 개머리판으로 치기 · 사냥칼 · 사냥 나팔 · 갈고리 밧줄 · 사냥 마차 · 맹수 사냥꾼 / 소나무·느릅나무·참나무 관 · 묘지 종 · 납골당지기 직함. 직업으로서의 「괴물 현상금 사냥꾼」은 게임에서 지은 것이다.
+「본문」은 페이지를 직접 연 것, 나머지는 검색 결과의 발췌문으로 확인한 것이다.
+
+| 게임 | 확인한 것 | 자료 |
+|---|---|---|
+| 달군 인두 | 19세기 지짐 인두. 달구어 피를 멎게 하던 외과 도구 | https://collections.whipplemuseum.cam.ac.uk/objects/9845 |
+| 알약 · 만병통치 | 거의 모든 병에 듣는다고 광고한 알약 | https://hcmc.uvic.ca/project/vicvic/student/medicine/holloway.htm |
+| 구급상자 | 붕대·알약·저울이 든 19세기 초 마호가니 약상자 | https://collection.sciencemuseumgroup.org.uk/objects/co197853/mahogany-medicine-chest |
+| 약초원 | 약제사 조합이 1673년에 연 약초원. 19세기에도 이어짐 | https://www.chelseaphysicgarden.co.uk/pages/category/history |
+| 왕실 주치의 | 빅토리아 여왕의 의료진과 임명 절차 | https://doi.org/10.1017/S0025727300041521 |
+| 사냥 나팔 | 1800~1851년 영국의 구리 사냥 나팔 | https://collection.sciencemuseumgroup.org.uk/objects/co155035/hunting-horn-owned-and-used-by-dr-pope |
+| 사냥칼 | 19세기 셰필드에서 만든 보위 칼 | https://www.thehenryford.org/collections-and-research/digital-collections/artifact/244502 |
+| 사냥 마차 | 1825~1875년 스코틀랜드의 사냥 마차. 사냥꾼·사냥터지기·총·개를 태움 (본문) | https://collection.sciencemuseumgroup.org.uk/objects/co25583/shooting-brake-made-by-reid |
+| 개머리판으로 치기 | 1836년 밀렵꾼이 개머리판이 부러질 때까지 사냥터지기를 친 사건 (본문). 게임과 달리 휘두른 쪽은 밀렵꾼 | https://bedsarchives.bedford.gov.uk/CommunityHistories/HeathandReach/TheKillingOfAGamekeeper.aspx |
+| 맹수 사냥꾼 | 1850년에 나온 아프리카 맹수 사냥기와 전리품 전시 | https://wellcomecollection.org/works/xj7b5jtq |
+| 소나무 관 | 1753~1845년 뉴캐슬 병원 묘지의 관 판자 대부분이 소나무류 (본문) | https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-1893-1/dissemination/pdf/englishh2-115913.pdf |
+| 느릅나무 · 참나무 관 | 18세기 중반~19세기 초 런던 교회 지하 묘실의 관 | https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-345-1/dissemination/pdf/hist_report.pdf |
+| 묘지 종 | 묘지 예배당의 종. 장례 행렬이 오면 돈을 받고 울림 | https://issuu.com/institutecemandcrem/docs/autumn_2020_email/26 |
+
+### 시대는 맞지만 쓰임이나 모습이 다른 것
+
+| 게임 | 다른 점 |
+|---|---|
+| 사냥 마차의 그림 | 실제 유물은 뒤가 트이고 옆으로 마주 앉는 마차. v0.18까지는 창 달린 덮개 마차였고, v0.19에서 뒤가 트인 마차에 사냥꾼과 개가 탄 모습으로 다시 그림. 작은 옆모습이라 마주 앉는 자리는 그리지 못함 |
+| 사냥 나팔 | 찾은 나팔은 주로 말을 타고 개를 모는 여우 사냥의 것. 게임에서는 총 사냥꾼이 동료를 부르는 데 씀 |
+| 비소 연기 | 비소를 증기로 들이마시게 한 치료는 있었음(1899년 의약 편람을 다룬 글 https://www.mentalfloss.com/history/dubious-victorian-cures-first-merck-manual-diagnosis-and-therapy ). 연기를 무기로 피우는 것은 게임에서 지은 것 |
+
+### 자료를 찾지 못한 것
+
+- **갈고리 밧줄**: 사냥꾼이 쓴 자료를 찾지 못했다. 쇠 갈고리와 밧줄은 도굴꾼의 연장으로 나온다(https://www.irishtimes.com/news/offbeat/the-irish-times-19th-century-guide-to-digging-up-a-dead-body-1.2953684).
+- **납골당지기**: 지하 묘실은 많았지만 이 직함은 찾지 못했다.
+- 직업으로서의 「괴물 현상금 사냥꾼」은 게임에서 지은 것이다.
 
 ## 쓰지 않은 것
 

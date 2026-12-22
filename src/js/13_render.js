@@ -785,6 +785,8 @@ function drawJW() {
   drawSpr(s, h.x, h.y - 1, G.P.x < h.x, false, jk);
   b.globalAlpha = 1;
 }
+const BRAKE_DOG = '#e0c49a',
+  BRAKE_HORSE = '#8a5030';
 function drawCart(m) {
   const x = R(m.x),
     y = R(m.y),
@@ -792,32 +794,59 @@ function drawCart(m) {
   b.save();
   b.translate(x, y);
   b.scale(d, 1);
-  // v0.14 사냥 마차: 검게 칠한 덮개 마차 + 금테 창 + 등불, 앞에 마부
-  b.fillStyle = '#1a1418';
-  b.fillRect(-13, -15, 20, 13);
-  b.fillStyle = '#2f3a2a';
-  b.fillRect(-12, -14, 18, 11);
-  b.fillStyle = '#e0b048';
-  b.fillRect(-12, -15, 18, 1);
-  b.fillRect(-9, -12, 5, 4);
-  b.fillRect(-1, -12, 5, 4);
-  b.fillStyle = '#1a2238';
-  b.fillRect(-8, -11, 3, 2);
-  b.fillRect(0, -11, 3, 2);
-  b.fillStyle = '#ffd27a';
-  b.fillRect(7, -13, 2, 2);
-  b.fillStyle = '#4a3a30';
-  b.fillRect(7, -5, 11, 1);
+  // v0.19 사냥 마차: 뒤가 트인 나무 마차에 사냥꾼 둘과 개가 타고, 높은 앞자리의 마부가 밤색 말을 몬다
+  // (1825~1875년 스코틀랜드 유물을 보고 새로 그림 — docs/sources.md)
   const sp = Math.floor(G.time * 12) % 2;
+  drawSpr(SPR_BS, -14, -5, false, false);
+  drawSpr(SPR_BS, -5, -5, true, false);
+  drawSpr(SPR_BS, 4, -8, false, false);
+  b.fillStyle = BRAKE_DOG; // 트인 뒤쪽에 앉아 밖을 보는 개
+  b.fillRect(-22, -12, 4, 5);
+  b.fillRect(-23, -15, 4, 3);
+  b.fillRect(-24, -14, 1, 2);
+  b.fillStyle = '#6a3f1e'; // 귀와 얼룩
+  b.fillRect(-20, -15, 2, 4);
+  b.fillRect(-20, -9, 2, 2);
   b.fillStyle = '#1a1014';
-  b.fillRect(-11, -4, 6, 6);
-  b.fillRect(1, -4, 6, 6);
+  b.fillRect(-24, -14, 1, 1);
+  b.fillRect(-22, -14, 1, 1);
+  b.fillStyle = '#c8ccd6'; // 세워 둔 총
+  b.fillRect(-10, -18, 1, 10);
+  b.fillStyle = '#2a1a10'; // 낮은 옆판
+  b.fillRect(-23, -8, 32, 6);
+  b.fillStyle = '#9a6432';
+  b.fillRect(-22, -7, 30, 4);
+  b.fillStyle = '#c98f4e';
+  b.fillRect(-22, -7, 30, 1);
+  b.fillStyle = '#6a4420';
+  b.fillRect(-10, -6, 1, 3);
+  b.fillRect(-1, -6, 1, 3);
+  b.fillStyle = '#4a3a30'; // 끌채
+  b.fillRect(8, -5, 7, 1);
+  b.fillStyle = '#1a1014'; // 바퀴
+  b.fillRect(-18, -4, 7, 7);
+  b.fillRect(0, -4, 7, 7);
   b.fillStyle = '#c9a06a';
-  b.fillRect(-9 + sp, -2 + sp, 1, 1);
-  b.fillRect(3 + sp, -2 + sp, 1, 1);
-  b.fillRect(-8 - sp, -1 - sp, 1, 1);
-  b.fillRect(4 - sp, -1 - sp, 1, 1);
-  drawSpr(SPR_BS, 12, 0, false, false);
+  b.fillRect(-15, -3, 1, 5);
+  b.fillRect(-17, -1, 5, 1);
+  b.fillRect(3, -3, 1, 5);
+  b.fillRect(1, -1, 5, 1);
+  b.fillStyle = '#1a1014';
+  b.fillRect(-15 + sp, -1 - sp, 1, 1);
+  b.fillRect(3 + sp, -1 - sp, 1, 1);
+  b.fillStyle = BRAKE_HORSE; // 말
+  b.fillRect(12, -9, 10, 5);
+  b.fillRect(20, -14, 3, 7);
+  b.fillRect(22, -14, 4, 3);
+  b.fillRect(13 + sp, -4, 2, 6);
+  b.fillRect(19 - sp, -4, 2, 6);
+  b.fillStyle = '#3a2014'; // 갈기·꼬리
+  b.fillRect(19, -14, 1, 5);
+  b.fillRect(10, -9, 2, 4);
+  b.fillStyle = '#efe6d2';
+  b.fillRect(24, -13, 1, 1);
+  b.fillStyle = '#1a1014'; // 고삐
+  b.fillRect(9, -11, 11, 1);
   b.restore();
 }
 function drawShip(m) {
