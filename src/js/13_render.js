@@ -767,34 +767,6 @@ const NAVY = variants(
     {...PAL, S: '#6a4a5a'}
   )
 );
-function drawJW() {
-  const h = G.helper;
-  if (!h) return;
-  const s = charSpr(JW_LOOK),
-    fade = Math.min(1, h.t * 2),
-    jk = entK();
-  b.globalAlpha = fade * 0.9;
-  b.fillStyle = '#efe6d2';
-  for (const [ox, oy, r] of [
-    [-6, 1, 3],
-    [0, 0, 4],
-    [6, 1, 3],
-    [3, 2, 3],
-    [-3, 2, 3]
-  ]) {
-    b.beginPath();
-    b.arc(R(h.x + ox), R(h.y + oy), r, 0, TAU);
-    b.fill();
-  }
-  b.globalAlpha = fade * 0.35;
-  for (let i = 0; i < 2; i++) {
-    const a = h.ph * 3 + i * Math.PI;
-    drawSpr(s, h.x + Math.cos(a) * 14, h.y - 1 + Math.sin(a) * 5, i === 0, false, jk);
-  }
-  b.globalAlpha = fade;
-  drawSpr(s, h.x, h.y - 1, G.P.x < h.x, false, jk);
-  b.globalAlpha = 1;
-}
 const BRAKE_DOG = '#e0c49a',
   BRAKE_HORSE = '#8a5030';
 function drawCart(m) {
@@ -1870,6 +1842,7 @@ function render() {
           break;
         }
         case 'jtal':
+          if (drawHelperShot(p, x, y, a)) break;
           b.save();
           b.translate(x, y);
           b.rotate(a);
@@ -2443,7 +2416,7 @@ function hud() {
     cb.title = _t('성좌의 부름 · {n} (Space)', {n: CALL[k].n});
   }
   $('#stats').innerHTML = _t(
-    '처치 {kills}<br><span class="c">실링 {coins}</span><br>마술사 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
+    '처치 {kills}<br><span class="c">실링 {coins}</span><br>조력자 {p}{p2}{p3}{p4}{p5}{p6}{p7}',
     {
       kills: G.kills,
       coins: G.coins,
@@ -2509,10 +2482,11 @@ function toast(t, cls = '') {
   box.innerHTML = '';
   box.appendChild(d);
 }
-function toastBig(sub, main) {
+function toastBig(sub, main, dur) {
   const d = document.createElement('div');
   d.className = 'ult';
   d.style.color = '#e0b048';
+  if (dur) d.style.animationDuration = dur + 's'; // v0.23 조력자의 첫 대사를 가리지 않게 짧게
   d.innerHTML = `<small>${sub}</small>${main}`;
   const box = $('#toast');
   box.innerHTML = '';
