@@ -9,3 +9,4 @@
 - 퇴마사는 조선판 직업을 하나씩 옮긴다(의사 `04c_doctor.js` ← 의원, 사냥꾼 `04d_hunter.js` ← 상인, 묘지기 `04e_gravedigger.js` ← 장수, `tools/port_<직업>.py`). 규칙이 같은지는 `tests/fixtures/<직업>_rules.json`과 견준다. 직업 표 밖의 표(`SEAL_OFF`·`AWK_STATIC`·`AWK_NONE`)에도 이름표가 있다(`job_tables` 시험).
 - 한자, 조선판 낱말, 십자가·성수 같은 종교 물건, 실존 인물, 1900년 이후 작품의 고유 이름은 넣지 않는다.
 - 사용자의 약속 낱말: 「커밋」 = 작업 가지에만, 「푸시」 = 올리고 PR을 열어 main에 합침(사이트 반영). 설명·질문은 한국어.
+- 퇴마사 그림은 `src/js/04f_exorcists.js`(26×28칸, 직업별 몸 + 모자 + 든 물건). 차림 표(`look`)의 `hat`·`item`·색을 읽는다. 조력자·클럽 식구는 `01_sprites.js`의 옛 틀. 기술·별자리 아이콘은 `01c_icons.js`.

@@ -26,7 +26,8 @@ const ps=()=>heroFrames(playerLook()).stand; // v22.4 퇴마사는 움직임 그
 const wOf=(calls,imgs)=>{const c=calls.find(a=>imgs.includes(a[0])&&a.length>=5);return c?c[3]:null;};
 const heroImgs=()=>{const F=heroFrames(playerLook());return [F.stand,...F.walk,F.breathe,F.leanF,F.leanB].flatMap(s=>[s.n,s.f,s.h,s.hf]);};
 // 플레이어
-for(const k of [1,2]){const c=frameAt(k,()=>{});const w=wOf(c,heroImgs());ok(Math.abs(w-(ps().w+2*(ps().pad||0))*k)<1e-6,`플레이어 그림 폭 ×${k} (지금 ${w} / 기본 ${ps().w})`);}
+for(const k of [1,2]){const c=frameAt(k,()=>{});const w=wOf(c,heroImgs());const hk=k===2?1.5:1; // v0.21 새 퇴마사는 원래 그림이 두 배쯤 커서 「2배」 설정에서 1.5배
+ ok(Math.abs(w-(ps().w+2*(ps().pad||0))*hk)<1e-6,`플레이어 그림 폭 ×${hk} (지금 ${w} / 기본 ${ps().w})`);}
 // 일반 괴물·보스·바다뱀
 const nid=Object.keys(EN).find(id=>EN[id].c==='n'&&ESPR[id]);
 const eImgs=id=>{const s=ESPR[id];return [s.n,s.f,s.h,s.hf];};

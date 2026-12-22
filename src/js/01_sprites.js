@@ -405,6 +405,7 @@ const ITEMS = {
 };
 const charCache = {};
 function charPal(L) {
+  if (L.b) return {...PAL, ...EX_PAL}; // v0.21 새 퇴마사(04f)
   return {
     ...PAL,
     H: L.H || '#1a1418',
@@ -422,12 +423,14 @@ function charPal(L) {
 function charSpr(L) {
   const key = JSON.stringify(L);
   if (charCache[key]) return charCache[key];
-  return (charCache[key] = variants(mk(charGrid(L), charPal(L))));
+  const g = charGrid(L); // 격자를 먼저(새 퇴마사는 그리면서 색표를 채운다)
+  return (charCache[key] = variants(mk(g, charPal(L))));
 }
 /* v22.4 퇴마사 움직임 그림 — 그림을 돌리지 않고(도트가 깨짐, v17.2) 격자를 한 칸씩 옮겨 만든다.
    stand 서 있기(원래 그림, 양옆 한 칸 여유) · walk 4장(내딛음·왼발 듦·내딛음·오른발 듦, 든 발 반대쪽 손이 한 칸 앞으로)
    breathe 숨쉬기(머리·어깨가 한 칸 내려옴) · leanF 앞으로 기욺(방향 바꿀 때) · leanB 뒤로 젖혀짐(맞을 때). 오른쪽을 보는 그림 기준 */
 function heroGrids(L) {
+  if (L.b) return exFrames(L);
   const g = charGrid(L).map(r => '.' + r + '.'),
     H = g.length,
     W = g[0].length,
@@ -476,6 +479,7 @@ function heroFrames(L) {
 /* 모습 격자(글자 줄) — 모자·얼굴·몸 + 소매(C) + 앞치마(apron, 백정) + 든 물건. 시험이 화면 없이 봄 */
 const APRON = [[5, 7], [6, 7], [4, 8], [5, 8], [6, 8], [7, 8], [4, 9], [5, 9], [6, 9], [7, 9], [4, 10], [5, 10], [6, 10], [7, 10]];
 function charGrid(L) {
+  if (L.b) return exGrid(L);
   const g = [...HATS[L.hat], ...(MASKS[L.hat] || FACE), ...BODY].map(r => ('.' + r + '.').split(''));
   if (L.C)
     for (let j = 7; j <= 10; j++) {

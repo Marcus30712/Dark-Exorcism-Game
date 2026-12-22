@@ -22,10 +22,11 @@ if(typeof heroGrids==='function'){
     if(F.walk[1].join('|')===F.walk[3].join('|'))bad.push(n+' 왼발·오른발이 같음');
     // 그림에 쓰인 칸(색) 수는 걷기에서도 거의 그대로(지워지는 칸 없음)
     const ink=f=>f.join('').replace(/\./g,'').length;
-    if(Math.abs(ink(F.walk[1])-ink(F.stand))>2)bad.push(n+' 걷기에서 칸이 사라짐');
+    const tol=L.b?ink(F.stand)*0.1:2; // v0.21 새 몸은 옷자락이 흔들리고 다리가 드러나므로 10%까지
+    if(Math.abs(ink(F.walk[1])-ink(F.stand))>tol)bad.push(n+' 걷기에서 칸이 사라짐');
     if(F.breathe.join('|')===F.stand.join('|'))bad.push(n+' 숨쉬기가 그대로');
     if(F.leanF.join('|')===F.stand.join('|')||F.leanB.join('|')===F.leanF.join('|'))bad.push(n+' 기울기 그림 없음');
-    if(ink(F.leanF)!==ink(F.stand))bad.push(n+' 기울 때 칸이 잘림');
+    if(Math.abs(ink(F.leanF)-ink(F.stand))>(L.b?tol:0))bad.push(n+' 기울 때 칸이 잘림');
   }
   ok(bad.length===0,'차림 그림: '+bad.slice(0,6).join(' · ')+(bad.length>6?' 외 '+(bad.length-6):''));
   const Fr=heroFrames(CHARS.professor.look);ok(Fr.walk.length===4&&Fr.stand.n&&Fr.leanB.f,'heroFrames 그림(뒤집기 포함)');
