@@ -459,6 +459,11 @@ function spawnEnemy(id, x, y, opt = {}) {
     left: LEFT_FACING.has(d.t)
   };
   Object.assign(e, opt);
+  if (G.mods.mobHp !== 1 && d.c === 'n' && !e.boss && !e.prop) {
+    // v0.25 텅 빈 밤: 수가 준 만큼 한 마리가 크다
+    e.hp = e.maxHp = e.maxHp * G.mods.mobHp;
+    e.xp = Math.round(e.xp * G.mods.mobHp);
+  }
   G.enemies.push(e);
   if (d.c === 'n' && !d.helper && !e.boss && !e.prop && !e.clone && !opt.novr) maybeVariant(e);
   if (!G.rs.seen[id] && !EN[id].tale && !EN[id].helper) G.rs.seen[id] = {s: 1, k: 0};
@@ -1752,6 +1757,7 @@ function update(dt) {
   if (P.hp < P.maxHp) heal(P.regen * dt);
   if (P.shieldCd) P.shieldT -= dt;
   updJW(dt);
+  nightTick(dt);
   updSky(dt);
   updCall(dt);
   updAnom(dt);
@@ -1773,7 +1779,8 @@ function update(dt) {
       G.midDone = true;
       spawnBoss(curStg().mid, true);
     }
-    if (G.mode === 'normal' && G.st >= STAGE_T && !G.boss) {
+    nightSecondMid();
+    if (G.mode === 'normal' && G.st >= stageLen() && !G.boss) {
       if (G.midDone && !G.mid) spawnBoss(curStg().boss, false);
       else if (!G.gateMsg) {
         G.gateMsg = true;
@@ -1796,7 +1803,7 @@ function update(dt) {
         list = G.st > 45 ? s.early.concat(s.late) : s.early;
       let n = Math.min(8, Math.ceil((target - alive) * 0.3));
       for (let i = 0; i < n; i++) {
-        const id = list[(rand() * list.length) | 0];
+        const id = nightMob(list[(rand() * list.length) | 0]);
         if (EN[id].ai === 'swarm') {
           const a = rand() * TAU,
             R0 = Math.hypot(W / 2, H / 2) + 16,
@@ -1812,7 +1819,7 @@ function update(dt) {
       G.eliteT = 45;
       spawnElite();
     }
-    if (G.mode !== 'rush' && !G.swarmDone && G.st > 90) {
+    if (G.mode !== 'rush' && !G.swarmDone && G.st > stageLen() - 30) {
       G.swarmDone = true;
       const s = curStg();
       toast(_t('괴물 떼가 몰려온다'), 'red');
@@ -2795,6 +2802,7 @@ function sceneNext() {
   if (cb) cb();
 }
 function updJW(dt) {
+  if (G.mods.noHelp && !G.helper) return; // v0.25 고요한 밤
   const P = G.P,
     J = G.jw,
     M = G.mods;

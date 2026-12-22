@@ -2111,6 +2111,7 @@ function render() {
   if (window.__occ) window.__occ(cx, cy);
   b.restore();
   if (vig.width && vig.height) b.drawImage(vig, 0, 0);
+  if (G.mods.fogNight) drawFogNight(cx, cy); // v0.25 짙은 안개
   if (G.dark > 0) {
     const px = P.x - cx,
       py = P.y - cy - 6,
@@ -2398,14 +2399,14 @@ function hud() {
   const P = G.P;
   $('#xpfill').style.width = clamp(P.xp / P.next, 0, 1) * 100 + '%';
   $('#lvl').textContent = 'LV ' + P.lvl;
-  const rem = G.bossDone ? 0 : Math.max(0, STAGE_T - G.st);
+  const rem = G.bossDone ? 0 : Math.max(0, stageLen() - G.st);
   $('#clock').textContent = G.boss
     ? 'BOSS'
     : G.mode === 'rush'
       ? _t('원정 {p}/{length}', {p: G.stage + 1, length: ACT1_END + 1})
       : G.mode === 'tale'
         ? taleClock()
-        : G.st >= STAGE_T && G.mid
+        : G.st >= stageLen() && G.mid
           ? 'MID'
           : fmtT(rem);
   {
@@ -2446,7 +2447,7 @@ function hud() {
               n: G.cb.n
             })
           : '',
-      p6: G.dkC ? _t('<br><span style="color:#5af0d0">짐 {n}</span>', {n: DKC[G.dkC].n}) : '',
+      p6: nightHud() + (G.dkC ? _t('<br><span style="color:#5af0d0">짐 {n}</span>', {n: DKC[G.dkC].n}) : ''),
       p7:
         G.guardT > 0
           ? _t('<br>철갑 {p}s', {p: Math.ceil(G.guardT)})

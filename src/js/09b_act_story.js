@@ -48,6 +48,20 @@ function storyOn() {
 }
 /* kind: 'start' | 'end'. 띄울 글이 없으면 곧바로 cb. */
 function openStory(kind, cb) {
+  const N = G && G.mode === 'normal' && G.loop && G.stage === 0 && kind === 'start' && meta.set.story ? NIGHT_STORY[G.loop - 1] : null;
+  if (N) {
+    // v0.25 끝없는 밤 2~4바퀴의 새 이야기
+    storyCb = cb || null;
+    $('#storyEye').textContent = _t('끝없는 밤 · {p}바퀴째', {p: G.loop + 1});
+    $('#storyTitle').textContent = N.title;
+    $('#storyText').textContent = N.t;
+    $('#storyOk').textContent = _t('출정');
+    setSceneBg($('#story'), 'n' + G.loop);
+    $('#toast').innerHTML = '';
+    show('story');
+    $('#overlay').scrollTop = 0;
+    return;
+  }
   const a = storyOn() ? ACT_STORY[G.stage] : null;
   const text = a ? a[kind] : '';
   if (!text) {
