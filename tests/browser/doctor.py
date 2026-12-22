@@ -34,6 +34,13 @@ with sync_playwright() as p:
         ok(pg.evaluate("modal") == 'adv', name + ': 전직 창이 열림')
         advtxt = pg.evaluate("document.querySelector('#adv').innerText")
         ok('수련의' in advtxt and '약제사' in advtxt, name + ': 전직 창에 수련의·약제사 → ' + advtxt[:60].replace('\n', ' / '))
+        # 6) v0.17 부리 가면 설명: 3차 전직 창(검시관)과 도움말에 보이고, 빈 링크가 없다
+        pg.evaluate("()=>{G.queue.length=0;show(null);G.P.branch=1;G.P.tier=2;openAdv()}"); pg.wait_for_timeout(500); pg.screenshot(path=str(out / f"doctor_{name}_6_beak.png"))
+        t6 = pg.evaluate("document.querySelector('#adv').innerText"); ok('검시관' in t6 and '17세기' in t6, name + ': 검시관 전직 창에 가면 설명')
+        pg.evaluate("()=>{show('title');document.getElementById('helpBtn').click();[...document.querySelectorAll('#help button')].find(b=>b.innerText.includes('직업과 전직')).click()}"); pg.wait_for_timeout(400)
+        ok(pg.evaluate("[...document.querySelectorAll('#help .who')].filter(e=>e.textContent.includes('17세기')).length") == 2, name + ': 도움말에 가면 설명 둘')
+        ok(pg.evaluate("[...document.querySelectorAll('#help a')].every(a=>!/undefined/.test(a.getAttribute('href')))"), name + ': 도움말에 빈 링크 없음')
+        pg.evaluate("()=>{const w=document.querySelectorAll('#help .who')[0];if(w){const d=w.closest('details');if(d)d.open=true;w.scrollIntoView({block:'center'})}}"); pg.wait_for_timeout(200); pg.screenshot(path=str(out / f"doctor_{name}_7_help.png"))
         pg.close()
     b.close()
 print("오류", len(errs), errs[:3]); print("실패", len(fails)); [print("  " + f) for f in fails]

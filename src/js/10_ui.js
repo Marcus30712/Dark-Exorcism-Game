@@ -2699,8 +2699,8 @@ function renderHelp() {
       );
       for (const br of C.branches) {
         body += `<h4>${br.name}</h4><div class="looks"><figure><img src="${big(charSpr(C.look).n, 3)}" alt=""><figcaption>${C.name}</figcaption></figure>${br.tiers.map(t => `<figure><img src="${big(charSpr(t.look).n, 3)}" alt=""><figcaption>${t.name}</figcaption></figure>`).join('')}</div>`;
-        body += `<ol>${br.tiers.map((t, i) => _t('<li><b>Lv {p} {name}</b> · 기술 「{name2}」 {p2} <small>보너스: {bonus}</small></li>', {p: (i + 1) * 10, name: t.name, name2: WD[t.skill].name, p2: WD[t.skill].desc[0], bonus: t.bonus}).replace(/<\/li>$/, t.who ? `<br><small class="who">${t.who} · <a href="${t.src}" target="_blank" rel="noopener">${_t('한국민족문화대백과사전')}</a></small></li>` : '</li>')).join('')}${br.tiers.length < 6 ? _t('<li><b>Lv 60 6차</b> · 곧</li>') : ''}</ol>`;
-      } // v19.0 6차 인물 소개·출처
+        body += `<ol>${br.tiers.map((t, i) => _t('<li><b>Lv {p} {name}</b> · 기술 「{name2}」 {p2} <small>보너스: {bonus}</small></li>', {p: (i + 1) * 10, name: t.name, name2: WD[t.skill].name, p2: WD[t.skill].desc[0], bonus: t.bonus}).replace(/<\/li>$/, t.who ? `<br><small class="who">${t.who}</small></li>` : '</li>')).join('')}${br.tiers.length < 6 ? _t('<li><b>Lv 60 6차</b> · 곧</li>') : ''}</ol>`;
+      } // v0.17 who: 차림·인물 설명 한 줄(의사의 부리 가면)
       h += hcard(`<span class="seal" style="width:28px;height:28px;font-size:18px">${C.seal}</span>${C.name}`, body);
     }
     h += hcard(
