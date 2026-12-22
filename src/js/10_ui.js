@@ -2556,7 +2556,7 @@ function renderHelp() {
       ) +
         r(I.chest, _t('막 보스를 쓰러뜨리면 보물상자를 열고 <b>선술집</b>에 들른 뒤 다음 막으로 간다.')) +
         r(I.gem, _t('괴물이 떨군 구슬로 레벨이 오른다. 레벨이 오를 때마다 무기나 유물 하나를 고른다.')) +
-        r(I.tier, _t('레벨 10·20·30·40·50·60에 <b>전직</b>한다.'))
+        r(I.tier, _t('레벨 10·20·30·40·50에 <b>전직</b>한다.'))
     );
     h += hcard(
       _t('막 안에서 만나는 것'),
@@ -2699,7 +2699,7 @@ function renderHelp() {
       );
       for (const br of C.branches) {
         body += `<h4>${br.name}</h4><div class="looks"><figure><img src="${big(charSpr(C.look).n, 3)}" alt=""><figcaption>${C.name}</figcaption></figure>${br.tiers.map(t => `<figure><img src="${big(charSpr(t.look).n, 3)}" alt=""><figcaption>${t.name}</figcaption></figure>`).join('')}</div>`;
-        body += `<ol>${br.tiers.map((t, i) => _t('<li><b>Lv {p} {name}</b> · 기술 「{name2}」 {p2} <small>보너스: {bonus}</small></li>', {p: (i + 1) * 10, name: t.name, name2: WD[t.skill].name, p2: WD[t.skill].desc[0], bonus: t.bonus}).replace(/<\/li>$/, t.who ? `<br><small class="who">${t.who}</small></li>` : '</li>')).join('')}${br.tiers.length < 6 ? _t('<li><b>Lv 60 6차</b> · 곧</li>') : ''}</ol>`;
+        body += `<ol>${br.tiers.map((t, i) => _t('<li><b>Lv {p} {name}</b> · 기술 「{name2}」 {p2} <small>보너스: {bonus}</small></li>', {p: (i + 1) * 10, name: t.name, name2: WD[t.skill].name, p2: WD[t.skill].desc[0], bonus: t.bonus}).replace(/<\/li>$/, t.who ? `<br><small class="who">${t.who}</small></li>` : '</li>')).join('')}</ol>`;
       } // v0.17 who: 차림·인물 설명 한 줄(의사의 부리 가면)
       h += hcard(`<span class="seal" style="width:28px;height:28px;font-size:18px">${C.seal}</span>${C.name}`, body);
     }

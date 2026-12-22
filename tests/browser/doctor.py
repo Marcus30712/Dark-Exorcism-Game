@@ -39,6 +39,7 @@ with sync_playwright() as p:
         t6 = pg.evaluate("document.querySelector('#adv').innerText"); ok('검시관' in t6 and '17세기' in t6, name + ': 검시관 전직 창에 가면 설명')
         pg.evaluate("()=>{show('title');document.getElementById('helpBtn').click();[...document.querySelectorAll('#help button')].find(b=>b.innerText.includes('직업과 전직')).click()}"); pg.wait_for_timeout(400)
         ok(pg.evaluate("[...document.querySelectorAll('#help .who')].filter(e=>e.textContent.includes('17세기')).length") == 2, name + ': 도움말에 가면 설명 둘')
+        ok(pg.evaluate("(()=>{const t=document.querySelector('#help').textContent;return t.includes('Lv 50')&&!/6차|Lv 60/.test(t)})()"), name + ': 도움말 전직 목록이 5차(Lv 50)에서 끝남')
         ok(pg.evaluate("[...document.querySelectorAll('#help a')].every(a=>!/undefined/.test(a.getAttribute('href')))"), name + ': 도움말에 빈 링크 없음')
         pg.evaluate("()=>{const w=document.querySelectorAll('#help .who')[0];if(w){const d=w.closest('details');if(d)d.open=true;w.scrollIntoView({block:'center'})}}"); pg.wait_for_timeout(200); pg.screenshot(path=str(out / f"doctor_{name}_7_help.png"))
         pg.close()
