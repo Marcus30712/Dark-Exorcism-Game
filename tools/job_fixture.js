@@ -10,4 +10,9 @@ const jfNorm=f=>{let s=String(f);for(const a of Object.keys(JF_MAP).sort((x,y)=>
  out.tiers=C.branches.map(b=>b.tiers.slice(0,5).map(t=>[JF_MAP[t.skill],jfNorm(t.apply)]));
  for(const s in STATS)for(const r in STATS[s])if(JF_MAP[r]&&PD[r]&&PD[r].job===JF_JOB)(out.stats[s]=out.stats[s]||{})[JF_MAP[r]]=STATS[s][r];
  for(const f of FUSE)if(f.job===JF_JOB)out.fuse[JF_MAP[f.id]]={a:JF_MAP[f.a],b:JF_MAP[f.b],cd:f.cd,fx:jfNorm(f.fx)};
+ // v0.15 직업 표 밖의 규칙: 인장을 못 새기는 칸(SEAL_OFF)과 각성 종류(awkTypes). 조선판의 연(yeon) 인장은 어둠 퇴마록에서 raven
+ out.seal={};out.awk={};
+ for(const k in JF_MAP){const w=WD[k];if(!w)continue;
+  if(w.type==='c')out.awk[JF_MAP[k]]=awkTypes(k);
+  else for(const z of ['','*']){const v=SEAL_OFF[k+z];if(v)out.seal[JF_MAP[k]+z]=v.replace('yeon','raven');}}
  console.log('JOBFIX'+JSON.stringify(out));}

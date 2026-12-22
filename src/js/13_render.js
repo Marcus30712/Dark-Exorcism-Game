@@ -445,13 +445,15 @@ function drawZone(z) {
     emblem(z.src, z.x, z.y + ry, a);
     return;
   }
-  // v0.14: 덫밭은 흙빛으로 옅게 깔아 덫과 괴물이 보이게 한다(규칙의 색 값은 그대로, 그림만)
-  pxArea(z.x, z.y, z.r, z.kind === 'rice' ? '#6a5a4a' : z.col, z.kind === 'rice' ? a * 0.55 : a, G.time + (z.x % 7), z.r >= 30);
+  // v0.14 덫밭·v0.15 납탄 비는 바탕을 옅게 깔아 괴물이 보이게 한다(규칙의 색 값은 그대로, 그림만)
+  const soft = z.kind === 'rice' || z.kind === 'arrows';
+  pxArea(z.x, z.y, z.r, soft ? '#6a5a4a' : z.col, soft ? a * 0.55 : a, G.time + (z.x % 7), z.r >= 30);
   if (z.r >= 14) emblem(z.src, z.x, z.y - ry, a);
   b.globalAlpha = a * 0.9;
   if (z.kind === 'arrows') {
+    // v0.15 묘지기의 납탄 비: 짧은 불빛 줄 + 바닥에 튀는 먼지
     b.globalAlpha = 0.9;
-    b.strokeStyle = '#c9a06a';
+    b.strokeStyle = '#ffd98a';
     for (let i = 0; i < 6; i++) {
       const t = (G.time * 3 + i / 6) % 1,
         ax = z.x + Math.cos(i * 2.4 + z.x) * z.r * 0.7,
@@ -629,7 +631,15 @@ function drawSpirit(s) {
   if (s.look === 'constable' || s.look === 'navy') {
     drawSpr(s.look === 'navy' ? NAVY : SPR_YJ, x, y + 4, s.fx < 0, false);
     b.fillStyle = s.look === 'navy' ? '#8a8494' : '#8a5a2b';
-    if (s.look === 'navy') b.fillRect(x + (s.fx > 0 ? 3 : -4), y - 10, 1, 12);
+    if (s.look === 'navy') {
+      // 삽: 나무 자루 + 쇠 날
+      const sx = x + (s.fx > 0 ? 4 : -5),
+        sy = y - 9 + (Math.sin(s.ph * 3) > 0 ? 0 : 2);
+      b.fillStyle = '#8a5a2b';
+      b.fillRect(sx, sy, 1, 8);
+      b.fillStyle = '#c8ccd6';
+      b.fillRect(sx - 1, sy + 7, 3, 4);
+    }
     else b.fillRect(x + (s.fx > 0 ? 3 : -5), y - 6 + (Math.sin(s.ph * 3) > 0 ? 0 : 2), 2, 6);
     return;
   }
@@ -730,18 +740,22 @@ const SPR_YJ = variants(
   mk(['...BB...', '..BBBB..', '..BxxB..', '..ssss..', '..skks..', '.BBBBBB.', 'sBBxBBBs', '.BBxBBB.', '.BB..BB.', '.kk..kk.'])
 );
 const NAVY = variants(
-  mk([
-    '...rr...',
-    '..xxxx..',
-    '..ssss..',
-    '..skks..',
-    '..ssss..',
-    '.BBBBBB.',
-    'sByyyyBs',
-    '.BBBBBB.',
-    '.BB..BB.',
-    '.kk..kk.'
-  ])
+  // v0.15 무덤 일꾼: 두건에 흙 묻은 조끼
+  mk(
+    [
+      '........',
+      '.SSSSSS.',
+      'SSSSSSSS',
+      '..skks..',
+      '..ssss..',
+      '.wnnnnw.',
+      'swnnnnws',
+      '.nnnnnn.',
+      '.XX..XX.',
+      '.kk..kk.'
+    ],
+    {...PAL, S: '#6a4a5a'}
+  )
 );
 function drawJW() {
   const h = G.helper;
@@ -817,22 +831,47 @@ function drawShip(m) {
   b.save();
   b.translate(x, y);
   b.scale(d, 1);
-  b.fillStyle = '#4a2a18';
-  b.fillRect(-18, -4, 34, 8);
-  b.fillStyle = '#6a3a20';
-  b.fillRect(-16, -10, 30, 7);
-  b.fillStyle = '#2a1a10';
-  for (let i = -14; i < 12; i += 4) b.fillRect(i, -11, 1, 2);
-  b.fillStyle = '#c23b2a';
-  b.fillRect(14, -12, 6, 5);
-  b.fillStyle = '#e0b048';
-  b.fillRect(18, -11, 1, 1);
+  // v0.15 영구 마차: 검은 말 + 유리창으로 관이 보이는 검은 마차 + 깃털 장식과 등불
+  const sp = Math.floor(G.time * 12) % 2;
+  b.fillStyle = '#12101a';
+  b.fillRect(-22, -15, 24, 14);
+  b.fillStyle = '#2a2636';
+  b.fillRect(-21, -14, 22, 12);
+  b.fillStyle = '#5a6a8a';
+  b.fillRect(-19, -12, 18, 7);
+  b.fillStyle = '#8a5a2b';
+  b.fillRect(-17, -9, 14, 4);
+  b.fillStyle = '#c9a06a';
+  b.fillRect(-17, -9, 14, 1);
+  b.fillStyle = '#c8ccd6';
+  b.fillRect(-22, -16, 24, 1);
+  b.fillStyle = '#12101a';
+  b.fillRect(-21, -20, 2, 4);
+  b.fillRect(-11, -20, 2, 4);
+  b.fillRect(-1, -20, 2, 4);
+  b.fillStyle = '#ffd27a';
+  b.fillRect(2, -13, 2, 3);
+  b.fillStyle = '#4a4552';
+  b.fillRect(2, -4, 8, 1);
+  b.fillStyle = '#12101a';
+  b.fillRect(-20, -3, 6, 6);
+  b.fillRect(-6, -3, 6, 6);
+  b.fillStyle = '#8a8494';
+  b.fillRect(-18 + sp, -1, 1, 1);
+  b.fillRect(-4 + sp, -1, 1, 1);
+  b.fillRect(-17 - sp, 0, 1, 1);
+  b.fillRect(-3 - sp, 0, 1, 1);
+  b.fillStyle = '#5a5068'; // 말(어두운 바닥에서도 보이게 잿빛)
+  b.fillRect(8, -8, 11, 5);
+  b.fillRect(17, -13, 3, 6);
+  b.fillRect(19, -13, 4, 3);
+  b.fillRect(9 + sp, -3, 2, 6);
+  b.fillRect(16 - sp, -3, 2, 6);
+  b.fillRect(6, -8, 2, 4);
+  b.fillStyle = '#7a2030';
+  b.fillRect(17, -17, 2, 4); // 머리 깃털
   b.fillStyle = '#efe6d2';
-  for (let i = -14; i < 12; i += 6) b.fillRect(i, 1, 2, 2);
-  b.fillStyle = '#8fd3ff';
-  b.globalAlpha = 0.5;
-  b.fillRect(-20, 4, 38, 2);
-  b.globalAlpha = 1;
+  b.fillRect(20, -12, 1, 1);
   b.restore();
 }
 function chev(x, y, a, col) {
@@ -1730,12 +1769,20 @@ function render() {
           b.fillRect(R(x - Math.cos(a) * 3), R(y - Math.sin(a) * 3), 2, 2);
           break;
         case 'ball':
-          b.fillStyle = '#1a1418';
-          b.beginPath();
-          b.arc(x, y, 3, 0, TAU);
-          b.fill();
-          b.fillStyle = '#8a8494';
-          b.fillRect(x - 1, y - 2, 1, 1);
+          // v0.15 묘지기의 묘비: 위가 둥근 돌판이 빙글 돌며 날아간다
+          b.save();
+          b.translate(x, y);
+          b.rotate((G.time * 7 + p.x * 0.02) % TAU);
+          b.fillStyle = '#1a1820';
+          b.fillRect(-4, -4, 8, 10);
+          b.fillRect(-3, -5, 6, 1);
+          b.fillStyle = '#9a98a6';
+          b.fillRect(-3, -3, 6, 8);
+          b.fillRect(-2, -4, 4, 1);
+          b.fillStyle = '#5a5866';
+          b.fillRect(-2, -1, 4, 1);
+          b.fillRect(-2, 1, 3, 1);
+          b.restore();
           break;
         case 'boomer': {
           b.save();
@@ -1930,10 +1977,17 @@ function render() {
           b.restore();
           break;
         case 'bomb':
-          b.fillStyle = '#2a2830';
-          b.beginPath();
-          b.arc(x, y, 3, 0, TAU);
-          b.fill();
+          // v0.15 묘지기의 등잔 기름통: 주둥이 달린 붉은 양철통
+          b.fillStyle = '#1a1418';
+          b.fillRect(x - 4, y - 3, 8, 7);
+          b.fillRect(x - 2, y - 5, 4, 2);
+          b.fillStyle = '#a8342c';
+          b.fillRect(x - 3, y - 2, 6, 5);
+          b.fillStyle = '#e0b048';
+          b.fillRect(x - 3, y, 6, 1);
+          b.fillStyle = '#c8ccd6';
+          b.fillRect(x - 1, y - 4, 2, 1);
+          b.fillRect(x + 3, y - 4, 2, 1);
           if (p.fuse >= 0 && Math.floor(G.time * 12) % 2) {
             b.fillStyle = '#ffd040';
             b.fillRect(x + 1, y - 4, 2, 2);
@@ -2179,11 +2233,11 @@ function render() {
 }
 let titleT = 0;
 /* v0.12 시작 화면의 달이 놓일 자리 — 제목 글자와 겹치지 않게.
-   세로 화면: 퇴마사 카드 오른쪽 빈 곳. 가로 화면: 오른쪽 위 구석. */
+   세로 화면: 제목 오른쪽 위 구석(v0.15 — 퇴마사 카드가 늘어 옛 자리가 가려짐). 가로 화면: 오른쪽 위 구석. */
 function titleMoon(w, h) {
   if (h > w) {
-    const r = Math.max(14, Math.round(w * 0.085));
-    return {x: Math.round(w * 0.77), y: Math.round(h * 0.26 + r * 2.6 + h * 0.08), r};
+    const r = Math.max(14, Math.round(w * 0.07));
+    return {x: Math.round(Math.max(w * 0.87, w * 0.79 + r + 1)), y: Math.round(h * 0.115), r};
   }
   const r = Math.max(14, Math.round(h * 0.075));
   return {x: Math.round(Math.max(w * 0.86, w * 0.68 + r * 2.6 + 4)), y: Math.round(h * 0.2), r};
@@ -2191,7 +2245,7 @@ function titleMoon(w, h) {
 /* v0.12 시작 화면 배경: 고딕풍 밤 풍경 — 물든 밤하늘과 별, 달무리 진 보름달과 흘러가는 구름, 박쥐,
    언덕 위의 성, 뾰족탑과 시계탑이 선 도시, 낮게 깔린 안개, 쇠 울타리와 가스등.
    판의 난수는 쓰지 않는다(hash와 시간만). c: 그릴 곳, t: 흐른 시간(초) */
-function drawTitleScene(c, w, h, t) {
+function drawTitleScene(c, w, h, t, moonA = 1) {
   const R2 = Math.round,
     base = R2(h * 0.82),
     M = titleMoon(w, h);
@@ -2216,7 +2270,8 @@ function drawTitleScene(c, w, h, t) {
     c.fillRect(x, y, 1, 1);
     if (i % 13 === 0) c.fillRect(x - 1, y, 3, 1);
   }
-  // 달무리(하늘보다 밝은 빛 세 겹) → 달 → 달의 바다
+  // 달무리(하늘보다 밝은 빛 세 겹) → 달 → 달의 바다. moonA: 화면을 내리면 옅어진다(v0.15)
+  c.globalAlpha = moonA;
   disc(M.x, M.y, M.r * 2.6, 'rgba(226,220,236,0.05)');
   disc(M.x, M.y, M.r * 1.9, 'rgba(232,226,236,0.08)');
   disc(M.x, M.y, M.r * 1.35, 'rgba(240,234,220,0.14)');
@@ -2230,6 +2285,7 @@ function drawTitleScene(c, w, h, t) {
     [-0.52, 0.16, 0.11, '#d9d0b6']
   ])
     disc(M.x + dx * M.r, M.y + dy * M.r, rr * M.r, col);
+  c.globalAlpha = 1;
   // 달 앞을 흘러가는 구름
   for (let i = 0; i < 4; i++) {
     const cw = R2(w * (0.3 + hash(i, 31) * 0.25)),
@@ -2387,9 +2443,15 @@ function drawTitleGround(c, w, h, t, moonX) {
   c.fillStyle = Math.sin(t * 7) > -0.9 ? '#f4c66a' : '#c89a48';
   c.fillRect(lx - 1, h - 39, 3, 5);
 }
+/* v0.15 시작 화면을 내리면 달이 단추 뒤로 비치지 않게 옅어진다: 화면 높이의 4%까지는 그대로, 16%에서 사라짐 */
+function titleMoonAlpha(scroll, viewH) {
+  if (!(viewH > 0)) return 1;
+  return clamp(1 - (scroll / viewH - 0.04) / 0.12, 0, 1);
+}
 function drawTitleBg() {
   titleT += 0.016;
-  drawTitleScene(b, W, H, titleT);
+  const ov = $('#overlay');
+  drawTitleScene(b, W, H, titleT, titleMoonAlpha(ov.scrollTop || 0, ov.clientHeight || 0));
 }
 function blit() {
   if (!buf.width || !buf.height || !cvs.width || !cvs.height) return;

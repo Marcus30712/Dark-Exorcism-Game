@@ -27,23 +27,15 @@ const AWK = {
   sin: {n: '신속', d: '재사용 대기 −35%.'}
 };
 const AWK_STATIC = new Set([
-  'gaekju',
-  'tongmun',
-  'pansori',
-  'ssanggeom',
-  'geomseon',
   'lampring',
   'folio',
   'constable',
-  'godok',
-  'gut',
-  'jakduchum',
-  'jinogwi',
-  'gil',
-  'ilwol',
-  'sugun'
+  'vermin', // 의사 독벌레 병
+  'beaters', // 사냥꾼 몰이꾼들
+  'horn', // 사냥꾼 사냥 나팔
+  'diggers' // 묘지기 무덤 일꾼들
 ]);
-const AWK_NONE = new Set(['hoesaeng']);
+const AWK_NONE = new Set(['revival']); // 의사 소생술
 function awkTypes(id) {
   return AWK_NONE.has(id) ? [] : AWK_STATIC.has(id) ? ['geuk'] : ['echo', 'geuk', 'sin'];
 }
@@ -134,6 +126,7 @@ function castUlt() {
     }
   } else if (G.cid === 'doctor') doctorUlt(P, D); // v0.13
   else if (G.cid === 'hunter') hunterUlt(P, D); // v0.14
+  else if (G.cid === 'gravedigger') graveUlt(P, D); // v0.15
   CUR_SRC = pv;
 }
 function awkOptions() {
