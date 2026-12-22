@@ -2762,6 +2762,7 @@ function renderScene() {
   $('#sceneTitle').textContent = pg.title || '';
   $('#sceneText').textContent = pg.t || '';
   $('#sceneFoot').textContent = pg.foot || '';
+  setSceneBg($('#scene'), pg.sc || ''); // v0.24 결말 창의 배경 그림
   const sp = artSpr(pg.art),
     im = $('#sceneArt');
   if (sp) {

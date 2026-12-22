@@ -58,10 +58,13 @@ function openStory(kind, cb) {
   storyCb = cb || null;
   $('#storyEye').textContent = kind === 'start' ? _t('수첩 · 길 위에서') : _t('수첩 · 평정 뒤');
   $('#storyTitle').textContent = `${s.sub} · ${s.name}`;
-  $('#storyText').textContent = text;
+  // 백작은 수첩을 든 사람을 직업으로 부른다(교수로 적힌 자리를 지금 퇴마사로)
+  $('#storyText').textContent = text.replace('교수', CHARS[G.cid].name);
+  setSceneBg($('#story'), G.stage + (kind === 'start' ? 's' : 'e')); // v0.24 배경 그림
   $('#storyOk').textContent = kind === 'start' ? _t('출정') : _t('계속');
   $('#toast').innerHTML = ''; // 막 이름 큰 알림이 팝업 제목 뒤에 겹쳐 보이지 않게
   show('story');
+  $('#overlay').scrollTop = 0;
 }
 $('#storyOk').onclick = () => {
   const cb = storyCb;
