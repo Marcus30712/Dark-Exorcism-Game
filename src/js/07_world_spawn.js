@@ -2897,7 +2897,7 @@ function pickPet(type) {
   G.pet = {type, lv: 1, x: P.x - 14, y: P.y, cdA: 0.5, cdH: 2, cdU: 4, ph: 0, hold: 0, white: 0};
   petGrow();
   show(null);
-  toast(_t('{n}이(가) 따라나섰다', {n: PETS[type].n}), 'big');
+  toast(_t('{n:이} 따라나섰다', {n: PETS[type].n}), 'big');
   refreshSlots();
 }
 function petJump(pt, x, y) {

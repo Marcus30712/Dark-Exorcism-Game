@@ -308,6 +308,8 @@ const HATS = {
   buckle: ['...HHHH...', '...HhhH...', '.HHHHHHHH.']
 };
 const FACE = ['...ssss...', '...sksk...', '...ssss...'];
+/* v0.16 얼굴을 가리는 모자: 부리 가면(가죽 가면 m · 둥근 유리 눈 q · 앞으로 길게 나온 부리). 오른쪽을 본다 */
+const MASKS = {beak: ['...mmmm...', '...mqmmmm.', '...mmmmmmm']};
 // 몸: 앞섶이 트인 긴 웃옷(T = 셔츠와 넥타이, L = 조끼)
 const BODY = ['..AATTAA..', '.AAATTAAA.', '.sAATTAAs.', '..AALLAA..', '..AAAAAA..', '..AA..AA..', '..kk..kk..'];
 const col = (x, y0, y1, c) => {
@@ -411,6 +413,8 @@ function charPal(L) {
     T: L.T || L.A,
     L: L.L || '#1a1418',
     C: L.C || L.A,
+    m: '#c9b088', // v0.16 부리 가면의 가죽
+    q: '#9c1f26',
     P: '#7a4a2a', // v21.2.2 백정 가죽 앞치마
     Q: '#5a3420'
   };
@@ -472,7 +476,7 @@ function heroFrames(L) {
 /* 모습 격자(글자 줄) — 모자·얼굴·몸 + 소매(C) + 앞치마(apron, 백정) + 든 물건. 시험이 화면 없이 봄 */
 const APRON = [[5, 7], [6, 7], [4, 8], [5, 8], [6, 8], [7, 8], [4, 9], [5, 9], [6, 9], [7, 9], [4, 10], [5, 10], [6, 10], [7, 10]];
 function charGrid(L) {
-  const g = [...HATS[L.hat], ...FACE, ...BODY].map(r => ('.' + r + '.').split(''));
+  const g = [...HATS[L.hat], ...(MASKS[L.hat] || FACE), ...BODY].map(r => ('.' + r + '.').split(''));
   if (L.C)
     for (let j = 7; j <= 10; j++) {
       g[j][1] = 'C';
@@ -552,20 +556,20 @@ const TPL = {
 const LEFT_FACING = new Set(['rat', 'fox', 'fish']);
 
 const IR = {
-  inkshot: ['......kk', '.....kxk', '....kxk.', '...kxk..', '..kkk...', '.kyk....', '.kk..b..', '....bbb.'],
+  inkshot: ['......xx', '.....xwx', '....xwx.', '...xwx..', '..xxx...', '.xyx....', '.xx..b..', '....bbb.'],
   handbell: ['...nn...', '...nn...', '..xxxx..', '.xxxxxx.', '.xwxxxx.', 'xxxxxxxx', 'xxxxxxxx', '...yy...'],
   revolver: ['........', 'xxxxxx..', 'xXXXxxx.', '.xxxn...', '..x.nn..', '....nn..', '.....n..', '........'],
   congreve: ['.....rr.', '....rxxr', '...xxxx.', '..xxxx..', '.nxx....', 'n.y.....', '..yy....', '.y......'],
   reagent: ['...ww...', '...ww...', '...ww...', '..wppw..', '.wppppw.', 'wppwpppw', 'wppppppw', '.wwwwww.'],
   watch: ['...yy...', '..xxxx..', '.xwwwwx.', 'xwwkwwwx', 'xwwkkwwx', 'xwwwwwwx', '.xwwwwx.', '..xxxx..'],
-  umbrella: ['...kk...', '.kkkkkk.', 'kkkkkkkk', 'k.kk.kk.', '...n....', '...n....', '...n..n.', '...nnnn.'],
+  umbrella: ['...xx...', '.xxxxxx.', 'xxkxxkxx', 'x.xx.xx.', '...oo...', '...oo...', '...oo.o.', '...oooo.'],
   telegram: ['wwwwwwww', 'wkkwkkkw', 'wwwwwwww', 'wkkkwkww', 'wwwwwwww', 'wkwkkwrr', 'wwwwwwrr', '........'],
   tonic: ['...nn...', '...xx...', '..gggg..', '.gggggg.', '.gwwwwg.', '.gwrrwg.', '.gwwwwg.', '.gggggg.'],
-  boots: ['..nnn...', '..non...', '..non...', '..non...', '..noon..', '..nooonn', '..nnnnnn', '..kkkkkk'],
-  tophat: ['..kkkk..', '..kkkk..', '..kkkk..', '..rrrr..', '..kkkk..', 'kkkkkkkk', '........', '........'],
+  boots: ['..ooo...', '..oyo...', '..oxo...', '..oxo...', '..oooo..', '..oooyoo', '..oooooo', '..nnnnnn'],
+  tophat: ['..xxxx..', '..xkkx..', '..xkkx..', '..rrrr..', '..xkkx..', 'xxxxxxxx', '.xxxxxx.', '........'],
   compass: ['..yyyy..', '.ywwwwy.', 'ywwrwwwy', 'ywwrwwwy', 'ywwwkwwy', 'ywwwkwwy', '.ywwwwy.', '..yyyy..'],
   tome: ['.nnnnnn.', 'noooooon', 'noyyyyon', 'noooooon', 'noooooyn', 'noyyyoon', 'noooooon', '.wwwwww.'],
-  greatcoat: ['..B..B..', '.BBBBBB.', 'BBByBBBB', 'BBBBBBBB', '.BByBBB.', '.BBBBBB.', '.BByBBB.', '.BB..BB.'],
+  greatcoat: ['..b..b..', '.bbbbbb.', 'bbbybbbb', 'bBbbbbBb', '.bbybbb.', '.bbbbbb.', '.bbybbb.', '.bb..bb.'],
   powder: ['....y...', '...n....', '..oooo..', '.onnnno.', '.oooooo.', '.onnnno.', '.oooooo.', '..oooo..'],
   hipflask: ['...xx...', '...xx...', '.xxxxxx.', '.xwxxxx.', '.xwxxxx.', '.xxxxxx.', '.xxxxxx.', '..xxxx..'],
   fob: ['x.......', '.x......', '..x.....', '...x....', '....x...', '....yyy.', '....yky.', '....yyy.'],
@@ -573,19 +577,21 @@ const IR = {
   signet: ['..rrrr..', '.rryyrr.', '.rrrrrr.', '..yyyy..', '.y....y.', '.y....y.', '.y....y.', '..yyyy..'],
   skyrocket: ['..r.....', '.rrr....', '.ryr....', '.rrr....', '..n.y...', '..n..y.y', '..n...y.', '..n.....'],
   dice: ['wwww....', 'wkww....', 'wwkw....', 'wwww....', '....wwww', '....wkwk', '....wwww', '....wkwk'],
-  raven: ['........', '..kkk...', '.kkwkyy.', '.kkkk...', 'kkkkkk..', 'kkkkkkk.', '.kkkk.kk', '..n.n...'],
+  raven: ['..xxx...', '.xkkkx..', '.xkwkyyy', '.xkkkx..', 'xkkkkkx.', 'xkxkxkx.', '.xxxxxxx', '..o.o.xx'],
   shuttle: ['w.w.w.w.', 'w.w.w.w.', '.wwwww..', '.wwwww..', '..www...', '..rrr...', '..ooo...', '...o....'],
   tteok: ['........', '..oooo..', '.oyoyoo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.', '........', '........'],
   coin: ['..xxxx..', '.xwwwwx.', 'xwwxxwwx', 'xwxxxxwx', 'xwxxxxwx', 'xwwxxwwx', '.xwwwwx.', '..xxxx..'],
   chest: ['.nnnnnn.', 'noooooon', 'nxxxxxxn', 'noooooon', 'nooyyoon', 'nooyyoon', 'noooooon', 'nnnnnnnn'],
   pouch: ['...nn...', '..n..n..', '...oo...', '..oooo..', '.oooooo.', '.ooyyoo.', '.oooooo.', '..oooo..'],
-  pot: ['.nnnnnn.', 'noooooon', 'kkkkkkkk', 'noooooon', 'noooooon', 'kkkkkkkk', 'noooooon', '.nnnnnn.'],
-  gukbap: ['......n.', '.....n..', 'kkkkkkkk', '.kooook.', '.kooook.', '.kkkkkk.', '..k..k..', '........'],
+  pot: ['.oooooo.', 'oyooooyo', 'xxxxxxxx', 'oooooooo', 'oooooooo', 'xxxxxxxx', 'oyooooyo', '.oooooo.'],
+  gukbap: ['..w..w..', '.w..w...', 'xxxxxxxx', 'xooyooox', 'xoyoooox', '.xxxxxx.', '..xxxx..', '........'],
   makgeolli: ['...nn...', '...yy...', '...oo...', '..oooo..', '..owwo..', '..owwo..', '..oooo..', '..oooo..'],
   santong: ['.wwwww..', '.wrwww..', '.wwwwwww', '.wwrwwkw', '.wwwwwww', '.wwwrwkw', '.wwwwwww', '...wwwww'],
   bottari: ['........', '..nnnn..', '.n....n.', 'oooooooo', 'oooyyooo', 'oooooooo', 'oooooooo', '........'],
   moru: ['........', 'xxxxxxx.', 'xxxxxxxx', '.xxxxxx.', '...xx...', '...xx...', '..xxxx..', '.xxxxxx.'],
-  bopan: ['.nnnnnn.', 'nwwwwwwn', 'nwywrwbn', 'nwwwwwwn', 'nwgwywpn', 'nwwwwwwn', 'nnnnnnnn', '.n....n.']
+  bopan: ['.nnnnnn.', 'nwwwwwwn', 'nwywrwbn', 'nwwwwwwn', 'nwgwywpn', 'nwwwwwwn', 'nnnnnnnn', '.n....n.'],
+  waxseal: ['..rrrr..', '.rrrrrr.', 'rrryyrrr', 'rryrryrr', 'rryrryrr', 'rrryyrrr', '.rrrrrr.', '..rr.rr.'],
+  starwater: ['..y...w.', '.....y..', '.wwwwww.', '.wbccbw.', '.wcyccw.', '.wccccw.', '..wccw..', '..wwww..']
 };
 const ICS = {},
   ICON = {};

@@ -2,14 +2,17 @@
    글자: A=주색 B=보조색(괴물 표의 A·B) · 나머지는 PAL. 격자는 tools/monster_art_data.py에서 만든다(직접 고치지 말 것). */
 Object.assign(TPL, {
   wisp: [
-    '...c...',
-    '..cAc..',
-    '.cAAAc.',
-    '.AAwAA.',
-    'cAwwwAc',
-    '.AAwAA.',
-    '..AAA..',
-    '...B...'
+    '....c....',
+    '..c.cc...',
+    '...cAAc..',
+    '..cAAAc.c',
+    '.cAAwAAc.',
+    '.cAkwkAc.',
+    '.cAwwwAc.',
+    '..cAwAc..',
+    '...ccc...',
+    '.B..c..B.',
+    '....B....'
   ],
   candle: [
     '...A...',

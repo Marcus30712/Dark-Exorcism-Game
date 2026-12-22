@@ -95,11 +95,11 @@ Object.assign(ITEMS, {{
 {{
   const HUN_IR = {{
     shotgun: ['......xx', '.....xx.', '....xx..', '...xx...', '..nx....', '.nn.....', 'nn......', '........'],
-    hound: ['........', 'n.....n.', 'nn...nnk', '.nnnnnn.', '.nnnnnn.', '.n.n.n..', '.n.n.n..', '........'],
+    hound: ['.o......', '.oo...oo', '.o...oyo', '.ooooooo', '.oooooo.', '.oooooo.', '.o.oo.o.', '.n.nn.n.'],
     trap: ['........', 'x.x.x.x.', 'xxxxxxx.', 'x.....x.', 'xxkkkxx.', 'x.....x.', 'xxxxxxx.', '.x.x.x..'],
-    gunstock: ['......xx', '.....xx.', '...nnx..', '..nnn...', '.nnnn...', '.nnn....', '.nn.....', '........'],
-    huntlog: ['.nnnnnn.', '.nwwwwn.', '.nwkkwn.', '.nwwwwn.', '.nwkkwn.', '.nwwwwn.', '.nnnnnn.', '........'],
-    purse: ['...nn...', '..nyyn..', '.nnnnnn.', '.noooon.', '.noyyon.', '.noooon.', '..nnnn..', '........'],
+    gunstock: ['......xx', '.....xw.', '....xx..', '..oox...', '.oyoo...', 'ooyoo...', 'oooo....', '.oo.....'],
+    huntlog: ['.oooooo.', '.owwwwo.', '.owkkwo.', '.owwwwo.', '.owkkwo.', '.owwwwo.', '.oooooo.', '........'],
+    purse: ['...oo...', '..oyyo..', '...oo...', '.oooooo.', 'ooyyyyoo', 'ooyyyyoo', '.oooooo.', '..oooo..'],
     scale: ['...xx...', 'xxxxxxxx', 'x..xx..x', 'x..xx..x', 'yyy.xyyy', '.y..x.y.', '...xx...', '..xxxx..'],
     bait: ['....x...', '....x...', '...xx...', '..rr....', '.rrrr...', '.rrwr...', '..rr....', '........']
   }};
