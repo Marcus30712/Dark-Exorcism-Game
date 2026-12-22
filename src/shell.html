@@ -83,7 +83,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #task div{background:var(--hanji);color:var(--sumi);padding:6px 12px;font-size:13px;box-shadow:3px 3px 0 #00000066;animation:tst 3s forwards;white-space:nowrap}
 #task div b{color:#7a2a1e;font-family:var(--f-disp);font-weight:400;font-size:15px}
 #ach{position:fixed;top:calc(env(safe-area-inset-top,0px) + 44px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:30;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(300px,calc(100vw - 20px))}
-.achv{display:flex;gap:10px;align-items:center;background:linear-gradient(#1e1820,#141016);border:1px solid #e0b048;box-shadow:0 0 0 1px #0a080c,3px 3px 0 #00000088;padding:8px 10px;color:var(--hanji);animation:achv 5s steps(20) forwards}
+.achv{display:flex;gap:10px;align-items:center;background:linear-gradient(#1e1820,#141016);border:1px solid #e0b048;box-shadow:0 0 0 1px #0a080c,3px 3px 0 #00000088;padding:8px 10px;color:var(--hanji);animation:achv 2.5s steps(20) forwards}
 .achv img{width:48px;height:48px;image-rendering:pixelated;flex:none}
 .achv div{min-width:0;display:flex;flex-direction:column;gap:1px}
 .achv small{font:10px var(--f-pix);color:var(--gold);letter-spacing:.08em}
@@ -135,6 +135,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .banmode .card{outline:2px dashed var(--red);outline-offset:-6px}
 .ic{width:40px;height:40px;flex:none;background:#2a2228;padding:4px;display:grid;place-items:center}
 .ic img{width:32px;height:32px;image-rendering:pixelated}
+.ic img.pic,.adv .sk img.pic{width:40px;height:40px;margin:-4px}
+.adv .sk img.pic{margin:0 6px 0 0;vertical-align:middle;image-rendering:pixelated}
+.slot img.pic{width:22px;height:22px}
+.buildlist .slot img.pic{width:32px;height:32px}
 .ic .seal{width:32px;height:32px;font-size:22px}
 .card .cm{min-width:0;display:flex;flex-direction:column;gap:4px;padding-right:18px;word-break:keep-all;overflow-wrap:anywhere}
 .card b{font:21px var(--f-disp);font-weight:400}
@@ -209,6 +213,11 @@ button.adv:hover{background:#fff6e2}
 .loot img{width:32px;height:32px;image-rendering:pixelated;background:#2a2228;padding:3px}
 .loot .ev{font:22px var(--f-disp);color:#9a6a10}
 .shop{display:flex;flex-direction:column;gap:8px}
+.tavhost{position:relative;border:2px solid #0a080c;box-shadow:0 0 0 1px #c9a24a;line-height:0}
+.tavhost img{width:100%;image-rendering:pixelated}
+.tavhost p{position:absolute;right:4%;top:9%;width:52%;margin:0;padding:10px 12px;background:#f4ead0f2;color:#2a1a18;border:2px solid #2a1a18;border-radius:4px;font-size:15px;line-height:1.45}
+.tavhost p::before{content:"";position:absolute;left:-10px;bottom:14px;border:5px solid transparent;border-right-color:#2a1a18}
+.chestpic{width:96px;height:96px;image-rendering:pixelated;margin:0 auto;display:block}
 .shop .it{display:flex;gap:12px;align-items:center;background:var(--hanji);color:var(--sumi);padding:10px 12px}
 .shop .it .cm{flex:1;min-width:0}
 .shop .it b{font:19px var(--f-disp);font-weight:400}
@@ -539,12 +548,14 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 
   <section class="screen" id="chest" hidden>
     <div class="eyebrow">TREASURE</div>
+    <img id="chestPic" class="chestpic" alt="">
     <h2>보물상자</h2>
     <div class="sheet"><div class="loot" id="lootList"></div></div>
     <div class="row"><button class="btn" id="chestOk">받기</button></div>
   </section>
 
   <section class="screen" id="tavern" hidden>
+    <div class="tavhost"><img id="tavHost" alt="선술집 안주인 마사"><p id="tavSay"></p></div>
     <div class="eyebrow" id="tavEye">STAGE CLEAR</div>
     <h2 id="tavTitle"></h2>
     <p class="lede" id="tavLede"></p>

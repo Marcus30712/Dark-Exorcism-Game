@@ -83,7 +83,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #task div{background:var(--hanji);color:var(--sumi);padding:6px 12px;font-size:13px;box-shadow:3px 3px 0 #00000066;animation:tst 3s forwards;white-space:nowrap}
 #task div b{color:#7a2a1e;font-family:var(--f-disp);font-weight:400;font-size:15px}
 #ach{position:fixed;top:calc(env(safe-area-inset-top,0px) + 44px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:30;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(300px,calc(100vw - 20px))}
-.achv{display:flex;gap:10px;align-items:center;background:linear-gradient(#1e1820,#141016);border:1px solid #e0b048;box-shadow:0 0 0 1px #0a080c,3px 3px 0 #00000088;padding:8px 10px;color:var(--hanji);animation:achv 5s steps(20) forwards}
+.achv{display:flex;gap:10px;align-items:center;background:linear-gradient(#1e1820,#141016);border:1px solid #e0b048;box-shadow:0 0 0 1px #0a080c,3px 3px 0 #00000088;padding:8px 10px;color:var(--hanji);animation:achv 2.5s steps(20) forwards}
 .achv img{width:48px;height:48px;image-rendering:pixelated;flex:none}
 .achv div{min-width:0;display:flex;flex-direction:column;gap:1px}
 .achv small{font:10px var(--f-pix);color:var(--gold);letter-spacing:.08em}
@@ -135,6 +135,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .banmode .card{outline:2px dashed var(--red);outline-offset:-6px}
 .ic{width:40px;height:40px;flex:none;background:#2a2228;padding:4px;display:grid;place-items:center}
 .ic img{width:32px;height:32px;image-rendering:pixelated}
+.ic img.pic,.adv .sk img.pic{width:40px;height:40px;margin:-4px}
+.adv .sk img.pic{margin:0 6px 0 0;vertical-align:middle;image-rendering:pixelated}
+.slot img.pic{width:22px;height:22px}
+.buildlist .slot img.pic{width:32px;height:32px}
 .ic .seal{width:32px;height:32px;font-size:22px}
 .card .cm{min-width:0;display:flex;flex-direction:column;gap:4px;padding-right:18px;word-break:keep-all;overflow-wrap:anywhere}
 .card b{font:21px var(--f-disp);font-weight:400}
@@ -209,6 +213,11 @@ button.adv:hover{background:#fff6e2}
 .loot img{width:32px;height:32px;image-rendering:pixelated;background:#2a2228;padding:3px}
 .loot .ev{font:22px var(--f-disp);color:#9a6a10}
 .shop{display:flex;flex-direction:column;gap:8px}
+.tavhost{position:relative;border:2px solid #0a080c;box-shadow:0 0 0 1px #c9a24a;line-height:0}
+.tavhost img{width:100%;image-rendering:pixelated}
+.tavhost p{position:absolute;right:4%;top:9%;width:52%;margin:0;padding:10px 12px;background:#f4ead0f2;color:#2a1a18;border:2px solid #2a1a18;border-radius:4px;font-size:15px;line-height:1.45}
+.tavhost p::before{content:"";position:absolute;left:-10px;bottom:14px;border:5px solid transparent;border-right-color:#2a1a18}
+.chestpic{width:96px;height:96px;image-rendering:pixelated;margin:0 auto;display:block}
 .shop .it{display:flex;gap:12px;align-items:center;background:var(--hanji);color:var(--sumi);padding:10px 12px}
 .shop .it .cm{flex:1;min-width:0}
 .shop .it b{font:19px var(--f-disp);font-weight:400}
@@ -421,7 +430,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.19</p>
+    <p class="ver" id="verTag">v0.20</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -539,12 +548,14 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 
   <section class="screen" id="chest" hidden>
     <div class="eyebrow">TREASURE</div>
+    <img id="chestPic" class="chestpic" alt="">
     <h2>보물상자</h2>
     <div class="sheet"><div class="loot" id="lootList"></div></div>
     <div class="row"><button class="btn" id="chestOk">받기</button></div>
   </section>
 
   <section class="screen" id="tavern" hidden>
+    <div class="tavhost"><img id="tavHost" alt="선술집 안주인 마사"><p id="tavSay"></p></div>
     <div class="eyebrow" id="tavEye">STAGE CLEAR</div>
     <h2 id="tavTitle"></h2>
     <p class="lede" id="tavLede"></p>
@@ -2098,6 +2109,453 @@ Object.assign(TPL, {
   ]
 });
 for (const k of ["mastiff", "blackcat", "rat", "fox", "wolf", "barghest", "hound", "skoll", "grim", "gevaudan", "fish", "whale", "lobster", "boar", "huntsman", "lambton", "seaserpent", "leech", "maggot"]) LEFT_FACING.add(k);
+/* ======================= v0.20 그림 아이콘 =======================
+   직업 기술 40개(24×24)와 별자리 12 + 퇴마 일갈(32×32). 모두 새로 그린 도트이고, 처음 쓸 때 만들어 둔다.
+   PX: 격자에 칠하는 작은 화가. m = 소재만, a = 바탕까지 합친 것(시험이 화면 없이 봄) */
+class PX {
+  constructor(w, h) {
+    this.w = w;
+    this.h = h || w;
+    this.m = new Array(this.w * this.h).fill('');
+  }
+  d(x, y, c) {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.m[y * this.w + x] = c;
+    return this;
+  }
+  r(x, y, w, h, c) {
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.d(x + i, y + j, c);
+    return this;
+  }
+  l(x0, y0, x1, y1, c, t = 1) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let i = 0; i <= n; i++) this.r(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), t, t, c);
+    return this;
+  }
+  e(cx, cy, rx, ry, c) {
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
+      for (let x = Math.floor(cx - rx); x <= cx + rx; x++)
+        if (((x - cx) / (rx + 0.3)) ** 2 + ((y - cy) / (ry + 0.3)) ** 2 <= 1) this.d(x, y, c);
+    return this;
+  }
+  o(cx, cy, rx, ry, c) {
+    // 고리
+    const n = Math.ceil((rx + ry) * 4);
+    for (let i = 0; i < n; i++) this.d(cx + Math.cos((i / n) * Math.PI * 2) * rx, cy + Math.sin((i / n) * Math.PI * 2) * ry, c);
+    return this;
+  }
+  p(pts, c) {
+    for (let y = 0; y < this.h; y++) {
+      const xs = [];
+      for (let i = 0; i < pts.length; i++) {
+        const [x0, y0] = pts[i],
+          [x1, y1] = pts[(i + 1) % pts.length];
+        if (y0 <= y + 0.5 !== y1 <= y + 0.5) xs.push(x0 + ((y + 0.5 - y0) * (x1 - x0)) / (y1 - y0));
+      }
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.round(xs[i]); x < Math.round(xs[i + 1]); x++) this.d(x, y, c);
+    }
+    return this;
+  }
+}
+const pxHex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)),
+  pxMix = (a, b, t) => {
+    const A = pxHex(a),
+      B = pxHex(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  };
+/* 소재 둘레에 어두운 테두리를 두르고, 기술 색의 은은한 빛 바탕과 금빛 모서리 위에 얹는다 */
+function pxCompose(g, col, plain) {
+  const {w, h, m} = g,
+    a = new Array(w * h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x,
+        near = [i - 1, i + 1, i - w, i + w].some((q, k) => m[q] && !(k === 0 && x === 0) && !(k === 1 && x === w - 1));
+      const d = Math.min(1, Math.hypot(x - w / 2 + 0.5, y - h / 2 + 0.5) / (w * 0.68)),
+        st = Math.round(d * 5) / 5;
+      a[i] = m[i] || (near && !plain ? '#0c0910' : pxMix(pxMix(col, '#ffffff', 0.12), '#120e18', 0.3 + st * 0.62));
+    }
+  for (let i = 0; i < w; i++) for (const q of [i, (h - 1) * w + i, i * w, i * w + w - 1]) a[q] = '#0a080c';
+  for (const [x, y] of [[1, 1], [2, 1], [1, 2], [w - 2, 1], [w - 3, 1], [w - 2, 2], [1, h - 2], [2, h - 2], [1, h - 3], [w - 2, h - 2], [w - 3, h - 2], [w - 2, h - 3]]) a[y * w + x] = '#c9a24a';
+  g.a = a;
+  return g;
+}
+function pxCanvas(g) {
+  const c = document.createElement('canvas');
+  c.width = g.w;
+  c.height = g.h;
+  const x = c.getContext('2d');
+  g.a.forEach((v, i) => {
+    if (!v) return;
+    x.fillStyle = v;
+    x.fillRect(i % g.w, (i / g.w) | 0, 1, 1);
+  });
+  return c;
+}
+/* --- 자주 쓰는 소재 --- */
+const pxPaper = (g, x, y, w, h) => {
+    g.r(x, y, w, h, '#efe2c0').r(x, y + h - 1, w, 1, '#b8a06a').r(x + w - 1, y, 1, h, '#cdb884');
+    for (let i = 2; i < h - 2; i += 2) g.r(x + 2, y + i, w - 4 - (i % 4 ? 2 : 0), 1, '#8a7450');
+  },
+  pxSeal = (g, x, y) => g.e(x, y, 2, 2, '#c23b2a').d(x - 1, y - 1, '#ff8a6a').d(x, y, '#7a1820'),
+  pxFlask = (g, x, y, c, l) =>
+    g.r(x - 1, y - 7, 3, 5, '#cfe4ea').r(x - 2, y - 8, 5, 1, '#efe6d2').e(x, y, 5, 4, '#cfe4ea').e(x, y + 1, 4, 3, c).r(x - 2, y, 2, 1, l),
+  pxMan = (g, x, y, coat, hat, skin = '#e8b98f') => {
+    g.r(x, y, 4, 2, hat).r(x - 1, y + 2, 6, 1, hat).r(x, y + 3, 4, 3, skin).d(x + 1, y + 4, '#1a1014').d(x + 3, y + 4, '#1a1014');
+    g.r(x - 1, y + 6, 6, 5, coat).r(x - 2, y + 7, 1, 3, coat).r(x + 5, y + 7, 1, 3, coat).r(x, y + 11, 1, 3, '#2a2228').r(x + 3, y + 11, 1, 3, '#2a2228');
+  },
+  pxHorse = (g, x, y, c, mane) => {
+    g.r(x, y + 4, 8, 4, c).r(x + 6, y, 3, 5, c).r(x + 8, y, 3, 2, c).r(x + 1, y + 8, 1, 4, c).r(x + 6, y + 8, 1, 4, c).r(x + 5, y, 1, 4, mane).r(x - 1, y + 4, 1, 4, mane).d(x + 9, y, '#fff6d0');
+  },
+  pxWheel = (g, x, y, r) => g.e(x, y, r, r, '#2a1a10').o(x, y, r, r, '#c9a06a').d(x, y, '#ffe08a').d(x - 1, y, '#8a6a3a').d(x + 1, y, '#8a6a3a').d(x, y - 1, '#8a6a3a').d(x, y + 1, '#8a6a3a'),
+  pxFlame = (g, x, y, s = 1) => g.p([[x, y - 5 * s], [x + 3 * s, y], [x + 2 * s, y + 3 * s], [x - 2 * s, y + 3 * s], [x - 3 * s, y]], '#e0602a').p([[x, y - 1.5 * s], [x + 1.6 * s, y + 1], [x + 1, y + 3 * s], [x - 1, y + 3 * s], [x - 1.6 * s, y + 1]], '#ffd86a'),
+  pxSkull = (g, x, y) => g.e(x, y, 4, 3.4, '#efe6d2').r(x - 2, y + 3, 5, 3, '#d8ccb0').r(x - 3, y - 1, 2, 2, '#1a1014').r(x + 1, y - 1, 2, 2, '#1a1014').d(x, y + 2, '#1a1014').d(x - 1, y + 5, '#1a1014').d(x + 1, y + 5, '#1a1014'),
+  pxBullet = (g, x, y, a) => {
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    g.l(x - c * 4, y - s * 4, x - c, y - s, '#ffb03a').l(x, y, x + c, y + s, '#e6e8f0', 2);
+  },
+  pxShovel = (g, x0, y0, x1, y1) => g.l(x0, y0, x1, y1, '#a8743a').p([[x1 - 3, y1 - 1], [x1 + 3, y1 - 1], [x1 + 3, y1 + 3], [x1, y1 + 6], [x1 - 3, y1 + 3]], '#aab0bc').r(x1 - 2, y1, 1, 3, '#e6e8f0');
+const SKART = {
+  // 교수 — 문헌학자
+  latin: g => {
+    g.p([[4, 4], [19, 4], [17, 20], [2, 20]], '#efe2c0').p([[17, 20], [2, 20], [3, 18], [18, 18]], '#b8a06a');
+    g.r(7, 7, 2, 8, '#2c4a7a').r(7, 14, 6, 2, '#2c4a7a').r(5, 7, 2, 1, '#c23b2a').r(12, 7, 5, 1, '#8a7450').r(12, 9, 4, 1, '#8a7450').r(12, 11, 4, 1, '#8a7450');
+  },
+  lampring: g => {
+    g.o(12, 12, 10, 9, '#ffb84a').o(12, 12, 9, 8, '#b06a1a').r(9, 8, 7, 9, '#4a3a30').r(10, 9, 5, 7, '#ffd86a').r(11, 11, 3, 4, '#fff6d0').r(8, 7, 9, 1, '#c9a24a').r(8, 17, 9, 1, '#c9a24a').r(10, 5, 5, 2, '#8a6a3a').o(12, 4, 2, 2, '#c9a24a');
+  },
+  alphabet: g => {
+    const T = (x, y, c, rows) => rows.forEach((r, j) => [...r].forEach((q, i) => q === '#' && g.r(x + i, y + j, 1, 1, c)));
+    T(3, 3, '#ffe08a', ['.###.', '#...#', '#...#', '#####', '#...#', '#...#']);
+    T(15, 6, '#8fd3ff', ['####.', '#...#', '####.', '#...#', '#...#', '####.']);
+    T(7, 13, '#ff9a7a', ['.####', '#....', '#....', '#....', '#....', '.####']);
+    g.r(3, 11, 2, 2, '#ffd86a').r(18, 17, 2, 2, '#ffd86a').l(5, 11, 5, 14, '#c9a24a').l(17, 14, 17, 19, '#5a8fc0').l(9, 9, 9, 11, '#c86a4a');
+  },
+  folio: g => {
+    pxPaper(g, 3, 4, 9, 11);
+    pxPaper(g, 13, 7, 8, 11);
+    g.o(12, 12, 10, 10, '#e0b048').p([[7, 17], [15, 16], [16, 21], [8, 22]], '#efe2c0').l(9, 19, 14, 18, '#8a7450');
+  },
+  quill: g => {
+    g.p([[21, 2], [21, 8], [10, 17], [7, 16], [9, 12]], '#efe6d2').p([[21, 2], [21, 8], [15, 12]], '#a8b8d0').l(20, 3, 5, 19, '#8a6a3a').l(5, 19, 3, 21, '#1a1418', 2).l(4, 21, 14, 21, '#3a5f9e').l(15, 20, 19, 20, '#3a5f9e').d(12, 11, '#b8c0cc').d(15, 9, '#b8c0cc');
+  },
+  // 교수 — 수사관
+  warrant: g => {
+    pxPaper(g, 4, 3, 14, 17);
+    g.r(3, 2, 16, 2, '#cdb884').r(3, 19, 16, 2, '#cdb884').r(7, 5, 8, 2, '#1a1418');
+    pxSeal(g, 15, 16);
+    g.r(13, 18, 2, 3, '#7a1820').r(16, 18, 2, 3, '#7a1820');
+  },
+  constable: g => {
+    g.e(10, 13, 5, 5, '#d8dce6').e(10, 13, 3, 3, '#8a90a0').d(8, 11, '#ffffff').r(13, 8, 8, 4, '#d8dce6').r(13, 11, 8, 1, '#8a90a0').r(15, 8, 2, 2, '#1a1418').o(4, 9, 2, 2, '#c9a24a').l(3, 11, 2, 19, '#c9a24a');
+    g.l(17, 4, 18, 2, '#ffe08a').l(20, 5, 22, 3, '#ffe08a').l(14, 4, 13, 2, '#ffe08a');
+  },
+  shackle: g => {
+    g.o(6, 15, 4, 4, '#d8dce6').o(6, 15, 3, 3, '#8a90a0').o(17, 9, 4, 4, '#d8dce6').o(17, 9, 3, 3, '#8a90a0');
+    g.r(5, 9, 3, 3, '#b0b6c4').r(16, 13, 3, 3, '#b0b6c4').d(6, 10, '#1a1418').d(17, 14, '#1a1418');
+    for (const [x, y] of [[9, 12], [11, 12], [13, 11]]) g.o(x, y, 1, 1, '#c9a24a');
+  },
+  indict: g => {
+    pxPaper(g, 3, 5, 12, 15);
+    g.r(5, 7, 7, 2, '#7a1820').p([[12, 3], [20, 7], [18, 11], [10, 7]], '#8a5a2b').p([[12, 3], [20, 7], [19, 8], [11, 4]], '#c98f4e').l(14, 9, 9, 18, '#6a4420', 2).r(15, 17, 7, 3, '#8a5a2b').r(15, 17, 7, 1, '#c98f4e');
+  },
+  decree: g => {
+    pxPaper(g, 4, 8, 15, 12);
+    g.r(3, 7, 17, 2, '#e0b048').r(3, 19, 17, 2, '#e0b048').p([[6, 6], [5, 1], [9, 4], [12, 0], [15, 4], [19, 1], [18, 6]], '#ffd86a').r(6, 6, 12, 1, '#b07a1a').d(9, 5, '#c23b2a').d(12, 5, '#3a8fd0').d(15, 5, '#c23b2a');
+    pxSeal(g, 12, 16);
+  },
+  // 의사 — 왕실 주치의
+  firstaid: g => {
+    g.r(3, 9, 18, 11, '#8a5a2b').r(3, 9, 18, 2, '#c98f4e').r(3, 19, 18, 1, '#4a2a14').r(9, 6, 6, 1, '#c9a24a').r(8, 6, 1, 3, '#c9a24a').r(15, 6, 1, 3, '#c9a24a').r(11, 11, 2, 3, '#ffd86a');
+    g.r(5, 13, 4, 5, '#7fe0b0').r(6, 12, 2, 1, '#efe6d2').e(17, 15, 2.4, 2.4, '#efe6d2').o(17, 15, 1, 1, '#b8b0a0');
+  },
+  cautery: g => {
+    g.l(3, 20, 9, 14, '#6a4420', 2).l(10, 13, 16, 7, '#9aa0ac', 2).e(18, 5, 3, 3, '#e0602a').e(18, 5, 1.4, 1.4, '#ffe08a').l(12, 5, 13, 3, '#ff9a4a').l(20, 11, 22, 13, '#ff9a4a').l(14, 10, 14, 11, '#ff9a4a');
+    pxFlame(g, 7, 7);
+  },
+  medbook: g => {
+    g.p([[2, 6], [11, 8], [11, 20], [2, 18]], '#efe6d2').p([[21, 6], [12, 8], [12, 20], [21, 18]], '#d8ccb0').r(11, 7, 2, 14, '#2f7d6b').l(2, 19, 11, 21, '#2f7d6b').l(12, 21, 21, 19, '#2f7d6b');
+    g.l(4, 9, 9, 10, '#8a7450').l(4, 11, 9, 12, '#8a7450').l(4, 13, 8, 14, '#8a7450').e(16, 12, 2, 2.6, '#c23b2a').d(17, 9, '#3f6fb0').l(16, 15, 16, 16, '#7a1820').l(12, 5, 12, 2, '#9af0b0').l(8, 5, 6, 3, '#9af0b0').l(16, 5, 18, 3, '#9af0b0');
+  },
+  physic: g => {
+    g.p([[2, 16], [21, 16], [19, 21], [4, 21]], '#6a4420').r(2, 16, 20, 1, '#9a6432');
+    for (const [x, h, c] of [[6, 9, '#7fd08a'], [12, 12, '#4fae6a'], [18, 8, '#9ae0a0']]) {
+      g.l(x, 16, x, 16 - h, '#2f7d4a');
+      for (let i = 2; i < h; i += 3) g.r(x - 2, 16 - i, 2, 1, c).r(x + 1, 15 - i, 2, 1, c);
+    }
+    g.e(6, 6, 1.4, 1.4, '#ff9ac0').e(12, 3, 1.6, 1.6, '#c0a0ff').e(18, 7, 1.4, 1.4, '#ffe08a');
+  },
+  revival: g => {
+    g.p([[12, 20], [3, 11], [3, 7], [6, 4], [9, 4], [12, 7], [15, 4], [18, 4], [21, 7], [21, 11]], '#d8404a').p([[5, 7], [7, 5], [9, 6], [6, 10]], '#ff9aa0').l(1, 13, 7, 13, '#eaffee').l(7, 13, 9, 9, '#eaffee').l(9, 9, 12, 17, '#eaffee').l(12, 17, 14, 13, '#eaffee').l(14, 13, 22, 13, '#eaffee');
+  },
+  // 의사 — 독물 감정관
+  arsenic: g => {
+    g.e(8, 7, 4, 3, '#9a7ac0').e(14, 5, 4, 3, '#b89ad8').e(17, 9, 3, 2.4, '#8a6ab0').e(11, 10, 4, 2.4, '#c8b0e0').p([[4, 14], [19, 14], [16, 20], [7, 20]], '#8a90a0').r(4, 13, 16, 2, '#c8ccd6').r(8, 12, 8, 1, '#e8f0d0').r(9, 21, 6, 1, '#5a606e');
+  },
+  syringe: g => {
+    g.l(3, 20, 8, 15, '#e6e8f0').p([[7, 13], [14, 6], [18, 10], [11, 17]], '#cfe4ea').p([[7, 13], [11, 9], [15, 13], [11, 17]], '#7fe07f').l(16, 8, 20, 4, '#9aa0ac').l(18, 2, 22, 6, '#e6e8f0').l(12, 4, 20, 12, '#c9a24a').d(3, 21, '#7fe07f').d(9, 12, '#eaffea').d(12, 9, '#ffffff');
+  },
+  toxins: g => {
+    pxFlask(g, 6, 16, '#7fe07f', '#eaffea');
+    pxFlask(g, 17, 16, '#c080ff', '#f4e8ff');
+    pxFlask(g, 12, 11, '#ff8a4a', '#ffe8c0');
+  },
+  vermin: g => {
+    g.r(6, 6, 12, 15, '#a8c8c0').r(7, 7, 10, 13, '#33463c').r(5, 3, 14, 3, '#8a5a2b').r(5, 3, 14, 1, '#c98f4e').r(7, 8, 1, 10, '#e6f4f0');
+    for (const [x, y, c] of [[10, 10, '#d0602a'], [13, 14, '#c0a030'], [10, 18, '#d0602a']]) g.e(x, y, 2, 1.2, c).d(x - 2, y - 2, c).d(x + 2, y - 2, c).d(x - 1, y + 2, c).d(x + 1, y + 2, c).d(x + 2, y, '#fff6d0');
+  },
+  toxpool: g => {
+    g.e(12, 16, 10, 5, '#3f8a3f').e(12, 15.5, 8, 3.6, '#7fe07f').e(9, 15, 2.4, 1, '#d8ffd0').e(16, 17, 2, 0.8, '#b8f4b0').e(7, 9, 1.6, 1.6, '#9af09a').e(17, 6, 2.2, 2.2, '#9af09a').d(16, 5, '#ffffff').r(11, 3, 2, 2, '#7fe07f');
+    pxSkull(g, 12, 11);
+  },
+  // 사냥꾼 — 사냥터지기
+  mark: g => {
+    g.o(12, 12, 9, 9, '#ff6a4a').o(12, 12, 8, 8, '#c23b2a').o(12, 12, 4, 4, '#ff6a4a').l(12, 1, 12, 7, '#ffe08a').l(12, 17, 12, 22, '#ffe08a').l(1, 12, 7, 12, '#ffe08a').l(17, 12, 22, 12, '#ffe08a').e(12, 12, 1.3, 1.3, '#fff6d0');
+  },
+  warden: g => {
+    for (const x of [3, 9, 15]) g.r(x, 9, 3, 12, '#a8743a').p([[x, 9], [x + 1.5, 6], [x + 3, 9]], '#c98f4e').r(x + 2, 9, 1, 12, '#6a4420');
+    g.r(2, 12, 20, 2, '#c98f4e').r(2, 17, 20, 2, '#8a5a2b').r(7, 3, 11, 7, '#efe2c0').r(8, 4, 9, 1, '#c23b2a').r(9, 6, 7, 1, '#8a7450').r(9, 8, 5, 1, '#8a7450');
+  },
+  beaters: g => {
+    pxMan(g, 4, 6, '#4f8a5a', '#8a6a3a');
+    pxMan(g, 14, 6, '#8a6a3a', '#3f5a3a');
+    g.l(11, 17, 11, 5, '#c98f4e').l(21, 16, 22, 4, '#c98f4e', 1).l(1, 16, 1, 5, '#c98f4e');
+  },
+  wanted: g => {
+    g.r(4, 2, 16, 20, '#e6d2a0').r(4, 21, 16, 1, '#a88a50').r(19, 2, 1, 20, '#c0a468').r(6, 4, 12, 2, '#5a2a1a').r(7, 7, 10, 8, '#b89a60').r(10, 8, 4, 1, '#2a1a14').r(9, 9, 6, 1, '#2a1a14').r(10, 10, 4, 3, '#e8b98f').d(11, 11, '#1a1014').d(13, 11, '#1a1014').r(9, 13, 6, 2, '#4a3a4a').r(7, 17, 10, 1, '#5a2a1a').r(8, 19, 8, 1, '#8a7450').d(12, 2, '#c23b2a');
+  },
+  grandhunt: g => {
+    g.e(12, 16, 3, 4, '#a8743a').p([[8, 11], [16, 11], [14, 16], [10, 16]], '#c98f4e').d(10, 13, '#1a1014').d(14, 13, '#1a1014').e(12, 19, 1.4, 1, '#1a1014');
+    for (const s of [-1, 1]) g.l(12 + s * 3, 11, 12 + s * 7, 3, '#efe6d2').l(12 + s * 5, 8, 12 + s * 10, 7, '#efe6d2').l(12 + s * 6, 5, 12 + s * 3, 2, '#efe6d2').r(s < 0 ? 6 : 16, 11, 2, 2, '#c98f4e');
+    pxBullet(g, 4, 17, 2.2);
+    pxBullet(g, 20, 18, 0.9);
+  },
+  // 사냥꾼 — 맹수 사냥꾼
+  grapple: g => {
+    g.o(8, 15, 5, 5, '#d8b87a').o(8, 15, 3, 3, '#b08a4a').l(12, 12, 16, 7, '#d8b87a').r(16, 4, 2, 6, '#c8ccd6').l(17, 3, 13, 5, '#c8ccd6').l(13, 5, 12, 8, '#e6e8f0').l(18, 3, 21, 6, '#c8ccd6').l(21, 6, 21, 9, '#e6e8f0').d(12, 8, '#ffffff');
+  },
+  huntknife: g => {
+    g.p([[8, 13], [18, 2], [22, 2], [20, 7], [11, 16]], '#d8dce6').p([[11, 16], [20, 7], [22, 2], [12, 14]], '#8a90a0').l(6, 12, 12, 18, '#c9a24a', 2).l(3, 20, 7, 16, '#6a4420', 3).d(4, 20, '#c98f4e').l(3, 9, 6, 5, '#fff6d0').l(6, 5, 11, 3, '#fff6d0');
+  },
+  horn: g => {
+    g.o(10, 12, 7, 7, '#e0a03a').o(10, 12, 6, 6, '#b07a1a').o(10, 12, 5, 5, '#ffd86a').p([[14, 16], [22, 13], [22, 21], [15, 19]], '#e0a03a').p([[20, 14], [22, 13], [22, 21], [20, 20]], '#7a4a10').r(2, 3, 5, 2, '#e6e8f0').l(17, 5, 19, 3, '#8fd3ff').l(19, 8, 22, 7, '#8fd3ff').r(8, 19, 4, 2, '#c23b2a');
+  },
+  coach: g => {
+    g.r(1, 10, 12, 5, '#a8743a').r(1, 10, 12, 1, '#d8a060').r(3, 6, 2, 4, '#4f8a5a').r(3, 4, 2, 2, '#e8b98f').r(8, 5, 2, 5, '#4f8a5a').r(8, 3, 2, 2, '#e8b98f').r(7, 2, 4, 1, '#3f5a3a').r(2, 3, 4, 1, '#3f5a3a');
+    pxWheel(g, 4, 17, 3);
+    pxWheel(g, 11, 17, 3);
+    pxHorse(g, 13, 7, '#a8603a', '#4a2a1a');
+  },
+  drive: g => {
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      g.l(12 + Math.cos(a) * 5, 12 + Math.sin(a) * 5, 12 + Math.cos(a) * 9, 12 + Math.sin(a) * 9, i % 2 ? '#ff8a3a' : '#ffd86a', 2);
+    }
+    g.e(12, 12, 4, 4, '#e0602a').e(12, 12, 2.4, 2.4, '#ffe08a').d(12, 12, '#ffffff');
+  },
+  // 묘지기 — 무덤 일꾼
+  upheave: g => {
+    g.p([[1, 21], [6, 14], [10, 17], [14, 12], [22, 21]], '#7a5230').p([[6, 14], [10, 17], [8, 18]], '#a8743a').p([[14, 12], [18, 17], [13, 17]], '#a8743a').e(5, 8, 2, 1.6, '#8a5a34').e(17, 6, 2.4, 2, '#8a5a34').e(20, 11, 1.4, 1.2, '#a8743a').e(8, 4, 1.2, 1, '#a8743a');
+    pxShovel(g, 11, 1, 11, 10);
+  },
+  tombstone: g => {
+    g.r(6, 7, 12, 14, '#8f95a3').e(12, 7, 5.6, 5, '#8f95a3').r(6, 7, 2, 14, '#c4c9d4').r(16, 8, 2, 13, '#5e6472').r(9, 8, 6, 1, '#4a4f5c').r(9, 10, 6, 1, '#4a4f5c').r(10, 12, 4, 1, '#4a4f5c').l(14, 14, 11, 20, '#3a3f4a').r(3, 21, 18, 1, '#4f8a4a').l(2, 4, 4, 8, '#fff6d0').l(21, 3, 20, 7, '#fff6d0').r(4, 19, 1, 2, '#6fb060').r(19, 19, 1, 2, '#6fb060');
+  },
+  hearse: g => {
+    g.r(1, 7, 12, 8, '#3a3350').r(2, 8, 10, 5, '#7a92c0').r(3, 10, 8, 3, '#b8803a').r(3, 10, 8, 1, '#e0b060').r(1, 6, 12, 1, '#c8ccd6').r(2, 3, 1, 3, '#8a7ab0').r(6, 3, 1, 3, '#8a7ab0').r(11, 3, 1, 3, '#8a7ab0');
+    pxWheel(g, 4, 17, 3);
+    pxWheel(g, 11, 17, 3);
+    pxHorse(g, 13, 7, '#6a6090', '#c23b2a');
+  },
+  diggers: g => {
+    pxMan(g, 4, 7, '#6a7a9a', '#4a3a30', '#c9a68a');
+    pxMan(g, 14, 7, '#8a7a5a', '#7a2018', '#c9a68a');
+    pxShovel(g, 11, 20, 11, 4);
+    g.r(9, 1, 5, 5, '#aab0bc').r(9, 1, 1, 4, '#e6e8f0').r(2, 21, 20, 1, '#7a5230');
+  },
+  tremor: g => {
+    g.r(1, 13, 22, 9, '#6a4a2e').r(1, 13, 22, 1, '#a8743a').l(12, 13, 9, 17, '#ffb84a').l(9, 17, 13, 19, '#ffb84a').l(13, 19, 11, 21, '#ffb84a').l(9, 17, 4, 20, '#e07a2a').l(13, 19, 19, 17, '#e07a2a').r(10, 3, 5, 7, '#aab0bc').r(10, 3, 1, 7, '#e6e8f0').r(12, 0, 1, 3, '#a8743a').p([[10, 10], [15, 10], [12.5, 13]], '#aab0bc');
+    g.o(12, 13, 7, 3, '#ffe08a').o(12, 13, 10, 5, '#c98f4e');
+  },
+  // 묘지기 — 묘지 파수꾼
+  roundfire: g => {
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 + 0.39;
+      pxBullet(g, 12 + Math.cos(a) * 9, 12 + Math.sin(a) * 9, a);
+    }
+    g.e(12, 12, 3, 3, '#8a5a2b').e(12, 12, 1.6, 1.6, '#1a1014').d(11, 11, '#e0b048');
+  },
+  leadrain: g => {
+    g.e(8, 5, 5, 3, '#8a90a0').e(15, 5, 6, 3.4, '#b0b6c4').r(4, 6, 17, 2, '#6a7080');
+    for (const [x, y] of [[5, 11], [10, 13], [15, 11], [19, 14], [7, 18], [13, 18], [18, 20]]) g.r(x, y - 3, 1, 3, '#ffb84a').r(x, y, 2, 2, '#e6e8f0');
+  },
+  longshot: g => {
+    g.l(1, 18, 9, 13, '#8a5a2b', 3).l(8, 12, 17, 7, '#aab0bc', 2).r(9, 9, 5, 2, '#c9a24a').l(18, 6, 22, 4, '#ffe08a').l(18, 5, 20, 2, '#ff8a3a').l(19, 8, 22, 9, '#ff8a3a').r(9, 16, 2, 3, '#6a4420').o(6, 6, 3, 3, '#8fd3ff').l(6, 2, 6, 10, '#8fd3ff').l(2, 6, 10, 6, '#8fd3ff');
+  },
+  tripleshot: g => {
+    for (const [y, x] of [[5, 2], [11, 4], [17, 2]]) g.r(x, y, 5, 3, '#8a5a2b').r(x + 5, y, 9, 2, '#aab0bc').r(x + 5, y, 9, 1, '#e6e8f0').r(x + 15, y - 1, 2, 3, '#ffd86a').r(x + 17, y, 2, 1, '#ff8a3a').r(x + 5, y + 2, 1, 2, '#6a4420');
+  },
+  flares: g => {
+    g.l(5, 21, 8, 13, '#c98f4e').l(8, 13, 13, 7, '#ff8a3a').e(16, 5, 3, 3, '#ff6a4a').e(16, 5, 1.6, 1.6, '#fff6d0');
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      g.d(16 + Math.cos(a) * 5, 5 + Math.sin(a) * 5, '#ffd86a').d(16 + Math.cos(a) * 6.5, 5 + Math.sin(a) * 6.5, '#ffb03a');
+    }
+    pxFlame(g, 18, 17);
+    g.r(3, 19, 4, 3, '#7a1820');
+  }
+};
+const SKG = {},
+  SKC = {},
+  SKU = {};
+function skGrid(id) {
+  if (SKG[id]) return SKG[id];
+  const g = new PX(24);
+  SKART[id](g);
+  return (SKG[id] = pxCompose(g, WD[id].col));
+}
+const skCanvas = id => SKC[id] || (SKC[id] = pxCanvas(skGrid(id))),
+  skURL = id => SKU[id] || (SKU[id] = big(skCanvas(id), 4));
+/* --- 별자리: pts 별(x, y, 밝기 1~3), ln 이음, bg 배경 그림 --- */
+const starBg = (g, top, bot, hz) => {
+  for (let y = 0; y < 32; y++) {
+    const c = pxMix(top, bot, Math.round((y / 31) * 7) / 7);
+    g.r(0, y, 32, 1, c);
+  }
+  if (hz) hz(g);
+};
+const STARS = {
+  sansin: { // 황소 — 달빛 드는 목장 언덕
+    pts: [[4, 5, 2], [10, 11, 1], [13, 15, 3], [17, 14, 1], [15, 10, 1], [27, 4, 2], [22, 20, 1], [27, 24, 1]],
+    ln: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [3, 6], [6, 7]],
+    bg: g => starBg(g, '#0e1a2e', '#24503e', g => g.e(8, 32, 14, 7, '#1c5a34').e(26, 33, 12, 7, '#123f28').r(3, 25, 1, 3, '#7a5a3a').r(7, 24, 1, 3, '#7a5a3a').r(3, 26, 8, 1, '#7a5a3a').r(11, 25, 1, 3, '#7a5a3a'))
+  },
+  seonghwang: { // 염소 — 눈 덮인 바위산
+    pts: [[3, 8, 2], [7, 10, 1], [15, 13, 1], [28, 9, 3], [25, 15, 1], [17, 22, 2], [11, 19, 1]],
+    ln: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]],
+    bg: g => starBg(g, '#1a1030', '#5a2a3a', g => g.p([[0, 32], [8, 21], [13, 27], [20, 18], [32, 30], [32, 32]], '#3a2434').p([[20, 18], [17, 22], [20, 21], [23, 23]], '#e8e6f0').p([[8, 21], [6, 24], [9, 23], [10, 24]], '#e8e6f0'))
+  },
+  eopsin: { // 천칭 — 금화가 쌓인 곳간
+    pts: [[16, 4, 3], [6, 12, 2], [26, 11, 2], [9, 21, 1], [24, 20, 1]],
+    ln: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4]],
+    bg: g => starBg(g, '#1c1424', '#6a4a14', g => {
+      for (const [x, n] of [[2, 3], [7, 2], [12, 4], [18, 2], [23, 3], [28, 4]]) for (let i = 0; i < n; i++) g.r(x, 30 - i * 2, 4, 1, '#ffd86a').r(x, 31 - i * 2, 4, 1, '#b07a1a');
+    })
+  },
+  samsin: { // 처녀 — 밀밭
+    pts: [[5, 6, 1], [11, 8, 2], [16, 12, 1], [23, 7, 1], [28, 4, 1], [20, 17, 1], [14, 23, 3], [26, 20, 1]],
+    ln: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [5, 7]],
+    bg: g => starBg(g, '#2a1436', '#8a4a3a', g => {
+      for (let x = 0; x < 32; x += 2) {
+        const h = 4 + ((x * 7) % 5);
+        g.r(x, 32 - h, 1, h, '#b8862a').r(x, 31 - h, 1, 2, '#ffe08a');
+      }
+    })
+  },
+  yong: { // 물병 — 얼어붙은 폭포
+    pts: [[4, 9, 2], [10, 5, 2], [15, 8, 1], [19, 6, 1], [22, 10, 2], [20, 16, 1], [25, 22, 1], [15, 20, 1]],
+    ln: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [5, 7]],
+    bg: g => starBg(g, '#0c1836', '#2a6a9a', g => {
+      for (let x = 0; x < 32; x += 3) g.p([[x, 0], [x + 3, 0], [x + 1.5, 3 + ((x * 5) % 7)]], '#a8dcf4');
+      g.r(0, 28, 32, 4, '#cfeefc').r(0, 28, 32, 1, '#ffffff');
+    })
+  },
+  baekho: { // 사자 — 해 뜨는 초원
+    pts: [[7, 4, 1], [4, 8, 1], [8, 12, 2], [9, 18, 3], [24, 17, 1], [29, 21, 3], [22, 12, 1]],
+    ln: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 2]],
+    bg: g => starBg(g, '#2a1a3a', '#c0602a', g => g.e(16, 30, 9, 7, '#ff9a3a').e(16, 30, 6, 5, '#ffd86a').r(0, 28, 32, 4, '#5a3014').r(26, 22, 1, 6, '#3a1e0c').r(23, 21, 7, 2, '#3a1e0c'))
+  },
+  cheongryong: { // 쌍둥이 — 번개 두 줄기
+    pts: [[9, 4, 3], [21, 3, 3], [8, 12, 1], [21, 11, 1], [6, 21, 1], [11, 22, 1], [20, 20, 1], [25, 21, 1]],
+    ln: [[0, 1], [0, 2], [1, 3], [2, 4], [2, 5], [3, 6], [3, 7], [2, 3]],
+    bg: g => starBg(g, '#101a2e', '#1f5a5a', g => {
+      for (const x of [2, 26]) g.l(x, 0, x + 3, 9, '#8ff4e0').l(x + 3, 9, x, 13, '#8ff4e0').l(x, 13, x + 3, 25, '#d8fff4');
+      g.e(5, 30, 8, 3, '#14363a').e(20, 31, 14, 3, '#0e282c');
+    })
+  },
+  jujak: { // 양 — 불비
+    pts: [[4, 14, 2], [13, 9, 1], [22, 10, 3], [27, 14, 2], [28, 18, 1]],
+    ln: [[0, 1], [1, 2], [2, 3], [3, 4]],
+    bg: g => starBg(g, '#2a0e18', '#a0301a', g => {
+      for (const [x, y] of [[7, 3], [17, 2], [28, 5], [3, 22], [11, 19], [20, 20]]) g.l(x + 2, y - 3, x, y, '#ff8a3a').r(x - 1, y, 2, 2, '#ffe08a');
+      for (let x = 0; x < 32; x += 4) g.p([[x, 32], [x + 2, 25 + (x % 3)], [x + 4, 32]], x % 8 ? '#ff6a2a' : '#ffb03a');
+    })
+  },
+  hyeonmu: { // 게 — 달밤 갯벌과 조개
+    pts: [[6, 7, 2], [14, 12, 1], [17, 15, 2], [26, 9, 1], [19, 24, 2]],
+    ln: [[0, 1], [1, 2], [2, 3], [2, 4]],
+    bg: g => starBg(g, '#0c1226', '#2c4a6a', g => g.e(26, 4, 3, 3, '#e8e6d0').e(25, 3, 2, 2, '#fff8e0').r(0, 26, 32, 6, '#8a7a5a').r(0, 26, 32, 1, '#d8f0f4').p([[4, 31], [2, 28], [5, 27], [8, 28], [6, 31]], '#ff9a8a').r(4, 28, 1, 3, '#c85a50').e(26, 30, 2, 1, '#cdb884'))
+  },
+  jowang: { // 물고기 — 깊은 물속
+    pts: [[4, 5, 1], [7, 3, 1], [9, 6, 1], [6, 8, 1], [11, 16, 1], [16, 23, 3], [22, 17, 1], [27, 13, 1], [29, 16, 1], [27, 19, 1]],
+    ln: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 6]],
+    bg: g => starBg(g, '#1f7a94', '#0a2038', g => {
+      g.l(20, 0, 14, 12, '#4fb0c4').l(24, 0, 20, 14, '#4fb0c4');
+      for (const x of [2, 5, 26, 30]) for (let y = 0; y < 9; y++) g.d(x + ((y >> 1) % 2), 31 - y, '#3f9a5a');
+      for (const [x, y] of [[13, 10], [20, 8], [3, 18]]) g.o(x, y, 1, 1, '#cff4ff');
+    })
+  },
+  chilseong: { // 궁수 — 별똥별
+    pts: [[4, 14, 1], [10, 11, 2], [11, 19, 3], [18, 9, 2], [20, 17, 2], [26, 12, 1], [25, 21, 1]],
+    ln: [[0, 1], [0, 2], [1, 2], [1, 3], [3, 4], [2, 4], [3, 5], [5, 6], [6, 4]],
+    bg: g => starBg(g, '#0a0e2a', '#3a4a9e', g => {
+      for (const [x, y] of [[8, 4], [24, 3], [30, 25], [14, 28]]) g.l(x, y, x - 7, y - 4 + 8, '#6a86e0').r(x, y, 2, 2, '#fff6d0');
+      g.p([[0, 32], [6, 27], [14, 31], [24, 26], [32, 30], [32, 32]], '#141a3e');
+    })
+  },
+  seongju: { // 전갈 — 사막의 모래 언덕
+    pts: [[5, 4, 1], [4, 8, 1], [5, 12, 1], [11, 9, 3], [14, 14, 1], [16, 20, 1], [21, 24, 1], [26, 22, 2], [27, 17, 1]],
+    ln: [[0, 3], [1, 3], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]],
+    bg: g => starBg(g, '#2a1226', '#7a3a2a', g => g.e(6, 34, 16, 8, '#b0763a').e(26, 35, 14, 8, '#8a5628').l(8, 27, 16, 31, '#dca45a').e(26, 5, 2, 2, '#ff8a5a'))
+  },
+  none: { // 퇴마 일갈 — 소리의 물결
+    pts: [],
+    ln: [],
+    bg: g => {
+      starBg(g, '#1a1424', '#4a3a30');
+      for (const [r, c] of [[14, '#6a5040'], [11, '#a8743a'], [8, '#e0b048'], [5, '#fff0b0']]) g.o(16, 16, r, r, c).o(16, 16, r - 0.6, r - 0.6, c);
+      g.e(16, 16, 3, 3, '#ffffff');
+    }
+  }
+};
+const STG = {},
+  STC = {},
+  STU = {};
+function starGrid(k) {
+  if (STG[k]) return STG[k];
+  const g = new PX(32),
+    S0 = STARS[k];
+  S0.bg(g);
+  for (const [i, j] of S0.ln) g.l(S0.pts[i][0], S0.pts[i][1], S0.pts[j][0], S0.pts[j][1], '#e4eeff');
+  for (const [x, y, m] of S0.pts) {
+    if (m > 1) g.r(x - 1, y, 3, 1, '#cfe0ff').r(x, y - 1, 1, 3, '#cfe0ff');
+    if (m > 2) for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.d(x + i, y + j, '#ffe6a0');
+    g.d(x, y, '#ffffff');
+  }
+  return (STG[k] = pxCompose(g, '#1a1424', true));
+}
+const starCanvas = k => STC[k] || (STC[k] = pxCanvas(starGrid(k))),
+  starURL = k => STU[k] || (STU[k] = big(starCanvas(k), 3));
+/* --- 보물상자: 검은 쇠 · 보랏빛 · 은장식 --- */
+const CHEST_ROWS = [
+  '..kkkkkkkk..',
+  '.kVvvvvvvVk.',
+  'kVvvVvvVvvVk',
+  'kwvvwvvwvvwk',
+  'kxVVxVVxVVxk',
+  'kwwwwccwwwwk',
+  'kxxxcCCcxxxk',
+  'kVvvxccxvvVk',
+  'kwvvvxxvvvwk',
+  'kVvvVvvVvvVk',
+  'kxxxxxxxxxxk',
+  '.kkkkkkkkkk.'
+];
+ICS.chest = mk(CHEST_ROWS, {k: '#17121f', v: '#7a4ab0', V: '#4a2a78', w: '#e6e8f0', x: '#8f94a6', c: '#8ff4e0', C: '#ffffff'});
+ICON.chest = big(ICS.chest, 4);
 /* ======================= monsters =======================
    v22.7 이름과 유래는 공개 자료(src)를 따른다. 대조표: docs/specs/2026-12-03-괴물-출처-정리.md
    참고 문헌: 고성배, 『한국 괴물 도감』(위즈덤하우스, 2019) */
@@ -3877,7 +4335,7 @@ const CALL = {
   eopsin: {n: '천칭의 금화비', g: '♎', d: '떨어진 구슬을 모두 끌어오고 15실링을 뿌린다.'},
   samsin: {n: '처녀의 수확', g: '♍', d: '체력 50% 회복, 레벨업까지 필요한 경험치의 절반을 얻는다.'},
   yong: {n: '물병의 한파', g: '♒', d: '화면 안 괴물을 3.5초 동안 얼리고 피해를 준다.'},
-  baekho: {n: '사자의 질주', g: 'T', d: '사자자리가 화면을 휩쓸어 모든 괴물에게 큰 피해.'},
+  baekho: {n: '사자의 질주', g: '♌', d: '사자자리가 화면을 휩쓸어 모든 괴물에게 큰 피해.'},
   cheongryong: {n: '쌍둥이의 번개', g: '♊', d: '8초 동안 재사용 대기 −50%, 벼락 여섯.'},
   jujak: {n: '양의 불비', g: '♈', d: '불비 열둘이 떨어져 괴물을 태운다.'},
   hyeonmu: {n: '게의 철갑', g: '♋', d: '5초 동안 어떤 피해도 받지 않는다.'},
@@ -6943,7 +7401,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.19',
+const GAME_VER = 'v0.20',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -16790,7 +17248,7 @@ function stWeaponRow(w) {
           p2: w.lv >= max ? '✓' : `${w.lv}/${max}`
         })
       : '';
-  const ic = cls ? `<span class="seal" style="background:${d.col}">${d.g}</span>` : `<img src="${wIcon(w)}" alt="">`;
+  const ic = cls ? iconHTML(w.id) : `<img src="${wIcon(w)}" alt="">`;
   return `<div class="strow"><span class="ic">${ic}</span><div><p><b>${name}</b> <small>Lv ${d.fuse ? '⊕' : w.lv}${d.fuse ? '' : '/' + max}</small></p><p>${tags.join('')}</p><p>${desc}</p>${next}${evo}</div>${stDmgBox(w.id)}</div>`;
 }
 function renderStatus() {
@@ -16857,10 +17315,9 @@ function renderStatus() {
         c = CALL[k];
       ex.push(
         _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:{p}">{g}</span></span><div><p><b>성좌의 부름 · {n}</b> <small>게이지 {p2}/100</small></p><p>{d}</p></div>{p3}</div>',
+          '<div class="strow"><span class="ic">{p}</span><div><p><b>성좌의 부름 · {n}</b> <small>게이지 {p2}/100</small></p><p>{d}</p></div>{p3}</div>',
           {
-            p: k === 'none' ? '#4a3a30' : BLESS[k].col,
-            g: c.g,
+            p: starHTML(k),
             n: c.n,
             p2: Math.floor(G.call),
             d: c.d,
@@ -17447,7 +17904,7 @@ function taskToast(t) {
   );
   box.appendChild(d);
   while (box.children && box.children.length > 4) box.firstChild.remove();
-  setTimeout(() => d.remove(), 5000);
+  setTimeout(() => d.remove(), 2500);
   snd(880, 0.12, 'triangle', 0.04);
   setTimeout(() => snd(1320, 0.18, 'triangle', 0.035), 110);
 }
@@ -17596,10 +18053,11 @@ function wIconHTML(w) {
   const d = WD[w.id];
   return d && d.lvName ? `<img src="${wIcon(w)}" alt="">` : iconHTML(w.id);
 }
+const starHTML = k => `<img class="pic" src="${starURL(k)}" alt="">`; // v0.20 별자리 그림
 function iconHTML(id) {
   const d = WD[id];
-  if (d && d.type === 'c') return `<span class="seal" style="background:${d.col}">${d.g}</span>`;
-  if (BLESS[id]) return `<span class="seal" style="background:${BLESS[id].col}">${BLESS[id].g}</span>`;
+  if (d && d.type === 'c') return SKART[id] ? `<img class="pic" src="${skURL(id)}" alt="">` : `<span class="seal" style="background:${d.col}">${d.g}</span>`;
+  if (BLESS[id]) return starHTML(id);
   return `<img src="${ICON[id]}" alt="">`;
 }
 /* v17.4 진화 짝 강조: 무기 카드는 짝 유물을 가졌는지, 유물 카드는 그 유물과 짝인 무기를 가졌는지 보여 준다.
@@ -18182,6 +18640,7 @@ function openChest(n, cb) {
     );
   }
   refreshSlots();
+  if ($('#chestPic')) $('#chestPic').src = ICON.chest;
   show('chest');
   snd(520, 0.3, 'triangle', 0.05);
   setTimeout(() => snd(780, 0.3, 'triangle', 0.05), 120);
@@ -18470,8 +18929,11 @@ function openTavern() {
     '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name:으로} 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련장에서 쓰는 실링이 된다.',
     {kills: G.kills, sub: n.sub, name: n.name}
   );
+  G.tavStock = tavStock(); // v0.20 한 번에 다섯 가지만
+  showTavHost();
   renderTavern();
   show('tavern');
+  $('#overlay').scrollTop = 0; // 앞 창에서 내려 둔 자리가 이어져 안주인이 잘리던 것
 }
 function renderTavern() {
   $('#tavCoins').textContent = _t('가진 {coins}실링', {coins: G.coins});
@@ -18496,8 +18958,9 @@ function renderTavern() {
       });
     box.appendChild(d);
   }
-  for (const it of TAVERN) {
-    const p = tavPrice(it),
+  for (const id of G.tavStock || TAVERN.map(t => t.id)) {
+    const it = TAVERN.find(t => t.id === id),
+      p = tavPrice(it),
       no = tavWhy(it);
     const d = document.createElement('div');
     d.className = 'it' + (no ? ' no' : '');
@@ -18618,7 +19081,7 @@ function buildHTML() {
       .map(w => {
         const d = WD[w.id];
         return d.type === 'c'
-          ? `<div class="slot cls${w.awk ? ' awk' : ''}" title="${w.awk ? AWK[w.awk].n + _t('의 ') : ''}${d.name}"><span class="si" style="background:${d.col}">${d.g}</span><b>${w.lv}${w.mas ? '·' + w.mas : ''}${w.lb ? '+' + w.lb : ''}</b></div>`
+          ? `<div class="slot cls${w.awk ? ' awk' : ''}" title="${w.awk ? AWK[w.awk].n + _t('의 ') : ''}${d.name}">${iconHTML(w.id)}<b>${w.lv}${w.mas ? '·' + w.mas : ''}${w.lb ? '+' + w.lb : ''}</b></div>`
           : `<div class="slot ${d.fuse ? 'fuse' : w.evo ? 'evo' : ''}" title="${wName(w)}${w.tm ? _t(' · 담금질 ') + TEMPER[w.tm].n : ''}${(w.seals || []).length ? _t(' · 인장 ') + w.seals.map(k => SEALS[k].g).join('') : ''}"><img src="${wIcon(w)}" alt="${wName(w)}">${(w.seals || []).length ? `<i class="sl">${'•'.repeat(w.seals.length)}</i>` : ''}${w.tm ? `<i class="tm">${TEMPER[w.tm].g}</i>` : ''}<b>${d.fuse ? '⊕' + (w.ev2 || '') : w.evo ? '★' + (w.ev2 || '') : w.lv}${w.lb ? '+' + w.lb : ''}</b></div>`;
       })
       .join('') +
@@ -18640,7 +19103,7 @@ function buildHTML() {
     Object.keys(G.bless)
       .map(
         id =>
-          `<div class="slot god" title="${BLESS[id].n}"><span class="si" style="background:${BLESS[id].col}">${BLESS[id].g}</span><b>${G.bless[id]}</b></div>`
+          `<div class="slot god" title="${BLESS[id].n}">${iconHTML(id)}<b>${G.bless[id]}</b></div>`
       )
       .join('')
   );
@@ -19731,7 +20194,7 @@ function renderHelp() {
       r(
         I.gukbap,
         _t(
-          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 밀랍·물리기 패, {p3}행상 보따리(무작위 강화), 별빛 물(별자리의 가호)을 산다. 같은 물건은 살수록 비싸진다.',
+          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 밀랍·물리기 패, {p3}행상 보따리(무작위 강화), 별빛 물(별자리의 가호), 대장장이·유물상(바꾸기), 인장 장인을 만난다. 스튜와 브랜디는 늘 있고, 나머지는 막마다 셋씩 바뀐다. 같은 물건은 살수록 비싸진다.',
           {p: inl(I.makgeolli), p2: inl(I.santong), p3: inl(I.bottari)}
         )
       ) +
@@ -19991,7 +20454,7 @@ function renderHelp() {
         Object.keys(CALL)
           .map(
             k =>
-              `<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:${k === 'none' ? '#4a3a30' : BLESS[k].col}">${CALL[k].g}</span></span><div><p><b>${CALL[k].n}</b>${k === 'none' ? _t(' (축복이 없을 때)') : ' · ' + BLESS[k].n} — ${CALL[k].d}</p></div></div>`
+              `<div class="hrow"><span class="ic">${starHTML(k)}</span><div><p><b>${CALL[k].n}</b>${k === 'none' ? _t(' (축복이 없을 때)') : ' · ' + BLESS[k].n} — ${CALL[k].d}</p></div></div>`
           )
           .join('')
     );
@@ -20783,6 +21246,83 @@ const endJoy = e => {
 cvs.addEventListener('pointerup', endJoy);
 cvs.addEventListener('pointercancel', endJoy);
 cvs.addEventListener('lostpointercapture', endJoy); // 붙잡기를 잃어도 이동 손가락이 남아 다음 터치를 막지 않게
+/* ======================= v0.20 선술집 안주인 =======================
+   막이 끝날 때마다 선술집 창 맨 위에 안주인 마사가 나와 한마디 한다. 그림은 새로 그린 도트(168×84). */
+const TAV_HI = [
+  '어서 와요. 난롯가 자리 비워 뒀어요. 장화부터 말려요.',
+  '또 살아 돌아왔네요. 스튜 한 국자 더 얹어 줄게요.',
+  '얼굴이 창백해요. 브랜디 한 모금이면 핏기가 돌 거예요.',
+  '밖에서 우는 소리 들었죠? 나도 들었어요. 문은 단단히 걸었어요.',
+  '외상은 안 돼요. 밤길 가는 손님은 돌아온다는 약속을 못 하니까요.',
+  '오늘은 손님이 당신뿐이에요. 다들 해 지기 전에 집에 갔거든요.',
+  '칼은 문 옆에 세워 둬요. 여기서는 숟가락만 들면 돼요.',
+  '행상이 놓고 간 물건이 있어요. 눈이 반짝이는 걸 보니 살 모양이네.',
+  '초가 다 타기 전에 떠나요. 어둠이 깊어지면 길이 바뀐다니까요.',
+  '국자로 하나 때려눕혔어요. 나도 아직 쓸 만하죠?'
+];
+const TAV_FIX = ['gukbap', 'makgeolli'],
+  TAV_PICK = 3; // 늘 있는 둘 + 막마다 바뀌는 셋
+/* 이번 막에 내놓을 물건: 지금 쓸모 있는 것 먼저, 모자라면 못 사는 것으로 채움 */
+function tavStock() {
+  const rest = TAVERN.filter(t => !TAV_FIX.includes(t.id)),
+    draw = l => {
+      const c = [...l],
+        o = [];
+      while (c.length) o.push(c.splice((rand() * c.length) | 0, 1)[0].id);
+      return o;
+    };
+  return [...TAV_FIX, ...[...draw(rest.filter(t => !tavWhy(t))), ...draw(rest.filter(t => tavWhy(t)))].slice(0, TAV_PICK)];
+}
+let tavHostURL = null;
+function tavHostPic() {
+  if (tavHostURL) return tavHostURL;
+  const g = new PX(168, 84);
+  // 벽과 선반
+  g.r(0, 0, 168, 84, '#2a1a18');
+  for (let x = 0; x < 168; x += 14) g.r(x, 0, 1, 84, '#1c100f').r(x + 1, 0, 1, 84, '#3a2520');
+  g.r(0, 0, 168, 5, '#4a2e20').r(0, 5, 168, 1, '#1a0e0c');
+  for (const y of [24, 44]) {
+    g.r(66, y, 98, 3, '#6a4430').r(66, y, 98, 1, '#a0704a');
+    const B = ['#3f7a5a', '#8a3a2a', '#c9a24a', '#4a5a8a', '#7a4a8a', '#b8c4b8'];
+    for (let i = 0; i < 12; i++) {
+      const x = 69 + i * 8,
+        h = 7 + ((i * 5 + y) % 5),
+        c = B[(i * 7 + y) % 6];
+      if ((i + y) % 7 === 3) continue;
+      g.r(x, y - h, 5, h, c).r(x, y - h, 1, h, pxMix(c, '#ffffff', 0.4)).r(x + 1, y - h - 3, 3, 3, c).r(x + 1, y - h - 4, 3, 1, '#c98f4e').r(x + 1, y - (h >> 1) - 1, 4, 2, '#efe2c0');
+    }
+  }
+  // 난로 불빛과 술통
+  g.e(4, 58, 16, 20, '#4a2418').e(3, 60, 11, 14, '#7a3a1c').p([[0, 40], [9, 40], [11, 72], [0, 72]], '#5a5058').p([[0, 48], [6, 48], [7, 72], [0, 72]], '#1a0e0c');
+  pxFlame(g, 2, 64, 1.8);
+  for (const [x, y] of [[132, 60], [152, 60]]) {
+    g.e(x, y, 9, 11, '#8a5a34').r(x - 8, y - 6, 17, 2, '#3a3440').r(x - 8, y + 5, 17, 2, '#3a3440').r(x - 5, y - 10, 1, 20, '#b8804a').r(x + 3, y - 10, 1, 20, '#5a3820');
+  }
+  // 안주인 마사
+  const X = 42;
+  g.p([[X - 16, 72], [X - 14, 52], [X - 7, 46], [X + 8, 46], [X + 15, 52], [X + 17, 72]], '#7a3a3a').p([[X - 16, 72], [X - 14, 52], [X - 9, 48], [X - 8, 72]], '#54262a');
+  g.p([[X - 7, 72], [X - 6, 52], [X + 7, 52], [X + 8, 72]], '#efe6d2').r(X - 7, 52, 2, 20, '#c8bda4').p([[X - 7, 46], [X, 54], [X + 8, 46]], '#f6efdc').r(X - 2, 42, 5, 6, '#d49a74');
+  g.e(X, 32, 11, 12, '#7a4426').e(X, 34, 9, 10, '#f0c09a').p([[X - 9, 34], [X - 9, 28], [X - 5, 40], [X - 6, 43]], '#d49a74'); // 얼굴
+  g.p([[X - 10, 32], [X - 8, 24], [X, 22], [X + 9, 24], [X + 10, 31], [X + 5, 27], [X - 3, 28]], '#8a4e2a').p([[X - 3, 28], [X + 5, 27], [X + 1, 25]], '#b46c3a');
+  g.e(X, 20, 12, 6, '#f6efdc').e(X - 2, 17, 8, 4, '#ffffff').r(X - 12, 23, 25, 2, '#d8ccb4').r(X - 11, 22, 23, 1, '#c23b2a'); // 흰 모자와 붉은 띠
+  for (let i = 0; i < 7; i++) g.r(X - 12 + i * 4, 25, 2, 1, '#f6efdc');
+  for (const s of [-4, 4]) g.r(X + s - 1, 32, 3, 1, '#6a3a20').r(X + s - 1, 34, 3, 2, '#ffffff').r(X + s, 34, 1, 2, '#2f6b5a').r(X + s - 1, 33, 3, 1, '#4a2a1a').e(X + s * 1.4, 38, 1.5, 1, '#e8907a');
+  g.r(X, 36, 1, 2, '#d49a74').r(X - 1, 38, 3, 1, '#c8845e').r(X - 2, 40, 5, 1, '#a83a34').d(X - 3, 39, '#a83a34').d(X + 3, 39, '#a83a34').r(X - 1, 41, 3, 1, '#ffffff');
+  g.p([[X + 12, 52], [X + 17, 54], [X + 23, 62], [X + 19, 66], [X + 12, 60]], '#7a3a3a').r(X + 18, 60, 6, 5, '#f0c09a'); // 잔을 든 손
+  g.r(X + 21, 52, 11, 14, '#c98f4e').r(X + 21, 55, 11, 1, '#5a5058').r(X + 21, 62, 11, 1, '#5a5058').r(X + 32, 55, 3, 1, '#c98f4e').r(X + 34, 55, 1, 7, '#c98f4e').r(X + 32, 61, 3, 1, '#c98f4e').r(X + 22, 52, 1, 14, '#ecc080').e(X + 26, 51, 6, 2.4, '#fff6e0').e(X + 23, 49, 2, 1.6, '#ffffff').e(X + 28, 49, 2.4, 1.6, '#ffffff');
+  // 계산대
+  g.r(0, 70, 168, 14, '#6a4028').r(0, 70, 168, 2, '#c08a54').r(0, 72, 168, 1, '#3a2014');
+  for (let x = 10; x < 168; x += 26) g.r(x, 75, 18, 6, '#54301e').r(x, 75, 18, 1, '#3a2014');
+  g.r(98, 58, 3, 12, '#f4ead0').r(95, 69, 9, 2, '#c9a24a').p([[99.5, 51], [101.5, 56], [99.5, 58], [97.5, 56]], '#ffd86a').e(76, 68, 7, 3, '#5a5058').e(76, 66, 6, 2, '#b8602a').d(74, 62, '#c8bda4').d(77, 60, '#c8bda4').d(75, 58, '#a89c88');
+  g.a = g.m;
+  return (tavHostURL = pxCanvas(g).toDataURL());
+}
+function showTavHost() {
+  const im = $('#tavHost');
+  if (im) im.src = tavHostPic();
+  const say = $('#tavSay');
+  if (say) say.textContent = TAV_HI[(vrand() * TAV_HI.length) | 0];
+}
 /* v0.11 업데이트 확인 — 홈 화면에 추가한 앱은 한번 열어 두면 새 판이 나와도 예전 화면에 머문다.
    빌드가 만드는 version.json(판 번호 한 줄)을 저장본 없이 물어보고, 더 높은 판이면 시작 화면에 알린다.
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
@@ -20887,6 +21427,7 @@ const L10N_TABLES = () => ({
   TEMPER,
   DUO,
   TAVERN,
+  TAV_HI,
   DKB,
   ENDING,
   ACT_STORY,
@@ -22205,7 +22746,7 @@ function embInfo(src) {
   }
   if (src === 'call') {
     const k = G ? callGod() : 'none';
-    return {bg: k === 'none' ? '#4a3a30' : BLESS[k].col, bd: '#fff6d0', g: CALL[k].g};
+    return {bg: '#1a1424', bd: '#fff6d0', full: starCanvas(k)};
   }
   if (src === 'ult') return {bg: '#7a2018', bd: '#e0b048', g: ULT[G.cid].g};
   if (src.startsWith('pet:')) {
@@ -22218,6 +22759,7 @@ function embInfo(src) {
   }
   const d = WD[src];
   if (!d) return null;
+  if (d.type === 'c' && SKART[src]) return {bg: '#1a1424', bd: '#e0b048', full: skCanvas(src)};
   if (d.type === 'c') return {bg: d.col || '#2a2228', bd: '#e0b048', g: d.g || d.name[0]};
   return {bg: '#2a2228', bd: '#e0b048', ic: ICS[src]};
 }
@@ -22246,7 +22788,11 @@ function drawEmblems() {
     ctx.fillRect(x + k, y + k, sz - 2 * k, sz - 2 * k);
     ctx.fillStyle = inf.bg;
     ctx.fillRect(x + 2 * k, y + 2 * k, sz - 4 * k, sz - 4 * k);
-    if (inf.ic) ctx.drawImage(inf.ic, x + 2 * k, y + 2 * k, 8 * k, 8 * k);
+    if (inf.full) {
+      ctx.imageSmoothingEnabled = true; // 24·32칸 그림을 줄여 그리므로 이때만 부드럽게
+      ctx.drawImage(inf.full, x + k, y + k, sz - 2 * k, sz - 2 * k);
+      ctx.imageSmoothingEnabled = false;
+    } else if (inf.ic) ctx.drawImage(inf.ic, x + 2 * k, y + 2 * k, 8 * k, 8 * k);
     else if (inf.bang) {
       ctx.fillStyle = '#fff6d0';
       ctx.fillRect(x + 5 * k, y + 3 * k, 2 * k, 4 * k);
@@ -23349,10 +23895,10 @@ function render() {
     const s = ICS[it.k];
     const bob = R(Math.sin(G.time * 4 + it.x));
     if (it.k === 'chest') {
-      b.fillStyle = 'rgba(224,176,72,0.25)';
-      b.fillRect(R(it.x - 7), R(it.y - 9 + bob), 14, 12);
+      b.fillStyle = 'rgba(143,244,224,0.22)'; // v0.20 보랏빛 상자 둘레의 푸른 빛
+      b.fillRect(R(it.x - 8), R(it.y - 12 + bob), 16, 14);
     }
-    b.drawImage(s, R(it.x - 4), R(it.y - 8 + bob));
+    b.drawImage(s, R(it.x - s.width / 2), R(it.y - s.height + bob));
   }
   const vx0 = cx - 40,
     vx1 = cx + W + 40,

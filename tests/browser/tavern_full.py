@@ -4,6 +4,7 @@
  - 모두 끝까지 키우면 보따리는 상자처럼 한계 돌파 +1(알림 「○○ 한계 돌파」) · 인장 칸·축복이 다 차면 인장 장인·정화수 잠김·까닭 · 눌러도 실링 그대로
  - 무기가 없고 유물만 다 차면 보따리도 잠김·까닭
  - 국밥·브랜디·산통·부적·물리기는 그대로 살 수 있음
+ - v0.20부터 한 번에 다섯만 나오므로 여기서는 열 가지를 모두 펼쳐 놓고 잰다
  - 휴대폰·PC에서 가로 넘침 0, 페이지 오류 0
 """
 import sys, pathlib
@@ -20,7 +21,7 @@ SETUP = """(mode)=>{const full=mode==='full';newGame('professor',[],0,'normal');
  for(const id of WW.slice(0,mode==='empty'?0:full?4:1)){const w={id,lv:WD[id].max,evo:true,ev2:full?EV2_MAX:0,t:0.2,on:false,pos:[],seals:[]};
    if(full)w.seals=Array(sealSlots(w)).fill(Object.keys(SEALS).find(k=>sealOk(w,k)));G.weapons.push(w);}
  if(full){for(const id in BLESS)G.bless[id]=3;for(const d in DUO)G.duo[d]=1;}
- refreshSlots();openTavern();}"""
+ refreshSlots();openTavern();G.tavStock=TAVERN.map(t=>t.id);renderTavern();}"""
 STATE = """()=>{const r={};for(const id of ['gukbap','makgeolli','santong','bujeok','mul','bottari','jeonghwa','injang']){const b=document.getElementById('tav-'+id);
  const it=b.closest('.it');r[id]={dis:b.disabled,no:(it.querySelector('.tav-no')||{}).textContent||''};}return r;}"""
 with sync_playwright() as p:

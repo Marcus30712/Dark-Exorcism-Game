@@ -35,6 +35,7 @@ const L10N_TABLES = () => ({
   TEMPER,
   DUO,
   TAVERN,
+  TAV_HI,
   DKB,
   ENDING,
   ACT_STORY,

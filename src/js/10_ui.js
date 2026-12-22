@@ -323,7 +323,7 @@ function taskToast(t) {
   );
   box.appendChild(d);
   while (box.children && box.children.length > 4) box.firstChild.remove();
-  setTimeout(() => d.remove(), 5000);
+  setTimeout(() => d.remove(), 2500);
   snd(880, 0.12, 'triangle', 0.04);
   setTimeout(() => snd(1320, 0.18, 'triangle', 0.035), 110);
 }
@@ -472,10 +472,11 @@ function wIconHTML(w) {
   const d = WD[w.id];
   return d && d.lvName ? `<img src="${wIcon(w)}" alt="">` : iconHTML(w.id);
 }
+const starHTML = k => `<img class="pic" src="${starURL(k)}" alt="">`; // v0.20 별자리 그림
 function iconHTML(id) {
   const d = WD[id];
-  if (d && d.type === 'c') return `<span class="seal" style="background:${d.col}">${d.g}</span>`;
-  if (BLESS[id]) return `<span class="seal" style="background:${BLESS[id].col}">${BLESS[id].g}</span>`;
+  if (d && d.type === 'c') return SKART[id] ? `<img class="pic" src="${skURL(id)}" alt="">` : `<span class="seal" style="background:${d.col}">${d.g}</span>`;
+  if (BLESS[id]) return starHTML(id);
   return `<img src="${ICON[id]}" alt="">`;
 }
 /* v17.4 진화 짝 강조: 무기 카드는 짝 유물을 가졌는지, 유물 카드는 그 유물과 짝인 무기를 가졌는지 보여 준다.
@@ -1058,6 +1059,7 @@ function openChest(n, cb) {
     );
   }
   refreshSlots();
+  if ($('#chestPic')) $('#chestPic').src = ICON.chest;
   show('chest');
   snd(520, 0.3, 'triangle', 0.05);
   setTimeout(() => snd(780, 0.3, 'triangle', 0.05), 120);
@@ -1346,8 +1348,11 @@ function openTavern() {
     '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name:으로} 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련장에서 쓰는 실링이 된다.',
     {kills: G.kills, sub: n.sub, name: n.name}
   );
+  G.tavStock = tavStock(); // v0.20 한 번에 다섯 가지만
+  showTavHost();
   renderTavern();
   show('tavern');
+  $('#overlay').scrollTop = 0; // 앞 창에서 내려 둔 자리가 이어져 안주인이 잘리던 것
 }
 function renderTavern() {
   $('#tavCoins').textContent = _t('가진 {coins}실링', {coins: G.coins});
@@ -1372,8 +1377,9 @@ function renderTavern() {
       });
     box.appendChild(d);
   }
-  for (const it of TAVERN) {
-    const p = tavPrice(it),
+  for (const id of G.tavStock || TAVERN.map(t => t.id)) {
+    const it = TAVERN.find(t => t.id === id),
+      p = tavPrice(it),
       no = tavWhy(it);
     const d = document.createElement('div');
     d.className = 'it' + (no ? ' no' : '');
@@ -1494,7 +1500,7 @@ function buildHTML() {
       .map(w => {
         const d = WD[w.id];
         return d.type === 'c'
-          ? `<div class="slot cls${w.awk ? ' awk' : ''}" title="${w.awk ? AWK[w.awk].n + _t('의 ') : ''}${d.name}"><span class="si" style="background:${d.col}">${d.g}</span><b>${w.lv}${w.mas ? '·' + w.mas : ''}${w.lb ? '+' + w.lb : ''}</b></div>`
+          ? `<div class="slot cls${w.awk ? ' awk' : ''}" title="${w.awk ? AWK[w.awk].n + _t('의 ') : ''}${d.name}">${iconHTML(w.id)}<b>${w.lv}${w.mas ? '·' + w.mas : ''}${w.lb ? '+' + w.lb : ''}</b></div>`
           : `<div class="slot ${d.fuse ? 'fuse' : w.evo ? 'evo' : ''}" title="${wName(w)}${w.tm ? _t(' · 담금질 ') + TEMPER[w.tm].n : ''}${(w.seals || []).length ? _t(' · 인장 ') + w.seals.map(k => SEALS[k].g).join('') : ''}"><img src="${wIcon(w)}" alt="${wName(w)}">${(w.seals || []).length ? `<i class="sl">${'•'.repeat(w.seals.length)}</i>` : ''}${w.tm ? `<i class="tm">${TEMPER[w.tm].g}</i>` : ''}<b>${d.fuse ? '⊕' + (w.ev2 || '') : w.evo ? '★' + (w.ev2 || '') : w.lv}${w.lb ? '+' + w.lb : ''}</b></div>`;
       })
       .join('') +
@@ -1516,7 +1522,7 @@ function buildHTML() {
     Object.keys(G.bless)
       .map(
         id =>
-          `<div class="slot god" title="${BLESS[id].n}"><span class="si" style="background:${BLESS[id].col}">${BLESS[id].g}</span><b>${G.bless[id]}</b></div>`
+          `<div class="slot god" title="${BLESS[id].n}">${iconHTML(id)}<b>${G.bless[id]}</b></div>`
       )
       .join('')
   );
@@ -2607,7 +2613,7 @@ function renderHelp() {
       r(
         I.gukbap,
         _t(
-          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 밀랍·물리기 패, {p3}행상 보따리(무작위 강화), 별빛 물(별자리의 가호)을 산다. 같은 물건은 살수록 비싸진다.',
+          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 밀랍·물리기 패, {p3}행상 보따리(무작위 강화), 별빛 물(별자리의 가호), 대장장이·유물상(바꾸기), 인장 장인을 만난다. 스튜와 브랜디는 늘 있고, 나머지는 막마다 셋씩 바뀐다. 같은 물건은 살수록 비싸진다.',
           {p: inl(I.makgeolli), p2: inl(I.santong), p3: inl(I.bottari)}
         )
       ) +
@@ -2867,7 +2873,7 @@ function renderHelp() {
         Object.keys(CALL)
           .map(
             k =>
-              `<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:${k === 'none' ? '#4a3a30' : BLESS[k].col}">${CALL[k].g}</span></span><div><p><b>${CALL[k].n}</b>${k === 'none' ? _t(' (축복이 없을 때)') : ' · ' + BLESS[k].n} — ${CALL[k].d}</p></div></div>`
+              `<div class="hrow"><span class="ic">${starHTML(k)}</span><div><p><b>${CALL[k].n}</b>${k === 'none' ? _t(' (축복이 없을 때)') : ' · ' + BLESS[k].n} — ${CALL[k].d}</p></div></div>`
           )
           .join('')
     );

@@ -1242,7 +1242,7 @@ function stWeaponRow(w) {
           p2: w.lv >= max ? '✓' : `${w.lv}/${max}`
         })
       : '';
-  const ic = cls ? `<span class="seal" style="background:${d.col}">${d.g}</span>` : `<img src="${wIcon(w)}" alt="">`;
+  const ic = cls ? iconHTML(w.id) : `<img src="${wIcon(w)}" alt="">`;
   return `<div class="strow"><span class="ic">${ic}</span><div><p><b>${name}</b> <small>Lv ${d.fuse ? '⊕' : w.lv}${d.fuse ? '' : '/' + max}</small></p><p>${tags.join('')}</p><p>${desc}</p>${next}${evo}</div>${stDmgBox(w.id)}</div>`;
 }
 function renderStatus() {
@@ -1309,10 +1309,9 @@ function renderStatus() {
         c = CALL[k];
       ex.push(
         _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:{p}">{g}</span></span><div><p><b>성좌의 부름 · {n}</b> <small>게이지 {p2}/100</small></p><p>{d}</p></div>{p3}</div>',
+          '<div class="strow"><span class="ic">{p}</span><div><p><b>성좌의 부름 · {n}</b> <small>게이지 {p2}/100</small></p><p>{d}</p></div>{p3}</div>',
           {
-            p: k === 'none' ? '#4a3a30' : BLESS[k].col,
-            g: c.g,
+            p: starHTML(k),
             n: c.n,
             p2: Math.floor(G.call),
             d: c.d,
