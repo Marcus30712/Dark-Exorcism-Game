@@ -471,7 +471,7 @@ const heroCache = {},
 function heroFrames(L) {
   const key = JSON.stringify(L);
   if (heroCache[key]) return heroCache[key];
-  const G0 = heroGrids(L),
+  const G0 = L.b ? exFrames(L, true) : heroGrids(L), // v0.24 싸움터의 퇴마사는 80%
     pal = charPal(L),
     m = g => variants(mk(g, pal));
   return (heroCache[key] = {stand: m(G0.stand), walk: G0.walk.map(m), breathe: m(G0.breathe), leanF: m(G0.leanF), leanB: m(G0.leanB)});

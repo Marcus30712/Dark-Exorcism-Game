@@ -533,10 +533,10 @@ function drawZone(z) {
 function heroK() {
   return entK() > 1 ? 1.5 : 1;
 }
-const heroU = () => heroK() * 1.8;
+const heroU = () => heroK() * 1.45; // v0.24 퇴마사가 80%로 작아진 만큼
 function heroBox() {
   const P = G.P,
-    ps = charSpr(playerLook()),
+    ps = heroFrames(playerLook()).stand,
     k = heroK(),
     w = ps.w * k,
     h = ps.hgt * k;

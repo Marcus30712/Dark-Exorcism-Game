@@ -2,9 +2,7 @@
    직업마다 윤곽이 다른 몸(26×28칸)을 새로 그린다. 다리와 윗몸을 따로 그려 걷기·숨쉬기·기울기를 만든다.
    교수 = 긴 망토와 등불 지팡이 · 의사 = 앞치마와 왕진 가방 · 사냥꾼 = 털 깃 어깨 망토와 긴 총 · 묘지기 = 굽은 등과 어깨의 삽
    판정(맞는 범위)은 건드리지 않는다. 조력자·클럽 식구는 예전 틀(charGrid)을 쓴다. */
-const EX_W = 26,
-  EX_H = 28,
-  EX_TOK = {},
+const EX_TOK = {},
   EX_PAL = {};
 const exTok = c => {
   if (!EX_TOK[c]) {
@@ -16,6 +14,66 @@ const exTok = c => {
 };
 const exDk = (c, t = 0.42) => pxMix(c, '#06050c', t),
   exLt = (c, t = 0.24) => pxMix(c, '#fff2dc', t);
+/* v0.24 싸움터에서는 20% 작게. 그림을 줄이면 도트가 뭉개지므로, 같은 도형을 0.8배 좌표로 다시 칠한다.
+   선택 화면·전직 창·과업 휘장은 원래 크기(26×28)를 쓴다. */
+const EX_K = 0.8,
+  EX_W2 = 21,
+  EX_H2 = 23,
+  EX_DY = 0.6; // 신발 밑창이 맨 아랫줄에 닿도록
+class PX8 extends PX {
+  constructor() {
+    super(EX_W2, EX_H2);
+  }
+  d(x, y, c) {
+    return super.d(Math.floor(x * EX_K + 0.01), Math.floor(y * EX_K + EX_DY), c);
+  }
+  r(x, y, w, h, c) {
+    const x0 = Math.round(x * EX_K),
+      y0 = Math.round(y * EX_K + EX_DY),
+      x1 = Math.max(x0 + 1, Math.round((x + w) * EX_K)),
+      y1 = Math.max(y0 + 1, Math.round((y + h) * EX_K + EX_DY));
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) super.d(i, j, c);
+    return this;
+  }
+  l(x0, y0, x1, y1, c, t = 1) {
+    const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * EX_K),
+      m = Math.max(1, Math.round(t * EX_K));
+    for (let i = 0; i <= n; i++) {
+      const x = Math.round((x0 + ((x1 - x0) * i) / n) * EX_K),
+        y = Math.round((y0 + ((y1 - y0) * i) / n) * EX_K + EX_DY);
+      for (let j = 0; j < m; j++) for (let k = 0; k < m; k++) super.d(x + k, y + j, c);
+    }
+    return this;
+  }
+  e(cx, cy, rx, ry, c) {
+    cx *= EX_K;
+    cy = cy * EX_K + EX_DY;
+    rx *= EX_K;
+    ry *= EX_K;
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
+      for (let x = Math.floor(cx - rx); x <= cx + rx; x++)
+        if (((x - cx) / (rx + 0.3)) ** 2 + ((y - cy) / (ry + 0.3)) ** 2 <= 1) super.d(x, y, c);
+    return this;
+  }
+  o(cx, cy, rx, ry, c) {
+    for (let i = 0; i < 60; i++) super.d(Math.round((cx + Math.cos((i / 60) * Math.PI * 2) * rx) * EX_K), Math.round((cy + Math.sin((i / 60) * Math.PI * 2) * ry) * EX_K + EX_DY), c);
+    return this;
+  }
+  p(pts, c) {
+    const q = pts.map(([x, y]) => [x * EX_K, y * EX_K + EX_DY]);
+    for (let y = 0; y < this.h; y++) {
+      const xs = [];
+      for (let i = 0; i < q.length; i++) {
+        const [x0, y0] = q[i],
+          [x1, y1] = q[(i + 1) % q.length];
+        if (y0 <= y + 0.5 !== y1 <= y + 0.5) xs.push(x0 + ((y + 0.5 - y0) * (x1 - x0)) / (y1 - y0));
+      }
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.round(xs[i]); x < Math.round(xs[i + 1]); x++) super.d(x, y, c);
+    }
+    return this;
+  }
+}
 /* --- 모자: (x, y) = 얼굴 왼쪽 위, 얼굴 폭 6칸 --- */
 const EX_HAT = {
   tophat: (g, x, y, H, h) => g.r(x - 2, y - 1, 10, 1, exDk(H)).r(x, y - 6, 6, 5, H).r(x, y - 2, 6, 1, h).r(x + 1, y - 6, 1, 4, exLt(H)),
@@ -153,9 +211,11 @@ function exUpper(g, L, sw, arm) {
   else g.r(8, 18, 2, 2, sk).r(16, 12, 2, 2, sk);
 }
 /* 한 장: up 든 발 · sw 옷자락 · arm 뒷손 · bob 윗몸이 내려앉음 · lean 윗몸 기울기 */
-function exGrid(L, up = 0, sw = 0, arm = 0, bob = 0, lean = 0) {
-  const lo = new PX(EX_W, EX_H),
-    hi = new PX(EX_W, EX_H);
+function exGrid(L, up = 0, sw = 0, arm = 0, bob = 0, lean = 0, small = false) {
+  const EX_W = small ? EX_W2 : 26,
+    EX_H = small ? EX_H2 : 28,
+    lo = small ? new PX8() : new PX(EX_W, EX_H),
+    hi = small ? new PX8() : new PX(EX_W, EX_H);
   exLegs(lo, L.b, up, L.A);
   exUpper(hi, L, sw, arm);
   const rows = [];
@@ -171,14 +231,15 @@ function exGrid(L, up = 0, sw = 0, arm = 0, bob = 0, lean = 0) {
   }
   return rows;
 }
-function exFrames(L) {
-  const pad = g => g.map(r => '.' + r + '.');
+function exFrames(L, small = false) {
+  const pad = g => g.map(r => '.' + r + '.'),
+    G0 = (...a) => exGrid(L, ...[0, 0, 0, 0, 0].map((v, i) => a[i] || v), small);
   return {
-    stand: pad(exGrid(L)),
-    walk: [exGrid(L, 0, 1, 0), exGrid(L, 1, 0, -1, 1), exGrid(L, 0, -1, 0), exGrid(L, 2, 0, 1, 1)].map(pad),
-    breathe: pad(exGrid(L, 0, 0, 0, 1)),
-    leanF: pad(exGrid(L, 0, -1, 0, 0, 1)),
-    leanB: pad(exGrid(L, 0, 1, 0, 0, -1))
+    stand: pad(G0()),
+    walk: [G0(0, 1, 0), G0(1, 0, -1, 1), G0(0, -1, 0), G0(2, 0, 1, 1)].map(pad),
+    breathe: pad(G0(0, 0, 0, 1)),
+    leanF: pad(G0(0, -1, 0, 0, 1)),
+    leanB: pad(G0(0, 1, 0, 0, -1))
   };
 }
 for (const cid in CHARS) {

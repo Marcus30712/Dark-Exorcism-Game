@@ -1319,13 +1319,14 @@ function endingPages(cid) {
   const E = meta.ending,
     l = [];
   if (!E.seen)
-    ENDING.common.forEach((c, i) => l.push({eye: _t('결말 {p}/4', {p: i + 1}), title: c.title, t: c.t, art: c.art}));
+    ENDING.common.forEach((c, i) => l.push({eye: _t('결말 {p}/4', {p: i + 1}), title: c.title, t: c.t, art: c.art, sc: '9e'}));
   if (!E.epi.includes(cid))
     l.push({
       eye: _t('맺음말'),
       title: _t('{name}의 새벽', {name: CHARS[cid].name}),
       t: ENDING.epi[cid],
       art: 'ch:' + cid,
+      sc: '9e',
       foot: E.seen && E.epi.length ? '' : _t('퇴마 수첩 「설화록」에서 다시 읽을 수 있다.')
     });
   return l;
