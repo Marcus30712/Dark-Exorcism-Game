@@ -346,7 +346,7 @@ function embInfo(src) {
   }
   if (src === 'call') {
     const k = G ? callGod() : 'none';
-    return {bg: k === 'none' ? '#4a3a30' : BLESS[k].col, bd: '#fff6d0', g: CALL[k].g};
+    return {bg: '#1a1424', bd: '#fff6d0', full: starCanvas(k)};
   }
   if (src === 'ult') return {bg: '#7a2018', bd: '#e0b048', g: ULT[G.cid].g};
   if (src.startsWith('pet:')) {
@@ -359,6 +359,7 @@ function embInfo(src) {
   }
   const d = WD[src];
   if (!d) return null;
+  if (d.type === 'c' && SKART[src]) return {bg: '#1a1424', bd: '#e0b048', full: skCanvas(src)};
   if (d.type === 'c') return {bg: d.col || '#2a2228', bd: '#e0b048', g: d.g || d.name[0]};
   return {bg: '#2a2228', bd: '#e0b048', ic: ICS[src]};
 }
@@ -387,7 +388,11 @@ function drawEmblems() {
     ctx.fillRect(x + k, y + k, sz - 2 * k, sz - 2 * k);
     ctx.fillStyle = inf.bg;
     ctx.fillRect(x + 2 * k, y + 2 * k, sz - 4 * k, sz - 4 * k);
-    if (inf.ic) ctx.drawImage(inf.ic, x + 2 * k, y + 2 * k, 8 * k, 8 * k);
+    if (inf.full) {
+      ctx.imageSmoothingEnabled = true; // 24·32칸 그림을 줄여 그리므로 이때만 부드럽게
+      ctx.drawImage(inf.full, x + k, y + k, sz - 2 * k, sz - 2 * k);
+      ctx.imageSmoothingEnabled = false;
+    } else if (inf.ic) ctx.drawImage(inf.ic, x + 2 * k, y + 2 * k, 8 * k, 8 * k);
     else if (inf.bang) {
       ctx.fillStyle = '#fff6d0';
       ctx.fillRect(x + 5 * k, y + 3 * k, 2 * k, 4 * k);
@@ -1490,10 +1495,10 @@ function render() {
     const s = ICS[it.k];
     const bob = R(Math.sin(G.time * 4 + it.x));
     if (it.k === 'chest') {
-      b.fillStyle = 'rgba(224,176,72,0.25)';
-      b.fillRect(R(it.x - 7), R(it.y - 9 + bob), 14, 12);
+      b.fillStyle = 'rgba(143,244,224,0.22)'; // v0.20 보랏빛 상자 둘레의 푸른 빛
+      b.fillRect(R(it.x - 8), R(it.y - 12 + bob), 16, 14);
     }
-    b.drawImage(s, R(it.x - 4), R(it.y - 8 + bob));
+    b.drawImage(s, R(it.x - s.width / 2), R(it.y - s.height + bob));
   }
   const vx0 = cx - 40,
     vx1 = cx + W + 40,
