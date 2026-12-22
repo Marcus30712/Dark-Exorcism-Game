@@ -2017,9 +2017,16 @@ function render() {
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
   for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
   /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
+  for (const f of G.fx)
+    if (f.t === 'runner' && !(f.wait > 0)) drawSpr(ESPR[f.spr], f.x, f.y + 4 * (f.sc || 1), f.vx > 0, false, f.sc || 1);
   for (const q of G.ebul) {
     const x = R(q.x),
       y = R(q.y);
+    if (q.spr) {
+      // v0.8 그림으로 그리는 탄(박쥐): 날갯짓하듯 위아래로 흔들린다
+      drawSpr(ESPR[q.spr], x, y + 3 + (Math.floor(G.time * 10 + q.x * 0.1) % 2), q.vx > 0, false, 1);
+      continue;
+    }
     b.fillStyle = q.col || '#ff5a8a';
     b.fillRect(x - 2, y - 1, 4, 2);
     b.fillRect(x - 1, y - 2, 2, 4);

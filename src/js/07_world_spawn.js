@@ -2026,6 +2026,15 @@ function update(dt) {
       f.y += f.vy * dt;
       f.vx *= 0.9;
       f.vy *= 0.9;
+    } else if (f.t === 'runner') {
+      // v0.8 보스 기술에 딸린 그림: 기다렸다가 곧게 지나간다
+      if (f.wait > 0) {
+        f.wait -= dt;
+        f.life += dt;
+      } else {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+      }
     } else if (f.t === 'num') {
       f.y -= 18 * dt;
     } else if (f.t === 'glyph') {

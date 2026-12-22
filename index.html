@@ -416,7 +416,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.7</p>
+    <p class="ver" id="verTag">v0.8</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 다른 퇴마사는 뒤 판에서 더해집니다.</p>
   </section>
 
@@ -5261,7 +5261,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.7',
+const GAME_VER = 'v0.8',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -9371,6 +9371,15 @@ function update(dt) {
       f.y += f.vy * dt;
       f.vx *= 0.9;
       f.vy *= 0.9;
+    } else if (f.t === 'runner') {
+      // v0.8 보스 기술에 딸린 그림: 기다렸다가 곧게 지나간다
+      if (f.wait > 0) {
+        f.wait -= dt;
+        f.life += dt;
+      } else {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+      }
     } else if (f.t === 'num') {
       f.y -= 18 * dt;
     } else if (f.t === 'glyph') {
@@ -10613,6 +10622,63 @@ function gainXp(v) {
     }
   }
 }
+/* v0.8 보스 그림 — 보스 기술에 딸린 그림들 (모두 왼쪽을 본다)
+   귀부인의 짐승 모습, 앙쿠의 수레, 떨어지는 바위. 사냥개·박쥐는 기존 몸틀에 색만 달리한다. */
+Object.assign(TPL, {
+  blackbeast: [
+    '..A.A...........',
+    '.AAAA.........AA',
+    'AyAyAA.......AA.',
+    'AAAAAAAAAAAAAA..',
+    '.rAAAAAAAAAAAAA.',
+    '..AAAAAAAAAAAAA.',
+    '..AAA.AA..AA.AA.',
+    '..AA..AA..AA.AA.',
+    '..B...B...B..B..'
+  ],
+  cart: [
+    '.....kkkkkkk....',
+    '.......kkk......',
+    '.......kwk......',
+    '......kkkkk.n...',
+    '..nnnnkkkkknn...',
+    '.nBBBBBBBBBBBn..',
+    '.nBBnBBBnBBBBn..',
+    '..nnnnnnnnnnn...',
+    '..kkk.....kkk...',
+    '...k.......k....'
+  ],
+  boulder: ['..AAAA..', '.AAABAA.', 'AAAAAABA', 'ABAAAAAA', 'AAAABAAA', '.AAAAAA.', '..BAAB..']
+});
+for (const k of ['blackbeast', 'cart']) LEFT_FACING.add(k);
+const bkArt = (t, A, B) => variants(mk(TPL[t], {...PAL, A, B: B || A}));
+ESPR.bk_beast = bkArt('blackbeast', '#3d3350', '#221a2e'); // 어두운 바닥에서도 윤곽이 보이는 검보라
+ESPR.bk_cart = bkArt('cart', '#4a3a2a', '#4a3a2a');
+ESPR.bk_boulder = bkArt('boulder', '#8a7a64', '#5e5244');
+ESPR.bk_hound = bkArt('hound', '#aab4c8', '#7a8498');
+ESPR.bk_bat = bkArt('bat', '#3a2a4a', '#2a1c36');
+/* 예고선을 따라 지나가는 그림. 눈에 보이기만 하고 피해는 예고선이 준다.
+   arrive초 뒤에 선의 한가운데를 지나도록 맞춘다. */
+function bkRunner(spr, x, y, a, len, arrive, dur, sc) {
+  const v = len / dur;
+  G.fx.push({
+    t: 'runner',
+    spr,
+    x,
+    y,
+    vx: Math.cos(a) * v,
+    vy: Math.sin(a) * v,
+    wait: Math.max(0, arrive - dur / 2),
+    life: dur,
+    max: dur,
+    sc: sc || 1
+  });
+}
+/* 예고 원 위로 떨어지는 그림 */
+function bkFall(spr, x, y, arrive, sc) {
+  const dur = Math.min(0.45, arrive);
+  G.fx.push({t: 'runner', spr, x, y: y - 150, vx: 0, vy: 150 / dur, wait: arrive - dur, life: dur, max: dur, sc: sc || 1});
+}
 /* v0.7 막 보스 10종 고유 공격 (docs/superpowers/specs/2026-12-22-boss-kits-design.md)
    종마다 출처의 장면에서 가져온 기술을 쓴다. 숫자는 그대로: 예고 피해는 bdmg(), 탄은 ebul 기본 피해,
    피해 장판은 독안개와 같은 값(6 + 막 × 3). 새 무적·숨김은 없다. 옛 기술은 중간 보스가 계속 쓴다. */
@@ -10661,6 +10727,14 @@ function bkWispOff(e) {
   if (e.wisp0) {
     e.sc = e.wisp0;
     e.wisp0 = 0;
+  }
+}
+/* 귀부인이 짐승 모습인 채 다른 기술로 넘어가면 사람 모습으로 돌려놓는다 */
+function bkBeastOff(e) {
+  if (e.form0) {
+    e.spr = e.form0.spr;
+    e.left = e.form0.left;
+    e.form0 = null;
   }
 }
 
@@ -10751,6 +10825,11 @@ Object.assign(BSK, {
   prowl: {
     label: '검은 짐승',
     start(e) {
+      bkBeastOff(e);
+      e.form0 = {spr: e.spr, left: e.left};
+      e.spr = 'bk_beast';
+      e.left = true;
+      particle(e.x, e.y - 8, '#17131c', 12, 50);
       e.k = 2;
       e.ph = 0;
       e.mt = 1.1;
@@ -10763,7 +10842,11 @@ Object.assign(BSK, {
         const a = angTo(e, G.P) + (Math.PI / 2) * (Math.sin(e.mt * 7) > 0 ? e.sd : -e.sd);
         bkRun(e, a, 110, dt);
         if (e.mt <= 0) {
-          if (e.k <= 0) return true;
+          if (e.k <= 0) {
+            particle(e.x, e.y - 8, '#17131c', 12, 50);
+            bkBeastOff(e);
+            return true;
+          }
           e.da = angTo(e, G.P);
           bkLine(e.x, e.y, e.da, 150, 18, 0.4, 0);
           e.ph = 1;
@@ -10886,18 +10969,12 @@ Object.assign(BSK, {
           px = -Math.sin(a),
           py = Math.cos(a),
           c = (rand() < 0.5 ? 1 : -1) * 30;
-        [-36, -12, 12, 36].forEach((off, i) =>
-          bkLine(
-            P.x - Math.cos(a) * 210 + px * (c + off),
-            P.y - Math.sin(a) * 210 + py * (c + off),
-            a,
-            420,
-            12,
-            0.95 + i * 0.1,
-            bdmg(),
-            '#c8d0e0'
-          )
-        );
+        [-36, -12, 12, 36].forEach((off, i) => {
+          const x = P.x - Math.cos(a) * 210 + px * (c + off),
+            y = P.y - Math.sin(a) * 210 + py * (c + off);
+          bkLine(x, y, a, 420, 12, 0.95 + i * 0.1, bdmg(), '#c8d0e0');
+          for (let j = 0; j < 2; j++) bkRunner('bk_hound', x, y, a, 420, 0.95 + i * 0.1 + j * 0.14, 0.5, 2);
+        });
         e.k--;
         e.kt = 1.5;
       }
@@ -10943,17 +11020,12 @@ Object.assign(BSK, {
           px = -Math.sin(a),
           py = Math.cos(a),
           sh = e.k % 2 ? 17 : 0;
-        for (let i = -3; i <= 3; i++)
-          bkLine(
-            P.x - Math.cos(a) * 230 + px * (i * 34 + sh),
-            P.y - Math.sin(a) * 230 + py * (i * 34 + sh),
-            a,
-            460,
-            16,
-            1.0,
-            bdmg(),
-            '#c8d0e0'
-          );
+        for (let i = -3; i <= 3; i++) {
+          const x = P.x - Math.cos(a) * 230 + px * (i * 34 + sh),
+            y = P.y - Math.sin(a) * 230 + py * (i * 34 + sh);
+          bkLine(x, y, a, 460, 16, 1.0, bdmg(), '#c8d0e0');
+          for (let j = 0; j < 2; j++) bkRunner('bk_hound', x, y, a, 460, 1.0 + j * 0.14, 0.5, 2);
+        }
         e.k--;
         e.kt = 0.95;
       }
@@ -11236,15 +11308,10 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0) {
         e.kt = 0.12;
-        warn({
-          x: G.P.x + rnd(-W / 2 + 10, W / 2 - 10),
-          y: G.P.y + rnd(-H / 2 + 10, H / 2 - 10),
-          r: 15,
-          t: 0.8,
-          dmg: bdmg(),
-          col: '#8a8a94',
-          fx: 'slam'
-        });
+        const x = G.P.x + rnd(-W / 2 + 10, W / 2 - 10),
+          y = G.P.y + rnd(-H / 2 + 10, H / 2 - 10);
+        warn({x, y, r: 15, t: 0.8, dmg: bdmg(), col: '#8a8a94', fx: 'slam'});
+        bkFall('bk_boulder', x, y, 0.8, 2);
       }
       return e.k <= 0;
     },
@@ -11263,6 +11330,7 @@ Object.assign(BSK, {
       if (e.kt <= 0 && e.k > 0) {
         const P = G.P,
           lead = P.moving ? 28 : 0;
+        bkFall('bk_boulder', P.x + P.dirx * lead, P.y + P.diry * lead, 1.0, 3);
         warn({
           x: P.x + P.dirx * lead,
           y: P.y + P.diry * lead,
@@ -11298,12 +11366,14 @@ Object.assign(BSK, {
       if (e.kt <= 0) {
         e.kt = 0.5;
         warn({x: P.x, y: P.y, r: 22, t: 1.0, dmg: bdmg(), col: '#9a8a70', fx: 'slam'});
+        bkFall('bk_boulder', P.x, P.y, 1.0, 3);
       }
       if (e.lt <= 0) {
         // 짝이 화면을 가로질러 덮친다
         e.lt = 2;
         const a = rand() * TAU;
         bkLine(P.x - Math.cos(a) * 220, P.y - Math.sin(a) * 220, a, 440, 22, 1.0, bdmg(), '#9a8a70');
+        bkRunner('samdu', P.x - Math.cos(a) * 220, P.y - Math.sin(a) * 220, a, 440, 1.0, 0.6, e.sc);
       }
       return e.k <= 0;
     },
@@ -11324,6 +11394,7 @@ Object.assign(BSK, {
           a = rand() < 0.5 ? 0 : Math.PI;
         snd(170, 0.6, 'sawtooth', 0.04); // 삐걱 소리가 먼저
         bkLine(P.x - Math.cos(a) * 230, P.y, a, 460, 26, 1.1, bdmg(), '#8a7a5a');
+        bkRunner('bk_cart', P.x - Math.cos(a) * 230, P.y, a, 460, 1.1, 0.6, 2);
         e.k--;
         e.kt = 1.3;
       }
@@ -11419,7 +11490,7 @@ Object.assign(BSK, {
             py = Math.cos(e.da);
           for (let i = 0; i < 6; i++) {
             const o = rnd(-10, 10);
-            ebul(e.bx + px * o, e.by + py * o, e.da + rnd(-0.05, 0.05), 190 + rnd(0, 60), {col: '#5a3a6a', life: 2.5});
+            ebul(e.bx + px * o, e.by + py * o, e.da + rnd(-0.05, 0.05), 190 + rnd(0, 60), {col: '#5a3a6a', life: 2.5, spr: 'bk_bat'});
           }
           e.ph = 0;
           e.kt = 0.5;
@@ -11477,6 +11548,14 @@ for (const k of ['pressDown', 'gazeGrow', 'summon', 'blackout']) {
   const s0 = BSK[k].start;
   BSK[k].start = e => {
     bkWispOff(e);
+    s0(e);
+  };
+}
+/* 귀부인: 짐승 모습인 채 다른 기술로 넘어가는 일을 막는다 */
+for (const k of ['languor', 'lockedDoor', 'threeNames']) {
+  const s0 = BSK[k].start;
+  BSK[k].start = e => {
+    bkBeastOff(e);
     s0(e);
   };
 }
@@ -21093,9 +21172,16 @@ function render() {
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
   for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
   /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
+  for (const f of G.fx)
+    if (f.t === 'runner' && !(f.wait > 0)) drawSpr(ESPR[f.spr], f.x, f.y + 4 * (f.sc || 1), f.vx > 0, false, f.sc || 1);
   for (const q of G.ebul) {
     const x = R(q.x),
       y = R(q.y);
+    if (q.spr) {
+      // v0.8 그림으로 그리는 탄(박쥐): 날갯짓하듯 위아래로 흔들린다
+      drawSpr(ESPR[q.spr], x, y + 3 + (Math.floor(G.time * 10 + q.x * 0.1) % 2), q.vx > 0, false, 1);
+      continue;
+    }
     b.fillStyle = q.col || '#ff5a8a';
     b.fillRect(x - 2, y - 1, 4, 2);
     b.fillRect(x - 1, y - 2, 2, 4);

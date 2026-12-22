@@ -3,12 +3,14 @@ import sys, pathlib
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parents[2]
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-SHOTS = [(0, 'dokchief', 'caneFlurry', 600), (1, 'gumiho', 'threeNames', 500), (2, 'gangcheol', 'huntHorn', 500), (3, 'imugi', 'straightPass', 1300),
-         (5, 'bulgasari', 'whistle', 400), (6, 'jiha', 'mountainEcho', 1500), (8, 'saja', 'turningHead', 900), (9, 'geuseunde', 'batSwarm', 900)]
+SHOTS = [(0, 'dokchief', 'caneFlurry', 600), (1, 'gumiho', 'prowl', 700), (1, 'gumiho', 'threeNames', 500), (2, 'gangcheol', 'huntHorn', 1050),
+         (3, 'imugi', 'straightPass', 1300), (5, 'bulgasari', 'whistle', 400), (6, 'jiha', 'hallCollapse', 900), (7, 'samdu', 'boulderDrop', 900),
+         (7, 'samdu', 'mate', 1150), (8, 'saja', 'cart', 1050), (8, 'saja', 'turningHead', 900), (9, 'geuseunde', 'batSwarm', 1150)]
 errs = []
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 640, "height": 400}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500)
+    pg.add_style_tag(content=".achv{display:none!important}")  # 막을 건너뛰어 뜨는 과업 알림은 가린다
     for st, bid, sk, wait in SHOTS:
         pg.evaluate("""([st,bid,sk])=>{meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=st;stageToast();
           G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;spawnBoss(bid,false);const e=G.boss;e.x=G.P.x+70;e.y=G.P.y-30;e.hp=e.maxHp=1e12;e.ults=[];

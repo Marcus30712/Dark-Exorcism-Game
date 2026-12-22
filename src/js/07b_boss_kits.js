@@ -48,6 +48,14 @@ function bkWispOff(e) {
     e.wisp0 = 0;
   }
 }
+/* 귀부인이 짐승 모습인 채 다른 기술로 넘어가면 사람 모습으로 돌려놓는다 */
+function bkBeastOff(e) {
+  if (e.form0) {
+    e.spr = e.form0.spr;
+    e.left = e.form0.left;
+    e.form0 = null;
+  }
+}
 
 Object.assign(BSK, {
   /* ── 제1막 하이드 씨: 넘어진 아이를 밟고 지나감 · 지팡이가 부러지도록 침 · 약 ── */
@@ -136,6 +144,11 @@ Object.assign(BSK, {
   prowl: {
     label: '검은 짐승',
     start(e) {
+      bkBeastOff(e);
+      e.form0 = {spr: e.spr, left: e.left};
+      e.spr = 'bk_beast';
+      e.left = true;
+      particle(e.x, e.y - 8, '#17131c', 12, 50);
       e.k = 2;
       e.ph = 0;
       e.mt = 1.1;
@@ -148,7 +161,11 @@ Object.assign(BSK, {
         const a = angTo(e, G.P) + (Math.PI / 2) * (Math.sin(e.mt * 7) > 0 ? e.sd : -e.sd);
         bkRun(e, a, 110, dt);
         if (e.mt <= 0) {
-          if (e.k <= 0) return true;
+          if (e.k <= 0) {
+            particle(e.x, e.y - 8, '#17131c', 12, 50);
+            bkBeastOff(e);
+            return true;
+          }
           e.da = angTo(e, G.P);
           bkLine(e.x, e.y, e.da, 150, 18, 0.4, 0);
           e.ph = 1;
@@ -271,18 +288,12 @@ Object.assign(BSK, {
           px = -Math.sin(a),
           py = Math.cos(a),
           c = (rand() < 0.5 ? 1 : -1) * 30;
-        [-36, -12, 12, 36].forEach((off, i) =>
-          bkLine(
-            P.x - Math.cos(a) * 210 + px * (c + off),
-            P.y - Math.sin(a) * 210 + py * (c + off),
-            a,
-            420,
-            12,
-            0.95 + i * 0.1,
-            bdmg(),
-            '#c8d0e0'
-          )
-        );
+        [-36, -12, 12, 36].forEach((off, i) => {
+          const x = P.x - Math.cos(a) * 210 + px * (c + off),
+            y = P.y - Math.sin(a) * 210 + py * (c + off);
+          bkLine(x, y, a, 420, 12, 0.95 + i * 0.1, bdmg(), '#c8d0e0');
+          for (let j = 0; j < 2; j++) bkRunner('bk_hound', x, y, a, 420, 0.95 + i * 0.1 + j * 0.14, 0.5, 2);
+        });
         e.k--;
         e.kt = 1.5;
       }
@@ -328,17 +339,12 @@ Object.assign(BSK, {
           px = -Math.sin(a),
           py = Math.cos(a),
           sh = e.k % 2 ? 17 : 0;
-        for (let i = -3; i <= 3; i++)
-          bkLine(
-            P.x - Math.cos(a) * 230 + px * (i * 34 + sh),
-            P.y - Math.sin(a) * 230 + py * (i * 34 + sh),
-            a,
-            460,
-            16,
-            1.0,
-            bdmg(),
-            '#c8d0e0'
-          );
+        for (let i = -3; i <= 3; i++) {
+          const x = P.x - Math.cos(a) * 230 + px * (i * 34 + sh),
+            y = P.y - Math.sin(a) * 230 + py * (i * 34 + sh);
+          bkLine(x, y, a, 460, 16, 1.0, bdmg(), '#c8d0e0');
+          for (let j = 0; j < 2; j++) bkRunner('bk_hound', x, y, a, 460, 1.0 + j * 0.14, 0.5, 2);
+        }
         e.k--;
         e.kt = 0.95;
       }
@@ -621,15 +627,10 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0) {
         e.kt = 0.12;
-        warn({
-          x: G.P.x + rnd(-W / 2 + 10, W / 2 - 10),
-          y: G.P.y + rnd(-H / 2 + 10, H / 2 - 10),
-          r: 15,
-          t: 0.8,
-          dmg: bdmg(),
-          col: '#8a8a94',
-          fx: 'slam'
-        });
+        const x = G.P.x + rnd(-W / 2 + 10, W / 2 - 10),
+          y = G.P.y + rnd(-H / 2 + 10, H / 2 - 10);
+        warn({x, y, r: 15, t: 0.8, dmg: bdmg(), col: '#8a8a94', fx: 'slam'});
+        bkFall('bk_boulder', x, y, 0.8, 2);
       }
       return e.k <= 0;
     },
@@ -648,6 +649,7 @@ Object.assign(BSK, {
       if (e.kt <= 0 && e.k > 0) {
         const P = G.P,
           lead = P.moving ? 28 : 0;
+        bkFall('bk_boulder', P.x + P.dirx * lead, P.y + P.diry * lead, 1.0, 3);
         warn({
           x: P.x + P.dirx * lead,
           y: P.y + P.diry * lead,
@@ -683,12 +685,14 @@ Object.assign(BSK, {
       if (e.kt <= 0) {
         e.kt = 0.5;
         warn({x: P.x, y: P.y, r: 22, t: 1.0, dmg: bdmg(), col: '#9a8a70', fx: 'slam'});
+        bkFall('bk_boulder', P.x, P.y, 1.0, 3);
       }
       if (e.lt <= 0) {
         // 짝이 화면을 가로질러 덮친다
         e.lt = 2;
         const a = rand() * TAU;
         bkLine(P.x - Math.cos(a) * 220, P.y - Math.sin(a) * 220, a, 440, 22, 1.0, bdmg(), '#9a8a70');
+        bkRunner('samdu', P.x - Math.cos(a) * 220, P.y - Math.sin(a) * 220, a, 440, 1.0, 0.6, e.sc);
       }
       return e.k <= 0;
     },
@@ -709,6 +713,7 @@ Object.assign(BSK, {
           a = rand() < 0.5 ? 0 : Math.PI;
         snd(170, 0.6, 'sawtooth', 0.04); // 삐걱 소리가 먼저
         bkLine(P.x - Math.cos(a) * 230, P.y, a, 460, 26, 1.1, bdmg(), '#8a7a5a');
+        bkRunner('bk_cart', P.x - Math.cos(a) * 230, P.y, a, 460, 1.1, 0.6, 2);
         e.k--;
         e.kt = 1.3;
       }
@@ -804,7 +809,7 @@ Object.assign(BSK, {
             py = Math.cos(e.da);
           for (let i = 0; i < 6; i++) {
             const o = rnd(-10, 10);
-            ebul(e.bx + px * o, e.by + py * o, e.da + rnd(-0.05, 0.05), 190 + rnd(0, 60), {col: '#5a3a6a', life: 2.5});
+            ebul(e.bx + px * o, e.by + py * o, e.da + rnd(-0.05, 0.05), 190 + rnd(0, 60), {col: '#5a3a6a', life: 2.5, spr: 'bk_bat'});
           }
           e.ph = 0;
           e.kt = 0.5;
@@ -862,6 +867,14 @@ for (const k of ['pressDown', 'gazeGrow', 'summon', 'blackout']) {
   const s0 = BSK[k].start;
   BSK[k].start = e => {
     bkWispOff(e);
+    s0(e);
+  };
+}
+/* 귀부인: 짐승 모습인 채 다른 기술로 넘어가는 일을 막는다 */
+for (const k of ['languor', 'lockedDoor', 'threeNames']) {
+  const s0 = BSK[k].start;
+  BSK[k].start = e => {
+    bkBeastOff(e);
     s0(e);
   };
 }
