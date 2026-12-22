@@ -445,7 +445,8 @@ function drawZone(z) {
     emblem(z.src, z.x, z.y + ry, a);
     return;
   }
-  pxArea(z.x, z.y, z.r, z.col, a, G.time + (z.x % 7), z.r >= 30);
+  // v0.14: 덫밭은 흙빛으로 옅게 깔아 덫과 괴물이 보이게 한다(규칙의 색 값은 그대로, 그림만)
+  pxArea(z.x, z.y, z.r, z.kind === 'rice' ? '#6a5a4a' : z.col, z.kind === 'rice' ? a * 0.55 : a, G.time + (z.x % 7), z.r >= 30);
   if (z.r >= 14) emblem(z.src, z.x, z.y - ry, a);
   b.globalAlpha = a * 0.9;
   if (z.kind === 'arrows') {
@@ -477,6 +478,30 @@ function drawZone(z) {
         2,
         1
       );
+    }
+  } else if (z.kind === 'rice') {
+    // v0.14 사냥꾼의 덫밭: 벌어진 강철 덫 여럿(톱니 턱 + 가운데 발판)
+    b.globalAlpha = 0.95;
+    const n = Math.max(4, Math.round(z.r / 5));
+    for (let i = 0; i < n; i++) {
+      const ox = Math.cos(i * 2.4 + z.x * 0.1) * z.r * (0.25 + 0.5 * hash(i, 3)),
+        oy = Math.sin(i * 2.4 + z.x * 0.1) * z.r * 0.7 * (0.25 + 0.5 * hash(i, 5)),
+        tx = R(z.x + ox),
+        ty = R(z.y + oy);
+      b.fillStyle = '#1a1418';
+      b.fillRect(tx - 4, ty - 3, 9, 7);
+      b.fillStyle = '#3a3540';
+      b.fillRect(tx - 3, ty - 1, 7, 3);
+      b.fillStyle = '#e8ecf4';
+      b.fillRect(tx - 3, ty - 2, 1, 1);
+      b.fillRect(tx - 1, ty - 2, 1, 1);
+      b.fillRect(tx + 1, ty - 2, 1, 1);
+      b.fillRect(tx + 3, ty - 2, 1, 1);
+      b.fillRect(tx - 2, ty + 2, 1, 1);
+      b.fillRect(tx, ty + 2, 1, 1);
+      b.fillRect(tx + 2, ty + 2, 1, 1);
+      b.fillStyle = '#7a2018';
+      b.fillRect(tx - 1, ty, 3, 1);
     }
   } else if (z.kind === 'herb') {
     b.globalAlpha = 0.9;
@@ -651,35 +676,40 @@ function drawSpirit(s) {
   b.globalAlpha = 1;
 }
 const SPR_PT = variants(
+  // v0.14 몰이꾼: 납작모자에 갈색 조끼
   mk(
     [
-      '.o....o.',
-      '.oooooo.',
-      '.oSSSSo.',
-      '.oskkso.',
+      '........',
+      '.SSSSSS.',
+      'SSSSSSS.',
+      '..skks..',
       '..ssss..',
+      '.nwwwwn.',
+      'snnwwnns',
       '.nnnnnn.',
-      'snwwwwns',
-      '.nnnnnn.',
-      '.nn..nn.',
+      '.kk..kk.',
       '.kk..kk.'
     ],
-    {...PAL, S: '#c9a06a'}
+    {...PAL, S: '#5a5046'}
   )
 );
 const SPR_BS = variants(
-  mk([
-    'w.kkkk.w',
-    '.kkkkkk.',
-    '..ssss..',
-    '..skks..',
-    '..ssss..',
-    '.oooooo.',
-    'soyyyyos',
-    '.oooooo.',
-    '.oo..oo.',
-    '.kk..kk.'
-  ])
+  // v0.14 사냥꾼 동료: 깃털 꽂은 모자에 초록 웃옷
+  mk(
+    [
+      '.....r..',
+      '..GGGGr.',
+      '.GGGGGG.',
+      '..skks..',
+      '..ssss..',
+      '.gggggg.',
+      'sgnggngs',
+      '.gggggg.',
+      '.nn..nn.',
+      '.kk..kk.'
+    ],
+    PAL
+  )
 );
 const SPR_UB = variants(
   mk([
@@ -748,23 +778,32 @@ function drawCart(m) {
   b.save();
   b.translate(x, y);
   b.scale(d, 1);
-  b.fillStyle = '#6a4a2a';
-  b.fillRect(-12, -8, 22, 6);
-  b.fillStyle = '#c9a06a';
-  b.fillRect(-11, -14, 8, 6);
-  b.fillRect(-2, -13, 7, 5);
-  b.fillStyle = '#efe6d2';
-  b.fillRect(-10, -13, 2, 1);
+  // v0.14 사냥 마차: 검게 칠한 덮개 마차 + 금테 창 + 등불, 앞에 마부
+  b.fillStyle = '#1a1418';
+  b.fillRect(-13, -15, 20, 13);
+  b.fillStyle = '#2f3a2a';
+  b.fillRect(-12, -14, 18, 11);
+  b.fillStyle = '#e0b048';
+  b.fillRect(-12, -15, 18, 1);
+  b.fillRect(-9, -12, 5, 4);
+  b.fillRect(-1, -12, 5, 4);
+  b.fillStyle = '#1a2238';
+  b.fillRect(-8, -11, 3, 2);
+  b.fillRect(0, -11, 3, 2);
+  b.fillStyle = '#ffd27a';
+  b.fillRect(7, -13, 2, 2);
   b.fillStyle = '#4a3a30';
-  b.fillRect(10, -6, 8, 1);
+  b.fillRect(7, -5, 11, 1);
   const sp = Math.floor(G.time * 12) % 2;
-  b.fillStyle = '#2a1a10';
-  b.fillRect(-9, -3, 5, 5);
-  b.fillRect(3, -3, 5, 5);
-  b.fillStyle = '#8a6a4a';
-  b.fillRect(-7 + sp, -1, 1, 1);
-  b.fillRect(5 + sp, -1, 1, 1);
-  drawSpr(SPR_BS, 15, 2, false, false);
+  b.fillStyle = '#1a1014';
+  b.fillRect(-11, -4, 6, 6);
+  b.fillRect(1, -4, 6, 6);
+  b.fillStyle = '#c9a06a';
+  b.fillRect(-9 + sp, -2 + sp, 1, 1);
+  b.fillRect(3 + sp, -2 + sp, 1, 1);
+  b.fillRect(-8 - sp, -1 - sp, 1, 1);
+  b.fillRect(4 - sp, -1 - sp, 1, 1);
+  drawSpr(SPR_BS, 12, 0, false, false);
   b.restore();
 }
 function drawShip(m) {
@@ -1704,12 +1743,17 @@ function render() {
           b.rotate(p.spin || 0);
           const s = R(p.r);
           if (p.bundle) {
-            b.fillStyle = '#8a5a2b';
-            b.fillRect(-s, -s * 0.7, s * 2, s * 1.4);
-            b.fillStyle = '#c9a06a';
-            b.fillRect(-1, -s * 0.7, 2, s * 1.4);
-            b.fillStyle = '#4a3a30';
-            b.fillRect(-2, -s * 0.7 - 2, 4, 2);
+            // v0.14 사냥꾼의 갈고리 밧줄: 세 갈래 쇠갈고리 + 감긴 밧줄 고리
+            b.fillStyle = '#c8ccd6';
+            b.fillRect(-1, -s, 2, s * 2);
+            b.fillRect(-s, -1, s * 2, 2);
+            b.fillStyle = '#8a8494';
+            b.fillRect(-s, -s * 0.6, 2, 2);
+            b.fillRect(s - 2, s * 0.6 - 2, 2, 2);
+            b.fillRect(s * 0.6 - 2, -s, 2, 2);
+            b.fillRect(-s * 0.6, s - 2, 2, 2);
+            b.fillStyle = '#b08a4a';
+            b.fillRect(-2, -2, 4, 4);
             b.restore();
             break;
           }
@@ -1792,18 +1836,31 @@ function render() {
           break;
         }
         case 'bead':
-          b.fillStyle = '#4a2a18';
+          // v0.14 사냥꾼의 산탄: 납빛 알 + 짧은 불꼬리
+          b.fillStyle = '#ffb060';
+          b.fillRect(R(x - Math.cos(a) * 3), R(y - Math.sin(a) * 3), 1, 1);
+          b.fillStyle = '#2a2430';
           b.fillRect(x - 1, y - 1, 3, 3);
-          b.fillStyle = '#c9a06a';
-          b.fillRect(x, y - 1, 1, 1);
+          b.fillStyle = '#c8ccd6';
+          b.fillRect(x - 1, y - 1, 2, 2);
           break;
-        case 'coin':
-          b.fillStyle = '#e0b048';
-          b.fillRect(x - 2, y - 1, 5, 3);
-          b.fillRect(x - 1, y - 2, 3, 5);
-          b.fillStyle = '#4a3a10';
-          b.fillRect(x, y, 1, 1);
+        case 'coin': {
+          // v0.14 사냥꾼의 사냥개: 달리는 갈색 개(가는 쪽을 본다)
+          const d = Math.cos(a) < 0 ? -1 : 1,
+            run = Math.floor(G.time * 14 + p.x * 0.1) % 2;
+          b.fillStyle = '#1a1014';
+          b.fillRect(x - 4, y - 2, 8, 4);
+          b.fillStyle = '#9a6a3a';
+          b.fillRect(x - 3, y - 1, 6, 2);
+          b.fillRect(x + d * 3 - (d < 0 ? 1 : 0), y - 3, 2, 2);
+          b.fillRect(x - d * 4 - (d < 0 ? 0 : 0), y - 2, 1, 1);
+          b.fillStyle = '#5a3a1a';
+          b.fillRect(x - 3 + run, y + 1, 1, 2);
+          b.fillRect(x + 2 - run, y + 1, 1, 2);
+          b.fillStyle = '#efe6d2';
+          b.fillRect(x + d * 4 - (d < 0 ? 1 : 0), y - 2, 1, 1);
           break;
+        }
         case 'jtal':
           b.save();
           b.translate(x, y);
