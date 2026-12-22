@@ -12,3 +12,12 @@
 | 명령 | 하는 일 |
 |---|---|
 | `python3 tools/cards.py` | README 카드 뉴스 `docs/img/card-01~05-<판>.png`(1620×1000) 다섯 장을 실제 게임 화면과 게임 속 그림으로 만들고, README의 그림 주소를 지금 판 번호로 바꾼다. 카드의 숫자는 도구 안의 글에 적혀 있으니 게임이 바뀌면 함께 고친다. 퇴마사가 늘면 2번 카드를 고친다. |
+
+## 조선판 직업 옮기기 (v0.13~)
+
+| 명령 | 하는 일 |
+|---|---|
+| `python3 tools/port_doctor.py` | 조선판 소스(`/home/claude/marcus30712/joseon-exorcism-game/src/js`)에서 「의원」의 무기·기술·유물·전직·합공을 뽑아 이름표와 글을 바꾸고 `src/js/04c_doctor.js`를 다시 만든다. 공용 조각은 `tools/port_lib.py` |
+| `JOB=uiwon MAP='{...}' node tests/harness.js <조선판>/index.html tools/job_fixture.js` | 조선판 빌드에서 그 직업의 규칙(동작 코드·수치)을 뽑는다 → `JOBFIX` 뒤의 JSON을 `tests/fixtures/<직업>_rules.json`에 저장 |
+| `python3 tests/browser/doctor.py <그림폴더>` | 의사의 고르는 화면(잠김·열림)·전투·궁극기·전직 창을 휴대폰·PC 크기로 찍고 확인 |
+
