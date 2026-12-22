@@ -134,6 +134,10 @@ for (const id of ['imugi', 'eoduk', 'samdu', 'geuseunde']) ESPR[id] = B4[id][0];
 }
 /* 네 보스 그리기: 두 장을 번갈아. 바다뱀은 몸통 자리(segs)에 등이 솟고, 악몽은 악령이 뛰어내린 동안 말만 */
 function drawB4(e) {
+  if (BIG[e.kind] && (e.p2 || (G.morph && G.morph.e === e) || !B4[e.kind])) {
+    drawBig(e); // v0.26
+    return;
+  }
   const fl = e.flash > 0,
     f = Math.floor(G.time * ({eoduk: e.act === 'nightGallop' ? 10 : 4, samdu: 5}[e.kind] || 2.4)) % 2;
   if (e.kind === 'imugi') {

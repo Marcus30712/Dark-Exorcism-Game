@@ -8,6 +8,10 @@ SHOTS = [(0, 'dokchief', 'caneFlurry', 600), (0, 'dokchief', 'potion', 700), (1,
          (7, 'samdu', 'mate', 1150), (8, 'saja', 'cart', 1050), (8, 'saja', 'turningHead', 900), (9, 'geuseunde', 'batSwarm', 1150),
          # v0.22 새 그림과 기술
          (3, 'imugi', 'humps', 950), (3, 'imugi', 'tailWave', 1500), (4, 'eoduk', 'impLeap', 900), (4, 'eoduk', 'curtains', 1900), (7, 'samdu', 'shadowTalon', 800), (7, 'samdu', 'wreck', 1220), (9, 'geuseunde', 'soilBox', 900), (9, 'geuseunde', 'wingSweep', 1300),
+         # v0.26 2페이즈
+         (0, 'dokchief', 'wallThrow', 1000), (0, 'dokchief', 'roofLeap', 1000), (0, 'dokchief', 'rampage', 1700), (1, 'gumiho', 'hairLash', 700), (1, 'gumiho', 'bloodPool', 2300), (1, 'gumiho', 'bloodRing', 1300),
+         (2, 'gangcheol', 'thunderSpear', 900), (2, 'gangcheol', 'deadRiders', 1050), (2, 'gangcheol', 'stormEye', 2300), (3, 'imugi', 'finSpray', 1300), (3, 'imugi', 'maelstrom', 2000), (3, 'imugi', 'seaMaw', 1400),
+         (4, 'eoduk', 'dreamFire', 2400), (4, 'eoduk', 'manyEyes', 900), (4, 'eoduk', 'wakeless', 2300),
          # v0.9 중간 보스
          (0, 'yagwang', 'blueFlame', 700), (1, 'jangsan', 'howl', 500), (2, 'geumdwaeji', 'sevenPiglets', 1000), (3, 'geodaeha', 'scissor', 500),
          (4, 'yeommae', 'wail', 900), (5, 'yeoksin', 'sevenRooms', 1500), (6, 'baekdusan', 'torch', 1500), (7, 'bulgae', 'moonChaser', 1100),
@@ -21,7 +25,7 @@ with sync_playwright() as p:
     for st, bid, sk, wait in SHOTS:
         pg.evaluate("""([st,bid,sk,mid])=>{meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=st;stageToast();
           G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;spawnBoss(bid,mid);const e=mid?G.mid:G.boss;e.x=G.P.x+70;e.y=G.P.y-30;e.hp=e.maxHp=1e12;e.ults=[];
-          e.act=sk;BSK[sk].start(e);document.querySelector('#toast').innerHTML='';}""", [st, bid, sk, bid in MIDS])
+          const D2=!mid&&BOSS[bid].p2;if(D2&&(D2.add.includes(sk)||D2.ults[0].sk===sk))e.p2=1;e.act=sk;BSK[sk].start(e);document.querySelector('#toast').innerHTML='';}""", [st, bid, sk, bid in MIDS])
         pg.wait_for_timeout(wait)
         pg.screenshot(path=str(out / f"boss_{st+1:02d}_{bid}_{sk}.png"))
         print(bid, sk, pg.evaluate("G.warns.length+G.ebul.length+G.ezones.length"))

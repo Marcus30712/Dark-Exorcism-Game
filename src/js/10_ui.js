@@ -2304,7 +2304,7 @@ const HELPIMG = {};
 function hpix(c, box = 32, sq = true) {
   const w = c.width,
     h = c.height,
-    k = Math.max(1, Math.floor(box / Math.max(w, h)));
+    k = Math.max(w, h) > box ? box / Math.max(w, h) : Math.max(1, Math.floor(box / Math.max(w, h)));
   const o = document.createElement('canvas');
   o.width = sq ? box : w * k;
   o.height = sq ? box : h * k;
@@ -2482,7 +2482,7 @@ function helpImgs() {
       b.beginPath();
       b.ellipse(12, 19, 9, 4.5, 0, 0, TAU);
       b.fill();
-      drawSpr(ESPR.dokchief, 12, 19, false, false, 1.4);
+      drawSpr(ESPR.dokchief, 12, 21, false, false, 0.42);
     },
     32
   );

@@ -13,3 +13,4 @@
 - 조력자 여섯과 탈것은 `src/js/07e_helpers.js`(도움의 때·세기는 예전 마술사 값 그대로). 바다뱀·악몽·록·밤의 백작의 그림과 기술은 `src/js/07d_boss_four.js`.
 - 막 이야기 창의 배경 그림 20장은 `src/js/09c_scene_art.js`(`SCENES['0s']` = 1막 시작, `'0e'` = 1막 끝). 싸움터의 퇴마사는 `PX8`로 80% 크기를 다시 칠한 그림(v0.24).
 - 끝없는 밤의 규칙은 `src/js/06b_night_rules.js`의 `NIGHT` 표(고른 것은 `G.night`). 막 길이는 `STAGE_T`가 아니라 `stageLen()`으로 읽는다(조급한 밤). 2~4바퀴 이야기는 `NIGHT_STORY`, 배경은 `SCENES.n1~n3`.
+- 보스 2페이즈는 `src/js/07f_boss_phase2.js`(표 `BOSS[id].p2`, 그림 `BIG[id]`, 변신 `G.morph`, 새 기술의 예고 시간은 `p2t()`로 감싼다). 1~5막은 v0.26, 6~10막은 v0.27.

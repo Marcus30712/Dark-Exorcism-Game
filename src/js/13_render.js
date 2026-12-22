@@ -2092,7 +2092,7 @@ function render() {
   for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
   /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
   for (const f of G.fx)
-    if (f.t === 'runner' && !(f.wait > 0)) drawSpr(ESPR[f.spr], f.x, f.y + 4 * (f.sc || 1), f.vx > 0, false, f.sc || 1);
+    if (f.t === 'runner' && !(f.wait > 0)) drawSpr(ESPR[f.spr], f.x, f.y + 4 * (f.sc || 1), RUN_RIGHT.has(f.spr) ? f.vx < 0 : f.vx > 0, false, f.sc || 1);
   for (const q of G.ebul) {
     const x = R(q.x),
       y = R(q.y);
@@ -2464,8 +2464,8 @@ function hud() {
     bb.hidden = false;
     bb.classList.toggle('mid', !!bt.mid);
     const a = bt.act;
-    $('#bossname').textContent = EN[bt.bossKind].n + (a ? ` · ${BSK[a].label}` : '');
-    const marks = bt.ults.map(u => `<s style="left:${u * 100}%"></s>`).join('');
+    $('#bossname').textContent = (bt.p2 && !bt.taleN ? bt.def.p2.n : EN[bt.bossKind].n) + (a ? ` · ${BSK[a].label}` : '');
+    const marks = bt.ults.map(u => `<s style="left:${u * 100}%"></s>`).join('') + (bt.def.p2 && !bt.mid && !bt.p2 ? '<s class="p2" style="left:50%"></s>' : '');
     const box = $('#bossbb');
     if (box.dataset.m !== marks) {
       box.dataset.m = marks;
