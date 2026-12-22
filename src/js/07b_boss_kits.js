@@ -91,6 +91,9 @@ Object.assign(BSK, {
           on2: last
             ? w => {
                 for (let i = 0; i < 8; i++) ebul(w.x, w.y, (i / 8) * TAU + 0.2, 70, {col: '#8a6a3a'});
+                // 부러진 지팡이 두 토막이 튄다(그림)
+                for (const d of [-1, 1])
+                  G.fx.push({t: 'runner', spr: 'bk_cane', x: w.x, y: w.y, vx: d * 70, vy: -50, life: 0.5, max: 0.5, sc: 2});
               }
             : undefined
         });
@@ -110,10 +113,13 @@ Object.assign(BSK, {
     tick(e, dt) {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
-        const P = G.P;
+        const P = G.P,
+          x = P.x + rnd(-34, 34),
+          y = P.y + rnd(-28, 28);
+        bkFall('bk_potion', x, y, 0.8, 2);
         warn({
-          x: P.x + rnd(-34, 34),
-          y: P.y + rnd(-28, 28),
+          x,
+          y,
           r: 18,
           t: 0.8,
           dmg: bdmg(),
@@ -502,7 +508,12 @@ Object.assign(BSK, {
       if (e.kt <= 0 && e.k > 0) {
         const a = angTo(e, G.P);
         snd(880, 0.35, 'square', 0.04);
-        for (let i = -1; i <= 1; i++) bkLine(e.x, e.y, a + i * 0.38, 130, 22, 0.7, bdmg(), '#e8e8f0');
+        for (let i = -1; i <= 1; i++) {
+          bkLine(e.x, e.y, a + i * 0.38, 130, 22, 0.7, bdmg(), '#e8e8f0');
+          // 김(그림)
+          for (let j = 1; j <= 5; j++)
+            particle(e.x + Math.cos(a + i * 0.38) * j * 24, e.y - 6 + Math.sin(a + i * 0.38) * j * 24, '#e8e8f0', 3, 26, 0.7);
+        }
         e.k--;
         e.kt = 1.1;
       }
@@ -585,7 +596,8 @@ Object.assign(BSK, {
         spawnEnemy(
           m,
           P.x + (s === 0 ? -1 : s === 1 ? 1 : u) * (W / 2 + 8),
-          P.y + (s === 2 ? -1 : s === 3 ? 1 : u) * (H / 2 + 8)
+          P.y + (s === 2 ? -1 : s === 3 ? 1 : u) * (H / 2 + 8),
+          {spr: 'bk_troll'} // 트롤 그림(능력치는 졸개 그대로)
         );
       }
       toast(_t('사방에서 트롤 떼가 달려든다'), 'red');
@@ -713,7 +725,7 @@ Object.assign(BSK, {
           a = rand() < 0.5 ? 0 : Math.PI;
         snd(170, 0.6, 'sawtooth', 0.04); // 삐걱 소리가 먼저
         bkLine(P.x - Math.cos(a) * 230, P.y, a, 460, 26, 1.1, bdmg(), '#8a7a5a');
-        bkRunner('bk_cart', P.x - Math.cos(a) * 230, P.y, a, 460, 1.1, 0.6, 2);
+        bkRunner('bk_cart', P.x - Math.cos(a) * 230, P.y, a, 460, 1.1, 0.6, 3);
         e.k--;
         e.kt = 1.3;
       }

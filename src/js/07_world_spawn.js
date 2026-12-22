@@ -1554,7 +1554,10 @@ function spawnBoss(id, isMid) {
     e.sc = 2.6;
   }
   if (isMid) G.mid = e;
-  else G.boss = e;
+  else {
+    G.boss = e;
+    bkArena(e); // v0.9 싸움터 장식
+  }
   if (isMid && G.mods.eliteWithMid) spawnElite();
   toast(`${isMid ? _t('중간 보스') : _t('막 보스')} · ${E.n}`, 'big red');
   snd(80, 0.6, 'sawtooth', 0.06);

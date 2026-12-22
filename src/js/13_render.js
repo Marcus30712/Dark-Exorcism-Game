@@ -1392,6 +1392,8 @@ function render() {
     vx1 = cx + W + 40,
     vy0 = cy - 16,
     vy1 = cy + H + 60;
+  // v0.9 싸움터 장식(알·흙 상자): 괴물보다 먼저 그려 그 아래에 깔린다
+  if (G.bkProps) for (const p of G.bkProps) if (!p.own.dead) drawSpr(ESPR[p.spr], p.x, p.y, false, false, p.sc);
   if (!LOW) {
     b.fillStyle = 'rgba(0,0,0,0.35)';
     b.beginPath();
