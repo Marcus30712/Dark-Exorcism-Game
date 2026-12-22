@@ -526,7 +526,7 @@ const NPCS = {
     n: '떠돌이 마술사',
     role: '떠돌이 마술사',
     look: () => JW_LOOK,
-    ks: {id: 'umbrella', n: '마술 지팡이', d: '마술사가 25% 더 자주 돕는다.'},
+    ks: {id: 'umbrella', n: '마술 지팡이', d: '조력자가 25% 더 자주 돕는다.'},
     lines: [
       {
         r: {},

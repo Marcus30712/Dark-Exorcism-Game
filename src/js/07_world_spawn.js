@@ -2793,23 +2793,6 @@ function sceneNext() {
   show(null);
   if (cb) cb();
 }
-function summonJW(mode) {
-  const P = G.P;
-  G.helper = Object.assign(G.helper || {x: P.x - 24, y: P.y - 14, at: 0, bt: 0, ph: 0}, {t: 5, mode});
-  if (mode === '20') {
-    heal((P.maxHp * 0.4) / P.healM);
-    G.jwBuff = 10;
-    toastBig(_t('떠돌이 마술사의 마술'), _t('강철 살갗 · 회복과 방어'));
-    flash('255,230,160', 0.4);
-    particle(P.x, P.y - 6, '#e0b048', 24, 60, 0.7);
-  } else {
-    toastBig(_t('떠돌이 마술사 출현'), _t('분신 마술 · 괴물 토벌'));
-    flash('230,240,255', 0.25);
-  }
-  particle(G.helper.x, G.helper.y, '#efe6d2', 16, 50, 0.6);
-  snd(660, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(990, 0.3, 'triangle', 0.05), 120);
-}
 function updJW(dt) {
   const P = G.P,
     J = G.jw,
@@ -2825,45 +2808,7 @@ function updJW(dt) {
     J.cd50 = M.jw50 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('50');
   }
-  const h = G.helper;
-  if (!h) return;
-  h.t -= dt;
-  h.ph += dt;
-  const tx = P.x + Math.cos(h.ph * 1.6) * 26,
-    ty = P.y - 12 + Math.sin(h.ph * 1.6) * 14;
-  h.x += (tx - h.x) * Math.min(1, 6 * dt);
-  h.y += (ty - h.y) * Math.min(1, 6 * dt);
-  const s = G.stage;
-  h.at -= dt;
-  if (h.at <= 0) {
-    h.at = 0.35;
-    for (let i = 0; i < 2; i++) {
-      const tg = randomEnemy();
-      shoot(
-        h.x,
-        h.y - 6,
-        tg ? Math.atan2(tg.y - h.y, tg.x - h.x) + rnd(-0.4, 0.4) : rand() * TAU,
-        90,
-        'jtal',
-        12 + 12 * s,
-        2,
-        2,
-        3,
-        {tg}
-      );
-    }
-  }
-  h.bt -= dt;
-  if (h.bt <= 0) {
-    h.bt = 1.2;
-    const tg = randomEnemy();
-    if (tg) bolt(tg.x, tg.y, 16, 40 + 40 * s);
-  }
-  if (h.t <= 0) {
-    particle(h.x, h.y - 6, '#efe6d2', 16, 40, 0.6);
-    G.helper = null;
-    toast(_t('마술사가 구름을 타고 떠난다'));
-  }
+  updHelper(dt); // v0.23 조력자 여섯과 탈것 (07e_helpers.js)
 }
 function petSkill(pt, slot) {
   const L = PETS[pt.type].sk[slot];
