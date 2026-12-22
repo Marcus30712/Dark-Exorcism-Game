@@ -819,7 +819,7 @@ ELITE_AI.eclipse = (e, dt, P, vx, vy) => {
       e.eact = null;
       G.eclipse = 4;
       G.eclOwner = e;
-      toast(_t('흑룡이 해를 가렸다'), 'red');
+      toast(_t('타첼부름의 독한 숨이 하늘을 가렸다'), 'red');
     }
     return [vx * 0.3, vy * 0.3];
   }
