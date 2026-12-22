@@ -6,7 +6,7 @@ for(const f of files){const s=fs.readFileSync(f,'utf8');
 ok(SAVE_KEY==='dark-exorcism-v1'&&SAVE_BAK==='dark-exorcism-v1-bak'&&SAVE_BROKEN==='dark-exorcism-v1-broken'&&SAVE_UNDO==='dark-exorcism-v1-undo','저장 칸 이름 '+SAVE_KEY);
 ok(DIAG_KEY==='dark-exorcism-diag','오류 기록 칸 '+DIAG_KEY);
 ok(SAVE_CODE_HEAD==='DEX1:','저장 코드 머리글 '+SAVE_CODE_HEAD);
-ok(GAME_VER==='v0.9','판 번호 '+GAME_VER);
+ok(GAME_VER==='v0.10','판 번호 '+GAME_VER);
 const man=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
 ok(man.name==='Dark Exorcism'&&man.short_name==='Dark Exorcism','앱 이름 '+man.name+' / '+man.short_name);
 const sh=fs.readFileSync('src/shell.html','utf8');
@@ -15,7 +15,7 @@ ok(/어둠 퇴마록/.test(title.replace(/<[^>]+>/g,''))&&/DARK EXORCISM/.test(t
 ok(!/[\u4e00-\u9fff]/.test(title),'시작 화면 제목에 한자 없음');
 ok(/<title>어둠 퇴마록 · DARK EXORCISM<\/title>/.test(sh),'탭 제목');
 const sw=fs.readFileSync('sw.js','utf8');
-ok(/const CACHE='dark-v0\.9';/.test(sw),'캐시 이름 dark-<판>');
+ok(/const CACHE='dark-v0\.10';/.test(sw),'캐시 이름 dark-<판>');
 ok(/k\.startsWith\('dark-'\)/.test(sw),'서비스 워커는 제 캐시(dark-)만 지운다 — 같은 주소의 다른 게임 캐시를 건드리지 않음');
 const lic=fs.existsSync('LICENSE')?fs.readFileSync('LICENSE','utf8'):'';
 ok(lic.split('\n')[0]==='Copyright © 2026 Marcus30712. All rights reserved.','LICENSE 첫 줄: '+lic.split('\n')[0]);

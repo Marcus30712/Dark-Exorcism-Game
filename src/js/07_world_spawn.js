@@ -2448,7 +2448,8 @@ function updEnemies(dt, P) {
         e.et -= dt;
         if (e.et <= 0) {
           e.et = 3.5;
-          ringB(e, 8, 55, rand());
+          if (ELITE1[e.kind]) ELITE1[e.kind](e, P); // v0.10 종마다 다른 공격
+          else ringB(e, 8, 55, rand());
         }
       }
     }
