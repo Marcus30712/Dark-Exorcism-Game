@@ -1,12 +1,17 @@
-// v0.26 보스 2페이즈(1~5막): 50%에서 변신 · 기술 교체 · 25% 필살기 교체 · 숫자는 그대로
+// v0.26·v0.27 보스 2페이즈(열 막): 50%에서 변신 · 기술 교체 · 25% 필살기 교체 · 숫자는 그대로
 meta.set.story=false;const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const P2T={
  dokchief:[['caneFlurry','potion'],['wallThrow','roofLeap'],'rampage'],
  gumiho:[['prowl','languor'],['hairLash','bloodPool'],'bloodRing'],
  gangcheol:[['huntHorn','hail'],['thunderSpear','deadRiders'],'stormEye'],
  imugi:[['rearStrike','kelp'],['finSpray','maelstrom'],'seaMaw'],
- eoduk:[['keyhole','impLeap'],['dreamFire','manyEyes'],'wakeless']};
-const ids=STAGES.map(s=>s.boss);
+ eoduk:[['keyhole','impLeap'],['dreamFire','manyEyes'],'wakeless'],
+ bulgasari:[['whistle','slam'],['moltenSpill','pistonFist'],'furnaceBurst'],
+ jiha:[['trollSwarm','sceptre'],['iceSpikes','rockRoll'],'avalanche'],
+ samdu:[['boulderDrop','wreck'],['boltFeather','thunderDive'],'tempest'],
+ saja:[['cart','turningHead'],['twinScythe','soulHands'],'lastHarvest'],
+ geuseunde:[['wallCrawl','soilBox'],['giantBat','rendingCry'],'endlessNight']};
+const ids=STAGES.map(s=>s.boss);ok(ids.every(id=>P2T[id]&&BOSS[id].p2),'막 보스 열 모두 2페이즈');
 const fight=(id,o={})=>{newGame('professor',null,0,o.diff||'normal','normal',11);G.queue.length=0;show(null);G.stage=ids.indexOf(id);G.P.hp=G.P.maxHp=1e7;G.P.iframe=1e9;G.enemies.length=0;G.weapons.length=0;if(o.mods)Object.assign(G.mods,o.mods);spawnBoss(id,!!o.mid);const e=o.mid?G.mid:G.boss;e.x=G.P.x+70;e.y=G.P.y-20;return e;};
 const tick=(n)=>{for(let i=0;i<n;i++){G.P.iframe=1e9;G.P.hp=G.P.maxHp;G.spawnT=9;update(1/60);if(modal){G.queue.length=0;show(null);}}};
 let errs=0;const oe=console.error;console.error=()=>{errs++;};
@@ -43,7 +48,7 @@ for(const id in P2T){const D=BOSS[id],[drop,add,ult]=P2T[id];
   ok(done&&haz>0,k+' 끝남 '+done+' 위험 '+haz);ok(!bad,k+' 숫자 '+bad);ok(!hidden,k+' 무적·숨김');ok(e.sc===sc&&isFinite(e.x+e.y),k+' 크기·자리');ok(!G.pull,k+' 끌어당김이 남지 않음');
   ok(!BORROW.includes(k),k+' 빌려 쓰기 목록에 없음');}
  // 6) 쉬움은 예고가 길다
- {const first=(k,diff)=>{const e=fight(id,{diff});e.p2=1;const S=BSK[k];S.start(e);for(let i=0;i<120&&!G.warns.length;i++)S.tick(e,1/60);return G.warns.length?G.warns[0].max:0;};
+ {const first=(k,diff)=>{const e=fight(id,{diff});e.p2=1;const S=BSK[k];S.start(e);for(let i=0;i<240&&!G.warns.length;i++)S.tick(e,1/60);return G.warns.length?G.warns[0].max:0;};
   for(const k of [...add,ult]){if(!BSK[k])continue;const a=first(k,'normal'),c=first(k,'easy');if(a)ok(Math.abs(c/a-1.3)<1e-6,k+' 쉬움 예고 '+a+' → '+c);}}
  // 7) 그림
  ok(BIG[id].p2.length===2&&BIG[id].p2[0]!==BIG[id].p1[0],id+' 그림 두 벌');

@@ -238,6 +238,7 @@ ESPR.bk_maw = BIG.imugi.p2[0];
 function phase2Start(e) {
   bkWispOff(e);
   bkBeastOff(e);
+  b4BoxOff();
   e.act = null;
   e.ulting = false;
   e.inv = e.hidden = false;
@@ -302,6 +303,19 @@ function drawBig(e) {
     f = Math.floor(G.time * (beast || e.act === 'skyRide' || e.act === 'trample' || e.act === 'nightGallop' ? 9 : e.p2 ? 4 : 2.6)) % 2,
     s = (beast || (e.p2 ? S.p2 : S.p1))[f],
     sh = M ? vrnd(-1.5, 1.5) : 0;
+  if (e.kind === 'samdu') {
+    // 록은 내려다본 그림: 머리가 퇴마사 쪽을 본다
+    b.fillStyle = 'rgba(0,0,0,0.28)';
+    b.beginPath();
+    b.ellipse(e.x, e.y + 32, 42 - f * 7, 9, 0, 0, TAU);
+    b.fill();
+    b.save();
+    b.translate(R(e.x + sh), R(e.y - 6));
+    if (G.P.y >= e.y) b.scale(1, -1);
+    drawSpr(s, 0, s.hgt / 2, false, fl, 1);
+    b.restore();
+    return;
+  }
   if (e.kind === 'imugi') {
     for (let i = e.segs.length - 1; i >= 2; i -= 3) {
       const q = e.segs[i];
@@ -319,7 +333,7 @@ function drawBig(e) {
     b.ellipse(e.x, e.y + 2, s.w * 0.4, 7, 0, 0, TAU);
     b.fill();
   }
-  const fly = e.kind === 'gumiho' && e.p2 ? 4 + Math.sin(G.time * 2.4) * 2 : 0;
+  const fly = (e.kind === 'gumiho' || e.kind === 'geuseunde') && e.p2 ? 4 + Math.sin(G.time * 2.4) * 2 : 0;
   drawSpr(s, e.x + sh, e.y + 4 - (e.hop || 0) - fly, e.vx < 0, fl, 1);
   if (e.kind === 'imugi') {
     b.fillStyle = 'rgba(159,208,220,0.8)';
