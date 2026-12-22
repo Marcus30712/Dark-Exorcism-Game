@@ -421,7 +421,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.16</p>
+    <p class="ver" id="verTag">v0.17</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -5327,6 +5327,7 @@ CHARS.doctor = {
           },
           {
             name: '검시관',
+            who: '17세기 프랑스의 역병 의사가 쓰던 부리 가면을 물려받았다. 나쁜 공기를 걸러 준다고 믿던 물건이다.',
             skill: 'toxins',
             bonus: '공격력 +20%',
             apply: B => {
@@ -5345,6 +5346,7 @@ CHARS.doctor = {
           },
           {
             name: '독물 감정관',
+            who: '물려받은 17세기 부리 가면을 아직도 쓴다. 독을 다루는 밤에는 옛 믿음도 쓸모가 있다.',
             skill: 'toxpool',
             bonus: '공격력 +25%',
             apply: B => {
@@ -6941,7 +6943,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.16',
+const GAME_VER = 'v0.17',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -19821,8 +19823,8 @@ function renderHelp() {
       );
       for (const br of C.branches) {
         body += `<h4>${br.name}</h4><div class="looks"><figure><img src="${big(charSpr(C.look).n, 3)}" alt=""><figcaption>${C.name}</figcaption></figure>${br.tiers.map(t => `<figure><img src="${big(charSpr(t.look).n, 3)}" alt=""><figcaption>${t.name}</figcaption></figure>`).join('')}</div>`;
-        body += `<ol>${br.tiers.map((t, i) => _t('<li><b>Lv {p} {name}</b> · 기술 「{name2}」 {p2} <small>보너스: {bonus}</small></li>', {p: (i + 1) * 10, name: t.name, name2: WD[t.skill].name, p2: WD[t.skill].desc[0], bonus: t.bonus}).replace(/<\/li>$/, t.who ? `<br><small class="who">${t.who} · <a href="${t.src}" target="_blank" rel="noopener">${_t('한국민족문화대백과사전')}</a></small></li>` : '</li>')).join('')}${br.tiers.length < 6 ? _t('<li><b>Lv 60 6차</b> · 곧</li>') : ''}</ol>`;
-      } // v19.0 6차 인물 소개·출처
+        body += `<ol>${br.tiers.map((t, i) => _t('<li><b>Lv {p} {name}</b> · 기술 「{name2}」 {p2} <small>보너스: {bonus}</small></li>', {p: (i + 1) * 10, name: t.name, name2: WD[t.skill].name, p2: WD[t.skill].desc[0], bonus: t.bonus}).replace(/<\/li>$/, t.who ? `<br><small class="who">${t.who}</small></li>` : '</li>')).join('')}${br.tiers.length < 6 ? _t('<li><b>Lv 60 6차</b> · 곧</li>') : ''}</ol>`;
+      } // v0.17 who: 차림·인물 설명 한 줄(의사의 부리 가면)
       h += hcard(`<span class="seal" style="width:28px;height:28px;font-size:18px">${C.seal}</span>${C.name}`, body);
     }
     h += hcard(

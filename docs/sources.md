@@ -92,6 +92,45 @@
 | 10막 보스 | 밤의 백작 | 브램 스토커 『드라큘라』(1897) |
 | 10막 엘리트 | 성을 삼키는 불 | 게임에서 지음 |
 
+## 퇴마사 소재 고증 — 의사 · 사냥꾼 · 묘지기 (2026-12-22 확인)
+
+확인 방법: 박물관·기록관·대학·공개 원문의 **검색 결과에 나온 발췌문**으로 맞춰 보았다. 본문을 직접 연 것은 『집에서의 사냥터지기』 앞부분(약 3분의 1)뿐이다. 게임 속 동작(튕기는 톱, 뛰어다니는 사냥개 등)은 놀이를 위해 지은 것이다.
+
+### 시대가 맞는 것
+
+| 게임 | 확인한 것 | 자료 |
+|---|---|---|
+| 거머리 단지 | 1830~1870년 영국 약국용 거머리 단지 유물 | https://collection.sciencemuseumgroup.org.uk/objects/co80769/pharmacy-leech-jar |
+| 뼈톱 · 메스 | 1860년대 수술 도구함의 뼈톱과 절단용 칼 | https://digitalcollections.ohsu.edu/record/4734 |
+| 키니네 | 1820년 분리 | https://collection.sciencemuseumgroup.org.uk/objects/co184085/original-preparation-of-quinine-by-pelletier-and-caveton |
+| 간유 | 1856년 의학지에 키니네를 탄 간유 제법 | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10321807/ |
+| 에테르 | 1846년 12월 런던에서 에테르 마취 수술 | https://www.gresham.ac.uk/node/11447 |
+| 독 주사(주사기) | 1853년 피하 주사기 | https://collections.rcsed.ac.uk/Details/collect/484 |
+| 외과 과장 · 왕실 주치의의 이마 반사경 | 1850년대 후반 오목거울 사용, 이마에 다는 방식도 논의 | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6012452/ |
+| 법의학 교수 · 독물학자 | 에든버러 대학의 법의학 교수직과 1829년 독물 전문서 | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5107817/ |
+| 엽총(쌍발) · 덫 · 사냥개 · 몰이꾼 | 리처드 제프리스 『집에서의 사냥터지기』 1·3장 | https://www.gutenberg.org/ebooks/36948 |
+| 사냥터지기 · 수석 사냥터지기 | 인구 조사의 직업 이름 | https://www.cambridge.org/core/product/5F99F0A75C1ABC90353C286D933B385A/core-reader |
+| 왕실 사냥터 관리인 | 1864년 윈저 그레이트 파크 수석 관리인의 사진(실크해트와 금테 외투) | https://www.rct.uk/collection/2083792 |
+| 수배 전단 · 현상금 벽보 | 1837년 런던의 살인 사건 현상금 벽보 | https://www.londonmuseum.org.uk/collections/v/object-447151/50-reward-murder/ |
+| 쇠 관 뚜껑 | 1818년 도굴 막는 쇠 관 특허 | https://www.jack-the-ripper-tour.com/generalnews/the-iron-coffin/ |
+| 납 입힌 관 뚜껑 | 납을 댄 관, 세 겹 관 | https://prod.british-history.ac.uk/node/50353 |
+| 묘지 파수꾼 · 도굴꾼 잡이 | 마을 사람들이 돌아가며 무장하고 묘지를 지킴(1896년 회고 기사) | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5265211/ |
+| 야경꾼(등불) | 런던에서는 1829년 경찰이 생기며 사라짐. 1850년 무렵 마지막 야경꾼 사진 | https://www.londonpicturearchive.org.uk/embed-item?i=285276 |
+| 묘지 관리인 | 1870년대 초 하이게이트 묘지의 관리인 집 | https://victorianweb.org/art/parks/highgate/4.html |
+| 영구 마차 · 마차 말 | 깃털 장식을 단 검은 마차와 검은 말, 유리 옆면 | https://www.victorianlondon.org/death/characteroffunerals.htm · https://blog.library.si.edu/blog/2022/10/25/expressing-elegance-in-a-funeral-procession |
+| 등잔 기름통 | 1850년 특허, 1858년부터 영업소를 둔 등유 판매 | https://www.scottishshale.co.uk/stories/brief-biography-james-paraffin-young/ |
+| 불꽃 신호탄 | 1859년 신호 불꽃, 1877년 신호 권총 탄약 특허(미국, 주로 배에서 씀) | https://patents.google.com/patent/US190263 |
+
+### 시대가 맞지 않는 것
+
+| 게임 | 문제 | 자료 |
+|---|---|---|
+| 검시관 · 독물 감정관의 부리 가면 | 17세기부터의 프랑스·이탈리아 역병 의사 차림. 19세기 영국 의사의 차림이 아님. 그림은 두고, 물려받은 17세기 가면이라는 설명을 전직 창과 도움말에 더함(v0.17) | https://www.uni-muenster.de/Religion-und-Politik/en/aktuelles/schwerpunkte/epidemien/03_Thema_Masken.shtml |
+
+### 이번에 자료를 찾지 못했거나 찾아보지 않은 것
+
+달군 인두 · 알약과 만병통치약 · 비소 연기 · 약초원 · 왕실 주치의 직함 · 간호 도구(구급상자) / 개머리판으로 치기 · 사냥칼 · 사냥 나팔 · 갈고리 밧줄 · 사냥 마차 · 맹수 사냥꾼 / 소나무·느릅나무·참나무 관 · 묘지 종 · 납골당지기 직함. 직업으로서의 「괴물 현상금 사냥꾼」은 게임에서 지은 것이다.
+
 ## 쓰지 않은 것
 
 - 소설 속 고유 인물 이름은 「하이드 씨」만 씁니다(작품 이름이 곧 출처 표기). 드라큘라 백작·카르밀라 같은 이름은 쓰지 않고 「밤의 백작」「흡혈 귀부인」으로 둡니다.

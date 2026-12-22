@@ -31,6 +31,10 @@ if(C){
  const BAN=/[\u4e00-\u9fff]|의원|은침|부항|작두|환약|청심환|감초|녹용|사향|구급방|쑥뜸|동의보감|회생|비상|칠독|만독|고독|천독|내의|어의|혜민서|요괴|엽전|보패|없음/;
  for(const t of texts){const m=String(t).match(BAN);ok(!m,'조선 낱말 「'+(m&&m[0])+'」: '+String(t).slice(0,40));}
  ok(STORY.doctor&&STORY.doctor.length===4&&JOBTASK.doctor&&JOBTASK.doctor.length===5&&!!ENDING.epi.doctor,'이야기 4줄 · 과업 이름 5 · 결말 글');
+ // v0.17 부리 가면은 19세기 영국 차림이 아니므로, 옛 가면을 물려받았다는 설명이 전직 창과 도움말에 보인다
+ {const bk=C.branches[1].tiers.filter(t=>t.look.hat==='beak');ok(bk.length===2&&bk.every(t=>/17세기/.test(t.who||'')&&/물려받/.test(t.who)&&!BAN.test(t.who)),'부리 가면 차림 둘에 물려받은 옛 가면이라는 설명');
+  ok(C.branches.flatMap(b=>b.tiers).filter(t=>t.who).length===2,'설명은 부리 가면에만');
+  const src=fsD.readFileSync('index.html','utf8');ok(!src.includes('한국민족문화대백과사전'+"')}</a>"),'도움말에 조선판 백과사전 링크가 남지 않음');}
  // 여는 법과 과업
  const tc=TASKS.find(t=>t.rw.unlock==='char:doctor');ok(tc&&tc.key==='maxStage'&&tc.need===3,'의사는 제3막 도달로 열림');
  ok(TASKS.some(t=>t.id==='t_doctor'&&t.rw.unlock==='w:pill')&&TASKS.some(t=>t.id==='t5_doctor')&&MAXKEYS.has('tier_doctor'),'전직 과업');
