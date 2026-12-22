@@ -1570,6 +1570,10 @@ function spawnBoss(id, isMid) {
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
   const D = e.def;
+  if (D.p2 && !e.mid && !e.p2 && !e.ulting && e.hp / e.maxHp <= 0.5) {
+    phase2Start(e); // v0.26
+    return;
+  }
   if (e.ults.length && e.hp / e.maxHp <= e.ults[0] && !e.ulting) {
     e.ults.shift();
     G.pull = null;
@@ -1579,7 +1583,8 @@ function bossAI(e, dt) {
     }
     let sk, name;
     if (D.ults) {
-      const u = D.ults[e.ultI % D.ults.length];
+      const U = e.p2 ? D.p2.ults : D.ults,
+        u = U[e.ultI % U.length];
       e.ultI++;
       sk = u.sk;
       name = u.n;
@@ -1658,6 +1663,10 @@ function bossDown(e) {
 
 /* ======================= update ======================= */
 function update(dt) {
+  if (G.morph) {
+    morphTick(dt); // v0.26 보스가 변신하는 1.5초: 모두 멈춘다
+    return;
+  }
   const P = G.P;
   G.time += dt;
   G.dtNow = dt;

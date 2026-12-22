@@ -261,7 +261,7 @@ Object.assign(BSK, {
             e.x = x;
             e.y = y;
           } else {
-            const c = spawnEnemy('baekyeou', x, y, {clone: true, spr: e.spr, sc: e.sc, r: 9, mode: 'tele', mt: 0.9});
+            const c = spawnEnemy('baekyeou', x, y, {clone: true, spr: 'gumiho', big: 1, sc: 1, r: 9, mode: 'tele', mt: 0.9});
             c.hp = c.maxHp = 40 + G.stage * 30;
             c.dmg = bdmg();
           }
