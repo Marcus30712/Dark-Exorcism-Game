@@ -529,10 +529,15 @@ function drawZone(z) {
   }
   b.globalAlpha = 1;
 }
+/* v0.21 새 퇴마사는 예전의 두 배쯤 되는 그림이라 「2배」 설정에서 1.5배만 키운다. heroU = 둘레 고리·빛의 크기 단위 */
+function heroK() {
+  return entK() > 1 ? 1.5 : 1;
+}
+const heroU = () => heroK() * 1.8;
 function heroBox() {
   const P = G.P,
     ps = charSpr(playerLook()),
-    k = entK(),
+    k = heroK(),
     w = ps.w * k,
     h = ps.hgt * k;
   return {x0: R(P.x - w / 2) - 1, y0: R(P.y - h) - 2, x1: R(P.x + w / 2) + 1, y1: R(P.y + 2) + 3};
@@ -565,7 +570,7 @@ function drawHero() {
 function drawHeroBody() {
   const P = G.P,
     F = heroFrames(playerLook()),
-    k = entK(),
+    k = heroK(),
     mo = meta.set.shake, // 「화면 흔들림」을 끄면 기울기·잔상도 끔
     wf = Math.floor(G.time * 9) % 4;
   // v22.4 걷기 4장 · 숨쉬기 · 기울기 · 깡충 · 잔상 (v17.2: 돌려 그리지 않음 — 격자를 옮긴 그림을 고름)
@@ -1603,7 +1608,7 @@ function render() {
   drawPet();
   drawJW();
   drawSky();
-  const hk = entK();
+  const hk = heroU();
   shadow(P.x, P.y, 5 * hk);
   if (!LOW) {
     const g = heroGlow(hk);

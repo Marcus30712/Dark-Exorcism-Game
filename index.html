@@ -111,7 +111,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .ch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--red),4px 4px 0 #00000055}
 .ch.locked{background:#3a3238;color:var(--dim);cursor:not-allowed}
 .ch.locked img{filter:brightness(0) opacity(.5)}
-.ch img{width:60px;height:auto;image-rendering:pixelated;align-self:center}
+.ch img{width:84px;height:auto;image-rendering:pixelated;align-self:center}
 .seal{display:inline-grid;place-items:center;background:var(--red);color:var(--hanji);font-family:var(--f-disp);border-radius:3px;flex:none}
 .ch .seal{position:absolute;right:10px;top:10px;width:30px;height:30px;font-size:20px}
 .ch b{font:24px var(--f-disp);font-weight:400}
@@ -171,7 +171,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .adv{background:var(--hanji);color:var(--sumi);border:0;text-align:left;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #00000055;min-width:0}
 button.adv:hover{background:#fff6e2}
 .adv .top{display:flex;gap:14px;align-items:center}
-.adv .top img{width:60px;height:auto;image-rendering:pixelated;background:#2a2228;padding:6px}
+.adv .top img{width:78px;height:auto;image-rendering:pixelated;background:#2a2228;padding:6px}
 .adv b{font:32px var(--f-disp);font-weight:400}
 .adv .sk{display:flex;gap:10px;align-items:center;font-size:15px;color:#7a2a1e}
 .adv .sk .seal{width:32px;height:32px;font-size:22px}
@@ -295,7 +295,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 .hrow p+p{margin-top:2px}
 .looks{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end}
 .looks figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}
-.looks img{width:40px;image-rendering:pixelated;background:#2a2228;padding:3px}
+.looks img{width:50px;image-rendering:pixelated;background:#2a2228;padding:3px}
 .looks figcaption{font-size:10px;color:#6b5f52;max-width:56px;text-align:center;line-height:1.2}
 .tag{display:inline-block;font:10px var(--f-pix);padding:1px 5px;background:var(--sumi);color:var(--hanji);vertical-align:middle}
 #diffChips button,#titleDiffChips button{font:15px var(--f-disp);min-width:76px}
@@ -430,7 +430,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.20</p>
+    <p class="ver" id="verTag">v0.21</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 떠돌이 마술사가 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -1204,6 +1204,7 @@ const ITEMS = {
 };
 const charCache = {};
 function charPal(L) {
+  if (L.b) return {...PAL, ...EX_PAL}; // v0.21 새 퇴마사(04f)
   return {
     ...PAL,
     H: L.H || '#1a1418',
@@ -1221,12 +1222,14 @@ function charPal(L) {
 function charSpr(L) {
   const key = JSON.stringify(L);
   if (charCache[key]) return charCache[key];
-  return (charCache[key] = variants(mk(charGrid(L), charPal(L))));
+  const g = charGrid(L); // 격자를 먼저(새 퇴마사는 그리면서 색표를 채운다)
+  return (charCache[key] = variants(mk(g, charPal(L))));
 }
 /* v22.4 퇴마사 움직임 그림 — 그림을 돌리지 않고(도트가 깨짐, v17.2) 격자를 한 칸씩 옮겨 만든다.
    stand 서 있기(원래 그림, 양옆 한 칸 여유) · walk 4장(내딛음·왼발 듦·내딛음·오른발 듦, 든 발 반대쪽 손이 한 칸 앞으로)
    breathe 숨쉬기(머리·어깨가 한 칸 내려옴) · leanF 앞으로 기욺(방향 바꿀 때) · leanB 뒤로 젖혀짐(맞을 때). 오른쪽을 보는 그림 기준 */
 function heroGrids(L) {
+  if (L.b) return exFrames(L);
   const g = charGrid(L).map(r => '.' + r + '.'),
     H = g.length,
     W = g[0].length,
@@ -1275,6 +1278,7 @@ function heroFrames(L) {
 /* 모습 격자(글자 줄) — 모자·얼굴·몸 + 소매(C) + 앞치마(apron, 백정) + 든 물건. 시험이 화면 없이 봄 */
 const APRON = [[5, 7], [6, 7], [4, 8], [5, 8], [6, 8], [7, 8], [4, 9], [5, 9], [6, 9], [7, 9], [4, 10], [5, 10], [6, 10], [7, 10]];
 function charGrid(L) {
+  if (L.b) return exGrid(L);
   const g = [...HATS[L.hat], ...(MASKS[L.hat] || FACE), ...BODY].map(r => ('.' + r + '.').split(''));
   if (L.C)
     for (let j = 7; j <= 10; j++) {
@@ -6995,6 +6999,197 @@ TASKS.push(
   T('t5_gravedigger', '망자의 벗·문지기가 되다', '묘지기로 5차 전직', 'tier_gravedigger', 5, {coins: 150}, '실링 150')
 );
 MAXKEYS.add('tier_gravedigger');
+/* ======================= v0.21 퇴마사 새 디자인 =======================
+   직업마다 윤곽이 다른 몸(26×28칸)을 새로 그린다. 다리와 윗몸을 따로 그려 걷기·숨쉬기·기울기를 만든다.
+   교수 = 긴 망토와 등불 지팡이 · 의사 = 앞치마와 왕진 가방 · 사냥꾼 = 털 깃 어깨 망토와 긴 총 · 묘지기 = 굽은 등과 어깨의 삽
+   판정(맞는 범위)은 건드리지 않는다. 조력자·클럽 식구는 예전 틀(charGrid)을 쓴다. */
+const EX_W = 26,
+  EX_H = 28,
+  EX_TOK = {},
+  EX_PAL = {};
+const exTok = c => {
+  if (!EX_TOK[c]) {
+    const t = String.fromCharCode(0xe000 + Object.keys(EX_TOK).length);
+    EX_TOK[c] = t;
+    EX_PAL[t] = c;
+  }
+  return EX_TOK[c];
+};
+const exDk = (c, t = 0.42) => pxMix(c, '#06050c', t),
+  exLt = (c, t = 0.24) => pxMix(c, '#fff2dc', t);
+/* --- 모자: (x, y) = 얼굴 왼쪽 위, 얼굴 폭 6칸 --- */
+const EX_HAT = {
+  tophat: (g, x, y, H, h) => g.r(x - 2, y - 1, 10, 1, exDk(H)).r(x, y - 6, 6, 5, H).r(x, y - 2, 6, 1, h).r(x + 1, y - 6, 1, 4, exLt(H)),
+  mortar: (g, x, y, H, h) => g.r(x, y - 2, 6, 2, H).r(x - 3, y - 4, 12, 1, exLt(H, 0.12)).r(x - 2, y - 3, 10, 1, exDk(H)).r(x + 8, y - 3, 1, 4, h).r(x + 7, y + 1, 2, 2, h),
+  grayhair: (g, x, y, H) => g.r(x, y - 2, 6, 2, H).r(x - 1, y - 1, 2, 6, H).r(x - 2, y + 1, 2, 5, exDk(H, 0.2)).r(x + 5, y - 1, 1, 2, H).r(x + 1, y - 3, 4, 1, exLt(H)),
+  deerstalker: (g, x, y, H, h) => g.r(x, y - 3, 6, 2, H).r(x + 1, y - 4, 4, 1, exLt(H)).r(x - 2, y - 1, 10, 1, h).r(x + 1, y - 3, 1, 2, h).r(x + 4, y - 3, 1, 2, h).r(x - 1, y, 1, 4, H).r(x + 2, y - 5, 2, 1, h),
+  bowler: (g, x, y, H) => g.r(x - 1, y - 1, 9, 1, exDk(H, 0.3)).r(x, y - 3, 6, 2, H).r(x + 1, y - 4, 4, 1, H).r(x + 1, y - 3, 2, 1, exLt(H, 0.4)).r(x, y - 2, 6, 1, exDk(H, 0.5)),
+  custodian: (g, x, y, H, h) => g.r(x - 1, y - 1, 8, 1, exDk(H)).r(x, y - 5, 6, 4, H).r(x + 1, y - 6, 4, 1, H).r(x + 2, y - 7, 2, 1, h).r(x + 3, y - 4, 2, 2, h).r(x, y - 5, 1, 4, exLt(H)),
+  wig: (g, x, y, H) => {
+    g.r(x - 1, y - 3, 8, 3, H).r(x - 2, y - 1, 3, 9, H).r(x + 6, y - 1, 2, 7, H).r(x, y - 4, 6, 1, H);
+    for (const [i, j] of [[-2, 1], [-1, 3], [-2, 5], [-1, 7], [6, 1], [7, 3], [1, -3], [4, -3]]) g.d(x + i, y + j, exDk(H, 0.25));
+  },
+  bicorne: (g, x, y, H, h) => g.p([[x - 4, y - 1], [x - 1, y - 4], [x + 3, y - 6], [x + 7, y - 4], [x + 10, y - 1]], H).r(x - 4, y - 1, 14, 1, h).r(x + 2, y - 5, 2, 3, h).d(x + 2, y - 4, '#c23b2a'),
+  flatcap: (g, x, y, H, h) => g.r(x - 1, y - 2, 7, 2, H).r(x, y - 3, 5, 1, exLt(H)).r(x + 5, y - 1, 3, 1, exDk(H)),
+  headmirror: (g, x, y) => g.r(x - 1, y - 1, 8, 1, '#3a2a24').e(x + 4, y - 2, 1.6, 1.6, '#e8f4ff').d(x + 4, y - 2, '#8fb8d8'),
+  hood: (g, x, y, H) => g.r(x - 1, y - 3, 8, 3, H).r(x, y - 4, 6, 1, exLt(H)).r(x - 2, y - 1, 3, 9, H).r(x + 6, y - 1, 1, 6, exDk(H)).r(x, y, 1, 5, exDk(H, 0.6)).r(x + 1, y - 1, 5, 1, exDk(H, 0.6)),
+  feathercap: (g, x, y, H, h) => g.r(x - 3, y - 1, 12, 1, exDk(H, 0.2)).r(x, y - 4, 6, 3, H).r(x, y - 2, 6, 1, h).l(x + 5, y - 4, x + 8, y - 7, '#f2ecd8').d(x + 7, y - 5, '#c8bda4'),
+  wreath: (g, x, y, H, h) => {
+    g.r(x, y - 1, 6, 1, h).r(x - 1, y - 2, 8, 1, '#4f8a4a');
+    for (const s of [-1, 1]) {
+      const X = s < 0 ? x : x + 5;
+      g.l(X, y - 2, X + s * 3, y - 6, '#efe2c0').l(X + s, y - 4, X + s * 4, y - 4, '#efe2c0').d(X + s, y - 6, '#efe2c0');
+    }
+  },
+  furcap: (g, x, y, H, h) => {
+    g.r(x - 1, y - 3, 8, 3, H).r(x, y - 4, 6, 1, exLt(H)).r(x - 1, y - 1, 8, 1, h).l(x - 2, y - 1, x - 3, y + 6, H, 2);
+    for (const j of [1, 3, 5]) g.d(x - 3, y + j, h);
+    g.d(x + 1, y - 3, exDk(H, 0.3)).d(x + 4, y - 3, exDk(H, 0.3));
+  },
+  kerchief: (g, x, y, H) => g.r(x - 1, y - 2, 8, 2, H).r(x, y - 3, 6, 1, exLt(H)).p([[x - 1, y - 1], [x - 5, y + 1], [x - 4, y + 3], [x - 1, y + 2]], exDk(H, 0.2)).d(x + 1, y - 2, '#efe6d2').d(x + 4, y - 2, '#efe6d2'),
+  slouch: (g, x, y, H, h) => g.p([[x - 4, y + 1], [x + 9, y + 1], [x + 7, y - 1], [x - 2, y - 2]], exLt(H, 0.1)).r(x, y - 4, 6, 3, H).r(x + 1, y - 5, 3, 1, H).r(x, y - 2, 6, 1, h),
+  watchhat: (g, x, y, H, h) => g.r(x - 2, y - 1, 10, 1, exDk(H, 0.2)).r(x, y - 4, 6, 3, H).r(x, y - 2, 6, 1, h).e(x + 3, y - 3, 1, 1, h).r(x + 1, y - 5, 4, 1, exLt(H))
+};
+/* --- 손에 든 것: (x, y) = 앞손 자리 --- */
+const EX_ITEM = {
+  pen: (g, x, y) => g.p([[x + 3, y - 8], [x + 4, y - 4], [x + 1, y], [x, y - 1]], '#f2ecd8').l(x, y + 1, x + 3, y - 7, '#b8a888').d(x - 1, y + 2, '#1a1418'),
+  book: (g, x, y) => g.r(x, y - 3, 5, 6, '#7a2a24').r(x + 1, y - 3, 3, 5, '#efe2c0').r(x + 2, y - 3, 1, 5, '#b8a878'),
+  lens: (g, x, y) => g.l(x, y + 1, x + 2, y - 2, '#8a5a2b').e(x + 3, y - 4, 2, 2, '#c9a24a').e(x + 3, y - 4, 1, 1, '#c8f0ff'),
+  staff: (g, x, y) => g.r(x + 1, y - 11, 1, 22, '#8a5a2b').r(x, y - 13, 3, 3, '#e0b048').d(x + 1, y - 12, '#fff6d0'),
+  sword: (g, x, y) => g.l(x + 1, y - 1, x + 4, y - 11, '#e6e8f0').l(x + 2, y - 1, x + 5, y - 11, '#9aa0ac').r(x - 1, y, 5, 1, '#e0b048').d(x + 1, y + 1, '#4a3a30'),
+  bag: (g, x, y) => g.l(x + 1, y, x + 3, y - 5, '#c8ccd6').r(x, y - 1, 2, 2, '#efe6d2').r(x + 3, y - 7, 1, 2, '#7fe0c0'), // 가방은 뒷손, 앞손엔 주사기
+  saw: (g, x, y) => g.p([[x, y - 1], [x + 5, y - 6], [x + 5, y - 3], [x + 1, y + 1]], '#c8ccd6').d(x + 2, y - 2, '#7a808c').d(x + 4, y - 4, '#7a808c').r(x - 1, y, 2, 2, '#6a4420'),
+  vial: (g, x, y) => g.e(x + 2, y, 2, 2, '#7fe07f').r(x + 1, y - 4, 2, 3, '#cfe4ea').r(x + 1, y - 5, 2, 1, '#8a5a2b').d(x + 1, y - 1, '#eaffea').d(x + 2, y - 7, '#9af09a').d(x + 3, y - 9, '#7fe07f'),
+  gun: g => g.l(4, 23, 9, 18, '#6a3a1c', 2).l(9, 18, 12, 15, '#4a2a18', 2).l(11, 16, 23, 5, '#aab0bc').l(12, 16, 23, 6, '#6a7080').r(12, 17, 2, 1, '#c9a24a'),
+  huntinghorn: (g, x, y) => g.o(x + 1, y - 1, 3, 3, '#e0a03a').o(x + 1, y - 1, 2, 2, '#9a6a1a').p([[x + 2, y - 3], [x + 5, y - 6], [x + 5, y - 1]], '#ffd86a'),
+  trap: (g, x, y) => {
+    g.o(x + 1, y + 1, 4, 3, '#aab0bc').r(x - 3, y + 1, 9, 1, '#6a7080').r(x, y + 1, 3, 1, '#c23b2a');
+    for (let i = -2; i < 5; i += 2) g.d(x + i, y - 3, '#f0f2f8');
+  },
+  spear: (g, x, y) => g.r(x + 1, y - 10, 1, 21, '#8a5a2b').p([[x + 1.5, y - 16], [x + 3.5, y - 12], [x + 1.5, y - 9], [x - 0.5, y - 12]], '#e6e8f0').r(x, y - 9, 3, 1, '#4f8a4a'),
+  scope: (g, x, y) => g.l(x - 1, y - 1, x + 4, y - 5, '#c9a24a', 2).d(x + 5, y - 5, '#c8f0ff').d(x + 1, y - 2, '#7a5a1a'),
+  shovel: (g, x, y) => g.r(x, y - 2, 4, 5, '#4a3a30').r(x, y - 2, 4, 1, '#c9a24a').r(x + 1, y - 1, 2, 3, '#ffd27a'),
+  gravelamp: (g, x, y) => g.r(x, y - 3, 5, 7, '#3a3430').r(x, y - 3, 5, 1, '#8a8494').r(x + 1, y - 1, 3, 4, '#9ad0ff').r(x + 2, y, 1, 2, '#ffffff').o(x + 2, y - 5, 1, 1, '#8a8494')
+};
+const EX_SKIN = {professor: '#ecc4a0', doctor: '#efc3a0', hunter: '#d8a27a', gravedigger: '#c4a088'};
+/* 다리: 든 발(up 1 = 뒤쪽, 2 = 앞쪽) */
+function exLegs(g, b, up, A) {
+  const X = {professor: [9, 14], doctor: [9, 14], hunter: [8, 15], gravedigger: [8, 15]}[b],
+    boot = b === 'hunter' ? '#5a3a20' : '#2a2430';
+  X.forEach((x, i) => {
+    const y = up === i + 1 ? -2 : 0,
+      w = b === 'hunter' || b === 'gravedigger' ? 4 : 3,
+      f = up === i + 1 ? 1 : 0;
+    g.r(x + f, 21 + y, w, 5, exDk(A, 0.5)).r(x + f, 24 + y, w, 3, boot).r(x + f, 24 + y, w, 1, b === 'hunter' ? '#a8804a' : exLt(boot, 0.12));
+    for (let q = 0; q < w; q++) g.d(x + f + q, 27 + y, 'k');
+  });
+}
+/* 윗몸: sw = 옷자락 흔들림(−1·0·1), arm = 뒷손 오르내림 */
+function exUpper(g, L, sw, arm) {
+  const b = L.b,
+    A = pxMix(L.A, '#8a86a8', 0.12), // 아주 어두운 옷도 밤바닥에서 보이게 살짝 띄움
+    D = exDk(A),
+    B = exLt(A),
+    T = L.T || '#efe6d2',
+    n = L.n || 0,
+    gold = L.h && L.h !== L.H ? L.h : '#c9a24a',
+    sk = EX_SKIN[b],
+    skd = exDk(sk, 0.24),
+    hat = L.hat === 'beak' ? 'hood' : L.hat,
+    H = pxMix(L.H || '#1a1a22', '#8a86a8', 0.12),
+    h = L.h || '#8a2430';
+  let fx = 10,
+    fy = 7; // 얼굴 자리
+  if (b === 'gravedigger') {
+    fx = 12;
+    fy = 8;
+  }
+  if (n === 5) g.p([[7, 11], [17, 11], [21 + sw, 25], [3 + sw, 25]], L.C && L.C !== L.A ? exDk(L.C, 0.2) : exDk(L.aura || gold, 0.45)).r(3 + sw, 25, 18, 1, L.aura || gold); // 5차: 등 뒤의 긴 망토
+  if (b === 'professor') {
+    if (L.item !== 'staff') g.r(4, 9, 1, 18, '#8a5a34').r(3, 5, 3, 1, '#c9a24a').r(3, 6, 3, 3, '#ffd27a').d(4, 7, '#fff6d8').d(4, 4, '#c9a24a');
+    g.p([[9, 11], [16, 11], [19 + sw, 25], [6 + sw, 25]], A).p([[9, 11], [11, 11], [9 + sw, 25], [6 + sw, 25]], D).p([[11, 11], [16, 11], [14, 19], [12, 19]], '#efe6d2').r(12, 12, 2, 6, T === '#e8e2d0' ? '#8a2430' : exDk(T, 0.12)).r(9, 19, 8, 1, gold);
+    g.p([[6, 14], [9, 11], [16, 11], [19, 14], [18, 16], [15, 13], [10, 13], [7, 16]], B).r(4, 14 + arm, 2, 2, sk).r(5, 12 + arm, 2, 3, A).r(18, 14, 2, 3, A);
+  } else if (b === 'doctor') {
+    const AP = L.item === 'vial' ? '#8a5c3c' : '#ece8dc';
+    g.p([[8, 11], [17, 11], [19 + sw, 24], [6 + sw, 24]], A).p([[8, 11], [10, 11], [8 + sw, 24], [6 + sw, 24]], D).p([[10, 13], [16, 13], [17 + sw, 23], [8 + sw, 23]], AP).p([[10, 13], [11, 13], [10 + sw, 23], [8 + sw, 23]], exDk(AP, 0.22)).r(10, 11, 1, 3, AP).r(15, 11, 1, 3, AP).r(11, 11, 4, 2, T).r(9, 18, 8, 1, exDk(AP, 0.35));
+    if (L.item === 'saw' || !n) g.r(13, 19, 3, 2, '#a8242c').d(12, 21, '#a8242c').d(14, 22, '#a8242c');
+    if (L.item === 'vial') g.r(11, 20, 1, 2, '#7fe07f').r(13, 20, 1, 2, '#c080ff').r(15, 20, 1, 2, '#ff8a4a');
+    g.r(5, 12, 3, 6 + arm, B).r(17, 12, 3, 4, B).r(5, 18 + arm, 2, 2, sk);
+    if (L.item !== 'staff' && L.item !== 'vial') g.r(1, 19 + arm, 7, 5, '#6a3c24').r(1, 19 + arm, 7, 1, '#a86a40').r(3, 18 + arm, 3, 1, '#2a1a10').r(4, 21 + arm, 1, 2, '#e0b048');
+  } else if (b === 'hunter') {
+    if (L.item !== 'gun') EX_ITEM.gun(g);
+    const C = L.C && L.C !== L.A ? L.C : exLt(pxMix(L.A, '#8a6238', 0.45), 0.1);
+    g.p([[8, 14], [17, 14], [18 + sw, 23], [7 + sw, 23]], A).r(7, 19, 11, 1, '#3a2618').r(12, 19, 2, 1, gold);
+    g.p([[9, 11], [16, 11], [21 + sw, 18], [4 + sw, 18]], C).p([[9, 11], [11, 11], [8 + sw, 18], [4 + sw, 18]], exDk(C, 0.3)).r(4 + sw, 18, 17, 1, exDk(C, 0.45));
+    for (let i = 0; i < 5; i++) g.d(6 + i * 3 + sw, 16, exLt(C, 0.3));
+    g.e(12.5, 11.5, 5, 1.6, '#b89a6c').r(9, 10, 7, 1, '#dcc49a').r(18, 15, 2, 2, sk).r(5, 18 + arm, 2, 2, sk);
+  } else {
+    // 묘지기: 굽은 등, 기운 외투, 어깨의 삽
+    if (L.item !== 'gun') g.l(4, 4, 11, 19, '#a8743a').p([[1, 0], [6, 0], [6, 3], [4, 6], [1, 4]], '#9aa0ac').r(2, 1, 1, 3, '#dfe3ea');
+    g.p([[5, 15], [7, 11], [11, 9], [17, 12], [19 + sw, 25], [5 + sw, 25]], A).p([[5, 15], [7, 11], [9, 10], [8, 18], [8 + sw, 25], [5 + sw, 25]], D).p([[7, 11], [11, 9], [14, 11], [9, 13]], B);
+    g.r(9, 21, 3, 3, exLt(D, 0.2)).r(14, 17, 3, 3, exDk(T, 0.35)).l(6, 18, 18, 19, '#c0a468').r(12, 19, 1, 3, '#c0a468').r(18, 16, 3, 2, sk);
+  }
+  if (n >= 3) for (let i = 0; i < 12; i += 2) g.d((b === 'hunter' ? 5 : 7) + i + sw, b === 'hunter' ? 17 : 24, gold);
+  if (n >= 4) g.r(6, 12, 3, 1, gold).r(16, 12, 3, 1, gold).d(6, 13, gold).d(18, 13, gold);
+  if (n >= 2 && b !== 'gravedigger') g.d(13, 21, gold).d(13, 15, gold);
+  // 얼굴
+  g.r(fx, fy, 6, 5, sk).r(fx, fy, 1, 5, skd);
+  if (L.hat === 'beak') {
+    g.r(fx, fy, 6, 5, '#ece2c8').r(fx, fy, 1, 5, '#8a7450').r(fx + 3, fy + 1, 2, 2, '#9c1f26').d(fx + 4, fy + 1, '#ff8a7a');
+  } else if (b === 'professor') {
+    g.d(fx + 2, fy + 1, '#1a1418').r(fx + 4, fy + 1, 2, 2, '#ffe08a').d(fx + 4, fy + 1, '#fffbe0').r(fx + 1, fy + 3, 5, 1, '#ded8cc').r(fx + 1, fy + 4, 5, 2, '#c8c2b6').r(fx + 2, fy + 6, 3, 1, '#c8c2b6');
+  } else if (b === 'doctor') {
+    g.r(fx - 1, fy, 1, 4, '#a8482a').r(fx + 1, fy + 1, 2, 2, '#8ff0dc').r(fx + 4, fy + 1, 2, 2, '#8ff0dc').d(fx + 3, fy + 1, '#c9a24a').d(fx + 2, fy + 2, '#1a3a3a').d(fx + 5, fy + 2, '#1a3a3a').r(fx + 2, fy + 4, 3, 1, '#a8482a');
+    if (hat === 'headmirror') g.r(fx - 1, fy - 2, 7, 2, '#a8482a').r(fx + 4, fy - 3, 2, 1, '#d06a3c');
+  } else if (b === 'hunter') {
+    g.d(fx + 2, fy + 1, '#1a1418').d(fx + 5, fy + 1, '#1a1418').r(fx, fy + 3, 6, 2, '#3e2618').r(fx + 1, fy + 5, 4, 1, '#3e2618').r(fx + 3, fy + 3, 2, 1, '#7a4a2c').r(fx + 4, fy, 1, 2, '#b8443a');
+  } else {
+    g.d(fx + 2, fy + 1, '#1a1418').d(fx + 5, fy + 1, n === 5 ? '#ffffff' : '#bfe6ff').r(fx, fy + 3, 6, 2, '#a8a298').r(fx + 1, fy + 5, 5, 2, '#8f8a80').r(fx + 2, fy + 7, 3, 1, '#8f8a80');
+  }
+  (EX_HAT[hat] || EX_HAT.bowler)(g, fx, fy, H, h);
+  if (L.hat === 'beak') g.p([[fx + 5, fy], [fx + 8, fy + 1], [fx + 12, fy + 6], [fx + 8, fy + 4], [fx + 5, fy + 5]], '#cdbb92').l(fx + 6, fy + 1, fx + 11, fy + 5, '#ece2c8'); // 부리는 두건 앞으로
+  const it = L.item === 'bag' && b === 'hunter' ? 'trap' : L.item; // 덫사냥꾼은 강철 덫
+  if (it && EX_ITEM[it]) EX_ITEM[it](g, 20, L.hat === 'beak' ? 20 : 16); // 부리를 가리지 않게 약병은 낮게
+  if (L.item !== 'gun') g.r(19, L.hat === 'beak' ? 19 : 16, 2, 2, sk);
+  else g.r(8, 18, 2, 2, sk).r(16, 12, 2, 2, sk);
+}
+/* 한 장: up 든 발 · sw 옷자락 · arm 뒷손 · bob 윗몸이 내려앉음 · lean 윗몸 기울기 */
+function exGrid(L, up = 0, sw = 0, arm = 0, bob = 0, lean = 0) {
+  const lo = new PX(EX_W, EX_H),
+    hi = new PX(EX_W, EX_H);
+  exLegs(lo, L.b, up, L.A);
+  exUpper(hi, L, sw, arm);
+  const rows = [];
+  for (let y = 0; y < EX_H; y++) {
+    let r = '';
+    for (let x = 0; x < EX_W; x++) {
+      const uy = y - bob,
+        ux = x - lean,
+        c = (uy >= 0 && ux >= 0 && ux < EX_W && hi.m[uy * EX_W + ux]) || lo.m[y * EX_W + x];
+      r += !c ? '.' : c.length === 1 ? c : exTok(c);
+    }
+    rows.push(r);
+  }
+  return rows;
+}
+function exFrames(L) {
+  const pad = g => g.map(r => '.' + r + '.');
+  return {
+    stand: pad(exGrid(L)),
+    walk: [exGrid(L, 0, 1, 0), exGrid(L, 1, 0, -1, 1), exGrid(L, 0, -1, 0), exGrid(L, 2, 0, 1, 1)].map(pad),
+    breathe: pad(exGrid(L, 0, 0, 0, 1)),
+    leanF: pad(exGrid(L, 0, -1, 0, 0, 1)),
+    leanB: pad(exGrid(L, 0, 1, 0, 0, -1))
+  };
+}
+for (const cid in CHARS) {
+  CHARS[cid].look.b = cid;
+  for (const br of CHARS[cid].branches)
+    br.tiers.forEach((t, i) => {
+      t.look.b = cid;
+      t.look.n = i + 1;
+    });
+}
 /* ======================= meta (per-browser save) ======================= */
 const UPG = [
   {
@@ -7401,7 +7596,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.20',
+const GAME_VER = 'v0.21',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -22929,10 +23124,15 @@ function drawZone(z) {
   }
   b.globalAlpha = 1;
 }
+/* v0.21 새 퇴마사는 예전의 두 배쯤 되는 그림이라 「2배」 설정에서 1.5배만 키운다. heroU = 둘레 고리·빛의 크기 단위 */
+function heroK() {
+  return entK() > 1 ? 1.5 : 1;
+}
+const heroU = () => heroK() * 1.8;
 function heroBox() {
   const P = G.P,
     ps = charSpr(playerLook()),
-    k = entK(),
+    k = heroK(),
     w = ps.w * k,
     h = ps.hgt * k;
   return {x0: R(P.x - w / 2) - 1, y0: R(P.y - h) - 2, x1: R(P.x + w / 2) + 1, y1: R(P.y + 2) + 3};
@@ -22965,7 +23165,7 @@ function drawHero() {
 function drawHeroBody() {
   const P = G.P,
     F = heroFrames(playerLook()),
-    k = entK(),
+    k = heroK(),
     mo = meta.set.shake, // 「화면 흔들림」을 끄면 기울기·잔상도 끔
     wf = Math.floor(G.time * 9) % 4;
   // v22.4 걷기 4장 · 숨쉬기 · 기울기 · 깡충 · 잔상 (v17.2: 돌려 그리지 않음 — 격자를 옮긴 그림을 고름)
@@ -24003,7 +24203,7 @@ function render() {
   drawPet();
   drawJW();
   drawSky();
-  const hk = entK();
+  const hk = heroU();
   shadow(P.x, P.y, 5 * hk);
   if (!LOW) {
     const g = heroGlow(hk);
