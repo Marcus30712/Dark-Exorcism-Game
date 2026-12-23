@@ -17,15 +17,15 @@ with sync_playwright() as p:
     ok(pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), "가로로 넘침")
     pg.evaluate("()=>document.querySelector('#startBtn').scrollIntoView({block:'end'})"); shot("1-시작")
     pg.tap("#codeIn"); pg.keyboard.type("wrong"); pg.tap("#codeGo"); ok("맞지 않습니다" in pg.locator("#codeMsg").inner_text(), "틀린 코드 안내"); shot("2-틀림")
-    # 5막을 막 끝낸 판
-    pg.evaluate("()=>{meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=4;G.P.lvl=30;G.kills=900;openTavern();}")
+    # 3막을 막 끝낸 판
+    pg.evaluate("()=>{meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=2;G.P.lvl=30;G.kills=900;openTavern();}")
     shot("3-체험판 끝"); pg.tap("#pick0"); pg.wait_for_timeout(200); ok(pg.locator("#code").is_visible(), "코드 창")
     pg.tap("#codeIn2"); pg.keyboard.type("nope12"); pg.keyboard.press("Enter"); ok("맞지 않습니다" in pg.locator("#codeMsg2").inner_text(), "코드 창의 틀림 안내"); shot("4-코드 창")
     pg.fill("#codeIn2", ""); pg.tap("#codeIn2"); pg.keyboard.type("test-ab12"); pg.keyboard.press("Enter"); pg.wait_for_timeout(200)
     ok(pg.evaluate("()=>modal==='tavern'&&G.P.lvl===30"), "맞으면 선술집으로 이어짐"); shot("5-이어짐")
     go(); ok(pg.locator("#fullBox").is_visible() and not pg.locator("#codeBox").is_visible(), "다시 열어도 완전판"); pg.evaluate("()=>document.querySelector('#startBtn').scrollIntoView({block:'end'})"); shot("6-완전판")
     # 마치기
-    pg.evaluate("()=>{fullLock();meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=4;G.P.lvl=30;G.kills=900;G.coins=120;openTavern();}"); pg.wait_for_timeout(700)
+    pg.evaluate("()=>{fullLock();meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=2;G.P.lvl=30;G.kills=900;G.coins=120;openTavern();}"); pg.wait_for_timeout(700)
     pg.tap("#pick1"); pg.wait_for_timeout(500); ok("체험판을 끝까지" in pg.locator("#overTitle").inner_text(), "결과 제목"); shot("7-마침")
     ok(not errs, "오류 " + str(errs[:3])); b.close()
 print("FAIL trial | " + " | ".join(bad) if bad else "PASS trial"); sys.exit(1 if bad else 0)
