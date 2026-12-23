@@ -1,6 +1,6 @@
 """어둠 퇴마록 배경음 만들기 (v0.40)
 
-  python3 tools/bgm.py            # 21곡(시작 화면 title · 막 s01~s10 · 보스 b01~b10)을 audio/bgm/에 만듦
+  python3 tools/bgm.py            # 24곡(시작 화면 title · 막 s01~s10 · 보스 b01~b10 · 숨은 막 h01~h03)을 audio/bgm/에 만듦
   python3 tools/bgm.py s03 b03    # 몇 곡만
   python3 tools/bgm.py --force    # 곡 코드가 같아도 다시 만들기
 

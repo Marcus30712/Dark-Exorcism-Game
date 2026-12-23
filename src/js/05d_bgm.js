@@ -1,6 +1,6 @@
 /* v0.40 배경음 — 미리 만든 곡(audio/bgm/*.mp3, tools/bgm.py)을 상황에 맞게 반복 재생(재생 장치는 조선퇴마록 v21.0 것)
    「지금 들려야 할 곡」 bgmWanted(상태) → {id, gain} 하나로 정하고, 1초에 네 번 보아 바뀌면 2초 동안 겹쳐 넘어감.
-   곡: title 시작 화면·클럽 · s01~s10 막 · b01~b10 그 막의 보스 */
+   곡: title 시작 화면·클럽 · s01~s10 막 · b01~b10 그 막의 보스 · h01~h03 숨은 막 */
 
 /* 상황 → 곡과 크기(0~1). st = {G, modal, vol(설정 0~100), muted}
    - 판 밖(G 없음): title · 판 안: 그 막(끝없는 밤은 10으로 돌림), 막 보스가 있으면 보스 곡(중간 보스는 막 곡)
@@ -11,7 +11,7 @@ function bgmWanted(st) {
   let id = 'title',
     gain = 1;
   if (g) {
-    id = (g.boss ? 'b' : 's') + String((Math.max(0, g.stage | 0) % STAGES.length) + 1).padStart(2, '0');
+    id = g.hid ? HID[g.hid.k].bgm : (g.boss ? 'b' : 's') + String((Math.max(0, g.stage | 0) % STAGES.length) + 1).padStart(2, '0');
     if (g.over) gain = 0;
     else if (st.modal) gain = 0.5;
   }
@@ -22,6 +22,7 @@ function bgmWanted(st) {
 function bgmAhead(id, full) {
   if (!id || id === 'title') return null;
   if (id[0] === 's') return 'b' + id.slice(1);
+  if (id[0] === 'h') return 's' + String(+id.slice(1) * 3 + 1).padStart(2, '0'); // v0.42 숨은 막 다음은 4·7·10막
   const n = +id.slice(1);
   return !full && n > TRIAL_END ? null : 's' + String((n % STAGES.length) + 1).padStart(2, '0');
 }

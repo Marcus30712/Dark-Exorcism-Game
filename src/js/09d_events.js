@@ -259,6 +259,7 @@ function drawEventEdge(cx, cy) {
 function evHud() {
   const ev = G.ev,
     el = $('#evbar');
+  if (G.hid) return hidHud(el);
   if (!ev || ev.done || G.boss) return void (el.hidden = true);
   const E = EVT[ev.k],
     s = Math.max(0, Math.ceil(E.len - ev.t)),
