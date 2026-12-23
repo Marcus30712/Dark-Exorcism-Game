@@ -1517,7 +1517,7 @@ function spawnBoss(id, isMid) {
   );
   let ults = [];
   if (!isMid) {
-    ults = (D.thr || [0.6, 0.25]).slice();
+    ults = (D.p3 ? [0.8, 0.45, 0.15] : D.thr || [0.6, 0.25]).slice();
     if (G.mods.extraUlt) ults.unshift(0.85);
   } else if (G.mods.midUlt) ults = [0.5];
   const e = spawnEnemy(id, G.P.x + Math.cos(a) * R0, G.P.y + Math.sin(a) * R0, {
@@ -1570,8 +1570,9 @@ function spawnBoss(id, isMid) {
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
   const D = e.def;
-  if (D.p2 && !e.mid && !e.p2 && !e.ulting && e.hp / e.maxHp <= 0.5) {
-    phase2Start(e); // v0.26
+  const next = e.ulting ? null : phaseNext(e);
+  if (next && e.hp / e.maxHp <= next.at) {
+    phase2Start(e); // v0.26 2단계 · v0.28 3단계
     return;
   }
   if (e.ults.length && e.hp / e.maxHp <= e.ults[0] && !e.ulting) {
@@ -1583,7 +1584,7 @@ function bossAI(e, dt) {
     }
     let sk, name;
     if (D.ults) {
-      const U = e.p2 ? D.p2.ults : D.ults,
+      const U = (phaseNow(e) || D).ults,
         u = U[e.ultI % U.length];
       e.ultI++;
       sk = u.sk;
@@ -1611,7 +1612,10 @@ function bossAI(e, dt) {
   }
   e.cd -= dt;
   if (e.cd <= 0) {
-    if (G.mods.bossOrder) {
+    if (e.first) {
+      e.act = e.first;
+      e.first = null;
+    } else if (G.mods.bossOrder) {
       e.act = e.skills[e.si++ % e.skills.length];
     } else {
       const opts = e.skills.filter(s => s !== e.last);

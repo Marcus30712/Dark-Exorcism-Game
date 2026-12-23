@@ -26,7 +26,7 @@ for(const id of ids){const D=BOSS[id]||{};
 // 3) 조선판 흔적
 {const OLD=['goldRain','nineHeads','tripleDive','ironFeast','eat','heads','clones','hailStorm','foxOrbs','ring','ring2','ledger','coil','pillars','ascend','gazeGrow','blackout','dive','feather','shadowWall','grow','eclipse'];
  for(const id of ids)for(const k of [...(BOSS[id].skills||[]),...(BOSS[id].ults||[]).map(u=>u.sk)])ok(!OLD.includes(k),id+' 가 옛 기술 '+k+' 을 씀');
- for(const k in BSK)ok(!/원한|원혼|혼불|명부 낙인|무덤 문|금화|아홉 머리|세 머리/.test(BSK[k].label||''),'기술 이름 '+k+' = '+BSK[k].label);
+ for(const k in BSK)ok(!/(?<!영)원한|원혼|혼불|명부 낙인|무덤 문|금화|아홉 머리|세 머리/.test(BSK[k].label||''),'기술 이름 '+k+' = '+BSK[k].label);
  for(const id of ids)for(const u of BOSS[id].ults||[])ok(!/원한|원혼|금화|아홉 머리|세 머리|백 년/.test(u.n),id+' 필살 이름 '+u.n);
  ok(!/금화/.test(EN.dokchief.d),'하이드 씨 설명에 금화 없음');ok(!/쇠를 먹|쇠붙이는 통하지/.test(EN.bulgasari.d),'증기 인간 설명에 쇠 먹기 없음: '+EN.bulgasari.d);}
 // 4·5) 돌아감과 숫자

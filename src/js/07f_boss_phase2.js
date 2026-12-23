@@ -235,7 +235,18 @@ ESPR.bk_maw = BIG.imugi.p2[0];
 }
 
 /* ======================= 변신 ======================= */
+/* v0.28 다음 모습과 그때의 체력. e.p2 = 지금까지 변신한 횟수(0·1·2). 3단계 표가 없으면 50%에 한 번 */
+function phaseNext(e) {
+  const D = e.def,
+    n = e.p2 || 0;
+  if (e.mid || !D.p2) return null;
+  if (!n) return {to: D.p2, at: D.p3 ? 0.65 : 0.5};
+  return n === 1 && D.p3 ? {to: D.p3, at: 0.3} : null;
+}
+const phaseNow = e => (e.p2 ? (e.p2 === 2 ? e.def.p3 : e.def.p2) : null);
 function phase2Start(e) {
+  const N = phaseNext(e);
+  if (e.def.p3) e.ults = e.ults.filter(u => u <= N.at); // 건너뛴 단계의 필살기가 쌓이지 않게
   bkWispOff(e);
   bkBeastOff(e);
   b4BoxOff();
@@ -250,11 +261,11 @@ function phase2Start(e) {
   G.ezones.length = 0;
   G.fx = G.fx.filter(f => f.t !== 'runner');
   for (const q of G.enemies) if (q.clone) q.dead = true;
-  G.morph = {e, t: MORPH_T};
+  G.morph = {e, t: MORPH_T, to: N.to, n: (e.p2 || 0) + 1};
   e.flash = 0;
   const d = document.createElement('div');
   d.className = 'ult';
-  d.innerHTML = _t('<small>{who}, 모습을 바꾸다</small>{name}', {who: bnm(e), name: e.def.p2.n});
+  d.innerHTML = _t('<small>{who}, 모습을 바꾸다</small>{name}', {who: bnm(e), name: N.to.n});
   $('#toast').innerHTML = '';
   $('#toast').appendChild(d);
   flash('255,240,220', 0.35);
@@ -266,7 +277,7 @@ function morphTick(dt) {
     e = M.e,
     half = M.t > MORPH_T * 0.4;
   M.t -= dt;
-  if (vrand() < 0.5) particle(e.x + vrnd(-22, 22), e.y - vrnd(0, 44), e.def.p2.col, 1, 40, 0.5);
+  if (vrand() < 0.5) particle(e.x + vrnd(-22, 22), e.y - vrnd(0, 44), M.to.col, 1, 40, 0.5);
   for (const p of G.fx) {
     if (p.t !== 'p') continue;
     p.life -= dt;
@@ -279,15 +290,17 @@ function morphTick(dt) {
     if (G.flash.t <= 0) G.flash = null;
   }
   if (half && M.t <= MORPH_T * 0.4) {
-    e.p2 = 1;
-    particle(e.x, e.y - 24, e.def.p2.col, 34, 130, 0.8);
+    e.p2 = M.n;
+    particle(e.x, e.y - 24, M.to.col, 34, 130, 0.8);
     snd(140, 0.7, 'square', 0.06);
   }
   if (M.t > 1e-6) return;
-  const D = e.def.p2;
+  const D = M.to,
+    drop = D.drop || e.def.skills; // 3단계에는 1단계 기술이 하나도 남지 않는다
   G.morph = null;
-  e.p2 = 1;
-  e.skills = e.skills.filter(k => !D.drop.includes(k)).concat(D.add);
+  e.p2 = M.n;
+  e.skills = e.skills.filter(k => !drop.includes(k)).concat(D.add);
+  e.first = D.add[(rand() * D.add.length) | 0]; // 변신 직후에는 새 기술부터
   e.si = 0;
   e.last = null;
   e.ultI = 0;
@@ -301,7 +314,7 @@ function drawBig(e) {
     fl = e.flash > 0 || (M && Math.floor(M.t * 14) % 2 === 0),
     beast = e.form0 && S.beast,
     f = Math.floor(G.time * (beast || e.act === 'skyRide' || e.act === 'trample' || e.act === 'nightGallop' ? 9 : e.p2 ? 4 : 2.6)) % 2,
-    s = (beast || (e.p2 ? S.p2 : S.p1))[f],
+    s = (beast || (e.p2 === 2 ? S.p3 : e.p2 ? S.p2 : S.p1))[f],
     sh = M ? vrnd(-1.5, 1.5) : 0;
   if (e.kind === 'samdu') {
     // 록은 내려다본 그림: 머리가 퇴마사 쪽을 본다
@@ -333,7 +346,7 @@ function drawBig(e) {
     b.ellipse(e.x, e.y + 2, s.w * 0.4, 7, 0, 0, TAU);
     b.fill();
   }
-  const fly = (e.kind === 'gumiho' || e.kind === 'geuseunde') && e.p2 ? 4 + Math.sin(G.time * 2.4) * 2 : 0;
+  const fly = (e.kind === 'gumiho' && e.p2 === 1) || (e.kind === 'geuseunde' && e.p2) ? 4 + Math.sin(G.time * 2.4) * 2 : 0;
   drawSpr(s, e.x + sh, e.y + 4 - (e.hop || 0) - fly, e.vx < 0, fl, 1);
   if (e.kind === 'imugi') {
     b.fillStyle = 'rgba(159,208,220,0.8)';
