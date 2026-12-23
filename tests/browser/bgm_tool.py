@@ -1,6 +1,6 @@
 """배경음 파일 검사 (v0.40 · 브라우저 없이 · tools/bgm.py가 만든 audio/bgm/ 을 봄)
 사용: python3 tests/browser/bgm_tool.py
- 1) bgm.json에 title · s01~s10 · b01~b10 21곡, 파일이 있고 이름의 지문 = 내용 앞 6자리(sha1), 모노 mp3
+ 1) bgm.json에 title · s01~s10 · b01~b10 · h01~h03 24곡, 파일이 있고 이름의 지문 = 내용 앞 6자리(sha1), 모노 mp3
  2) 길이 = 마디 수 × 마디 길이(45~90초), 마디 수는 여덟 마디의 배수 · 크기는 −18dB 언저리로 고름(가장 큰 곡과 작은 곡 2dB 안)
  3) 가락(TUNES)마다 여덟 마디, 마디의 박이 맞음 · 보스 곡이 그 막 곡보다 빠름(한 박 기준)
  4) 풀린 mp3의 반복 지점이 튀지 않음 · 휴대폰 스피커 흉내(350Hz 아래를 자름)에서도 −25dB보다 큼
@@ -18,8 +18,8 @@ def ok(c, m):
     if not c: fails.append(m)
 db = lambda y: 20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-12)
 M = json.loads((B / 'bgm.json').read_text(encoding='utf-8')); T = M['tracks']
-want = ['title'] + [c + f'{i:02d}' for i in range(1, 11) for c in 'sb']
-ok(sorted(T) == sorted(want) and sorted(SONGS) == sorted(want), f'21곡 {set(want) ^ set(T)}')
+want = ['title'] + [c + f'{i:02d}' for i in range(1, 11) for c in 'sb'] + ['h01', 'h02', 'h03']
+ok(sorted(T) == sorted(want) and sorted(SONGS) == sorted(want), f'24곡 {set(want) ^ set(T)}')
 ok(all(T[k]['src'] == BG.src_hash() for k in T), '곡 코드가 바뀌었는데 다시 만들지 않은 곡이 있음(python3 tools/bgm.py)')
 hp = butter(4, 350, 'high', fs=SR, output='sos')
 for k in want:
@@ -36,6 +36,6 @@ for k in want:
 r = [t['rms'] for t in T.values()]; ok(max(r) - min(r) <= 2, f'곡 크기 차이 {max(r) - min(r):.2f}dB')
 for k, (L, A, beats) in TUNES.items():
     ok(len(L) == len(A) == 8 and all(sum(float(q.split(':')[1]) for q in a.split()) == beats for a in A), f'{k}: 마디의 박')
-    ok(SONGS['b' + k[1:]][1] > SONGS[k][1], f'{k}: 보스 곡이 더 빨라야 함')
+    if k[0] == 's': ok(SONGS['b' + k[1:]][1] > SONGS[k][1], f'{k}: 보스 곡이 더 빨라야 함')
 if fails: print('FAIL bgm_tool\n  ' + '\n  '.join(fails)); sys.exit(1)
-print('PASS bgm_tool (21곡 · 지문 · 길이 · 크기 · 박 · 이음새 · 휴대폰 스피커)')
+print('PASS bgm_tool (24곡 · 지문 · 길이 · 크기 · 박 · 이음새 · 휴대폰 스피커)')

@@ -2420,6 +2420,7 @@ function helpImgs() {
   H.jw = sp(charSpr(JW_LOOK));
   H.boss = sp(ESPR.dokchief);
   H.event = sp(EVA.lamp[1]);
+  H.hidden = sp(HIDA.key);
   H.tiger = sp(PSPR.tiger);
   H.bear = sp(PSPR.bear);
   H.falcon = sp(PSPR.falcon);
@@ -2604,6 +2605,10 @@ function renderHelp() {
         r(
           I.event,
           _t('<b>한밤의 사건</b>: 막마다 30초쯤 한 번. 마차 지키기, 가스등 켜기, 도둑 쫓기 가운데 하나가 일어난다. 해내면 구슬 한 무더기와 체력 25%, 5실링을 받고, 놓쳐도 손해는 없다.')
+        ) +
+        r(
+          I.hidden,
+          _t('<b>숨은 막</b>: 3막·6막·9막을 끝내고 선술집을 떠나면 문이 열린다(첫 바퀴, 완전판). 1분 안에 해내면 별자리의 가호 하나와 체력 회복. 실패하거나 쓰러져도 들어올 때 체력으로 다음 막에 간다.')
         ) +
         r(I.pot, _t('<b>나무통</b>: 아무 공격에나 깨진다. 빵, 실링, 복주머니, 큰 구슬이 나온다.')) +
         r(I.tteok, _t('<b>빵</b>은 체력 회복, {p}<b>복주머니</b>는 화면의 구슬을 모두 끌어온다.', {p: inl(I.pouch)})) +
@@ -3305,7 +3310,7 @@ $('#chestOk').onclick = () => {
   show(null);
   if (cb) cb();
 };
-$('#tavGo').onclick = openPath;
+$('#tavGo').onclick = () => hidGate(openPath); // v0.42 3·6·9막 뒤에는 숨은 막의 문이 먼저
 $('#resumeBtn').onclick = () => show(null);
 $('#quitBtn').onclick = () => {
   show(null);

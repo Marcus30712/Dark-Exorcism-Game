@@ -31,6 +31,7 @@ function hash(x, y) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 }
 function drawGround(cx, cy) {
+  if (G.hid) return hidGround(cx, cy); // v0.42
   if (vfxGroundChunks(cx, cy)) return; // v18.4 분위기 효과를 켜면 미리 구운 바닥 조각(무늬 포함)
   const st = curStg(),
     gr = st.gr,
@@ -1326,7 +1327,7 @@ function render() {
   BUBQ.length = 0;
   EDGEQ.length = 0;
   drawGround(cx, cy);
-  vfxGround(cx, cy);
+  if (!G.hid) vfxGround(cx, cy);
   b.save();
   b.translate(-cx, -cy);
   fxLayer(() => {
@@ -1383,6 +1384,7 @@ function render() {
   }
   if (G.dk) drawDk(G.dk);
   drawEvent();
+  if (G.hid) drawHid();
   drawGuideGfx();
   // depth-sorted: obstacles, enemies, player
   drawObstacles(cx, cy);
@@ -2021,7 +2023,7 @@ function render() {
       }
     }
   });
-  vfxLight(cx, cy);
+  G.hid ? hidLight(cx, cy) : vfxLight(cx, cy);
   if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 불길한 카드 귀문관살
   if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·괴물 탄 아래
   //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
@@ -2069,6 +2071,7 @@ function render() {
   }
   if (G.dk) edgeSign('dk', G.dk, cx, cy);
   drawEventEdge(cx, cy);
+  if (G.hid) drawHidEdge(cx, cy);
   const bt = G.boss || G.mid;
   if (bt && !bt.hidden) edgeArrow(bt.x, bt.y, cx, cy, '#ff5a3a');
   if (G.flash) {
@@ -2338,7 +2341,7 @@ function hud() {
   const P = G.P;
   $('#xpfill').style.width = clamp(P.xp / P.next, 0, 1) * 100 + '%';
   $('#lvl').textContent = 'LV ' + P.lvl;
-  const rem = G.bossDone ? 0 : Math.max(0, stageLen() - G.st);
+  const rem = G.hid ? Math.max(0, Math.ceil(HID_T - G.hid.t)) : G.bossDone ? 0 : Math.max(0, stageLen() - G.st);
   $('#clock').textContent = G.boss
     ? 'BOSS'
     : G.mode === 'rush'

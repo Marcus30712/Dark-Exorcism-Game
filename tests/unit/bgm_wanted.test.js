@@ -54,10 +54,10 @@ ok(meta&&meta.set&&meta.set.bgm===60,'처음 설정 배경음 60 ('+(meta&&meta.
 {const old={vol:40,shake:false};const s2=typeof metaSetDefaults==='function'?metaSetDefaults(old):null;
  ok(s2&&s2.bgm===60&&s2.vol===40&&s2.shake===false,'옛 저장 설정(배경음 칸 없음)에 배경음 60, 옛 값은 그대로 ('+JSON.stringify(s2&&{bgm:s2.bgm,vol:s2.vol,shake:s2.shake})+')');}
 }
-// 곡 목록: 시작 화면 1 + 막 10 + 보스 10이 모두 있고 파일도 있음
-{const fs=require('fs');const M=JSON.parse(fs.readFileSync('audio/bgm/bgm.json','utf8'));const need=['title'];for(let i=1;i<=10;i++)for(const c of 'sb')need.push(c+String(i).padStart(2,'0'));
- for(const k of need)ok(M.tracks[k]&&fs.existsSync('audio/bgm/'+M.tracks[k].file),'곡 파일 없음 '+k);ok(Object.keys(M.tracks).length===21,'곡은 스물하나');
- ok(fs.readdirSync('audio/bgm').filter(f=>f.endsWith('.mp3')).length===21,'목록에 없는 옛 곡 파일이 남음');
+// 곡 목록: 시작 화면 1 + 막 10 + 보스 10 + 숨은 막 3이 모두 있고 파일도 있음
+{const fs=require('fs');const M=JSON.parse(fs.readFileSync('audio/bgm/bgm.json','utf8'));const need=['title','h01','h02','h03'];for(let i=1;i<=10;i++)for(const c of 'sb')need.push(c+String(i).padStart(2,'0'));
+ for(const k of need)ok(M.tracks[k]&&fs.existsSync('audio/bgm/'+M.tracks[k].file),'곡 파일 없음 '+k);ok(Object.keys(M.tracks).length===24,'곡은 스물넷');
+ ok(fs.readdirSync('audio/bgm').filter(f=>f.endsWith('.mp3')).length===24,'목록에 없는 옛 곡 파일이 남음');
  ok(!/<label hidden>배경음/.test(fs.readFileSync('src/shell.html','utf8')),'설정에 배경음 크기 칸이 보여야 함');}
 if(fails.length){console.log('FAIL bgm_wanted\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS bgm_wanted');
 // v21.2.1 받기에 실패한 곡: 그 판 내내 막지 않고 30초 → 60초 → … (최대 120초) 뒤 다시 받아 봄 · 오류 기록은 곡마다 한 번

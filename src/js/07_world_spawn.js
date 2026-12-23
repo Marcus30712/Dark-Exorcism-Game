@@ -335,6 +335,7 @@ function warn(o) {
 /* --- terrain: solid obstacles per stage (deterministic), breakable 나무통, shrine --- */
 const OT = 40;
 function obstAt(tx, ty) {
+  if (G && G.hid) return null; // v0.42 숨은 막에는 장애물이 없다
   if (Math.abs(tx) <= 1 && Math.abs(ty) <= 1) return null;
   const h = hash(tx * 3 + 7, ty * 5 - 11);
   if (h < 0.86) return null;
@@ -1783,6 +1784,7 @@ function update(dt) {
   updDps(dt);
   updDk(dt);
   updEvent(dt); // v0.41 한밤의 사건 (09d_events.js)
+  if (G.hid) updHid(dt); // v0.42 숨은 막 (09e_hidden_acts.js)
   guideUpd(dt);
   updCombo(dt);
   updQuest();
@@ -3168,6 +3170,10 @@ function damagePlayer(dmg) {
   P.hitT = 0.18; // v22.4 맞으면 뒤로 젖혀짐
   if (meta.set.shake) G.shake = 2;
   snd(160, 0.08, 'sawtooth', 0.04);
+  if (P.hp <= 0 && G.hid) {
+    hidEnd(false); // v0.42 숨은 막에서는 쓰러져도 끝나지 않는다
+    return;
+  }
   if (P.hp <= 0) {
     const hs = G.weapons.find(w => w.id === 'revival' && w.t <= 0); // v0.13 의사의 소생술
     if (hs) {
