@@ -179,6 +179,7 @@ Object.assign(WD, {
       w.t -= dt;
       if (w.t > 0) return;
       pulseRing(P.x, P.y, L5(w, [42, 44, 50, 52, 60]) * P.area, L5(w, [18, 24, 28, 34, 42]) * P.might, '#7fe0a0');
+      LOOK.aid(P.x, P.y, L5(w, [42, 44, 50, 52, 60]) * P.area);
       w.t = 3 * P.cd;
     }
   },
@@ -366,6 +367,7 @@ Object.assign(WD, {
       if (w.t > 0) return;
       toast(_t('만 가지 독'), 'big');
       flash('150,80,200', 0.35);
+      LOOK.toxins();
       const dps = L5(w, [20, 28, 28, 36, 48]) * P.might;
       for (const e of G.enemies)
         if (!e.dead && inView(e)) {
@@ -548,6 +550,7 @@ function doctorUlt(P, D) {
       e.slow = 3;
     }
   particle(P.x, P.y - 6, '#9af0b0', 30, 90, 0.8);
+  LOOK.panacea();
 }
 const DOCTOR_FUSE = [
   {

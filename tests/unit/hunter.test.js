@@ -3,7 +3,7 @@ const fsH=require('fs');const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const FX=JSON.parse(fsH.readFileSync('tests/fixtures/hunter_rules.json','utf8'));
 const C=CHARS.hunter;ok(!!C&&C.name==='사냥꾼'&&C.seal==='H'&&C.start==='shotgun','사냥꾼 · 봉인 H · 시작 무기 엽총');
 if(C){
- const norm=f=>String(f).replace(/'[^'\n]*[가-힣一-鿿][^'\n]*'/g,"''").replace(/\/\/[^\n]*/g,'').replace(/\s+/g,'');
+ const norm=f=>String(f).replace(/^\s*LOOK\.\w+\(.*\);$/gm,'')/* v0.31 그림만 더하는 한 줄은 빼고 견준다 */.replace(/'[^'\n]*[가-힣一-鿿][^'\n]*'/g,"''").replace(/\/\/[^\n]*/g,'').replace(/\s+/g,'');
  const B={magnet:0};const B0={magnet:0};C.base(B);ok(B.maxHp===95&&Math.abs(B.magnet-0.2)<1e-9,'기본 능력치 체력 95 · 줍는 범위 +0.2 ('+JSON.stringify(B)+')');
  ok(C.branches.map(b=>b.name).join()==='사냥터의 길,현상금의 길','갈래 이름 '+C.branches.map(b=>b.name));
  ok(C.branches[0].tiers.map(t=>t.name).join()==='몰이꾼,사냥터지기,수석 사냥터지기,왕실 사냥터 관리인,숲의 주인','사냥터의 길 직함 '+C.branches[0].tiers.map(t=>t.name));

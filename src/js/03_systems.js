@@ -1138,7 +1138,8 @@ const WD = {
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
-      toast(_t('어명이오!'), 'big');
+      toast(_t('왕실의 명이오!'), 'big');
+      LOOK.decree();
       flash('255,210,120', 0.4);
       snd(110, 0.5, 'sawtooth', 0.06);
       const pc = L5(w, [0.4, 0.45, 0.45, 0.5, 0.55]),

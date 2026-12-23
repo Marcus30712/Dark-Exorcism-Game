@@ -607,19 +607,8 @@ function drawHpBar() {
 function drawSpirit(s) {
   const x = R(s.x),
     y = R(s.y + Math.sin(s.ph) * 2);
-  if (s.look === 'kite') {
-    // 까마귀: 검은 몸 + 퍼덕이는 날개 + 노란 부리
-    const t = G.time * 9 + s.id * 7,
-      up = Math.sin(t) > 0,
-      dir = s.fx < 0 ? -1 : 1;
-    b.fillStyle = '#1a1418';
-    b.fillRect(x - 2, y - 9, 5, 3);
-    b.fillRect(x - 5, y - (up ? 11 : 8), 3, 2);
-    b.fillRect(x + 3, y - (up ? 11 : 8), 3, 2);
-    b.fillStyle = '#3a3540';
-    b.fillRect(x - 1, y - 9, 2, 1);
-    b.fillStyle = '#e0b048';
-    b.fillRect(x + (dir > 0 ? 3 : -3), y - 8, 1, 1);
+  if (LOOK.spirit[s.look]) {
+    LOOK.spirit[s.look](s, x, y); // v0.31
     return;
   }
   if (s.look === 'porter' || s.look === 'peddler') {
@@ -668,14 +657,6 @@ function drawSpirit(s) {
     b.fillStyle = '#c23b2a';
     b.fillRect(-1, 3, 2, 2);
     b.restore();
-    return;
-  }
-  if (s.look === 'bug') {
-    b.fillStyle = '#7a3aa0';
-    b.fillRect(x - 2, y - 2, 4, 3);
-    b.fillStyle = '#c080ff';
-    b.fillRect(x - 3, y - 3 + (Math.sin(s.ph * 6) > 0 ? 0 : 1), 1, 1);
-    b.fillRect(x + 2, y - 3 + (Math.sin(s.ph * 6) > 0 ? 1 : 0), 1, 1);
     return;
   }
   const temp = s.life !== undefined;
@@ -1481,8 +1462,7 @@ function render() {
       b.globalAlpha = 1;
     }
     if (e.dotT > 0) {
-      b.fillStyle = e.drain ? '#ff5a5a' : '#b07fd0';
-      b.fillRect(R(e.x - 1), R(e.y - s.hgt * esc - 3), 2, 2);
+      LOOK.dot(e, e.y - s.hgt * esc); // v0.31
     }
     if (e.mark > G.time) {
       b.fillStyle = '#ff5a3a';
@@ -1635,6 +1615,7 @@ function render() {
             dw = sp.width * s,
             dh = sp.height * s;
           b.drawImage(sp, R(x - dw / 2), R(y - dh / 2), Math.round(dw), Math.round(dh));
+          LOOK.shield(x, y, a, r); // v0.31
         }
       }
     }
@@ -1642,19 +1623,11 @@ function render() {
       const x = R(p.x),
         y = R(p.y),
         a = Math.atan2(p.vy, p.vx);
+      if (LOOK.shot[p.kind]) {
+        LOOK.shot[p.kind](p, x, y, a); // v0.31
+        continue;
+      }
       switch (p.kind) {
-        case 'ink': {
-          // 잉크 방울: 남색 물방울 + 흰 반짝임 + 날아온 쪽으로 꼬리
-          const r = Math.max(2, R(p.r));
-          b.fillStyle = '#14203a';
-          b.beginPath();
-          b.arc(x, y, r, 0, TAU);
-          b.fill();
-          b.fillRect(R(x - Math.cos(a) * (r + 2)), R(y - Math.sin(a) * (r + 2)), 1, 1);
-          b.fillStyle = '#5a7ac8';
-          b.fillRect(x - 1, y - 1, 1, 1);
-          break;
-        }
         case 'needle':
           // v0.13 의사의 메스: 검은 손잡이 + 은빛 날. 보랏빛은 독 주삿바늘(유리 몸통 + 가는 바늘)
           b.save();
@@ -1824,23 +1797,6 @@ function render() {
           b.fillStyle = '#c8ccd6';
           b.fillRect(x - 1, y - 1, 2, 2);
           break;
-        case 'coin': {
-          // v0.14 사냥꾼의 사냥개: 달리는 갈색 개(가는 쪽을 본다)
-          const d = Math.cos(a) < 0 ? -1 : 1,
-            run = Math.floor(G.time * 14 + p.x * 0.1) % 2;
-          b.fillStyle = '#1a1014';
-          b.fillRect(x - 4, y - 2, 8, 4);
-          b.fillStyle = '#9a6a3a';
-          b.fillRect(x - 3, y - 1, 6, 2);
-          b.fillRect(x + d * 3 - (d < 0 ? 1 : 0), y - 3, 2, 2);
-          b.fillRect(x - d * 4 - (d < 0 ? 0 : 0), y - 2, 1, 1);
-          b.fillStyle = '#5a3a1a';
-          b.fillRect(x - 3 + run, y + 1, 1, 2);
-          b.fillRect(x + 2 - run, y + 1, 1, 2);
-          b.fillStyle = '#efe6d2';
-          b.fillRect(x + d * 4 - (d < 0 ? 1 : 0), y - 2, 1, 1);
-          break;
-        }
         case 'jtal':
           if (drawHelperShot(p, x, y, a)) break;
           b.save();
@@ -1858,47 +1814,6 @@ function render() {
           b.fillRect(x - 2, y, 3, 2);
           b.fillRect(x, y - 4, 1, 4);
           b.fillRect(x + 1, y - 4, 2, 1);
-          break;
-        case 'cup': {
-          // v0.13 의사의 거머리: 꿈틀대는 검붉은 몸 + 붉은 빨판
-          const wg = Math.sin(G.time * 14 + p.x * 0.3) > 0 ? 1 : 0;
-          b.fillStyle = '#1a0c10';
-          b.fillRect(x - 4, y - 2 + wg, 3, 4);
-          b.fillRect(x - 2, y - 2 - wg, 3, 4);
-          b.fillRect(x + 1, y - 2 + wg, 3, 4);
-          b.fillStyle = '#a8343c';
-          b.fillRect(x - 3, y - 1 + wg, 2, 2);
-          b.fillRect(x - 1, y - 1 - wg, 2, 2);
-          b.fillRect(x + 1, y - 1 + wg, 2, 2);
-          b.fillStyle = '#ff8a7a';
-          b.fillRect(x + 2, y - 1 + wg, 1, 1);
-          break;
-        }
-        case 'blade': {
-          b.save();
-          b.translate(x, y);
-          b.rotate(p.spin || 0);
-          // v0.13 의사의 뼈톱: 은빛 톱날에 이가 줄지어 있고 한쪽 끝에 나무 손잡이
-          const s = R(p.r);
-          b.fillStyle = '#dfe6f0';
-          b.fillRect(-s, -1, s * 2 - 2, 2);
-          b.fillStyle = '#9aa2b0';
-          for (let i = -s; i < s - 2; i += 2) b.fillRect(i, 1, 1, 1);
-          b.fillStyle = '#6a4a2a';
-          b.fillRect(s - 2, -2, 3, 4);
-          b.restore();
-          break;
-        }
-        case 'pill':
-          // v0.13 의사의 알약: 흰 알에 붉은 반쪽. 터지는 것은 금박
-          b.fillStyle = p.boom ? '#e0b048' : '#efe6d2';
-          b.beginPath();
-          b.arc(x, y, 2.5, 0, TAU);
-          b.fill();
-          b.fillStyle = p.boom ? '#fff3c0' : '#b3262e';
-          b.fillRect(x - 2, y, 4, 2);
-          b.fillStyle = '#ffffff';
-          b.fillRect(x - 1, y - 2, 1, 1);
           break;
         case 'knife':
           b.save();
@@ -1943,6 +1858,7 @@ function render() {
     for (const f of G.fx) {
       if (f.t === 'num') continue;
       const k = f.max ? f.life / f.max : 1;
+      if (drawLookFx(f, k)) continue; // v0.31
       if (f.t === 'p') {
         b.globalAlpha = clamp(k, 0, 1);
         b.fillStyle = f.col;
@@ -2108,6 +2024,7 @@ function render() {
     b.fillRect(x, y - 1, 1, 1);
   }
   drawHpBar();
+  if (G.weapons.some(w => w.id === 'revival' && w.ready)) LOOK.ready(G.P); // v0.31
   if (window.__occ) window.__occ(cx, cy);
   b.restore();
   if (vig.width && vig.height) b.drawImage(vig, 0, 0);

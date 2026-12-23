@@ -3,7 +3,7 @@ const fsD=require('fs');const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const FX=JSON.parse(fsD.readFileSync('tests/fixtures/doctor_rules.json','utf8'));
 const C=CHARS.doctor;ok(!!C&&C.name==='의사'&&C.seal==='D'&&C.start==='scalpel','의사 · 봉인 D · 시작 무기 메스');
 if(C){
- const norm=f=>String(f).replace(/'[^'\n]*[가-힣一-鿿][^'\n]*'/g,"''").replace(/\/\/[^\n]*/g,'').replace(/\s+/g,'');
+ const norm=f=>String(f).replace(/^\s*LOOK\.\w+\(.*\);$/gm,'')/* v0.31 그림만 더하는 한 줄은 빼고 견준다 */.replace(/'[^'\n]*[가-힣一-鿿][^'\n]*'/g,"''").replace(/\/\/[^\n]*/g,'').replace(/\s+/g,'');
  const B={};C.base(B);ok(JSON.stringify(B)===JSON.stringify(FX.base),'기본 능력치 '+JSON.stringify(B)+' / '+JSON.stringify(FX.base));
  ok(C.branches.map(b=>b.name).join()==='병원의 길,독물의 길','갈래 이름 '+C.branches.map(b=>b.name));
  ok(C.branches[0].tiers.map(t=>t.name).join()==='수련의,개업의,외과 과장,병원장,왕실 주치의','병원의 길 직함 '+C.branches[0].tiers.map(t=>t.name));

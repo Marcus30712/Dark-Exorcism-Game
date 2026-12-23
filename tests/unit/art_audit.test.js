@@ -14,9 +14,11 @@ for(const f of fs.readdirSync('src/js')){const s=fs.readFileSync('src/js/'+f,'ut
   if(JG.has(hh(rows.join('/')))){const line=s.slice(0,m.index).split('\n').length;const name=(s.slice(Math.max(0,m.index-60),m.index).match(/(\w+)\s*[:=]\s*(?:variants\(\s*)?(?:mk\(\s*)?$/)||[])[1]||'?';if(!DEAD[name])same.push(f+':'+line+' '+name);}}}
 ok(n>120,'찾은 격자 수 '+n);ok(same.length===0,'조선판과 같은 격자 '+same.length+'개: '+same.slice(0,30).join(', '));
 // 2) 그리기 코드: 그림을 그리는 함수·갈래 가운데 아래 것은 조선판과 달라야 한다(엔진 도구 — 체력 막대·숫자·확대 같은 것 — 은 대상이 아님)
-const MUST=['vfxLampBody','vfxGroundTiles','drawTitleBg','case pine','case reef','case stele','case ink','case letter','case rocket','shrineStatic','case needle','case cup','case blade','case pill','case bead','case coin','drawCart','case ball','case bomb','drawShip'];
+const MUST=['vfxLampBody','vfxGroundTiles','drawTitleBg','case pine','case reef','case stele','case letter','case rocket','shrineStatic','case needle','case bead','drawCart','case ball','case bomb','drawShip'];
 // v0.22 바다뱀·악몽·밤의 백작은 조선판 그리기 코드가 이름만 바뀌지 않고 남아 있었는데 이 목록에 없어서 놓쳤다. 이제는 그 함수가 아예 없어야 한다
 for(const gone of ['drawImugi','drawEoduk','drawGeuseunde'])ok(!new RegExp('function '+gone+'\\(').test(fs.readdirSync('src/js').map(f=>fs.readFileSync('src/js/'+f,'utf8')).join('\n')),gone+' 이 남아 있음');
+// v0.31 잉크·사냥개·거머리·알약·뼈톱은 13b_skill_looks.js에서 새로 그린다. 옛 갈래가 남아 있으면 안 된다
+{const R13=fs.readFileSync('src/js/13_render.js','utf8');for(const k of ['ink','coin','cup','pill','blade']){ok(!R13.includes("case '"+k+"': {")&&typeof LOOK.shot[k]==='function',k+' 옛 그림이 남음');}}
 const src=fs.readdirSync('src/js').map(f=>fs.readFileSync('src/js/'+f,'utf8')).join('\n');
 function body(name){let i;if(name.startsWith('case ')){i=src.indexOf("case '"+name.slice(5)+"':");if(i<0)return null;let j=i+6,stop=src.length;const re=/\n\s*(case '|default:)/g;re.lastIndex=i+5;
    // 같은 switch의 다음 갈래까지(갈래가 함께 묶인 경우 다음 줄부터)

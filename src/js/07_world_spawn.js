@@ -3194,6 +3194,7 @@ function damagePlayer(dmg) {
       P.iframe = 2;
       toast(_t('소생술'), 'big');
       flash('150,255,180', 0.4);
+      LOOK.revive();
       if (hs.lv >= 5)
         G.fx.push({
           t: 'wave',
