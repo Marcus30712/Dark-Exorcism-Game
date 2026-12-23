@@ -319,7 +319,7 @@ function drawBig(e) {
     M = G.morph && G.morph.e === e ? G.morph : null,
     fl = e.flash > 0 || (M && Math.floor(M.t * 14) % 2 === 0),
     beast = e.form0 && S.beast,
-    f = Math.floor(G.time * (beast || e.act === 'skyRide' || e.act === 'trample' || e.act === 'nightGallop' ? 9 : e.p2 ? 4 : 2.6)) % 2,
+    f = Math.floor(G.time * (beast || (e.mid && e.act) || e.act === 'skyRide' || e.act === 'trample' || e.act === 'nightGallop' ? 9 : e.p2 ? 4 : 2.6)) % 2,
     s = (beast || (e.p2 === 2 ? S.p3 : e.p2 ? S.p2 : S.p1))[f],
     sh = M ? vrnd(-1.5, 1.5) : 0;
   if (e.kind === 'samdu') {
