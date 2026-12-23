@@ -722,8 +722,7 @@ const WD = {
       w.t -= dt;
       if (w.t > 0) return;
       const r = rand(),
-        k = w.evo ? (r < 0.45 ? 3 : r < 0.8 ? 4 : 5) : r < 0.15 ? 1 : r < 0.5 ? 2 : r < 0.8 ? 3 : r < 0.93 ? 4 : 5,
-        NM = [_t('도'), _t('개'), _t('걸'), _t('윷|끗'), _t('모')];
+        k = w.evo ? (r < 0.45 ? 3 : r < 0.8 ? 4 : 5) : r < 0.15 ? 1 : r < 0.5 ? 2 : r < 0.8 ? 3 : r < 0.93 ? 4 : 5;
       const n = k + (w.evo ? 2 : w.lv >= 5 ? 2 : w.lv >= 2 ? 1 : 0) + P.amount,
         dmg = (w.evo ? 22 : L5(w, [13, 13, 16, 16, 18])) * P.might,
         pr = w.evo ? 3 : L5(w, [1, 1, 1, 2, 2]);
@@ -734,7 +733,7 @@ const WD = {
       }
       if (k === 5) pulseRing(P.x, P.y, (w.evo ? 80 : 60) * P.area, dmg * 2.5, '#e0b048', 80);
       if (G.fx.length < CAP.n)
-        G.fx.push({t: 'num', x: P.x, y: P.y - 22, v: NM[k - 1], life: 0.6, max: 0.6, big: k === 5});
+        G.fx.push({t: 'num', x: P.x, y: P.y - 22, v: String(k), life: 0.6, max: 0.6, big: k === 5});
       w.t = (w.evo ? 1.3 : L5(w, [1.8, 1.8, 1.7, 1.7, 1.5])) * P.cd;
     }
   },
@@ -950,7 +949,7 @@ const WD = {
     upd(w, dt, P) {
       w.t -= dt;
       if (w.t > 0) return;
-      toast(_t('훈민정음'), 'big');
+      toast(_t('알파벳 스물여섯 자'), 'big');
       rainGlyph(28, L5(w, [60, 75, 75, 90, 110]) * P.might, 18 * P.area, ALPHA, true);
       w.t = L5(w, [13, 13, 11, 11, 9]) * P.cd;
     }
