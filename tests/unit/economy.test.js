@@ -1,9 +1,9 @@
 // v0.38 실링 줄이기(사용자 승인, 조선판과 다름): 떨어지는 확률 절반 · 돈주머니 +10% · 미끼 +15% · 처치 보너스 150마리 · 수련장 값 2배
 meta.set.story=false;const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const go=(h,f)=>{newGame(h,null,0,'normal','normal',9);G.queue.length=0;show(null);if(f)f();recompute();G.items.length=0;};
-// 1. 떨어지는 확률: 빵·복주머니는 그대로, 실링만 절반
+// 1. 떨어지는 확률: 빵·복주머니는 그대로, 실링만 절반, v0.46 거기서 30% 더(사용자 승인)
 {go('professor');const N=60000,c={};const D0=dropItem;dropItem=k=>{c[k]=(c[k]||0)+1;};for(let i=0;i<N;i++){const e=spawnEnemy('dokkaebi',G.P.x+500,G.P.y,{});e.elite=false;kill(e);G.enemies.length=0;G.gems.length=0;G.fx.length=0;G.queue.length=0;}dropItem=D0;
- const r=k=>(c[k]||0)/N;ok(Math.abs(r('coin')-.0125)<.002,'실링 '+r('coin'));ok(Math.abs(r('tteok')-.006)<.0015,'빵 '+r('tteok'));ok(Math.abs(r('pouch')-.0018)<.0009,'복주머니 '+r('pouch'));}
+ const r=k=>(c[k]||0)/N;ok(Math.abs(r('coin')-.00875)<.0012,'실링 '+r('coin'));ok(Math.abs(r('tteok')-.006)<.0015,'빵 '+r('tteok'));ok(Math.abs(r('pouch')-.0018)<.0009,'복주머니 '+r('pouch'));}
 // 2. 유물
 ok(STATS.coinPlus.purse===0.1&&/실링 \+10%/.test(PD.purse.desc),'돈주머니 '+PD.purse.desc);ok(STATS.drop.bait===0.15&&/\+15%/.test(PD.bait.desc),'미끼 '+PD.bait.desc);
 // 3. 줍기: 소수점까지 모아 설명대로(사냥꾼 +30%, 돈주머니 5단계 +50%)
