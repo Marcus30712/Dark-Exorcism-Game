@@ -20,6 +20,7 @@ const L10N_TABLES = () => ({
   PETS,
   BSK,
   GUIDE,
+  EVT,
   JOBTASK,
   FUSE,
   CALL,

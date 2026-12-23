@@ -249,6 +249,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   ksOnce();
   questPlan();
   dkPlan();
+  evPlan();
   if (mode === 'rush') rushStart();
   openStory('start');
 }

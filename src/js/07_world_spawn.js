@@ -1782,6 +1782,7 @@ function update(dt) {
   updTrace(dt);
   updDps(dt);
   updDk(dt);
+  updEvent(dt); // v0.41 한밤의 사건 (09d_events.js)
   guideUpd(dt);
   updCombo(dt);
   updQuest();
@@ -2395,7 +2396,8 @@ function updEnemies(dt, P) {
     if (e.frz > 0) spd = 0;
     let vx = (dx / d) * spd,
       vy = (dy / d) * spd;
-    if (spd > 0)
+    if (e.evt) [vx, vy] = evThiefMove(e, dx, dy, d, spd); // v0.41 도둑은 달아난다
+    else if (spd > 0)
       switch (e.ai) {
         case 'zig': {
           const s = Math.sin(e.bob * 0.8) * 0.8;
@@ -2523,7 +2525,7 @@ function updEnemies(dt, P) {
       }
       if (!e.fly) pushOut(e, e.r);
     }
-    if (d < e.r + P.r && P.iframe <= 0 && e.frz <= 0 && !e.inv && !(e.clT > 0) && !(e.prepT > 0)) {
+    if (d < e.r + P.r && P.iframe <= 0 && e.frz <= 0 && !e.inv && !e.evt && !(e.clT > 0) && !(e.prepT > 0)) {
       damageFrom(e.elite ? e.kind : e.ek || null, e.dmg);
       if (e.vr === 'hex') P.slowT = 1.5;
     }
