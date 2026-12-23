@@ -2407,7 +2407,7 @@ function hud() {
     bb.classList.toggle('mid', !!bt.mid);
     const a = bt.act;
     $('#bossname').textContent = (bt.p2 && !bt.taleN ? phaseNow(bt).n : EN[bt.bossKind].n) + (a ? ` · ${BSK[a].label}` : '');
-    const marks = bt.ults.map(u => `<s style="left:${u * 100}%"></s>`).join('') + (bt.mid || !bt.def.p2 ? [] : (bt.def.p3 ? PHASE_AT : [0.5]).slice(bt.p2 || 0)).map(u => `<s class="p2" style="left:${u * 100}%"></s>`).join('');
+    const marks = bt.ults.map(u => `<s style="left:${u * 100}%"></s>`).join('') + (!bt.def.p2 || (bt.mid && !bt.def.midP2) ? [] : (bt.def.p3 ? PHASE_AT : [0.5]).slice(bt.p2 || 0)).map(u => `<s class="p2" style="left:${u * 100}%"></s>`).join('');
     const box = $('#bossbb');
     if (box.dataset.m !== marks) {
       box.dataset.m = marks;
