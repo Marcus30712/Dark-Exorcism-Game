@@ -589,7 +589,10 @@ const NPCS = {
     ks: {id: 'handbell', n: '낡은 별 지도', d: '출정마다 카드 섞기 +2 · 물리기 +1.'},
     lines: [
       {r: {}, t: '카드 한번 섞어 볼까? 쯧, 패가 험하구나. 그래도 나가겠지. 다들 그래.'},
-      {r: {runs: 2}, t: '타로 카드는 운명을 바꾸는 게 아니라 운명을 고르는 게야. 오늘 밤 어떤 짐을 질지 미리 아는 거지.'},
+      {
+        r: {runs: 2},
+        t: '타로 카드는 운명을 바꾸는 게 아니라 운명을 고르는 게야. 오늘 밤 어떤 짐을 질지 미리 아는 거지.'
+      },
       {
         r: {runs: 5},
         t: '네 뒤에 넋이 하나 따라다녀. 무섭냐? 걱정 마라, 너를 지키는 쪽이야. 네가 처음 놓친 사람이겠지.'
@@ -611,10 +614,16 @@ const NPCS = {
     ks: {id: 'ocheon', n: '오색 리본', d: '점성술 천막 기도 시간 −40% · 성좌의 부름 게이지 30으로 시작.'},
     lines: [
       {r: {}, t: '(천막 꼭대기의 풍향계가 바람도 없이 돈다) …이 거리를 지키는 자가 또 하나 늘었구나.'},
-      {r: {shrines: 5}, t: '점성술 천막에서 다섯 번 빌었구나. 네 목소리를 기억한다. 별자리들은 부르는 이를 잊지 않는다.'},
+      {
+        r: {shrines: 5},
+        t: '점성술 천막에서 다섯 번 빌었구나. 네 목소리를 기억한다. 별자리들은 부르는 이를 잊지 않는다.'
+      },
       {r: {aff: 2}, t: '오색 리본을 매어 주마. 이것을 두르면 별자리들이 너를 먼저 알아보리라.'},
       {r: {duo: 1}, t: '두 별자리가 한꺼번에 내렸다지. 하늘의 별들도 사이가 좋은 짝이 있느니라.'},
-      {r: {aff: 5}, t: '나는 별을 세는 늙은이일 뿐이나, 네가 지나간 길마다 가스등이 하나씩 다시 켜진다. 고맙구나, 퇴마사여.'}
+      {
+        r: {aff: 5},
+        t: '나는 별을 세는 늙은이일 뿐이나, 네가 지나간 길마다 가스등이 하나씩 다시 켜진다. 고맙구나, 퇴마사여.'
+      }
     ]
   },
   dokkaebi: {
@@ -679,10 +688,12 @@ function npcReact(id) {
   if (id === 'jumo')
     return l.win
       ? _t('새벽을 맞았다면서요! {p}마리라니, 오늘은 스튜에 고기 두 점 더 얹어 줄게요.', {p: l.kills.toLocaleString()})
-      : _t('지난밤엔 {where}에서 실려 왔어요. 괴물 {p}마리를 잡았다니, 스튜 한 그릇 값은 했네요.', {
-          where: runWhere(l),
-          p: l.kills.toLocaleString()
-        });
+      : l.tr
+        ? _t('제 발로 걸어 돌아오셨네요! {p}마리라니, 오늘 스튜는 큰 그릇으로 드릴게요.', {p: l.kills.toLocaleString()})
+        : _t('지난밤엔 {where}에서 실려 왔어요. 괴물 {p}마리를 잡았다니, 스튜 한 그릇 값은 했네요.', {
+            where: runWhere(l),
+            p: l.kills.toLocaleString()
+          });
   return l.win
     ? _t('밤의 백작의 그림자가 걷히는 게 여기서도 보였네. {cls}… 이름값을 했어.', {cls: runCls(l)})
     : _t('{where}이라. {lvl}레벨이면 나쁘지 않아. 다음엔 내가 조금 더 일찍 내려가 주지.', {
@@ -753,7 +764,9 @@ function renderHub(msg) {
         id2: id,
         p5: h.mak < 1 || aff >= 5 ? 'disabled' : '',
         p6: aff >= 5 ? _t('정 가득') : _t('브랜디 주기'),
-        p7: own ? `<button id="npc-ks-${id}" aria-pressed="${eq}">${eq ? _t('차는 중') : _t('기념품 차기')}</button>` : ''
+        p7: own
+          ? `<button id="npc-ks-${id}" aria-pressed="${eq}">${eq ? _t('차는 중') : _t('기념품 차기')}</button>`
+          : ''
       }
     );
     d.querySelector(`#npc-talk-${id}`).onclick = () => npcTalk(id);
@@ -937,6 +950,7 @@ function archiveRun(win) {
   const A = meta.arch,
     r = snapRun(win),
     R = A.rec;
+  if (G.trialEnd) r.tr = 1; // v0.32 체험판 완주
   if (!r.win && !r.loop && !r.kills && r.time < 10) return r; // v21.2.1 「다시 하기」 뒤 바로 나간 빈 판은 기록관에 넣지 않음
   A.runs.unshift(r);
   if (A.runs.length > 50) A.runs.length = 50;
@@ -1028,12 +1042,16 @@ function runLine(r) {
       : r.mode === 'rush'
         ? r.win
           ? _t('원정 완주')
-          : _t('{p}번째 원정에서 쓰러짐', {p: r.stage + 1})
+          : r.tr
+            ? _t('체험판 원정 완주')
+            : _t('{p}번째 원정에서 쓰러짐', {p: r.stage + 1})
         : r.win
           ? r.loop
             ? _t('끝없는 밤 {p}바퀴 끝에 새벽', {p: r.loop + 1})
             : _t('새벽을 맞음')
-          : _t('{p}{where}에서 쓰러짐', {p: r.loop ? _t('{p}바퀴 · ', {p: r.loop + 1}) : '', where: runWhere(r)});
+          : r.tr
+            ? _t('체험판 완주 · 제5막')
+            : _t('{p}{where}에서 쓰러짐', {p: r.loop ? _t('{p}바퀴 · ', {p: r.loop + 1}) : '', where: runWhere(r)});
   return {J, C, res};
 }
 function recCard(title, k, fmt) {
