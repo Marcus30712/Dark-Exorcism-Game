@@ -29,5 +29,7 @@ const html=fs.readFileSync(gamePath,'utf8');
 const game=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 // 시험 안의 「// @include 경로」 줄은 그 파일 내용으로 바꿔 넣는다(공용 도우미)
 const test=fs.readFileSync(testPath,'utf8').replace(/^\/\/ @include (\S+)$/mg,(_,f)=>fs.readFileSync(f,'utf8'));
+// v0.32: 시험은 완전판으로 돈다(열 막을 다 쓰는 시험이 많음). 체험판은 trial 시험이 스스로 잠근다.
+{const m=game.match(/FULL_HASH = '([0-9a-f]{14})'/);if(m)store['dark-exorcism-full']=m[1];}
 // 게임과 시험을 한 범위에서 실행(게임의 const/function을 시험이 바로 씀)
 eval(game+'\n;\n'+test);

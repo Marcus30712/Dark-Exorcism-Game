@@ -475,7 +475,10 @@ function wIconHTML(w) {
 const starHTML = k => `<img class="pic" src="${starURL(k)}" alt="">`; // v0.20 별자리 그림
 function iconHTML(id) {
   const d = WD[id];
-  if (d && d.type === 'c') return SKART[id] ? `<img class="pic" src="${skURL(id)}" alt="">` : `<span class="seal" style="background:${d.col}">${d.g}</span>`;
+  if (d && d.type === 'c')
+    return SKART[id]
+      ? `<img class="pic" src="${skURL(id)}" alt="">`
+      : `<span class="seal" style="background:${d.col}">${d.g}</span>`;
   if (BLESS[id]) return starHTML(id);
   return `<img src="${ICON[id]}" alt="">`;
 }
@@ -1330,6 +1333,10 @@ function tavPrice(it) {
 }
 function openTavern() {
   const s = curStg();
+  if (trialStop()) {
+    openTrialEnd(openTavern); // v0.32 체험판은 제5막까지
+    return;
+  }
   if (G.stage >= stageEnd()) {
     // v22.0: 10막(아직 북으로 안 감) → 본편 결말 → 판의금부사 전갈 / 15막 → 2부 결말 → 끝없는 밤
     const at1 = G.stage === ACT1_END && G.mode === 'normal' && !G.loop; // 1부 끝없는 밤 2바퀴째부터는 전갈 없이(검토 지적)
@@ -1476,7 +1483,7 @@ function nextStage() {
 function statHTML() {
   const P = G.P;
   return [
-    [G.mode === 'rush' ? _t('원정') : _t('막'), G.mode === 'rush' ? `${G.stage + 1} / ${ACT1_END + 1}` : stageLabel()],
+    [G.mode === 'rush' ? _t('원정') : _t('막'), G.mode === 'rush' ? `${G.stage + 1} / ${rushEnd() + 1}` : stageLabel()],
     [_t('버틴 시간'), fmtT(totalTime())],
     [_t('레벨'), P.lvl],
     [_t('처치'), G.kills],
@@ -1523,10 +1530,7 @@ function buildHTML() {
       )
       .join('') +
     Object.keys(G.bless)
-      .map(
-        id =>
-          `<div class="slot god" title="${BLESS[id].n}">${iconHTML(id)}<b>${G.bless[id]}</b></div>`
-      )
+      .map(id => `<div class="slot god" title="${BLESS[id].n}">${iconHTML(id)}<b>${G.bless[id]}</b></div>`)
       .join('')
   );
 }
@@ -1551,6 +1555,7 @@ function endGame(win) {
     h.mak += G.rs.mak || 0;
     h.last = {
       win: !!win,
+      tr: r.tr,
       kills: G.kills,
       where: r.where,
       cls: r.cls,
@@ -1590,21 +1595,33 @@ function endGame(win) {
     $('#overEye').textContent = win ? 'EXPEDITION CLEAR' : 'EXPEDITION';
     $('#overTitle').textContent = win
       ? _t('열 번의 원정을 모두 마쳤다')
-      : _t('{p}번째 원정에서 쓰러졌다', {p: G.stage + 1});
+      : G.trialEnd
+        ? _t('체험판 원정을 모두 마쳤다')
+        : _t('{p}번째 원정에서 쓰러졌다', {p: G.stage + 1});
     $('#overStats').innerHTML = statHTML() + overExtra(earned);
     showGoals();
     $('#overBuild').innerHTML = buildHTML();
     setTimeout(() => show('over'), win ? 200 : 700);
     return;
   }
-  $('#overEye').textContent = win ? 'VICTORY' : G.loop ? 'ENDLESS NIGHT' : G.north ? 'NORTHERN ROAD' : 'GAME OVER';
+  $('#overEye').textContent = win
+    ? 'VICTORY'
+    : G.trialEnd
+      ? 'TRIAL CLEAR'
+      : G.loop
+        ? 'ENDLESS NIGHT'
+        : G.north
+          ? 'NORTHERN ROAD'
+          : 'GAME OVER';
   $('#overTitle').textContent = win
     ? G.loop
       ? _t('끝없는 밤 {p}바퀴 끝에 새벽을 맞았다', {p: G.loop + 1})
       : _t('밤의 백작을 걷어 내고 새벽을 맞았다')
-    : G.loop
-      ? _t('끝없는 밤 {p}바퀴 · {name}에서 쓰러졌다', {p: G.loop + 1, name: curStg().name})
-      : _t('{name}에서 쓰러졌다', {name: curStg().name});
+    : G.trialEnd
+      ? _t('체험판을 끝까지 버텼다')
+      : G.loop
+        ? _t('끝없는 밤 {p}바퀴 · {name}에서 쓰러졌다', {p: G.loop + 1, name: curStg().name})
+        : _t('{name}에서 쓰러졌다', {name: curStg().name});
   $('#overStats').innerHTML = statHTML() + overExtra(earned);
   showGoals();
   $('#overBuild').innerHTML = buildHTML();
@@ -1703,6 +1720,7 @@ function renderTitle() {
   }
   $('#startBtn').disabled = !selChar;
   diffChips($('#titleDiffChips'), $('#titleDiffDesc'), renderTitle);
+  renderCode();
   const bst = meta.best
     ? _t(' · 최고 기록 {sub}{p}, 처치 {kills}', {
         sub: STAGES[Math.min(meta.best.stage, STAGES.length - 1)].sub,
@@ -2589,7 +2607,9 @@ function renderHelp() {
         ) +
         r(
           I.ob,
-          _t('막마다 장애물(나무통, 히스 덤불, 바위, 가스등, 허수아비, 비석 등)이 길을 막는다. 날아다니는 괴물과 보스는 넘어온다.')
+          _t(
+            '막마다 장애물(나무통, 히스 덤불, 바위, 가스등, 허수아비, 비석 등)이 길을 막는다. 날아다니는 괴물과 보스는 넘어온다.'
+          )
         )
     );
     h += hcard(
@@ -2622,9 +2642,7 @@ function renderHelp() {
       ) +
         r(
           I.coin,
-          _t(
-            '출정이 끝나면 남은 실링과 처치 수, 도달한 막에 따라 <b>실링</b>을 받는다. 수련장에서 영구 강화를 산다.'
-          )
+          _t('출정이 끝나면 남은 실링과 처치 수, 도달한 막에 따라 <b>실링</b>을 받는다. 수련장에서 영구 강화를 산다.')
         ) +
         r(
           I.book,
@@ -2718,9 +2736,7 @@ function renderHelp() {
         _t('레벨 10에 두 갈래 중 하나를 고른다. 이후 레벨 20·30·40·50에는 같은 갈래의 다음 직업으로 오른다.'),
         _t('전직할 때마다 그 직업의 고유 기술을 얻고, 차림(쓰개·옷·손에 든 것)이 바뀐다. 5차 전직에는 후광이 생긴다.'),
         _t('2차부터는 공격력·체력·재사용 대기·범위·치명타 등 수련 보너스 셋 가운데 하나를 골라 함께 받는다.'),
-        _t(
-          '전직은 5차까지 있다.'
-        ),
+        _t('전직은 5차까지 있다.'),
         _t('전직 기술은 레벨업에서 다른 카드보다 자주 나오며 5레벨까지 오른다.')
       ])
     );
@@ -3049,8 +3065,7 @@ function renderHelp() {
       _t('끝없는 밤'),
       _t(
         '<p>제10막을 평정하면 출정을 마치거나 <b>끝없는 밤</b>으로 이어 갈 수 있다. 이어 가면 제1막부터 다시 돌며, 바퀴마다 괴물 체력 ×1.9·받는 피해 ×1.3·실링 +25%가 겹쳐 쌓인다. 쓰러져도 평정은 이미 인정되고, 바퀴마다 150실링이 더해진다. 결과 화면과 퇴마 수첩에 가장 멀리 간 바퀴가 남는다.</p><p>바퀴를 시작할 때마다 <b>밤의 규칙</b> 셋 가운데 하나를 고른다. 고른 규칙은 다음 바퀴에도 쌓인다.</p>'
-      ) +
-        ul(Object.values(NIGHT).map(N => `<b>${N.n}</b> — ${N.d}`))
+      ) + ul(Object.values(NIGHT).map(N => `<b>${N.n}</b> — ${N.d}`))
     );
     h += hcard(
       _t('스치기'),
@@ -3124,10 +3139,13 @@ function renderHelp() {
           '괴물 이름과 유래는 공개 자료를 따랐고 일부는 게임에서 지었다(괴물 도감에 출처 표기). 게임 속 행동은 놀이에 맞게 지어냈다.'
         ),
         _t('중간 보스와 막 보스는 아래 기술을 섞어 쓴다. 어려움에서는 다른 보스의 기술 두 가지가 무작위로 더해진다.'),
-        _t('막 보스는 체력 {a}%와 {b}%에서 모습과 기술이 바뀐다. 필살기는 단계마다 한 번, 체력 85%·60%·25%에서 쓴다. 변신할 때는 1.5초 동안 서로 멈추고 화면의 탄이 사라진다.', {
-          a: Math.round(PHASE_AT[0] * 100),
-          b: Math.round(PHASE_AT[1] * 100)
-        }),
+        _t(
+          '막 보스는 체력 {a}%와 {b}%에서 모습과 기술이 바뀐다. 필살기는 단계마다 한 번, 체력 85%·60%·25%에서 쓴다. 변신할 때는 1.5초 동안 서로 멈추고 화면의 탄이 사라진다.',
+          {
+            a: Math.round(PHASE_AT[0] * 100),
+            b: Math.round(PHASE_AT[1] * 100)
+          }
+        ),
         _t(
           '보스 체력은 그때까지 내가 보여 준 화력(최근 20초 동안 준 피해)에 맞춰 정해진다. 너무 빨리 녹지 않도록, 막 보스는 1초에 최대 체력의 6%(2단계 4%, 3단계 3%), 중간 보스는 10%까지만 피해를 받는다.'
         ),
@@ -3155,7 +3173,12 @@ function renderHelp() {
         ) +
           [B.p2, B.p3]
             .map((q, i) =>
-              _t('<p><b>{n}단계</b> {who} · {sk} · <b>필살기</b> {u}</p>', {n: i + 2, who: meta.seen[s.boss] ? q.n : '???', sk: q.add.map(k => BSK[k].label).join(', '), u: q.ults[0].n})
+              _t('<p><b>{n}단계</b> {who} · {sk} · <b>필살기</b> {u}</p>', {
+                n: i + 2,
+                who: meta.seen[s.boss] ? q.n : '???',
+                sk: q.add.map(k => BSK[k].label).join(', '),
+                u: q.ults[0].n
+              })
             )
             .join('')
       );
@@ -3395,7 +3418,8 @@ $('#saveCodeCopy').onclick = () => {
 function saveLoadFlow(code) {
   const s = saveDecode(code);
   // 다른 게임(조선판)의 저장 코드는 머리글이 다르다: 풀지 않고 따로 알린다
-  if (!s && /^[A-Z]{2,4}\d:/.test(String(code || '').trim()) && !String(code).trim().startsWith(SAVE_CODE_HEAD)) return 'foreign';
+  if (!s && /^[A-Z]{2,4}\d:/.test(String(code || '').trim()) && !String(code).trim().startsWith(SAVE_CODE_HEAD))
+    return 'foreign';
   if (!s) return 'bad';
   if (
     !confirm(
@@ -3552,6 +3576,7 @@ $('#resetBtn').onclick = () => {
 };
 
 addEventListener('keydown', e => {
+  if (e.target && e.target.className === 'codein') return; // v0.32 코드를 치는 동안은 게임 글쇠로 읽지 않음
   keys[e.code] = true;
   if (modal && PICK_SCREENS.has(modal) && (e.repeat || !armed())) {
     if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Enter') e.preventDefault();
@@ -3652,7 +3677,7 @@ const joyStale = () => {
   return !cap || !PTR.has(joy.id);
 };
 cvs.addEventListener('pointerdown', e => {
-  if (joy && joy.id !== e.pointerId && joyStale()) dropJoy(), PTR.add(e.pointerId);
+  if (joy && joy.id !== e.pointerId && joyStale()) (dropJoy(), PTR.add(e.pointerId));
   if (modal || joy) return;
   initAudio();
   joy = {id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, active: true};

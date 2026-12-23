@@ -714,11 +714,14 @@ function endlessCards() {
       badge: _t('{p}바퀴', {p: n + 1}),
       bc: 'hard',
       name: _t('끝없는 밤으로'),
-      desc: _t('괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터. 밤의 규칙 하나를 고른다.', {
-        p: (1.9 ** n).toFixed(1),
-        p2: (1.3 ** n).toFixed(1),
-        p3: n * 25
-      }),
+      desc: _t(
+        '괴물 체력 ×{p} · 받는 피해 ×{p2} · 실링 +{p3}%. 체력을 모두 채우고 제1막부터. 밤의 규칙 하나를 고른다.',
+        {
+          p: (1.9 ** n).toFixed(1),
+          p2: (1.3 ** n).toFixed(1),
+          p3: n * 25
+        }
+      ),
       f: () => {
         if (G.north && G.stage >= ACT2_END) meta.stats.northLoop = (meta.stats.northLoop || 0) + 1; // v22.0 과업 n_loop
         G.loop = n;
@@ -783,14 +786,16 @@ function rushRound() {
   const r = G.stage,
     S = STAGES,
     pick = new Set([S[r].boss, S[r].mid]);
-  const extra = [S[Math.min(ACT1_END, r + 1)].mid, S[Math.max(0, r - 1)].boss, S[Math.min(ACT1_END, r + 1)].boss].filter(
-    x => !pick.has(x)
-  );
+  const extra = [
+    S[Math.min(rushEnd(), r + 1)].mid,
+    S[Math.max(0, r - 1)].boss,
+    S[Math.min(rushEnd(), r + 1)].boss
+  ].filter(x => !pick.has(x));
   pick.add(extra[(rand() * extra.length) | 0]);
   const ids = [...pick].sort(() => rand() - 0.5),
     gr = GRADES.slice().sort(() => rand() - 0.5);
   openPick(
-    `EXPEDITION · ${r + 1} / ${ACT1_END + 1}`,
+    `EXPEDITION · ${r + 1} / ${rushEnd() + 1}`,
     _t('{p}번째 원정', {p: r + 1}),
     _t(
       '싸울 보스 하나를 고릅니다. 등급이 높을수록 다른 보스의 기술을 빌려 쓰고 체력이 많지만, 넋의 선물을 더 받습니다.'
@@ -887,6 +892,13 @@ function rushReward(left) {
 }
 function rushNext() {
   G.rs.rushRounds = (G.rs.rushRounds || 0) + 1;
+  if (trialStop()) {
+    openTrialEnd(() => {
+      nextStage();
+      rushRound();
+    });
+    return;
+  }
   if (G.stage >= ACT1_END) {
     G.rs.rushClear = 1;
     endGame(true);
@@ -1114,7 +1126,8 @@ const STORY = {
     '해부학 강의실 창에 비친 그림자는 사람의 것이 아니었다. 그날부터 글자가 칼이 되었다.',
     '스승은 말했다. 글은 마음을 담는 그릇이고, 괴물은 비어 있는 그릇에 깃든다고.',
     '마지막 괴이를 적어 넣자 수첩이 저절로 덮였다. 이제 이 책은 다음 사람을 기다린다.'
-  ],  doctor: [
+  ],
+  doctor: [
     '역병 도는 마을에서 살린 아이가 고맙다며 쥐여 준 것은 이름 모를 독초였다.',
     '약과 독은 한 뿌리라는 스승의 말을, 그는 괴물 앞에서 처음 이해했다.',
     '어떤 병은 사람에게서 오지 않았다. 메스 끝이 떨리는 곳마다 괴이한 것이 있었다.',
@@ -1324,7 +1337,9 @@ function endingPages(cid) {
   const E = meta.ending,
     l = [];
   if (!E.seen)
-    ENDING.common.forEach((c, i) => l.push({eye: _t('결말 {p}/4', {p: i + 1}), title: c.title, t: c.t, art: c.art, sc: '9e'}));
+    ENDING.common.forEach((c, i) =>
+      l.push({eye: _t('결말 {p}/4', {p: i + 1}), title: c.title, t: c.t, art: c.art, sc: '9e'})
+    );
   if (!E.epi.includes(cid))
     l.push({
       eye: _t('맺음말'),
