@@ -1187,7 +1187,7 @@ const PD = {
 const BLESS = {
   sansin: {n: '황소자리', g: '♉\uFE0E', col: '#2f6b5a', d: '최대 체력 +25 · 초당 회복 +0.3'},
   seonghwang: {n: '염소자리', g: '♑\uFE0E', col: '#7a2018', d: '범위 +10% · 지속시간 +10%'},
-  eopsin: {n: '천칭자리', g: '♎\uFE0E', col: '#9a6a10', d: '실링을 주울 때마다 1실링 더'},
+  eopsin: {n: '천칭자리', g: '♎\uFE0E', col: '#9a6a10', d: '실링을 주울 때마다 0.5실링 더'},
   samsin: {n: '처녀자리', g: '♍\uFE0E', col: '#c23b2a', d: '경험치 +12% · 빵 회복 +50%'},
   yong: {n: '물병자리', g: '♒\uFE0E', col: '#2c4a7a', d: '공격이 괴물을 얼릴 확률 +6%'},
   baekho: {n: '사자자리', g: '♌\uFE0E', col: '#8a8494', d: '공격력 +12%'},
@@ -1321,7 +1321,7 @@ const STATS = {
   drop: {'@jowang': 0.3},
   frzCh: {'@yong': 0.06},
   burnCh: {'@jujak': 0.08},
-  coinPlus: {'@eopsin': 1 },
+  coinPlus: {'@eopsin': 0.5 },
   dmgRed: {'@seongju': 0.08}
 };
 

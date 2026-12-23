@@ -2517,6 +2517,7 @@ function frame(now) {
     }
     if (!G || G.over || modal) stepAcc = 0;   // 창이 열리거나 판이 끝나면 남은 시간은 버린다(창이 닫히면 새로 셈)
     if (stepAcc < 0) stepAcc = 0;
+    bgmTick(now / 1000); // v0.40 배경음
     if (!document.hidden) {
       render();
       drawFps();

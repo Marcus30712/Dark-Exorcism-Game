@@ -9,7 +9,6 @@
 | `baekjeong`, `bj_*` (3) | 백정 퇴마사 없음 |
 | `tier6*` (3) | 6차 전직 묶음 없음 |
 | `tale_*` (14), `trace_overlap` | 설화 출정 3편 없음 |
-| `bgm_wanted` | 배경음 없음 |
 | `assets_list` | 에셋 도감 도구를 가져오지 않음 |
 | `i18n_cover`, `i18n_arch` | 간체 사전 없음(영어판 시험으로 새로 씀) |
 | `clear_overlap` | 설화 출정 흐름만 보는 시험 |

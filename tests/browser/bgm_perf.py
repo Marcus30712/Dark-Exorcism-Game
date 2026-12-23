@@ -1,4 +1,4 @@
-"""배경음 성능 (v21.0, Playwright) — vfx_perf와 같은 장면(휴대폰 390×844·DPR3·CPU 4배 느림·괴물 280마리)에서
+"""배경음 성능 (v0.40, Playwright) — vfx_perf와 같은 장면(휴대폰 390×844·DPR3·CPU 4배 느림·괴물 280마리)에서
 한 프레임 시간(200프레임 중앙값)을 배경음 켬(막 곡 재생 중)·끔으로 번갈아 네 번 재어 가장 작은 값끼리: 켬 − 끔 ≤ 1ms
 사용: python3 tests/browser/bgm_perf.py"""
 import sys, pathlib, statistics, threading, functools, http.server, socketserver

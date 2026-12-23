@@ -4,7 +4,7 @@
 - 빌드: `src/`를 고친 뒤 `python3 build.py`. **`index.html`을 직접 고치지 않는다.** 판 번호는 `src/js/05_meta_save.js`의 `GAME_VER` 한 곳. 빌드가 `sw.js` 캐시 이름과 `version.json`(앱의 업데이트 확인이 읽음)을 맞춘다.
 - 화면 글을 고친 뒤에는 `NODE_PATH=<@babel/parser가 깔린 곳>/node_modules python3 tools/i18n_keys.py`로 원문 목록(`docs/i18n/원문.json`)을 다시 뽑아야 `no_joseon` 시험이 새 글을 본다.
 - 코드 속 괴물·별자리·타로 이름표(id)는 조선퇴마록 것 그대로다(예: `gumiho` = 흡혈 귀부인). 화면 이름은 표의 `n`·`name`. 짝은 `docs/sources.md`와 `tools/reskin_*.py`에 있다.
-- 규칙·수치는 조선퇴마록 v22.8과 같게 유지한다(`professor` 시험이 지킨다). 밸런스를 바꾸려면 먼저 사용자에게 묻는다. 승인된 예외(v0.38 실링): 떨어질 확률 1.25%, 돈주머니 +10%, 미끼 +15%, 처치 보너스 150마리마다, 수련장 값 2배(`economy` 시험이 지킨다).
+- 규칙·수치는 조선퇴마록 v22.8과 같게 유지한다(`professor` 시험이 지킨다). 밸런스를 바꾸려면 먼저 사용자에게 묻는다. 승인된 예외(v0.38 실링): 떨어질 확률 1.25%, 돈주머니 +10%, 미끼 +15%, 처치 보너스 150마리마다, 수련장 값 2배, 천칭자리 0.5실링(v0.40) (`economy` 시험이 지킨다).
 - 예외(v0.7~, 사용자 승인): 강적의 **공격 모양**은 종마다 따로 만든다(막 보스 `src/js/07b_boss_kits.js`, 중간 보스 `07c_mid_kits.js`, 엘리트 `08c_elite_kits.js`, 그림 `07a_boss_art.js`, 초안 `docs/attack-draft.md`). 체력·피해량 숫자는 여전히 그대로.
 - 퇴마사는 조선판 직업을 하나씩 옮긴다(의사 `04c_doctor.js` ← 의원, 사냥꾼 `04d_hunter.js` ← 상인, 묘지기 `04e_gravedigger.js` ← 장수, `tools/port_<직업>.py`). 규칙이 같은지는 `tests/fixtures/<직업>_rules.json`과 견준다. 직업 표 밖의 표(`SEAL_OFF`·`AWK_STATIC`·`AWK_NONE`)에도 이름표가 있다(`job_tables` 시험).
 - 한자, 조선판 낱말, 십자가·성수 같은 종교 물건, 실존 인물, 1900년 이후 작품의 고유 이름은 넣지 않는다.
@@ -21,3 +21,4 @@
 - 퇴마사 공격 모션은 `src/js/13c_hero_motion.js`(표 `HM_TAB` = 무기 → [동작, 든 물건], 물건 그림 `HM_ART`, 지금 동작 `G.hm`, v0.35). 보이기만 하고 판에 영향이 없어야 한다. 새 무기를 넣으면 이 표에도 넣는다(`hero_swing` 시험이 지킨다).
 - 화면 가운데 큰 글씨(`toastBig`·`toastUlt`)를 새로 쓰면 `python3 tests/browser/toast_fit.py`로 휴대폰 폭에서 잘리지 않는지 잰다.
 - 펫 그림은 `src/js/07m_pets.js`(`PET_FORM[종류][모습][장면]`, 모습은 `petStage(레벨)` = 1·4·6·8에서 바뀜, v0.38). 공격 모션의 자세는 `13c`의 `HM_POSE`(팔 각도·손목·팔 길이·몸), 맞는 순간은 `HM_HIT`.
+- 배경음 21곡은 `tools/bgm/songs.py`(가락)·`synth.py`(악기)를 고친 뒤 `python3 tools/bgm.py`(1분쯤, numpy·scipy·ffmpeg)로 다시 만든다. mp3를 손으로 바꾸지 않는다. 재생은 `src/js/05d_bgm.js`(`bgmWanted` = 지금 들려야 할 곡, v0.40). 확인: `tests/browser/bgm_tool.py`·`bgm_play.py`·`bgm_perf.py`.

@@ -14,3 +14,8 @@ go('professor');G.coins=0;G.stage=0;G.kills=1500;ok(runEarned(false)===10,'1500�
 // 5. 수련장
 {let t=0;for(const u of UPG)for(let l=0;l<u.max;l++)t+=u.cost(l);ok(t===4820,'수련장 모두 '+t);ok(UPG[0].cost(0)===60&&UPG.at(-1).cost(0)===440,'첫 단계 값');}
 console.log(fails.length?'FAIL economy | '+fails.join(' | '):'PASS economy');if(fails.length)process.exitCode=1;
+// v0.40 천칭자리(축복)도 절반: 실링을 주울 때마다 0.5실링 더. 세 겹이면 2.5배(예전 4배)
+{const f=[];const ok4=(c,m)=>{if(!c)f.push(m);};
+ ok4(STATS.coinPlus['@eopsin']===0.5,'천칭자리 한 겹 0.5 ('+STATS.coinPlus['@eopsin']+')');
+ ok4(BLESS.eopsin.d.includes('0.5실링 더'),'천칭자리 설명에 0.5 ('+BLESS.eopsin.d+')');
+ if(f.length){console.log('FAIL economy(천칭자리)\n  '+f.join('\n  '));process.exitCode=1;}else console.log('PASS economy(천칭자리)');}
