@@ -1334,7 +1334,7 @@ function tavPrice(it) {
 function openTavern() {
   const s = curStg();
   if (trialStop()) {
-    openTrialEnd(openTavern); // v0.32 체험판은 제5막까지
+    openTrialEnd(openTavern); // v0.32 체험판은 제3막까지(v0.36)
     return;
   }
   if (G.stage >= stageEnd()) {

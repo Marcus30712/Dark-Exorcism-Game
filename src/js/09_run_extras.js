@@ -1050,7 +1050,7 @@ function runLine(r) {
             ? _t('끝없는 밤 {p}바퀴 끝에 새벽', {p: r.loop + 1})
             : _t('새벽을 맞음')
           : r.tr
-            ? _t('체험판 완주 · 제5막')
+            ? _t('체험판 완주 · {sub}', {sub: STAGES[r.stage].sub})
             : _t('{p}{where}에서 쓰러짐', {p: r.loop ? _t('{p}바퀴 · ', {p: r.loop + 1}) : '', where: runWhere(r)});
   return {J, C, res};
 }

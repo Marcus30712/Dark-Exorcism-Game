@@ -437,9 +437,9 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <p class="hint mig" id="rescueNone" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없고 백업도 없어 처음부터 시작합니다. 저장 코드를 복사해 둔 것이 있다면 설정 → 「저장 코드」에서 불러오세요.</p>
     <div class="chars" id="chars"></div>
     <div class="titlediff"><span>난이도</span><div class="chips" id="titleDiffChips"></div><p class="hint" id="titleDiffDesc"></p></div>
-    <div class="codebox" id="codeBox"><span>체험판 · 제1막~제5막</span>
+    <div class="codebox" id="codeBox"><span>체험판 · 제1막~제3막</span>
       <div class="cf"><input class="codein" id="codeIn" type="text" placeholder="완전판 코드" aria-label="완전판 코드" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn small" id="codeGo">확인</button></div>
-      <p class="hint bad" id="codeMsg" role="status"></p><p class="hint">코드를 넣으면 제6막~제10막이 열립니다.</p></div>
+      <p class="hint bad" id="codeMsg" role="status"></p><p class="hint">코드를 넣으면 제4막~제10막이 열립니다.</p></div>
     <div class="codebox" id="fullBox" hidden><span>완전판</span><p class="hint">코드가 확인되었습니다. 제10막까지 이어집니다.</p></div>
     <div class="row">
       <button class="btn" id="startBtn" disabled>출정 준비</button>
@@ -452,7 +452,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.35</p>
+    <p class="ver" id="verTag">v0.36</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 클럽 식구가 탈것을 몰고 와서 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -7695,7 +7695,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.35',
+const GAME_VER = 'v0.36',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -7953,10 +7953,10 @@ function snd(f, d = 0.06, type = 'square', v = 0.035) {
   } catch (e) {}
 }
 /* ======================= v0.32 체험판과 완전판 =======================
-   체험판은 제1~5막(원정은 다섯 번째까지), 완전판은 제10막까지. 완전판 코드를 넣으면 이 기기에 기억한다.
+   체험판은 제1~3막(원정은 세 번째까지. v0.36, 그 전에는 제5막까지), 완전판은 제10막까지. 완전판 코드를 넣으면 이 기기에 기억한다.
    코드 원문은 저장소 어디에도 적지 않는다. 여기에는 되돌려 읽을 수 없는 값(FULL_HASH)만 있다. 바꾸려면 node tools/full_code.js <새 코드>.
    게임 파일이 공개라 가벼운 자물쇠다: 코드를 고칠 줄 아는 사람은 풀 수 있다. */
-const TRIAL_END = 4, // 제5막
+const TRIAL_END = 2, // 제3막
   FULL_KEY = 'dark-exorcism-full';
 let FULL_HASH = 'a6a76a2d3554ae',
   FULL_LOADED; // 저장 칸에서 읽은 값(없으면 null, 아직 안 읽었으면 undefined)
@@ -8012,13 +8012,13 @@ function openTrialEnd(next) {
     'TRIAL CLEAR',
     _t('체험판은 여기까지입니다'),
     rush
-      ? _t('다섯 번의 원정을 마쳤습니다. 코드를 넣으면 지금 이 출정 그대로 여섯 번째 원정으로 이어집니다.')
-      : _t('다섯 막을 버텨 냈습니다. 코드를 넣으면 지금 이 출정 그대로 제6막으로 이어집니다.'),
+      ? _t('세 번의 원정을 마쳤습니다. 코드를 넣으면 지금 이 출정 그대로 네 번째 원정으로 이어집니다.')
+      : _t('세 막을 버텨 냈습니다. 코드를 넣으면 지금 이 출정 그대로 제4막으로 이어집니다.'),
     [
       {
-        ic: '<span class="seal" style="background:#2f6b5a">6</span>',
+        ic: '<span class="seal" style="background:#2f6b5a">4</span>',
         badge: _t('완전판'),
-        name: rush ? _t('코드를 넣고 여섯 번째 원정으로') : _t('코드를 넣고 제6막으로'),
+        name: rush ? _t('코드를 넣고 네 번째 원정으로') : _t('코드를 넣고 제4막으로'),
         desc: _t('가진 무기와 레벨이 그대로 이어집니다.'),
         f: () => openCode(next)
       },
@@ -20944,7 +20944,7 @@ function runLine(r) {
             ? _t('끝없는 밤 {p}바퀴 끝에 새벽', {p: r.loop + 1})
             : _t('새벽을 맞음')
           : r.tr
-            ? _t('체험판 완주 · 제5막')
+            ? _t('체험판 완주 · {sub}', {sub: STAGES[r.stage].sub})
             : _t('{p}{where}에서 쓰러짐', {p: r.loop ? _t('{p}바퀴 · ', {p: r.loop + 1}) : '', where: runWhere(r)});
   return {J, C, res};
 }
@@ -23398,7 +23398,7 @@ function tavPrice(it) {
 function openTavern() {
   const s = curStg();
   if (trialStop()) {
-    openTrialEnd(openTavern); // v0.32 체험판은 제5막까지
+    openTrialEnd(openTavern); // v0.32 체험판은 제3막까지(v0.36)
     return;
   }
   if (G.stage >= stageEnd()) {
