@@ -56,7 +56,7 @@ JS = r"""
 bad = []
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(viewport={'width': 390, 'height': 560})
+    pg = b.new_page(locale='ko-KR', viewport={'width': 390, 'height': 560})
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(GAME)

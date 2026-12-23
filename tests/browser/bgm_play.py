@@ -38,7 +38,7 @@ with sync_playwright() as p:
     br = p.chromium.launch(args=['--autoplay-policy=user-gesture-required'])
     for mob in (True, False):
         tag = '휴대폰' if mob else 'PC'
-        ctx = br.new_context(viewport={'width': 390, 'height': 844} if mob else {'width': 1280, 'height': 800}, is_mobile=mob, has_touch=mob, service_workers='block')
+        ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844} if mob else {'width': 1280, 'height': 800}, is_mobile=mob, has_touch=mob, service_workers='block')
         ctx.route('**/fonts.g*/**', lambda r: r.abort())
         pg = ctx.new_page(); errs = []; reqs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -89,7 +89,7 @@ with sync_playwright() as p:
         ok(not errs, f'{tag}: 화면 오류 {errs[:3]}')
         ctx.close()
     # 음소거한 채로 막이 바뀌어도 소리가 나지 않음
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
+    ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
     ctx.route('**/fonts.g*/**', lambda r: r.abort())
     pg = ctx.new_page(); pg.goto(URL); pg.wait_for_timeout(800); pg.touchscreen.tap(195, 700)
     wait(pg, lambda s: s['playing'] == 'title', 4)
@@ -102,7 +102,7 @@ with sync_playwright() as p:
     ok(seen and mx <= 0.01, f'음소거: 새 막 곡이 소리 0으로 시작 (가장 큼 {mx}, 재생 {seen})')
     ctx.close()
     # 곡 목록(bgm.json)을 못 받으면 1초에 네 번 다시 묻지 않음(물러섬)
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
+    ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
     ctx.route('**/fonts.g*/**', lambda r: r.abort()); ctx.route('**/audio/bgm/bgm.json', lambda r: r.abort())
     pg = ctx.new_page(); jr = []
     pg.on('request', lambda r: r.url.endswith('bgm.json') and jr.append(r.url))
@@ -111,7 +111,7 @@ with sync_playwright() as p:
     ctx.close()
     # 처음부터 0이면 받지 않음 · 막힌 음원(오프라인 흉내)
     for case in ('zero', 'blocked'):
-        ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
+        ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
         ctx.route('**/fonts.g*/**', lambda r: r.abort())
         if case == 'blocked': ctx.route('**/audio/bgm/*.mp3', lambda r: r.abort())
         pg = ctx.new_page(); errs = []; reqs = []

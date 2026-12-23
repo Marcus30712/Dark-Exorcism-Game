@@ -18,7 +18,7 @@ SHEET = """(ids)=>{const S=7,cw=14*S,ch=18*S,c=document.createElement('canvas');
 with sync_playwright() as p:
     br = p.chromium.launch()
     for vname, vopt in (('pc', dict(viewport={'width': 1280, 'height': 720})), ('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2))):
-        ctx = br.new_context(**vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+        ctx = br.new_context(locale='ko-KR', **vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
         pg.evaluate("(ids)=>{for(const id of ids)meta.seen[id]={s:1,k:1};saveMeta();openCodex('title');codexTab='dogam';renderCodex();}", NEW); pg.wait_for_timeout(300)
         h = pg.evaluate("()=>document.querySelector('#codexBody').innerText")

@@ -16,7 +16,7 @@ from i18n_scen import INIT, RICH, SNAP, SCEN, G0
 def run(path, rich):
     out = {}
     with sync_playwright() as p:
-        br = p.chromium.launch(); ctx = br.new_context(viewport={'width': 1280, 'height': 800}); ctx.add_init_script(INIT)
+        br = p.chromium.launch(); ctx = br.new_context(locale='ko-KR', viewport={'width': 1280, 'height': 800}); ctx.add_init_script(INIT)
         ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto('file://' + str(pathlib.Path(path).resolve()) + '?seed=1'); pg.wait_for_timeout(500)   # v20.3.1 ?seed=: 판을 시작할 때 씨앗을 뽑지 않게(옛 판은 무시)
         if rich: pg.evaluate(RICH)

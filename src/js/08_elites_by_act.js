@@ -1047,7 +1047,7 @@ function eliteRevive(e) {
   e.spr2 = 'samdugumi2';
   e.eact = 'rise';
   particle(e.x, e.y - 8, '#c07aa0', 12, 60, 0.5);
-  toast(_t('삼두구미가 머리 하나를 잃고 다시 일어난다'), 'red');
+  toast(_t('시체 도둑이 쓰러졌다가 다시 일어난다'), 'red');
   return true;
 }
 
@@ -1153,7 +1153,7 @@ ELITE_AI.fire = (e, dt, P, vx, vy) => {
         mine.push(dm);
       }
     }
-    if (mine.length) toast(_t('뜰에 물독 드므가 놓였다 — 화마를 드므 곁으로'), '');
+    if (mine.length) toast(_t('안뜰에 돌 수조가 놓였다 — 불을 수조 곁으로'), '');
   }
   const wet = (G.deumeu || []).some(d => (d.x - e.x) ** 2 + (d.y - e.y) ** 2 < DEUMEU_R * DEUMEU_R);
   if (wet) {

@@ -23,7 +23,7 @@ const store={};global.localStorage={getItem:k=>k in store?store[k]:null,setItem:
 if(process.env.SAVE){store['dark-exorcism-v1']=fs.readFileSync(process.env.SAVE,'utf8');}
 if(process.env.SAVE_BAK){store['dark-exorcism-v1-bak']=fs.readFileSync(process.env.SAVE_BAK,'utf8');}   // 저장 백업(v19.8) 미리 넣기
 if(process.env.DIAG_SAVE){store['dark-exorcism-diag']=fs.readFileSync(process.env.DIAG_SAVE,'utf8');}   // 멈춤 기록(v17.3) 미리 넣기
-global.setTimeout=(f)=>{f();return 0;};global.clearTimeout=noop;global.navigator={userAgent:'node',maxTouchPoints:0};
+global.setTimeout=(f)=>{f();return 0;};global.clearTimeout=noop;Object.defineProperty(global,'navigator',{value:{userAgent:'node',maxTouchPoints:0,language:'ko-KR'},configurable:true,writable:true});/* v0.45 시험은 한국어 기기로 */
 global.__els=els;
 const html=fs.readFileSync(gamePath,'utf8');
 const game=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');

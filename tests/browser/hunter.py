@@ -9,7 +9,7 @@ def ok(c, m):
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, vp in [('phone', {"width": 390, "height": 844}), ('pc', {"width": 1280, "height": 720})]:
-        pg = b.new_page(viewport=vp); pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg = b.new_page(locale='ko-KR', viewport=vp); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500)
         pg.add_style_tag(content=".achv{display:none!important}")
         # 1) 새 저장: 의사 카드는 잠겨 있고, 여는 조건이 적혀 있다

@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'tests/browser/out'); OUT.mkdir(parents=True, exist_ok=True)
 errs = []
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 960, 'height': 600})
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={'width': 960, 'height': 600})
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'fonts' not in m.text and 'ERR_' not in m.text else None)
     pg.goto((ROOT / 'index.html').as_uri()); pg.wait_for_timeout(600)
     pg.screenshot(path=str(OUT / '01_title.png'))

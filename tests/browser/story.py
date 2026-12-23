@@ -9,7 +9,7 @@ def ok(c, m):
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, vp in [("pc", {"width": 960, "height": 600}), ("phone", {"width": 390, "height": 780})]:
-        pg = b.new_page(viewport=vp); pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg = b.new_page(locale='ko-KR', viewport=vp); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500)
         pg.evaluate("newGame('professor',null,0,'normal','normal',7)"); pg.wait_for_timeout(300)
         ok(pg.is_visible("#story"), name + ": 출정하면 이야기 창이 보임")

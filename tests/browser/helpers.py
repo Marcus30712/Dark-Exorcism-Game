@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parents[2]; out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/helpers'); out.mkdir(parents=True, exist_ok=True)
 errs, fails = [], []
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 600}); pg.on("pageerror", lambda e: errs.append(str(e)))
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={"width": 390, "height": 600}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500); pg.add_style_tag(content=".achv{display:none!important}")
     for n, ent in enumerate([1, 1, 2]):
         pg.evaluate("""([n,ent])=>{meta.set.ent=ent;resize();meta.set.story=false;newGame('professor',null,0,'normal','normal',20+n);G.queue.length=0;show(null);if(n)G.helpN=1,G.helpLast='magician';G.P.maxHp=1000;G.P.hp=450;G.P.iframe=99;G.P.regen=0;

@@ -68,7 +68,7 @@ function bossLines(id, k) {
   const S = BOSS_SAY[id];
   if (!S) return [];
   const D = BOSS[id][k],
-    old = D && D.say && D.say[0] === '「' ? [_t(D.say).replace(/[「」]/g, '')] : [];
+    old = D && D.say && /^[「“]/.test(D.say) ? [D.say.replace(/[「」“”]/g, '')] : [];
   return old.concat(S[k]);
 }
 const BOSS_SAY_T = {in: 3, p2: 3.4, p3: 3.4, end: 2.6};

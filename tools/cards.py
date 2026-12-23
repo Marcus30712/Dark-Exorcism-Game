@@ -21,7 +21,7 @@ def real_fonts(ctx):
     ctx.route('https://fonts.gstatic.com/**', lambda r: r.fulfill(status=200, headers=H, body=(base / r.request.url.split('/')[-2] / 'files' / r.request.url.split('/')[-1]).read_bytes()))
 with sync_playwright() as p:
     br = p.chromium.launch(); errs = []
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+    ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, device_scale_factor=2)
     real_fonts(ctx); pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(ROOT.as_uri() + '/index.html'); pg.wait_for_timeout(1500)
     pg.screenshot(path=str(D / 'shot_title.png'))

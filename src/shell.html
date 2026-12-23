@@ -277,6 +277,7 @@ button.adv:hover{background:#fff6e2}
 .tabs button[aria-selected="true"]{background:var(--hanji);color:var(--sumi)}
 #status .tabs{flex-wrap:nowrap}#status .tabs button{min-width:0;padding:8px 14px;white-space:nowrap}
 @media (max-width:420px){#status .tabs button{padding:8px 8px;font-size:15px}}
+html[lang="en"] #status .tabs{gap:4px}@media (max-width:360px){html[lang="en"] #status .tabs button{padding:8px 5px;font-size:12.5px}}
 .tasklist{display:flex;flex-direction:column;gap:6px}
 .tasklist div{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--hanji);color:var(--sumi);padding:8px 12px}
 .tasklist div.done{background:#d8cfb8}
@@ -430,6 +431,13 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 .updpop .keep{border:1px solid #2f6b5a;background:#2f6b5a18;color:#1f4a3e;padding:10px 12px;margin-top:14px;font-size:14px;line-height:1.6}
 .updpop .btn{position:relative;z-index:1;display:block;width:100%;margin:16px 0 0}
 .updpop .btn.ghost{margin-top:8px;color:#1e1a1c;border-color:#7a6a4a}
+/* v0.45 영어: 19세기 활자 느낌의 글꼴(IM Fell English · EB Garamond), 글자 한 치수 크게. 제목은 언어마다 따로 둔다 */
+.l-en,html[lang="en"] .l-ko{display:none}
+html[lang="en"] .l-en{display:inline}
+html[lang="en"]{--f-disp:"IM Fell English","Times New Roman",serif;--f-body:"EB Garamond",Georgia,serif}
+html[lang="en"],html[lang="en"] body{font-size:15px}
+html[lang="en"] .screen h1{font-size:clamp(34px,10vw,76px);letter-spacing:.03em}
+html[lang="en"] .eyebrow{letter-spacing:.2em}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -463,8 +471,8 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
 <div id="overlay">
   <section class="screen" id="title">
     <div class="langsw" id="langSw" role="group" aria-label="Language" hidden></div>
-    <h1>어둠 <em>퇴마</em>록</h1>
-    <div class="eyebrow">DARK EXORCISM</div>
+    <h1><span class="l-ko">어둠 <em>퇴마</em>록</span><span class="l-en">DARK <em>EXOR</em>CISM</span></h1>
+    <div class="eyebrow"><span class="l-ko">DARK EXORCISM</span><span class="l-en">A Gothic Roguelike</span></div>
     <div class="updbar" id="updBar" hidden><span id="updText"></span> <button class="btn small" id="updBtn">지금 받기</button></div>
     <p class="lede">가스등이 꺼지면 괴물이 몰려온다. 안개 낀 골목에서 새벽까지, 열 개의 막을 버텨라.</p>
     <p class="hint mig" id="migNote" hidden>업데이트 안내: 이제 퇴마사는 퇴마 수첩 과업을 이뤄야 열립니다. 예전 저장에서 저절로 열렸던 퇴마사는 다시 잠그고, 이미 이룬 과업으로 열린 퇴마사는 그대로 두었습니다. 완전히 새로 하려면 설정 → 「처음부터 다시」.</p>
@@ -584,7 +592,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
   </section>
 
   <section class="screen" id="bless" hidden>
-    <div class="eyebrow">SHRINE BLESSING</div>
+    <div class="eyebrow">BLESSING OF THE STARS</div>
     <h2 id="blessTitle">별자리께 비나이다</h2>
     <p class="lede">별자리 하나를 골라 축복을 받습니다. 같은 별자리를 거듭 고르면 축복이 세 번까지 깊어집니다.</p>
     <div class="cards" id="blessCards"></div>
@@ -679,7 +687,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
   </section>
 
   <section class="screen" id="hub" hidden>
-    <div class="eyebrow">EXORCISTS' HOUSE</div>
+    <div class="eyebrow">THE EXORCISTS' CLUB</div>
     <h2>퇴마사 클럽</h2>
     <p class="lede" id="hubLede"></p>
     <p class="coinline" id="hubCoins"></p>

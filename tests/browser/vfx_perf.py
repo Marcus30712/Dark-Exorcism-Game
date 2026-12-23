@@ -12,7 +12,7 @@ game = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / 'index.html')
 TIME = """(k)=>{let t=window.__t;const xs=[];for(let i=0;i<k;i++){G.P.hp=1e9;G.P.xp=0;G.queue.length=0;if(modal)show(null);const a=performance.now();frame(t+=16);xs.push(performance.now()-a);}window.__t=t;return xs;}"""
 def med(perf, v, st=8):
     with sync_playwright() as p:
-        br = p.chromium.launch(); ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
+        br = p.chromium.launch(); ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
         ctx.add_init_script(INIT); ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page()
         pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
         cdp = ctx.new_cdp_session(pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})

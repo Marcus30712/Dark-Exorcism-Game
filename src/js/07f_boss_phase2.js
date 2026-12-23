@@ -311,7 +311,7 @@ function morphTick(dt) {
   e.last = null;
   e.ultI = 0;
   e.cd = 0.9;
-  if (D.say[0] !== '「') toast(_t(D.say), 'red'); // 보스가 하는 말은 말풍선으로(v0.33), 풀이글만 여기
+  if (!/^[「“]/.test(D.say)) toast(D.say, 'red'); // 보스가 하는 말은 말풍선으로(v0.33), 풀이글만 여기
 }
 /* 하이드의 뛰는 높이 등 그림만 움직이는 값은 e.hop */
 function drawBig(e) {

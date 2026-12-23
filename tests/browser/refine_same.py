@@ -32,7 +32,7 @@ def shots(path, refine):
     with sync_playwright() as p:
         br = p.chromium.launch()
         for vname, vopt in (('pc', dict(viewport={'width': 1280, 'height': 720})), ('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2))):
-            ctx = br.new_context(**vopt); ctx.add_init_script(INIT + SEED); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+            ctx = br.new_context(locale='ko-KR', **vopt); ctx.add_init_script(INIT + SEED); ctx.route('**/fonts.g*/**', lambda r: r.abort())
             pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(path).resolve()) + '?seed=1'); pg.wait_for_timeout(400)
             pg.evaluate(SAME_RNG)
             pg.evaluate("()=>{if(typeof EN!=='undefined'&&EN.songaksi)delete EN.songaksi.ai;}")   # v19.7 손각시가 쏘게 되어 장면 속 자리·탄이 달라짐 → 그림 비교만 하도록 옛 행동으로(옛 판에는 원래 없음)
@@ -50,7 +50,7 @@ for k in a:
 c = shots(new, 'on')
 # 발 자리: 같은 장면에서 켬·끔으로 render 한 번씩
 with sync_playwright() as p:
-    br = p.chromium.launch(); ctx = br.new_context(viewport={'width': 1280, 'height': 720}); ctx.add_init_script(INIT); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+    br = p.chromium.launch(); ctx = br.new_context(locale='ko-KR', viewport={'width': 1280, 'height': 720}); ctx.add_init_script(INIT); ctx.route('**/fonts.g*/**', lambda r: r.abort())
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(new).resolve())); pg.wait_for_timeout(400)
     # 검토 지적(중요): 실제로 테두리가 칠해졌는지(여백 줄에 불투명 칸이 있음) · 다듬기 오류 0 · 뒤집힌 그림은 뒤집은 뒤 다듬음(아래·오른쪽이 어두움)
     chk = pg.evaluate("""()=>{meta.set.refine='on';const HERO=charSpr(CHARS.professor.look),L=[HERO,...Object.values(ESPR),...Object.values(PSPR)];let ring0=0,flipBad=0,lined=0;

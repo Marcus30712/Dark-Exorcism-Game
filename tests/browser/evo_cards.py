@@ -29,7 +29,7 @@ CHECK = """()=>{const r=[];const vw=innerWidth;for(const bt of document.querySel
 with sync_playwright() as p:
     br = p.chromium.launch()
     def page(mob, q=''):
-        ctx = br.new_context(viewport={'width': 390, 'height': 844} if mob else {'width': 1280, 'height': 800},
+        ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844} if mob else {'width': 1280, 'height': 800},
                              device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob)
         ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page()
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))

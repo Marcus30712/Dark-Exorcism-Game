@@ -17,7 +17,7 @@ BOSS = """()=>{G.fx.length=0;spawnBoss('gumiho',false);const e=G.boss;e.x=G.P.x+
 with sync_playwright() as p:
     br = p.chromium.launch()
     for vname, vopt in (('pc', dict(viewport={'width': 1280, 'height': 720})), ('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2))):
-        ctx = br.new_context(**vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+        ctx = br.new_context(locale='ko-KR', **vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
         c = pg.evaluate(CARD); pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / f'{vname}_cards.png'))
         if c['bad'] or c['seals'] < len(c['ids']): fails.append(f'{vname} 카드: 빈 그림 {c["bad"]} · 도장 {c["seals"]}/{len(c["ids"])}')

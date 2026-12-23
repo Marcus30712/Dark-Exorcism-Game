@@ -17,7 +17,7 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     for mob in (True, False):
         tag = '휴대폰' if mob else 'PC'
-        ctx = br.new_context(viewport={'width': 390, 'height': 844} if mob else {'width': 1280, 'height': 800}, is_mobile=mob, has_touch=mob,
+        ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844} if mob else {'width': 1280, 'height': 800}, is_mobile=mob, has_touch=mob,
                              accept_downloads=True, user_agent=IOS if mob else None)
         ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))

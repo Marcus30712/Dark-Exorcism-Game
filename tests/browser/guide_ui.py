@@ -28,7 +28,7 @@ SETUP_PERF = """()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;sh
 with sync_playwright() as p:
     br = p.chromium.launch()
     for (vw, vh, mob, name) in [(390, 844, True, 'phone'), (1280, 800, False, 'pc1280'), (1920, 1080, False, 'pc1920')]:
-        ctx = br.new_context(viewport={'width': vw, 'height': vh}, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob)
+        ctx = br.new_context(locale='ko-KR', viewport={'width': vw, 'height': vh}, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob)
         ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
         pg.evaluate(NEAR); pg.wait_for_timeout(600)
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     if old:
         res = {}
         for tag, f in (('old', old), ('new', game)):
-            ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
+            ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
             ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page(); pg.goto('file://' + str(pathlib.Path(f).resolve())); pg.wait_for_timeout(400)
             pg.evaluate(SETUP_PERF); pg.wait_for_timeout(300)
             v = sorted(pg.evaluate(PERF) for _ in range(5)); res[tag] = v[2]; ctx.close()

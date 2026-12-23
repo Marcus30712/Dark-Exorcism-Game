@@ -17,7 +17,7 @@ fails = []
 def med(on):
     with sync_playwright() as p:
         br = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
-        ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True, service_workers='block')
+        ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True, service_workers='block')
         ctx.add_init_script(INIT); ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page()
         pg.goto(URL); pg.wait_for_timeout(400)
         pg.evaluate(f"()=>{{initAudio();meta.set.bgm={60 if on else 0};}}")

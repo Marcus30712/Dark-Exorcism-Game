@@ -1,12 +1,19 @@
-/* ======================= 언어 바꾸기 (v18.0) =======================
-   detectLang: 저장된 언어(ko·zh) → 없으면 기기 언어(zh로 시작하면 간체) → 한국어.
+/* ======================= 언어 바꾸기 (v18.0 · 영어 v0.45) =======================
+   detectLang: 고른 언어(ko·en) → 예전부터 하던 사람(고른 적 없는 저장이 있음)은 한국어 그대로 → 처음이면 기기 언어가 한국어면 한국어, 아니면 영어.
    applyLang: 데이터 표와 화면 틀의 한국어를 사전(I18N[LANG])으로 덧씌운다. 원문은 따로 기억해 한국어로 돌아갈 때 되돌린다.
-   데이터 표에 번역이 빠진 것은 오류 기록에 남기지 않는다(v18.1 시험 i18n_keys가 빠짐없이 있는지 본다). */
+   번역이 빠짐없는지는 시험 i18n_en 이 본다. */
+const LANG_ONCE = 'dark-exorcism-lang'; // 「처음부터 다시」로 저장을 지울 때 쓰던 언어를 넘겨주는 칸(한 번 읽고 지움)
 function detectLang() {
   const s = meta.set.lang;
-  if (s === 'ko' || s === 'zh') return s;
-  const n = (typeof navigator !== 'undefined' && navigator.language) || '';
-  return /^zh/i.test(n) ? 'zh' : 'ko';
+  if (s === 'ko' || s === 'en') return s;
+  try {
+    const o = sessionStorage.getItem(LANG_ONCE);
+    sessionStorage.removeItem(LANG_ONCE);
+    if (o === 'ko' || o === 'en') return o;
+  } catch (e) {}
+  if (saveHad) return 'ko';
+  const n = (typeof navigator !== 'undefined' && navigator.language) || 'ko';
+  return /^ko/i.test(n) ? 'ko' : 'en';
 }
 const L10N_TABLES = () => ({
   WD,
@@ -97,15 +104,15 @@ function l10nDom() {
   while ((n = tw.nextNode())) {
     const m = L10N_NODE.get(n),
       src = m && n.nodeValue === m[1] ? m[0] : n.nodeValue;
-    if (!HANGUL.test(src)) continue;
+    if (!HANGUL.test(src) || (n.parentElement && n.parentElement.closest('.l-ko'))) continue; // 제목처럼 언어마다 따로 둔 글은 건너뜀
     const key = src.trim();
     const z = LANG === 'ko' ? null : D[key];
     const out = z == null ? src : src.replace(key, z);
     if (n.nodeValue !== out) n.nodeValue = out;
     L10N_NODE.set(n, [src, out]);
   }
-  for (const el of document.querySelectorAll('[title],[aria-label],[placeholder]'))
-    for (const a of ['title', 'aria-label', 'placeholder']) {
+  for (const el of document.querySelectorAll('[title],[aria-label],[placeholder],img[alt]'))
+    for (const a of ['title', 'aria-label', 'placeholder', 'alt']) {
       const v = el.getAttribute(a);
       if (!v) continue;
       const ok = 'data-l10n-' + a,
@@ -123,30 +130,30 @@ function l10nDom() {
 const TITLE_KO='어둠 퇴마록 · DARK EXORCISM'; //i18n-skip
 function l10nFont() {
   if (
-    LANG !== 'zh' ||
-    document.getElementById('fontSC') ||
+    LANG !== 'en' ||
+    document.getElementById('fontEN') ||
     typeof document.createElement !== 'function' ||
     !document.head
   )
     return;
-  const l = document.createElement('link');
-  l.id = 'fontSC';
+  const l = document.createElement('link'); // 영어 글꼴은 영어일 때만 받는다
+  l.id = 'fontEN';
   l.rel = 'stylesheet';
   l.href =
-    'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap';
+    'https://fonts.googleapis.com/css2?family=IM+Fell+English&family=EB+Garamond:wght@400;600;700&display=swap';
   document.head.appendChild(l);
 }
 function applyLang() {
   l10nWalk(L10N_TABLES(), 0, new Set());
   l10nDom();
   try {
-    document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'ko';
+    document.documentElement.lang = LANG;
     document.title = LANG === 'ko' ? TITLE_KO : I18N[LANG][TITLE_KO] || TITLE_KO;
     l10nFont();
   } catch (e) {}
 }
 function setLang(l, save = true) {
-  LANG = l === 'zh' ? 'zh' : 'ko';
+  LANG = l === 'en' ? 'en' : 'ko';
   if (save) {
     meta.set.lang = LANG;
     saveMeta();
@@ -154,7 +161,7 @@ function setLang(l, save = true) {
   applyLang();
 }
 // prettier-ignore
-const LANG_NAMES=[['ko','한국어']]; //i18n-skip 언어 이름은 늘 제 말로
+const LANG_NAMES=[['ko','한국어'],['en','English']]; //i18n-skip 언어 이름은 늘 제 말로
 function langSwSync() {
   for (const b of document.querySelectorAll('#langSw button'))
     b.setAttribute('aria-pressed', String(b.dataset.l === LANG));
@@ -172,7 +179,7 @@ function langRunRefresh() {
       el.textContent = _t('{n} · {p}막 {name}', {n: T.n, p: i + 1, name: T.acts[i].name});
     } else {
       const s = curStg();
-      el.textContent = `${s.sub} ${s.name}${G.loop ? _t(' · {p}바퀴', {p: G.loop + 1}) : ''}`;
+      el.textContent = `${actT(s)}${G.loop ? _t(' · {p}바퀴', {p: G.loop + 1}) : ''}`;
     }
   } catch (e) {}
   try {
@@ -194,7 +201,7 @@ function switchLang(l) {
 }
 let langSwBound = false;
 function bindLangSw() {
-  if (!LANG_ZH_PUBLIC || langSwBound || LANG_NAMES.length < 2) return; // v0.39 고를 언어가 하나면 단추를 만들지 않음
+  if (langSwBound) return;
   langSwBound = true;
   const box = $('#langSw'),
     sel = $('#setLang');
@@ -204,7 +211,7 @@ function bindLangSw() {
       b.className = 'btn ghost small';
       b.dataset.l = l;
       b.textContent = n;
-      b.lang = l === 'zh' ? 'zh-CN' : 'ko';
+      b.lang = l;
       b.onclick = () => switchLang(l);
       box.appendChild(b);
     }

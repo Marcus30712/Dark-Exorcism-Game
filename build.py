@@ -34,11 +34,10 @@ def build_text():
     if not parts:
         raise SystemExit('src/js/*.js 가 없습니다')
     i18n = sorted((SRC / 'i18n').glob('*.js')) if (SRC / 'i18n').exists() else []
-    zh = ''
-    for f in sorted((SRC / 'i18n' / 'zh').glob('*.json')) if (SRC / 'i18n' / 'zh').exists() else []:   # v18.1 간체 사전(영역별 파일)
-        d = json.loads(f.read_text(encoding='utf8')); d.pop('_설명', None)
-        zh += f'Object.assign(I18N.zh,{json.dumps(d, ensure_ascii=False, separators=(",", ":"))});   // {f.name}\n'
-    js = parts[0].read_text(encoding='utf8') + zh + ''.join(p.read_text(encoding='utf8') for p in i18n + parts[1:])   # 00_boot 다음에 사전
+    en = ''
+    for f in sorted((SRC / 'i18n' / 'en').glob('*.json')):   # v0.45 영어 사전(영역별 파일, 열쇠 = 한국어 원문)
+        en += f'Object.assign(I18N.en,{json.dumps(json.loads(f.read_text(encoding="utf8")), ensure_ascii=False, separators=(",", ":"))});   // {f.name}\n'
+    js = parts[0].read_text(encoding='utf8') + en + ''.join(p.read_text(encoding='utf8') for p in i18n + parts[1:])   # 00_boot 다음에 사전
     if '</script' in js.lower():
         raise SystemExit('src/js 안에 </script 글자가 있으면 페이지가 깨집니다(문자열이면 <\\/script 로)')
     for p in parts + i18n:
@@ -55,10 +54,10 @@ def syntax_check(js):
     r = subprocess.run(['node', '--check', name], capture_output=True, text=True)
     if r.returncode: raise SystemExit('합친 스크립트 문법 오류:\n' + r.stderr[-800:])
 
-def whats_new():
+def whats_new(name='WHATS_NEW'):
     """v0.41 업데이트 팝업의 「바뀐 점」: src/js/10b_update.js 의 WHATS_NEW 목록(따옴표 하나짜리 글 1~3줄)"""
     s = (ROOT / 'src' / 'js' / '10b_update.js').read_text(encoding='utf8')
-    return re.findall(r"'([^']+)'", re.search(r'const WHATS_NEW = \[(.*?)\];', s, re.S).group(1))
+    return re.findall(r"'([^']+)'", re.search(r'const ' + name + r' = \[(.*?)\];', s, re.S).group(1))
 
 
 def main():
@@ -69,7 +68,7 @@ def main():
     text = build_text()
     syntax_check(text.split('<script>',1)[1].rsplit('</script>',1)[0])
     ver = game_ver(); sw = sw_text(ver)
-    VJ = ROOT / 'version.json'; vj = json.dumps({'ver': ver, 'note': whats_new()}, ensure_ascii=False) + '\n'   # v0.11 홈 화면 앱의 업데이트 확인이 읽는 판 번호
+    VJ = ROOT / 'version.json'; vj = json.dumps({'ver': ver, 'note': whats_new(), 'note_en': whats_new('WHATS_NEW_EN')}, ensure_ascii=False) + '\n'   # v0.11 홈 화면 앱의 업데이트 확인이 읽는 판 번호
     if '--check' in sys.argv:
         cur = OUT.read_text(encoding='utf8') if OUT.exists() else ''
         if cur != text:

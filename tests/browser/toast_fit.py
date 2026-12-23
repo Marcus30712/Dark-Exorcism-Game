@@ -13,11 +13,11 @@ JS = r"""()=>{window.requestAnimationFrame=()=>0;meta.set.story=false;newGame('p
  return o;}"""
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for w, h in ((320, 568), (390, 760), (1280, 720)):
-        pg = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=2); pg.goto(game.resolve().as_uri()); pg.wait_for_timeout(500)
+    for w, h, lc in [(w, h, lc) for lc in ('ko-KR', 'en-US') for w, h in ((320, 568), (390, 760), (1280, 720))]:   # v0.45 두 언어로
+        pg = b.new_page(locale=lc, viewport={"width": w, "height": h}, device_scale_factor=2); pg.goto(game.resolve().as_uri()); pg.wait_for_timeout(500)
         r = pg.evaluate(JS)
-        if r: bad.append(f"{w}px {len(r)}개: " + ", ".join(r[:5]))
-        if w == 390:
+        if r: bad.append(f"{lc} {w}px {len(r)}개: " + ", ".join(r[:5]))
+        if w == 390 and lc == 'ko-KR':
             pg.add_style_tag(content=".achv{display:none!important}"); pg.evaluate("()=>{G.skyGod={k:'usa',x:G.P.x+28,y:G.P.y+4,t:2.5};skyToast(SKY.usa,SKY.usa.fx[1]);render();}"); pg.wait_for_timeout(300); pg.screenshot(path=str(out / "안내.png"), clip={"x": 0, "y": 150, "width": 390, "height": 260})
     b.close()
 print("FAIL toast_fit | " + " | ".join(bad) if bad else "PASS toast_fit"); sys.exit(1 if bad else 0)

@@ -12,7 +12,7 @@ TIME = """(k)=>{let t=window.__t;const xs=[];for(let i=0;i<k;i++){G.P.hp=1e9;G.P
 BOOT = """()=>{const L=[...Object.values(ESPR),...Object.values(PSPR),...Object.values(charCache)].filter(s=>s&&s.raw);const t0=performance.now();for(const s of L)refineCanvas(s.raw.n);return [L.length,+(performance.now()-t0).toFixed(1)];}"""
 def med(r, boot=False):
     with sync_playwright() as p:
-        br = p.chromium.launch(); ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
+        br = p.chromium.launch(); ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
         ctx.add_init_script(INIT); ctx.route('**/fonts.g*/**', lambda q: q.abort()); pg = ctx.new_page()
         pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
         cdp = ctx.new_cdp_session(pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
