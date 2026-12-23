@@ -33,7 +33,15 @@ const AWK_STATIC = new Set([
   'vermin', // 의사 독벌레 병
   'beaters', // 사냥꾼 몰이꾼들
   'horn', // 사냥꾼 사냥 나팔
-  'diggers' // 묘지기 무덤 일꾼들
+  'diggers', // 묘지기 무덤 일꾼들
+  'shadowaide', // 사진사 그림자 조수
+  'dropshutter', // 사진사 단두 셔터
+  'soulplate', // 사진사 혼이 찍힌 건판
+  'longcloth', // 사진사 긴 암막
+  'posneg', // 사진사 양화와 음화
+  'ribbons', // 곡예사 리본 두 줄기
+  'fourknives', // 곡예사 칼 네 자루
+  'dancingknives' // 곡예사 춤추는 칼
 ]);
 const AWK_NONE = new Set(['revival']); // 의사 소생술
 function awkTypes(id) {
@@ -128,6 +136,8 @@ function castUlt() {
   } else if (G.cid === 'doctor') doctorUlt(P, D); // v0.13
   else if (G.cid === 'hunter') hunterUlt(P, D); // v0.14
   else if (G.cid === 'gravedigger') graveUlt(P, D); // v0.15
+  else if (G.cid === 'photographer') photoUlt(P, D); // v0.39
+  else if (G.cid === 'acrobat') acroUlt(P, D); // v0.40
   CUR_SRC = pv;
 }
 function awkOptions() {
@@ -212,7 +222,7 @@ function openUlt() {
 
 /* ---- 성좌의 부름 ---- */
 const CALL = {
-  none: {n: '퇴마 일갈', g: '!', d: '둘레 괴물을 크게 밀어내며 벤다.'},
+  none: {n: '퇴마의 외침', g: '!', d: '둘레 괴물을 크게 밀어내며 벤다.'},
   sansin: {n: '황소의 돌진', g: '♉', d: '체력 30% 회복, 큰 포효로 괴물을 날려 보낸다.'},
   seonghwang: {n: '염소의 방벽', g: '♑', d: '6초 동안 몸 둘레에 강한 결계가 따라다닌다.'},
   eopsin: {n: '천칭의 금화비', g: '♎', d: '떨어진 구슬을 모두 끌어오고 15실링을 뿌린다.'},
@@ -401,7 +411,7 @@ const DUO = {
   yongho: {a: 'cheongryong', b: 'baekho', n: '사자와 물병', d: '공격이 8% 확률로 벼락 발톱을 내리친다.'},
   suhwa: {a: 'jujak', b: 'hyeonmu', n: '불과 물', d: '등껍질이 피해를 막으면 둘레에 불길이 터진다. 등껍질 대기 −3초.'},
   sancheon: {a: 'sansin', b: 'seonghwang', n: '대지의 기운', d: '체력이 80% 이상이면 공격력 +25%.'},
-  bokrok: {a: 'eopsin', b: 'jowang', n: '풍요', d: '실링을 주울 때 4% 확률로 빵, 2% 확률로 복주머니가 나온다.'},
+  bokrok: {a: 'eopsin', b: 'jowang', n: '풍요', d: '실링을 주울 때 4% 확률로 빵, 2% 확률로 행운 주머니가 나온다.'},
   chilyong: {a: 'chilseong', b: 'yong', n: '별과 바다', d: '얼어 있는 괴물에게는 반드시 치명타.'},
   gataek: {a: 'samsin', b: 'seongju', n: '집의 평안', d: '레벨이 오를 때마다 체력 15 회복 · 최대 체력 +2.'},
   maenghwa: {a: 'baekho', b: 'jujak', n: '불타는 사자', d: '화상 입은 괴물이 쓰러지면 불꽃이 터져 둘레를 태운다.'},
@@ -417,7 +427,7 @@ const PATHS = {
   chest: {s: '상자', n: '보물 창고', g: '◆', d: '다음 막을 평정하면 보물 상자를 하나 더 연다.'},
   coins: {s: '실링', n: '장터 길', g: '£', d: '다음 막을 평정하면 실링을 받는다.'},
   bless: {s: '축복', n: '별 보는 언덕', g: '★', d: '다음 막을 평정하면 별자리 축복을 하나 고른다.'},
-  spring: {s: '약수', n: '샘터', g: '≈', d: '다음 막을 평정하면 최대 체력 +15, 체력을 모두 채운다.'},
+  spring: {s: '샘물', n: '샘터', g: '≈', d: '다음 막을 평정하면 최대 체력 +15, 체력을 모두 채운다.'},
   xp: {s: '수련', n: '수련터', g: '▲', d: '다음 막을 평정하면 곧바로 두 번 레벨업한다.'},
   temper: {s: '담금질', n: '대장간', g: '⚒', d: '다음 막을 평정하면 명장의 담금질로 무기 하나의 움직임을 바꾼다.'}
 };
@@ -496,7 +506,7 @@ function claimPath(cb) {
         G.base.maxHp += 15;
         recompute();
         P.hp = P.maxHp;
-        toast(_t('약수터 · 최대 체력 +15'));
+        toast(_t('샘터 · 최대 체력 +15'));
         break;
       case 'xp':
         for (let i = 0; i < 2; i++) gainXp((P.next - P.xp + 1) / P.xpGain);

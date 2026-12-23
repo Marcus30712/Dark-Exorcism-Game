@@ -27,5 +27,5 @@ if(typeof NIGHT==='undefined')ok(false,'NIGHT 없음');else{
  for(const s of NIGHT_STORY)ok(!/[\u4e00-\u9fff]|십자가|성수/.test(s.t)&&s.t.length<=260,'이야기 글');
  let bad='';meta.set.story=false;for(const id of ids){on(id);try{G.time=1;render();hud();}catch(x){bad+=id+' '+x.message;}}ok(!bad,'화면 '+bad);
 }
-{const T=TASKS.find(t=>t.id==='allchar');ok(T.need===Object.keys(CHARS).length&&/네 퇴마사/.test(T.n),'과업 「'+T.n+'」 '+T.need+'명');}
+{const T=TASKS.find(t=>t.id==='allchar');ok(T.need===Object.keys(CHARS).length&&/여섯 퇴마사/.test(T.n),'과업 「'+T.n+'」 '+T.need+'명');}
 if(fails.length){console.log('FAIL night_rules ('+fails.length+')\n  '+[...new Set(fails)].slice(0,25).join('\n  '));process.exitCode=1;}else console.log('PASS night_rules');

@@ -925,7 +925,7 @@ function openBless(title) {
   const box = $('#blessCards');
   box.innerHTML = '';
   blessPick = [];
-  $('#blessTitle').textContent = title || _t('별자리께 비나이다');
+  $('#blessTitle').textContent = title || _t('별자리께 기도하다');
   const ids = Object.keys(BLESS)
     .filter(id => (G.bless[id] || 0) < 3)
     .sort(() => rand() - 0.5)
@@ -1120,7 +1120,7 @@ const TAVERN = [
   },
   {
     id: 'bottari',
-    n: '행상의 보따리',
+    n: '행상의 짐 꾸러미',
     d: '가진 무기나 유물 하나를 무작위로 강화한다.',
     p: 25,
     why: () => (bottariOpts().length ? null : _t('더 키울 무기·유물이 없다.')),
@@ -2049,13 +2049,9 @@ function renderCodex() {
   $('#tabTale').setAttribute('aria-selected', codexTab === 'tale');
   const body = $('#codexBody');
   if (codexTab === 'tale') {
-    const f = TALE_IDS.reduce((a, id) => a + meta.tale.frag[id], 0);
-    $('#codexSum').textContent = _t('설화 조각 {f} / {p} · 끝맺은 설화 {length} / {length2}', {
-      f: f,
-      p: TALE_IDS.length * 3,
-      length: TALE_IDS.filter(id => meta.tale.done[id]).length,
-      length2: TALE_IDS.length
-    });
+    // v0.48 본편 결말과 맺음말을 다시 읽는 곳
+    const E = meta.ending;
+    $('#codexSum').textContent = _t('읽은 결말 {n} / {m}', {n: (E.seen ? 1 : 0) + E.epi.filter(c => CHARS[c]).length, m: 1 + Object.keys(CHARS).length});
     body.innerHTML = taleCodexHTML();
     return;
   }
@@ -2133,7 +2129,7 @@ function renderShop() {
     const d = document.createElement('div');
     d.className = 'it';
     d.innerHTML = _t(
-      '<div class="cm"><b>{nm}</b> <span class="pips">{p}{p2}</span><p>{ds} (단계마다)</p><div class="upg2"><button id="upa-{id}" aria-pressed="{p3}">갑 · {name}</button><button id="upb-{id2}" aria-pressed="{B}">을 · {name2}</button></div></div><button id="buy-{id3}" {p4}>{p5}</button>',
+      '<div class="cm"><b>{nm}</b> <span class="pips">{p}{p2}</span><p>{ds} (단계마다)</p><div class="upg2"><button id="upa-{id}" aria-pressed="{p3}">첫째 길 · {name}</button><button id="upb-{id2}" aria-pressed="{B}">둘째 길 · {name2}</button></div></div><button id="buy-{id3}" {p4}>{p5}</button>',
       {
         nm: nm,
         p: '●'.repeat(l),
@@ -2612,14 +2608,14 @@ function renderHelp() {
         ) +
         r(
           I.event,
-          _t('<b>한밤의 사건</b>: 막마다 30초쯤 한 번. 막 하나 걸러 하나는 내 직업의 일이 일어난다(교수는 흩어진 원고, 의사는 쓰러진 사람, 사냥꾼은 현상수배 괴물, 묘지기는 열린 무덤). 나머지는 마차 지키기, 가스등 켜기, 도둑 쫓기다. 해내면 구슬 한 무더기와 체력 25%, 5실링을 받고, 놓쳐도 손해는 없다.')
+          _t('<b>한밤의 사건</b>: 막마다 30초쯤 한 번. 막 하나 걸러 하나는 내 직업의 일이 일어난다(교수는 흩어진 원고, 의사는 쓰러진 사람, 사냥꾼은 현상수배 괴물, 묘지기는 열린 무덤, 사진사는 떠도는 유령, 곡예사는 불 굴렁쇠). 나머지는 마차 지키기, 가스등 켜기, 도둑 쫓기다. 해내면 구슬 한 무더기와 체력 25%, 5실링을 받고, 놓쳐도 손해는 없다.')
         ) +
         r(
           I.hidden,
           _t('<b>숨은 막</b>: 3막·6막·9막을 끝내고 선술집을 떠나면 문이 열린다(첫 바퀴, 완전판). 1분 안에 해내면 별자리의 가호 하나와 체력 회복. 실패하거나 쓰러져도 들어올 때 체력으로 다음 막에 간다.')
         ) +
-        r(I.pot, _t('<b>나무통</b>: 아무 공격에나 깨진다. 빵, 실링, 복주머니, 큰 구슬이 나온다.')) +
-        r(I.tteok, _t('<b>빵</b>은 체력 회복, {p}<b>복주머니</b>는 화면의 구슬을 모두 끌어온다.', {p: inl(I.pouch)})) +
+        r(I.pot, _t('<b>나무통</b>: 아무 공격에나 깨진다. 빵, 실링, 행운 주머니, 큰 구슬이 나온다.')) +
+        r(I.tteok, _t('<b>빵</b>은 체력 회복, {p}<b>행운 주머니</b>는 화면의 구슬을 모두 끌어온다.', {p: inl(I.pouch)})) +
         r(
           I.tiger,
           _t('레벨 10 전직 직후 <b>펫</b>({p}마스티프·{p2}검은 고양이·{p3}올빼미)을 고른다. 자세한 것은 「펫」 탭.', {
@@ -2659,7 +2655,7 @@ function renderHelp() {
       r(
         I.gukbap,
         _t(
-          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 밀랍·물리기 패, {p3}행상 보따리(무작위 강화), 별빛 물(별자리의 가호), 대장장이·유물상(바꾸기), 인장 장인을 만난다. 스튜와 브랜디는 늘 있고, 나머지는 막마다 셋씩 바뀐다. 같은 물건은 살수록 비싸진다.',
+          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 밀랍·물리기 패, {p3}행상의 짐 꾸러미(무작위 강화), 별빛 물(별자리의 가호), 대장장이·유물상(바꾸기), 인장 장인을 만난다. 스튜와 브랜디는 늘 있고, 나머지는 막마다 셋씩 바뀐다. 같은 물건은 살수록 비싸진다.',
           {p: inl(I.makgeolli), p2: inl(I.santong), p3: inl(I.bottari)}
         )
       ) +
@@ -2670,7 +2666,7 @@ function renderHelp() {
         r(
           I.book,
           _t(
-            '<b>퇴마 수첩</b>의 과업을 이루면 퇴마사·무기·타로 카드가 해금되고 실링과 카드 한 벌 같은 보상이 붙는다. 처음에는 <b>교수</b>만 출정할 수 있고, 다른 퇴마사는 뒤 판에서 더해진다.'
+            '<b>퇴마 수첩</b>의 과업을 이루면 퇴마사·무기·타로 카드가 해금되고 실링과 카드 한 벌 같은 보상이 붙는다. 처음에는 <b>교수</b>만 출정할 수 있고, 나머지 다섯은 과업을 이루면 열린다.'
           )
         ) +
         r(
@@ -2852,7 +2848,7 @@ function renderHelp() {
     h += hcard(
       _t('합공 (무기 합체)'),
       _t(
-        '<p>짝이 맞는 두 무기를 <b>모두 진화</b>시킨 채 보물 상자를 열면 두 무기가 하나로 합쳐진다. 무기 칸이 하나 비고, 두 무기의 공격은 피해 +20%(약방울은 +20% 없음)로 그대로 나가며, 합공 무기만의 기술이 더해진다. 인장 칸은 4개.</p>'
+        '<p>짝이 맞는 두 무기를 <b>모두 진화</b>시킨 채 보물 상자를 열면 두 무기가 하나로 합쳐진다. 무기 칸이 하나 비고, 두 무기의 공격은 피해 +20%(약종상의 종은 +20% 없음)로 그대로 나가며, 합공 무기만의 기술이 더해진다. 인장 칸은 4개.</p>'
       ) +
         FUSE.map(
           f =>
@@ -3026,11 +3022,11 @@ function renderHelp() {
     h += hcard(
       _t('수련장'),
       _t(
-        '<p>실링으로 사는 영구 수련. 수련마다 <b>갑</b>·<b>을</b> 두 길이 있고, 쌓은 단계는 그대로 둔 채 언제든 공짜로 바꿀 수 있다.</p>'
+        '<p>실링으로 사는 영구 수련. 수련마다 <b>첫째 길</b>과 <b>둘째 길</b>이 있고, 쌓은 단계는 그대로 둔 채 언제든 공짜로 바꿀 수 있다.</p>'
       ) +
         UPG.map(u =>
           _t(
-            '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:14px;background:#3a5f9e">▲</span></span><div><p><b>갑 {name}</b> {desc} ↔ <b>을 {name2}</b> {desc2} <small>(최대 {max}단계)</small></p></div></div>',
+            '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:14px;background:#3a5f9e">▲</span></span><div><p><b>{name}</b> {desc} ↔ <b>{name2}</b> {desc2} <small>(최대 {max}단계)</small></p></div></div>',
             {name: u.name, desc: u.desc, name2: u.b.name, desc2: u.b.desc, max: u.max}
           )
         ).join('')

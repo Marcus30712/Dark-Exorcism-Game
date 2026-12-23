@@ -9,14 +9,16 @@ if len(sys.argv) > 2: sys.path.insert(0, sys.argv[2]); import realfont; real = r
 game = pathlib.Path(__file__).resolve().parents[2] / 'index.html'
 RUN = "newGame('%s',null,0,'normal','normal',21);meta.set.story=false;show(null);G.queue.length=0;"
 LV = "G.P.lv=52;for(const id of ['pocketwatch','umbrella'])if(WD[id]&&!G.weapons.some(w=>w.id===id)&&G.weapons.length<4)G.weapons.push({id,lv:3,cd:0,t:0});"
+CIDS = ('professor', 'doctor', 'hunter', 'gravedigger', 'photographer', 'acrobat')
+KO = 'ko' in sys.argv  # v0.48 한국어 화면도 같은 창들로 넘침을 잰다
 STEPS = [('title', 'renderTitle();show("title")')]
-STEPS += [(f'prep_{c}', f"meta.sel='{c}';openPrep()") for c in ('professor', 'doctor', 'hunter', 'gravedigger')]
+STEPS += [(f'prep_{c}', f"selChar='{c}';openPrep()") for c in CIDS]
 STEPS += [(f'help{i}', f"openHelp('title');document.querySelectorAll('#help .tabs button')[{i}]?.click()") for i in range(7)]
 STEPS += [(f'codex{i}', f"openCodex('title');document.querySelectorAll('#codex .tabs button')[{i}]?.click()") for i in range(5)]
 STEPS += [('settings', "openSettings('title')"), ('hub', 'openHub()'), ('shop', 'renderShop();show("shop")')]
 STEPS += [(f'arch{i}', f"openArch('title');document.querySelectorAll('#arch .tabs button')[{i}]?.click()") for i in range(3)]
-STEPS += [('level', RUN % 'professor' + 'openLevel()'), ('level_doc', RUN % 'doctor' + LV + 'openLevel()'), ('level_hun', RUN % 'hunter' + LV + 'openLevel()'), ('level_gra', RUN % 'gravedigger' + LV + 'openLevel()')]
-STEPS += [(f'adv_{c}', RUN % c + 'G.P.lv=10;openAdv()') for c in ('professor', 'doctor', 'hunter', 'gravedigger')]
+STEPS += [('level', RUN % 'professor' + 'openLevel()'), ('level_doc', RUN % 'doctor' + LV + 'openLevel()'), ('level_hun', RUN % 'hunter' + LV + 'openLevel()'), ('level_gra', RUN % 'gravedigger' + LV + 'openLevel()'), ('level_pho', RUN % 'photographer' + LV + 'openLevel()'), ('level_acr', RUN % 'acrobat' + LV + 'openLevel()')]
+STEPS += [(f'adv_{c}', RUN % c + 'G.P.lv=10;openAdv()') for c in CIDS]
 STEPS += [('adv2', RUN % 'professor' + 'G.P.lv=20;G.P.tier=1;G.P.branch=0;openAdv()'), ('pet', RUN % 'professor' + 'openPet()'), ('bless', RUN % 'professor' + 'openBless()'), ('chest', RUN % 'professor' + 'openChest(2)'),
   ('tavern', RUN % 'professor' + 'G.coins=300;openTavern()'), ('path', RUN % 'professor' + 'openPath()'), ('seal', RUN % 'professor' + 'openSeal()'), ('endless', RUN % 'professor' + 'G.stage=9;openEndless()'), ('night', RUN % 'professor' + 'openNight(()=>{})'),
   ('temper', RUN % 'professor' + 'openTemper(()=>{})'), ('fairy', RUN % 'professor' + 'openDk()'), ('hidden', RUN % 'professor' + 'G.stage=2;hidGate(()=>{})'), ('status', RUN % 'professor' + LV + 'openStatus()'), ('pause', RUN % 'professor' + 'openPause()'),
@@ -33,21 +35,23 @@ fails = []; errs = []
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((320, 640), (390, 780), (1280, 800)):
-        c = b.new_context(viewport={'width': w, 'height': h}, locale='en-US', service_workers='block'); 
+        c = b.new_context(viewport={'width': w, 'height': h}, locale='ko-KR' if KO else 'en-US', service_workers='block'); 
         if real: real(c)
         g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.on('dialog', lambda d: d.dismiss())
         g.goto(game.as_uri()); g.wait_for_timeout(600)
-        if g.evaluate('LANG') != 'en': fails.append('영어 기기로 처음 열었는데 영어가 아님')
-        g.evaluate("()=>{fullOn=()=>true;meta.set.bgm=0;meta.unl=[...new Set([...meta.unl,...Object.keys(CHARS).map(k=>'char:'+k),...Object.keys(CARDS).map(k=>'card:'+k)])];meta.curseMax=10;meta.hyungWon=[];for(const k in EN)meta.seen[k]=3;for(let i=0;i<12;i++)meta.anom[i]=1;meta.coins=900;meta.stats.runs=5;meta.stats.wins=1;meta.stage=9}")
+        if g.evaluate('LANG') != ('ko' if KO else 'en'): fails.append('영어 기기로 처음 열었는데 영어가 아님')
+        g.evaluate("()=>{fullOn=()=>true;meta.set.bgm=0;meta.unl=[...new Set([...meta.unl,...Object.keys(CHARS).map(k=>'char:'+k),...Object.keys(CARDS).map(k=>'card:'+k)])];meta.curseMax=10;meta.hyungWon=[];for(const k of DOGAM_IDS)meta.seen[k]={s:1,k:3};for(let i=0;i<12;i++)meta.anom[i]=1;meta.coins=900;meta.stats.runs=5;meta.stats.wins=1;meta.stage=9}")
         for name, js in STEPS:
             try: g.evaluate('()=>{const a=document.querySelector("#ach");a.innerHTML="";a.style.display="none";' + js + '}')
             except Exception as e: fails.append(f'{name}: {str(e)[:160]}'); continue
             g.wait_for_timeout(1500 if name in ('over', 'win') else 120); r = g.evaluate(CHECK)
             if name in ('over', 'win') and r['modal'] != 'over': fails.append(f'{name}: 결과 화면이 열리지 않음 {r["modal"]}')
-            for k in r['ko']: fails.append(f'{w} {name} 한글: {k}')
+            for k in ([] if KO else r['ko']): fails.append(f'{w} {name} 한글: {k}')
             for k in r['over']: fails.append(f'{w} {name} {k}')
             if w == 390: g.screenshot(path=str(out / f'{name}.png'))
+            if w == 1280 and KO: g.screenshot(path=str(out / f'pc_{name}.png'))
         c.close()
+    if KO: fails = list(dict.fromkeys(fails)) + ['오류 ' + e for e in dict.fromkeys(errs)]; print(('FAIL' if fails else 'PASS'), 'lang_ko', len(STEPS), '화면 × 3'); print('\n'.join(fails[:150])); sys.exit(bool(fails))
     # 언어 정하기와 바꾸기: 예전 사용자는 한국어 그대로 → 단추로 영어 → 새로 고쳐도 영어 → 처음부터 다시 해도 영어 → 한국어로 되돌리면 원문 그대로
     c = b.new_context(viewport={'width': 390, 'height': 780}, locale='en-US', service_workers='block'); g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.on('dialog', lambda d: d.accept())
     g.goto(game.as_uri()); g.evaluate("()=>{localStorage.setItem(SAVE_KEY,JSON.stringify({coins:77,set:{vol:70}}))}"); g.reload(); g.wait_for_timeout(400)

@@ -21,6 +21,10 @@
 | `JOB=uiwon MAP='{...}' node tests/harness.js <조선판>/index.html tools/job_fixture.js` | 조선판 빌드에서 그 직업의 규칙(동작 코드·수치)을 뽑는다 → `JOBFIX` 뒤의 JSON을 `tests/fixtures/<직업>_rules.json`에 저장 |
 | `python3 tools/port_hunter.py <조선판 저장소>` | 조선판 「상인」에서 사냥꾼을 뽑아 `src/js/04d_hunter.js`를 다시 만든다. 새 이름·글은 도구 안의 표(`W`·`S`)에 있다 |
 | `python3 tools/port_gravedigger.py <조선판 저장소>` | 조선판 「장수」에서 묘지기를 뽑아 `src/js/04e_gravedigger.js`를 다시 만든다 |
+| `python3 tools/port_photographer.py <조선판 저장소>` | 조선판 「무당」에서 사진사를 뽑아 `src/js/04g_photographer.js`를 다시 만든다(v0.39). 인장 표·합공·이야기는 공용 파일에 손으로 넣는다(도구 머리말 참고) |
+| `python3 tests/browser/photographer.py <그림폴더>` | 사진사의 고르는 화면·전투·전직 기술·궁극기·전직 창을 휴대폰·PC 크기로 찍고 확인 |
+| `python3 tools/port_acrobat.py <조선판 저장소>` | 조선판 「기생」에서 곡마단 곡예사를 뽑아 `src/js/04h_acrobat.js`를 다시 만든다(v0.40) |
+| `python3 tests/browser/acrobat.py <그림폴더>` | 곡예사의 고르는 화면·전투·전직 기술·궁극기·전직 창을 휴대폰·PC 크기로 찍고 확인 |
 | `python3 tests/browser/broken_img.py` | 화면과 창을 하나씩 열어 깨진 그림(아이폰의 물음표 네모)을 찾는다 |
 | `python3 tests/browser/gravedigger.py <그림폴더>` | 묘지기의 고르는 화면·전투·궁극기·전직 창과 시작 화면의 달을 찍고 확인 |
 | `python3 tests/browser/hunter.py <그림폴더>` | 사냥꾼의 고르는 화면·전투·궁극기·전직 창을 찍고 확인 |

@@ -584,7 +584,7 @@ const IR = {
   raven: ['..xxx...', '.xkkkx..', '.xkwkyyy', '.xkkkx..', 'xkkkkkx.', 'xkxkxkx.', '.xxxxxxx', '..o.o.xx'],
   shuttle: ['w.w.w.w.', 'w.w.w.w.', '.wwwww..', '.wwwww..', '..www...', '..rrr...', '..ooo...', '...o....'],
   tteok: ['........', '..oooo..', '.oyoyoo.', 'oyyyyyyo', 'oyyyyyyo', '.oooooo.', '........', '........'],
-  coin: ['..xxxx..', '.xwwwwx.', 'xwwxxwwx', 'xwxxxxwx', 'xwxxxxwx', 'xwwxxwwx', '.xwwwwx.', '..xxxx..'],
+  coin: ['..xxxx..', '.xwwwwx.', 'xwwxxwwx', 'xwxxxwwx', 'xwwxxwwx', 'xwxxxxwx', '.xwwwwx.', '..xxxx..'],
   chest: ['.nnnnnn.', 'noooooon', 'nxxxxxxn', 'noooooon', 'nooyyoon', 'nooyyoon', 'noooooon', 'nnnnnnnn'],
   pouch: ['...nn...', '..n..n..', '...oo...', '..oooo..', '.oooooo.', '.ooyyoo.', '.oooooo.', '..oooo..'],
   pot: ['.oooooo.', 'oyooooyo', 'xxxxxxxx', 'oooooooo', 'oooooooo', 'xxxxxxxx', 'oyooooyo', '.oooooo.'],

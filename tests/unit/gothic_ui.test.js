@@ -2,7 +2,7 @@
 const fs=require('fs');const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const sh=fs.readFileSync('src/shell.html','utf8');const css=(sh.match(/<style>([\s\S]*?)<\/style>/)||['',''])[1];
 const cssVar=(name)=>{const m=[...css.matchAll(new RegExp('--'+name+':\\s*([^;}]+)','g'))];return m.length?m[m.length-1][1].trim():'';};
-ok(cssVar('ink')==='#0d0f17','바탕 --ink '+cssVar('ink'));ok(cssVar('hanji')==='#e8dfc8','종이 --hanji '+cssVar('hanji'));ok(cssVar('red')==='#9c1f26','붉은색 --red '+cssVar('red'));
+ok(cssVar('ink')==='#0d0f17','바탕 --ink '+cssVar('ink'));ok(cssVar('paper')==='#e8dfc8','종이 --paper '+cssVar('paper'));ok(cssVar('red')==='#9c1f26','붉은색 --red '+cssVar('red'));
 ok(/\.seal\{[^}]*border-radius:50%/.test(css),'봉인은 둥글다');
 ok(/\.card::after[^{]*\{[^}]*border:1px solid/.test(css)||/\.ch::after,\.card::after/.test(css),'카드 안쪽 겹줄');
 ok(/--f-latin:"IM Fell English SC"/.test(css)&&/family=IM\+Fell\+English\+SC/.test(sh),'영문 옛 활자 글꼴');

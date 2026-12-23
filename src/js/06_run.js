@@ -419,7 +419,9 @@ const FUSE = [
   },
   ...DOCTOR_FUSE, // v0.13 의사(04c_doctor.js)
   ...HUNTER_FUSE, // v0.14 사냥꾼(04d_hunter.js)
-  ...GRAVE_FUSE // v0.15 묘지기(04e_gravedigger.js)
+  ...GRAVE_FUSE, // v0.15 묘지기(04e_gravedigger.js)
+  ...PHOTO_FUSE, // v0.39 사진사(04g_photographer.js)
+  ...ACRO_FUSE // v0.40 곡마단 곡예사(04h_acrobat.js)
 ];
 for (const f of FUSE) {
   WD[f.id] = {
@@ -610,7 +612,25 @@ const SEAL_OFF = {
   'f_lidfire': 'jil',
   'f_chime': 'jil',
   'f_packfire': 'gwang',
-  'f_deadfall': 'raven jil'
+  'f_deadfall': 'raven jil',
+  'plate': 'jil', // v0.39 사진사(조선판 무당의 표 그대로)
+  'plate*': 'sok jil',
+  'lens': 'gwang',
+  'lens*': 'gwang',
+  'flashpowder': 'raven jil',
+  'flashpowder*': 'raven jil',
+  'magiclantern': 'sok raven jil',
+  'magiclantern*': 'sok raven jil',
+  'f_lanternflash': 'raven jil',
+  'hoop': 'gwang', // v0.40 곡마단 곡예사(조선판 기생의 표 그대로)
+  'hoop*': 'gwang',
+  'juggle': 'jil',
+  'juggle*': 'jil',
+  'confetti': 'raven jil',
+  'confetti*': 'raven jil',
+  'bassdrum': 'raven jil',
+  'bassdrum*': 'raven jil',
+  'f_knifeconfetti': 'jil'
 };
 function sealOk(w, k) {
   const o = SEAL_OFF[WD[w.id].fuse ? w.id : w.id + (w.evo ? '*' : '')];
@@ -1145,6 +1165,18 @@ const STORY = {
     '도굴꾼을 쫓던 밤, 그는 도굴꾼이 무엇에 쫓기고 있는지를 먼저 보았다.',
     '이름이 지워진 묘비 앞에만 서리가 내리지 않았다. 잊힌 것들은 거기서 일어났다.',
     '마지막 삽을 땅에 꽂고 그는 묘비마다 이름을 다시 새겼다. 그날 밤은 아무도 일어나지 않았다.'
+  ],
+  photographer: [
+    '가족사진을 현상하던 밤, 유리판에는 자리에 없던 사람이 하나 더 서 있었다.',
+    '눈에 보이지 않는 것도 은판에는 남는다. 그는 그 뒤로 빈 골목만 찍으러 다녔다.',
+    '섬광이 터지는 짧은 사이에만 그것들은 제 모습을 감추지 못했다. 빛이 곧 덫이었다.',
+    '마지막 건판을 씻어 내자 아무것도 찍혀 있지 않았다. 그는 처음으로 암실의 불을 켰다.'
+  ],
+  acrobat: [
+    '곡마단 천막이 마을을 떠난 아침, 맹수 우리 하나가 안에서부터 휘어져 있었다.',
+    '줄 위에서는 아래를 보지 않는다. 그런데 그날 밤에는 아래에서 무언가가 올려다보고 있었다.',
+    '박수가 멎은 객석에 앉아 있는 것들은 표를 사지 않았다. 그녀는 칼을 하나 더 집어 들었다.',
+    '마지막 공연의 막이 내리자 객석은 비어 있었다. 그녀는 빈 자리를 향해 처음으로 깊이 절했다.'
   ]
 };
 const STORY_AT = [2, 5, 8, 12];
@@ -1303,7 +1335,7 @@ function taleCodexHTML() {
   const E = meta.ending,
     lock = _t('<small>??? · 이 퇴마사로 제10막을 평정하면 열린다.</small>');
   let h = _t('<div class="help"><div class="hcard"><h3>본편 결말</h3>{p}\n  <h4>퇴마사의 맺음말</h4>{p2}</div>', {
-    p: E.seen ? `<ol>${ENDING.common.map(c => `<li><b>${c.title}</b> — ${c.t}</li>`).join('')}</ol>` : `<p>${lock}</p>`,
+    p: E.seen ? `<ol>${ENDING.common.map(c => `<li><b>${c.title}</b> — ${c.t}</li>`).join('')}</ol>` : `<p>${_t('<small>??? · 제10막을 평정하면 열린다.</small>')}</p>`,
     p2: Object.keys(CHARS)
       .map(cid => `<p><b>${CHARS[cid].name}</b> · ${E.epi.includes(cid) ? ENDING.epi[cid] : lock}</p>`)
       .join('')
@@ -1348,7 +1380,7 @@ function endingPages(cid) {
       t: ENDING.epi[cid],
       art: 'ch:' + cid,
       sc: '9e',
-      foot: E.seen && E.epi.length ? '' : _t('퇴마 수첩 「설화록」에서 다시 읽을 수 있다.')
+      foot: E.seen && E.epi.length ? '' : _t('퇴마 수첩의 「결말」에서 다시 읽을 수 있다.')
     });
   return l;
 }
@@ -1405,137 +1437,7 @@ function drawProp(k, x, y, glow) {
   }
   b.drawImage(sp, R(x - sp.width / 2), R(y - sp.height));
 }
-const FLOWERS = ['숨살이꽃', '뼈살이꽃', '살살이꽃'];
-const TALE_RULE_FN = {
-  jwAlly: {
-    start() {
-      summonJW('ally');
-    },
-    tick() {
-      if (!G.helper) summonJW('ally');
-      G.helper.t = Math.max(G.helper.t, 2);
-    }
-  },
-  grain: {
-    start(R) {
-      R.grain = 0;
-      G.mods.noTteok = true;
-    },
-    kill(R, e) {
-      if (!e.boss && rand() < (G.st > TALE_T ? 0.1 : 0.05)) dropItem('grain', e.x, e.y);
-    },
-    ready: R => R.grain >= 20,
-    hud: R => _t('곡식 {p}/20', {p: Math.min(20, R.grain)})
-  },
-  clones: {
-    start(R) {
-      R.ct = 6;
-    },
-    tick(R, dt) {
-      R.ct -= dt;
-      if (R.ct <= 0 && !G.boss) {
-        R.ct = 5;
-        for (let i = 0; i < 2; i++) spawnEnemy('jwshade');
-      }
-    }
-  },
-  dark: {
-    tick() {
-      if (!G.bossDone) G.dark = Math.max(G.dark, 1.5);
-    }
-  },
-  well: {
-    start(R) {
-      R.well = placeNear(70, 110);
-      G.taleMight = 0;
-    },
-    tick(R, dt) {
-      const P = G.P,
-        d = Math.hypot(P.x - R.well.x, P.y - R.well.y);
-      G.taleMight = d < 30 ? Math.min(0.6, G.taleMight + 0.06 * dt) : Math.max(0, G.taleMight - 0.1 * dt);
-      if (d < 30 && rand() < 0.2) particle(R.well.x + rnd(-6, 6), R.well.y - 8, '#8fd3ff', 1, 20, 0.5);
-    },
-    hud: () => _t('물의 힘 +{p}%', {p: Math.round(G.taleMight * 100)}),
-    draw(R) {
-      drawProp('well', R.well.x, R.well.y + 4, G.taleMight < 0.6);
-    },
-    goal: R => R.well
-  },
-  noHeal: {
-    start() {
-      G.mods.noTteok = true;
-      G.mods.noHeal = true;
-    }
-  }, // v19.0 noHeal: 6차 기술 회복도 막음(빵만 막는 다른 규칙과 구분)
-  plague: {
-    tick(R, dt) {
-      const P = G.P;
-      if (P.hp > 1) P.hp = Math.max(1, P.hp - P.maxHp * 0.004 * dt);
-    }
-  },
-  wells3: {
-    start(R) {
-      R.wells = [];
-      for (let k = 0; k < 3; k++) R.wells.push(placeNear(120 + k * 40, 180 + k * 50, R.wells, 70));
-      R.wi = 0;
-      R.wp = 0;
-    },
-    tick(R, dt) {
-      if (R.wi >= 3) return;
-      const P = G.P,
-        w = R.wells[R.wi],
-        d = Math.hypot(P.x - w.x, P.y - w.y);
-      if (d < 30) {
-        R.wp += dt;
-        if (rand() < 0.25) particle(w.x + rnd(-6, 6), w.y - 8, '#8fd3ff', 1, 20, 0.5);
-        if (R.wp >= 6) {
-          R.wi++;
-          R.wp = 0;
-          toast(R.wi < 3 ? _t('약수 {wi}/3 · 다음 우물로', {wi: R.wi}) : _t('약수 항아리가 찼다'), 'big');
-          snd(660, 0.3, 'triangle', 0.05);
-        }
-      } else R.wp = Math.max(0, R.wp - dt * 0.5);
-    },
-    ready: R => R.wi >= 3,
-    hud: R => _t('우물 {wi}/3', {wi: R.wi}),
-    draw(R) {
-      R.wells.forEach((w, k) => {
-        drawProp('well', w.x, w.y + 4, k === R.wi);
-        if (k === R.wi && R.wp > 0) {
-          b.strokeStyle = '#8fd3ff';
-          b.lineWidth = 2;
-          b.beginPath();
-          b.arc(Math.round(w.x), Math.round(w.y) - 8, 16, -Math.PI / 2, -Math.PI / 2 + (TAU * R.wp) / 6);
-          b.stroke();
-        }
-      });
-    },
-    goal: R => (R.wi < 3 ? R.wells[R.wi] : null)
-  },
-  flowers: {
-    start(R) {
-      R.got = 0;
-      R.fl = placeNear(180, 280);
-    },
-    tick(R) {
-      if (!R.fl) return;
-      const P = G.P;
-      if (Math.hypot(P.x - R.fl.x, P.y - R.fl.y) < 14) {
-        toast(_t('{p}을 꺾었다 · {p2}/3', {p: FLOWERS[R.got], p2: R.got + 1}), 'big');
-        R.got++;
-        particle(R.fl.x, R.fl.y - 6, '#ffb0c0', 14, 40, 0.6);
-        snd(784, 0.25, 'triangle', 0.05);
-        R.fl = R.got < 3 ? placeNear(200, 320) : null;
-      }
-    },
-    ready: R => R.got >= 3,
-    hud: R => _t('꽃 {got}/3', {got: R.got}),
-    draw(R) {
-      if (R.fl) drawProp('flower', R.fl.x, R.fl.y, true);
-    },
-    goal: R => R.fl
-  }
-};
+const TALE_RULE_FN = {};
 /* 설화 막의 세기: G.stage=eq로 두어 막 번호에 걸린 성장(체력·피해·수·보스 체력)은 본편 eq막을 따르고,
    배경 막(st) 괴물의 기본 체력·피해 차이만 여기서 맞춘다 */
 function poolAvg(st, k) {

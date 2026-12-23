@@ -55,11 +55,27 @@ const HM_TAB = {
   leadrain: ['up', 'gun'],
   longshot: ['shoot', 'gun'],
   tripleshot: ['shoot', 'gun'],
-  flares: ['up', 'gun']
+  flares: ['up', 'gun'],
+  // 사진사(v0.39)
+  lens: ['throw', 'lensdisc'],
+  flashpowder: ['up', 'flashpan'],
+  f_platelens: ['throw', 'lensdisc'],
+  f_lanternflash: ['up', 'flashpan'],
+  // 곡마단 곡예사(v0.40)
+  hoop: ['throw', 'hoopring'],
+  juggle: ['spin', 'jknife'],
+  confetti: ['throw', 'confettibag'],
+  bassdrum: ['swing', 'drumstick'],
+  f_hoopmarch: ['swing', 'drumstick'],
+  f_knifeconfetti: ['spin', 'jknife'],
+  triplespin: ['spin', 'jknife'],
+  knifethrow: ['throw', 'jknife']
 };
 /* 스스로 움직이거나 늘 켜져 있어 「쓰는 순간」이 없는 것 */
-const HM_NONE = new Set(['raven', 'hound', 'revival', 'lampring', 'folio', 'constable', 'vermin', 'beaters', 'horn', 'diggers']);
-const HM_ITEM = {professor: 'pen', doctor: 'syringe', hunter: 'gun', gravedigger: 'spade'}; // 기술과 필살기에 치켜드는 물건
+const HM_NONE = new Set(['raven', 'hound', 'revival', 'lampring', 'folio', 'constable', 'vermin', 'beaters', 'horn', 'diggers',
+  'plate', 'magiclantern', 'dropshutter', 'soulplate', 'longcloth', 'posneg', // v0.39 사진사: 늘 돌거나 켜져 있는 것
+  'ribbons', 'fourknives', 'dancingknives']); // v0.40 곡예사
+const HM_ITEM = {professor: 'pen', doctor: 'syringe', hunter: 'gun', gravedigger: 'spade', photographer: 'camera', acrobat: 'hoopring'}; // 기술과 필살기에 치켜드는 물건
 /* v0.38 길이와 「맞는 순간」(길이의 몇 할). 재사용 대기가 그만큼 남았을 때 미리 치켜들어, 나가는 순간과 휘두르는 순간이 맞는다 */
 const HM_T = {swing: 0.52, thrust: 0.46, shoot: 0.4, throw: 0.46, spin: 0.62, up: 0.6, push: 0.32},
   HM_HIT = {swing: 0.42, thrust: 0.4, shoot: 0.24, throw: 0.46, spin: 0.3, up: 0.36, push: 0.3};
@@ -71,6 +87,19 @@ function hmOf(id) {
 }
 /* 든 물건: 손이 (0,0), 끝이 오른쪽 */
 const HM_ART = {
+  hoopring: q => {
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6,
+        c = (i + 1) * (Math.PI / 6);
+      q.l(10 + Math.cos(a) * 7, Math.sin(a) * 7, 10 + Math.cos(c) * 7, Math.sin(c) * 7, i % 2 ? '#e0b048' : '#c23b2a', 1.8);
+    }
+  }, // v0.40 곡마단 곡예사
+  jknife: q => q.l(-3, 0, 3, 0, '#7a2018', 2.4).p([[3, -2], [16, -1], [19, 0], [16, 1], [3, 2]], '#e6e8f0').l(3, -2, 3, 2, '#c9a24a', 1.6),
+  drumstick: q => q.l(-4, 0, 14, 0, '#a8743a', 2).e(16, 0, 3, '#efe6d2'),
+  confettibag: q => q.p([[0, -4], [8, -5], [10, 0], [8, 5], [0, 4]], '#8a5a8a').e(13, -3, 1, '#ffd86a').e(15, 1, 1, '#ff8ab0').e(13, 4, 1, '#8fd3ff').e(17, -2, 1, '#7fe07f'),
+  camera: q => q.p([[2, -5], [12, -5], [12, 5], [2, 5]], '#5a4030').p([[2, -5], [12, -5], [12, -3], [2, -3]], '#8a6a4a').p([[12, -3], [17, -4], [17, 4], [12, 3]], '#2a2228').e(18, 0, 3, '#c9a24a').e(18, 0, 1.6, '#c8f0ff'), // v0.39 사진사
+  lensdisc: q => q.e(8, 0, 6, '#c9a24a').e(8, 0, 4.2, '#8fd3ff').e(6.6, -1.4, 1.4, '#ffffff'),
+  flashpan: q => q.l(-3, 0, 10, 0, '#6a4a2a', 2.2).p([[9, -2], [20, -2], [20, 1], [9, 1]], '#8a90a0').e(14.5, -5, 3.4, '#fff6c0').e(14.5, -5, 1.8, '#ffffff'),
   spade: q => q.l(-7, 0, 14, 0, '#8a5a2b', 2.4).l(-7, -2, -7, 2, '#c9a24a', 2).p([[13, -4], [21, -5], [27, 0], [21, 5], [13, 4]], '#c8ccd6').p([[13, 0], [26, 0], [21, 5], [13, 4]], '#8a90a0'),
   saw: q => q.p([[-5, -3], [3, -3], [3, 3], [-5, 3]], '#7a4a28').p([[3, -4], [24, -3], [25, 1], [3, 3]], '#d8dce6').p([[3, 1], [25, 0], [24, 3], [21, 1.4], [19, 4], [16, 1.6], [13, 4], [10, 2], [7, 4], [5, 2]], '#98a0b0').l(3, -4, 24, -3, '#fff', 1),
   scalpel: q => q.l(-3, 0, 8, 0, '#8a90a0', 2.4).p([[8, -2.4], [18, -2], [22, 1], [8, 2.4]], '#e8f0f8').l(9, -1.6, 18, -1.4, '#fff', 1),

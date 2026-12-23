@@ -1,6 +1,6 @@
 /* ======================= v0.41 한밤의 사건 =======================
    막마다 한 번, 시작 30초쯤. 마차 지키기 · 가스등 켜기 · 도둑 쫓기(크리스티나 로세티 「고블린 시장」 1862의 고양이 얼굴 장사꾼에서).
-   v0.46 막 하나 걸러 하나는 내 직업 사건이다: 교수 원고 · 의사 쓰러진 사람 · 사냥꾼 발자국과 현상수배 괴물 · 묘지기 열린 무덤.
+   v0.46 막 하나 걸러 하나는 내 직업 사건이다: 교수 원고 · 의사 쓰러진 사람 · 사냥꾼 발자국과 현상수배 괴물 · 묘지기 열린 무덤 · 사진사 떠도는 유령 · 곡예사 불 굴렁쇠(v0.48).
    이기면 구슬 한 무더기(레벨 하나쯤)·체력 25%·5실링, 놓쳐도 손해 없음. 원정에는 없다. 지금 사건은 G.ev, 나올 때는 G.evAt */
 const EVA = (()=>{
 const coach=[0,1].map(f=>{const c=new P2X(112,60,.62,14),B='#2a2430',B2='#46384e',R1='#7a2028',R2='#a83a3c',G='#e0b048',W='#ffe08a',H='#5a3c2c',H2='#7e5840',H3='#3a261c',j=f?2:0;
@@ -73,7 +73,20 @@ const beast=[0,1].map(f=>{const c=new P2X(84,56,.62,2),A='#4c3c3a',D='#2c2224',L
  c.r(89,20,4,3,'#120c0c').r(76,14,5,4,R1).r(78,15,2,2,'#ffe08a').l(74,11,81,14,D,1.6).l(70,8,74,20,P,1.4);
  c.p([[60,28],[66,33],[72,31],[70,37],[64,38]],'#6a6a74').l(66,36,64,44+j/2,'#8a8a96',1.8); // 끊어진 사슬 목줄
  return c.c.spr('#0c0809');});
-return{coach,lamp,thief,page,sick,grave,dead,beast};})();
+const photo=[0,1,2].map(f=>{const c=new P2X(48,58,.62,3),W='#cfe4f4',W2='#8fb0cc',L='#f6fdff',j=f===1?3:0;
+ if(f===2){c.p([[8,10],[38,8],[40,48],[10,50]],'#c9a24a').p([[11,13],[35,11.4],[37,40],[12.6,41.6]],'#2a2430').e(17,15,30,27,'#e8f4fc').p([[15,38],[18,27],[30,26],[34,38]],'#b8d0e4').r(20,20,2.4,2.4,'#2a2430').r(25.4,20,2.4,2.4,'#2a2430').l(14,45,36,43.6,'#6a4a2a',1.4);return c.c.spr('#120e16');} // 찍힌 뒤: 액자에 든 사진
+ c.p([[14,22],[30,21],[35,36],[42,52-j],[34,48],[28,55-j],[22,49],[15,55-j/2],[12,48],[4,52-j],[9,36]],W).p([[14,22],[19,22],[16,48],[12,48],[4,52-j],[9,36]],W2).p([[21,24],[28,24],[26,40],[22,40]],L); // 옛 드레스
+ c.l(29,25,40,30+j,W,3.4).l(40,30+j,44,25+j,L,2).l(14,26,5,31-j,W2,3.4).l(5,31-j,2,27-j,W,2);
+ c.e(13,4,31,22,W).p([[12,12],[13,2],[22,-2],[31,2],[33,14],[29,8],[20,7],[15,11]],W2).e(18,-3,26,4,W2).e(17,10,21.6,16,'#1a2a3c').e(23.6,10,28,16,'#1a2a3c').r(19,12,1.6,2,'#aef0ff').r(25,12,1.6,2,'#aef0ff').e(20.6,17,24.6,20.6,'#1a2a3c').p([[17,22],[28,22],[22.6,26]],L).e(21,22,24.6,25.6,'#7a9ac0');
+ return c.c.spr('#24405c');});
+const hoops=[0,1,2].map(f=>{const c=new P2X(56,66,.62,6),on=f<2,Y=on?'#ffd860':'#8a7a5a',R=on?'#ff7a20':'#5a4c3a',j=f===1?1:0;
+ c.p([[20,62],[36,62],[33,56],[23,56]],'#3a2a24').r(26.4,50,3.4,8,'#6a4a30').l(14,63,42,63,'#c23b2a',2.4).r(24,58,8,2,'#e0b048');
+ if(on)for(let i=0;i<14;i++){const a=i*TAU/14,x=28+Math.cos(a)*19,y=28+Math.sin(a)*22,h=(i+j)%2?9:6;c.p([[x-3.4,y+2],[x+Math.cos(a)*3,y-h+Math.sin(a)*2],[x+3.4,y+2]],i%2?'#ff9830':'#e84a18');}
+ for(let i=0;i<30;i++){const a=i*TAU/30,q=(i+1)*TAU/30;c.l(28+Math.cos(a)*18,28+Math.sin(a)*21,28+Math.cos(q)*18,28+Math.sin(q)*21,i%6<3?R:Y,4);}
+ if(on)for(let i=0;i<8;i++){const a=i*TAU/8+j*.3;c.r(28+Math.cos(a)*18-1,28+Math.sin(a)*21-1,2,2,'#fff6c0');}
+ else c.l(20,10,18,2,'#8a8a9a',1.6).l(36,10,39,1,'#8a8a9a',1.6);
+ return c.c.spr('#140c08');});
+return{coach,lamp,thief,page,sick,grave,dead,beast,photo,hoops};})();
 const EV_AT = 30;
 const EVT = {
   coach: {n: '마차를 지켜라', d: '점선 안에서 함께 가 주세요', len: 30, need: 20, col: '#e0b048', win: '마차가 무사히 떠났다', lose: '마차가 다른 길로 돌아갔다', say: ['살려만 주시오, 퇴마사 선생!', '채찍질은 내가, 괴물은 그쪽이!', '여왕님 우편물이 실렸단 말이오!']},
@@ -83,7 +96,9 @@ const EVT = {
   pages: {cls: 'professor', n: '흩어진 원고를 모아라', d: '바람에 날리는 원고 다섯 장을 주우세요', len: 30, need: 5, col: '#f0e6c8', win: '원고가 다시 한 권이 되었다', lose: '원고가 안개 속으로 날아갔다'},
   sick: {cls: 'doctor', n: '쓰러진 사람을 살려라', d: '곁에 머물러 치료하세요. 둘을 살리면 성공', len: 32, need: 2, hold: 2, R: 22, col: '#9ae0b0', win: '숨이 돌아왔다', lose: '손이 닿지 못했다', say: ['의사 선생… 여기요…', '숨이… 숨이 안 쉬어져요…', '아이가 기다려요. 제발…']},
   track: {cls: 'hunter', n: '발자국을 따라가라', d: '발자국 끝에 현상수배 괴물이 숨어 있습니다', len: 40, need: 4, col: '#ff9a5a', win: '현상금을 거두었다', lose: '사냥감이 숲으로 사라졌다'},
-  grave: {cls: 'gravedigger', n: '열린 무덤을 닫아라', d: '무덤 셋 곁에 서서 흙으로 덮으세요', len: 30, need: 3, hold: 2, R: 22, col: '#b8f06a', win: '무덤이 다시 잠들었다', lose: '무덤이 비어 버렸다'}
+  grave: {cls: 'gravedigger', n: '열린 무덤을 닫아라', d: '무덤 셋 곁에 서서 흙으로 덮으세요', len: 30, need: 3, hold: 2, R: 22, col: '#b8f06a', win: '무덤이 다시 잠들었다', lose: '무덤이 비어 버렸다'},
+  photo: {cls: 'photographer', n: '유령을 사진에 담아라', d: '떠도는 유령 곁에 머물러 셋을 모두 찍으세요', len: 30, need: 3, hold: 1.6, R: 24, col: '#a8e0ff', win: '사진 속에서 모두 웃고 있다', lose: '유령이 빛을 피해 사라졌다', say: ['거기… 내가 보이나요?', '눈을 감았는데 다시 찍어 줘요…', '한 장만, 집에 보낼 한 장만…']},
+  hoops: {cls: 'acrobat', n: '불 굴렁쇠를 지나라', d: '불붙은 굴렁쇠 일곱을 차례로 지나가세요', len: 24, need: 7, col: '#ffa040', win: '어둠 속에서 박수가 쏟아졌다', lose: '굴렁쇠의 불이 꺼졌다'}
 };
 const EV_LOST = [15, 22, 29]; // 의사: 쓰러진 사람이 버티는 초(치료하는 동안은 멈춤)
 const EV_RING = [74, 44]; // 마차 둘레 점선(가로·세로 반지름)
@@ -139,6 +154,15 @@ function evStart(k) {
   } else if (k === 'thief') {
     const o = evSpot(a, 80);
     ev.e = evFoe('gobthief', o.x, o.y, 2.5); // 너무 쉽게 잡히지 않게
+  } else if (k === 'hoops') {
+    // 좌우로 꺾이며 이어지는 굴렁쇠 일곱
+    let q = {x: P.x, y: P.y};
+    ev.L = [0, 1, 2, 3, 4, 5, 6].map(i => {
+      const t = a + (i % 2 ? 0.8 : -0.8);
+      q = {x: q.x + Math.cos(t) * 100, y: q.y + Math.sin(t) * 80};
+      for (let j = 0; j < 4; j++) pushOut(q, 10);
+      return {...q, prog: 0, on: false};
+    });
   } else if (k === 'track') {
     // 한쪽으로 구불구불 이어지는 발자국 넷
     let t = a,
@@ -153,6 +177,7 @@ function evStart(k) {
     const n = k === 'pages' ? 5 : 3;
     ev.L = Array.from({length: n}, (_, i) => ({...evSpot(a + (i * TAU) / n, k === 'pages' ? rnd(85, 150) : rnd(95, 120)), prog: 0, on: false}));
     if (k === 'pages') ev.wind = rand() * TAU;
+    if (k === 'photo') ev.L.forEach((L, i) => ((L.x0 = L.x), (L.y0 = L.y), (L.ph = i * 2)));
     if (k === 'sick') ev.L.forEach((L, i) => (L.life = L.max = EV_LOST[i]));
   }
   evSay();
@@ -237,6 +262,15 @@ function updEvent(dt) {
       }
     }
     if (ev.prog >= E.need) return evEnd(true);
+  } else if (ev.k === 'hoops') {
+    const L = ev.L[ev.prog];
+    if (Math.hypot(P.x - L.x, P.y - L.y) < 18) {
+      L.on = true;
+      ev.prog++;
+      particle(L.x, L.y - 16, '#ffb040', 12, 60, 0.5);
+      snd(520 + ev.prog * 90, 0.14, 'triangle', 0.05);
+      if (ev.prog >= E.need) return evEnd(true);
+    }
   } else if (ev.k === 'track') {
     if (!ev.e) {
       const L = ev.L[ev.prog];
@@ -258,17 +292,23 @@ function updEvent(dt) {
     const hold = E.hold || E.need;
     for (const [i, L] of ev.L.entries()) {
       if (L.out) continue;
+      if (ev.k === 'photo' && !L.on) {
+        // 유령은 제자리 둘레를 느리게 떠돈다
+        L.x = L.x0 + Math.sin(ev.t * 0.8 + L.ph) * 24 - Math.sin(L.ph) * 24;
+        L.y = L.y0 + Math.sin(ev.t * 1.1 + L.ph) * 12 - Math.sin(L.ph) * 12;
+      }
       if (L.on) {
         if (ev.k === 'lamp') for (const e of near(L.x, L.y, 44, TMP2)) if (!e.boss) e.slow = Math.max(e.slow, 0.3);
         continue;
       }
       if (Math.hypot(P.x - L.x, P.y - L.y) < (E.R || 20)) {
         L.prog += dt;
-        if (vrand() < dt * 8 && ev.k !== 'lamp') particle(L.x + vrnd(-10, 10), L.y - 6, ev.k === 'sick' ? '#9ae0b0' : '#7c5a42', 1, 24, 0.4);
+        if (vrand() < dt * 8 && ev.k !== 'lamp') particle(L.x + vrnd(-10, 10), L.y - 6, ev.k === 'grave' ? '#7c5a42' : E.col, 1, 24, 0.4);
         if (L.prog >= hold) {
           L.on = true;
           ev.prog++;
           particle(L.x, L.y - (ev.k === 'lamp' ? 30 : 10), E.col, 12, 50, 0.5);
+          if (ev.k === 'photo') flash('220,240,255', 0.35);
           snd(700 + ev.prog * 120, 0.2, 'triangle', 0.05);
         }
         continue;
@@ -285,7 +325,10 @@ function updEvent(dt) {
       if (ev.L.every(L => L.on || L.out)) return evEnd(ev.prog >= E.need);
       if (ev.L.filter(L => L.out).length > 1) return evEnd(false);
       if (!ev.say && vrand() < dt * 0.2) evSay();
-    } else if (ev.prog >= 3) return evEnd(true);
+    } else {
+      if (ev.prog >= 3) return evEnd(true);
+      if (E.say && !ev.say && vrand() < dt * 0.2) evSay();
+    }
   } else {
     if (ev.e.dead) return evEnd(true);
     if (!ev.say && vrand() < dt * 0.15) evSay();
@@ -358,6 +401,14 @@ function drawEvent() {
       shadow(R(L.x), R(L.y), 5);
       drawSpr(EVA.page[fl ? Math.floor(G.time * 7 + L.x) & 1 : 2], R(L.x), R(L.y - (fl ? 5 + Math.sin(G.time * 5 + L.x) * 3 : 0)), false, false, 1, al);
     }
+  } else if (ev.k === 'hoops') {
+    // 멀리 있는 것부터 겹쳐 그린다. 지금 지날 굴렁쇠만 환하고 나머지는 흐리다
+    ev.L.map((L, i) => [L, i]).sort((p, q) => p[0].y - q[0].y).forEach(([L, i]) => {
+      const now = i === ev.prog && !ev.done;
+      if (now) evGlow(L.x, L.y - 20, 46);
+      shadow(R(L.x), R(L.y), 9);
+      drawSpr(EVA.hoops[L.on ? 2 : f], R(L.x), R(L.y), false, false, 1, L.on ? al * 0.6 : now ? 1 : al * 0.5);
+    });
   } else if (ev.k === 'track') {
     ev.L.forEach((L, i) => {
       if (i > ev.prog || (ev.done && !L.on)) return;
@@ -375,7 +426,11 @@ function drawEvent() {
       if (L.on && ev.k === 'lamp') evGlow(x, y - 24, 50);
       if (ev.k === 'lamp') shadow(x, y, 6);
       b.globalAlpha = 1;
-      drawSpr(A[L.on ? 1 : 0], x, y + (ev.k === 'grave' ? 8 : ev.k === 'sick' ? 6 : 0), false, false, 1, L.out ? al * 0.35 : al);
+      if (ev.k === 'photo') {
+        const h = L.on ? 0 : Math.sin(G.time * 2 + L.ph) * 3 + 4;
+        shadow(x, y, 7);
+        drawSpr(A[L.on ? 2 : f], x, R(y - h), false, false, 1, al * (L.on ? 1 : 0.6 + Math.min(0.35, L.prog * 0.3)));
+      } else drawSpr(A[L.on ? 1 : 0], x, y + (ev.k === 'grave' ? 8 : ev.k === 'sick' ? 6 : 0), false, false, 1, L.out ? al * 0.35 : al);
       if (!L.on && !L.out && !ev.done) {
         b.lineWidth = 2;
         b.globalAlpha = 0.35;
@@ -425,7 +480,7 @@ function drawEventEdge(cx, cy) {
   const ev = G.ev;
   if (!ev || ev.done) return;
   const c = EVT[ev.k].col;
-  if (ev.k === 'track' && !ev.e) {
+  if ((ev.k === 'track' || ev.k === 'hoops') && !ev.e) {
     const L = ev.L[ev.prog];
     edgeArrow(L.x, L.y, cx, cy, c);
   } else if (ev.L && !ev.e) {

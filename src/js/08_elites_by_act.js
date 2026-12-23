@@ -18,7 +18,7 @@ function pickEliteId() {
 } // 설화 출정은 막의 짜임을 바꾸지 않게 기존 엘리트(검토 지적)
 function eliteFrame(e) {
   if (!ESPR2[e.spr2 || e.kind]) return 0;
-  if (e.eact) return 2;
+  if (e.eact || (BIGEL.has(e.kind) && e.cs)) return 2; // v0.48 덤비기 앞·덤비는 중
   return Math.floor(((G && G.time) || 0) / 0.25) % 2;
 }
 
@@ -1032,10 +1032,6 @@ addElite2('samdugumi', {
     ]
   ]
 });
-{
-  const pal = {...PAL, A: '#8a8a9a', B: '#4a4a5a', s: '#c8d0c0', y: '#6a6a72'};
-  ESPR2.samdugumi2 = EN.samdugumi.frames.map(g => variants(mk(g, pal)));
-}
 ELITE_AI.revive = (e, dt, P, vx, vy) => (e.invT > 0 ? [vx * 0.2, vy * 0.2] : [vx, vy]); // 무적 시간은 엔진이 셈(얼어도 흐르게)
 /* 삼두구미 처치 갈래(kill 맨 앞에서 부름): 첫 처치면 다시 일어나고 true */
 function eliteRevive(e) {

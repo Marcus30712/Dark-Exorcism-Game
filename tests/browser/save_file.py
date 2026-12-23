@@ -28,7 +28,7 @@ with sync_playwright() as p:
             pg.click('#saveFileOut')
         d = dl.value; path = os.path.join(tmp, f'{tag}.txt'); d.save_as(path)
         txt = open(path, encoding='utf-8').read()
-        ok(d.suggested_filename.startswith('조선퇴마 수첩-저장-') and d.suggested_filename.endswith('.txt'), f'{tag}: 파일 이름 {d.suggested_filename}')
+        ok(d.suggested_filename.startswith('dark-exorcism-save-') and d.suggested_filename.endswith('.txt'), f'{tag}: 파일 이름 {d.suggested_filename}')
         ok(txt.strip() == pg.evaluate('()=>saveCode()'), f'{tag}: 파일 내용 = 저장 코드')
         ok('내보냈습니다' in pg.inner_text('#saveFileN'), f'{tag}: 내보낸 안내 ({pg.inner_text("#saveFileN")})')
         # 넘침

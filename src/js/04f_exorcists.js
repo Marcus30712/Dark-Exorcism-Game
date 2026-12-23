@@ -109,6 +109,12 @@ const EX_HAT = {
 };
 /* --- 손에 든 것: (x, y) = 앞손 자리 --- */
 const EX_ITEM = {
+  hoopring: (g, x, y) => g.o(x + 1, y - 2, 3, 4, '#e0b048').o(x + 1, y - 2, 2, 3, '#c23b2a'), // v0.40 손에 든 작은 굴렁쇠
+  jknife: (g, x, y) => g.r(x + 1, y - 8, 1, 7, '#dfe6f0').d(x + 1, y - 9, '#ffffff').r(x, y - 1, 3, 1, '#c9a24a').r(x + 1, y, 1, 3, '#7a2018'), // 던지는 칼
+  drumstick: (g, x, y) => g.l(x, y + 2, x + 3, y - 5, '#a8743a').e(x + 3, y - 6, 1.5, 1.5, '#efe6d2'), // 북채
+  camera: (g, x, y) => g.r(x - 1, y - 3, 5, 5, '#5a4030').r(x - 1, y - 3, 5, 1, '#8a6a4a').r(x + 4, y - 2, 2, 3, '#c9a24a').d(x + 5, y - 1, '#c8f0ff'), // v0.39 손에 든 작은 카메라
+  platebox: (g, x, y) => g.r(x, y - 4, 4, 7, '#6a4a2a').r(x + 1, y - 3, 2, 5, '#9ad0ff').d(x + 1, y - 3, '#ffffff'), // 유리 건판
+  mlantern: (g, x, y) => g.r(x - 1, y - 3, 4, 6, '#3a3430').r(x, y - 5, 2, 2, '#5a5450').r(x, y - 1, 2, 2, '#ffd27a').r(x + 3, y - 1, 2, 2, '#c9a24a').d(x + 5, y - 1, '#fff6c0').d(x + 5, y, '#ffe08a'), // 환등기
   pen: (g, x, y) => g.p([[x + 3, y - 8], [x + 4, y - 4], [x + 1, y], [x, y - 1]], '#f2ecd8').l(x, y + 1, x + 3, y - 7, '#b8a888').d(x - 1, y + 2, '#1a1418'),
   book: (g, x, y) => g.r(x, y - 3, 5, 6, '#7a2a24').r(x + 1, y - 3, 3, 5, '#efe2c0').r(x + 2, y - 3, 1, 5, '#b8a878'),
   lens: (g, x, y) => g.l(x, y + 1, x + 2, y - 2, '#8a5a2b').e(x + 3, y - 4, 2, 2, '#c9a24a').e(x + 3, y - 4, 1, 1, '#c8f0ff'),
@@ -128,10 +134,10 @@ const EX_ITEM = {
   shovel: (g, x, y) => g.r(x, y - 2, 4, 5, '#4a3a30').r(x, y - 2, 4, 1, '#c9a24a').r(x + 1, y - 1, 2, 3, '#ffd27a'),
   gravelamp: (g, x, y) => g.r(x, y - 3, 5, 7, '#3a3430').r(x, y - 3, 5, 1, '#8a8494').r(x + 1, y - 1, 3, 4, '#9ad0ff').r(x + 2, y, 1, 2, '#ffffff').o(x + 2, y - 5, 1, 1, '#8a8494')
 };
-const EX_SKIN = {professor: '#ecc4a0', doctor: '#efc3a0', hunter: '#d8a27a', gravedigger: '#c4a088'};
+const EX_SKIN = {professor: '#ecc4a0', doctor: '#efc3a0', hunter: '#d8a27a', gravedigger: '#c4a088', photographer: '#e8c0a0', acrobat: '#f0c8a8'};
 /* 다리: 든 발(up 1 = 뒤쪽, 2 = 앞쪽) */
 function exLegs(g, b, up, A) {
-  const X = {professor: [9, 14], doctor: [9, 14], hunter: [8, 15], gravedigger: [8, 15]}[b],
+  const X = {professor: [9, 14], doctor: [9, 14], hunter: [8, 15], gravedigger: [8, 15], photographer: [10, 14], acrobat: [9, 14]}[b],
     boot = b === 'hunter' ? '#5a3a20' : '#2a2430';
   X.forEach((x, i) => {
     const y = up === i + 1 ? -2 : 0,
@@ -183,6 +189,21 @@ function exUpper(g, L, sw, arm) {
     for (let i = 0; i < 5; i++) g.d(6 + i * 3 + sw, 16, exLt(C, 0.3));
     g.e(12.5, 11.5, 5, 1.6, '#b89a6c').r(9, 10, 7, 1, '#dcc49a').r(5, 18 + arm, 2, 2, sk);
     if (!L.noarm) g.r(18, 15, 2, 2, sk);
+  } else if (b === 'photographer') {
+    // v0.39 사진사: 무릎까지 오는 프록코트와 조끼, 어깨 뒤로 솟은 삼각대, 뒷손의 상자 카메라
+    g.l(2, 3, 6, 21, '#8a5a2b').l(5, 1, 7, 21, '#a8743a').l(8, 3, 8, 21, '#6a4a2a').r(4, 5, 5, 1, '#c9a24a');
+    g.p([[9, 11], [17, 11], [19 + sw, 24], [7 + sw, 24]], A).p([[9, 11], [11, 11], [9 + sw, 24], [7 + sw, 24]], D).p([[12, 11], [16, 11], [16, 19], [12, 19]], T).r(14, 12, 1, 7, exDk(T, 0.3));
+    g.d(14, 13, gold).d(14, 17, gold).l(10, 11, 17, 19, '#3a2618');
+    g.r(1, 15 + arm, 7, 6, '#4a3424').r(1, 15 + arm, 7, 1, '#7a5a3a').r(0, 17 + arm, 1, 3, '#c9a24a').d(0, 18 + arm, '#c8f0ff').r(6, 13, 3, 3 + arm, B);
+    if (!L.noarm) g.r(17, 12, 3, 4, B);
+  } else if (b === 'acrobat') {
+    // v0.40 곡마단 곡예사: 몸에 붙는 마름모 무늬 무대옷과 주름 깃, 등 뒤의 큰 굴렁쇠
+    g.o(12, 13, 11, 11, '#c9a24a').o(12, 13, 10, 10, '#8a6a2a');
+    g.p([[9, 11], [16, 11], [18 + sw, 21], [7 + sw, 21]], A).p([[9, 11], [11, 11], [9 + sw, 21], [7 + sw, 21]], D);
+    for (let i = 0; i < 3; i++) g.d(12, 13 + i * 3, T).d(14, 14 + i * 3, T).d(13, 12 + i * 3, B).d(15, 13 + i * 3, B);
+    g.r(7 + sw, 20, 11, 1, gold).r(8, 10, 9, 2, '#efe6d2').d(8, 12, '#efe6d2').d(12, 12, '#efe6d2').d(16, 12, '#efe6d2');
+    g.r(5, 12 + arm, 3, 5, B).r(5, 17 + arm, 2, 2, sk);
+    if (!L.noarm) g.r(17, 12, 2, 4, B);
   } else {
     // 묘지기: 굽은 등, 기운 외투, 어깨의 삽
     if (L.item !== 'gun' && !L.bare) g.l(4, 4, 11, 19, '#a8743a').p([[1, 0], [6, 0], [6, 3], [4, 6], [1, 4]], '#9aa0ac').r(2, 1, 1, 3, '#dfe3ea');
@@ -204,6 +225,10 @@ function exUpper(g, L, sw, arm) {
     if (hat === 'headmirror') g.r(fx - 1, fy - 2, 7, 2, '#a8482a').r(fx + 4, fy - 3, 2, 1, '#d06a3c');
   } else if (b === 'hunter') {
     g.d(fx + 2, fy + 1, '#1a1418').d(fx + 5, fy + 1, '#1a1418').r(fx, fy + 3, 6, 2, '#3e2618').r(fx + 1, fy + 5, 4, 1, '#3e2618').r(fx + 3, fy + 3, 2, 1, '#7a4a2c').r(fx + 4, fy, 1, 2, '#b8443a');
+  } else if (b === 'acrobat') {
+    g.d(fx + 2, fy + 1, '#1a1418').d(fx + 5, fy + 1, '#1a1418').d(fx + 1, fy + 3, '#e07a8a').d(fx + 5, fy + 3, '#e07a8a').r(fx + 2, fy + 4, 3, 1, '#b8443a').r(fx - 1, fy + 1, 1, 5, exDk(H, 0.2));
+  } else if (b === 'photographer') {
+    g.d(fx + 2, fy + 1, '#1a1418').r(fx + 4, fy + 1, 2, 2, '#c9a24a').d(fx + 5, fy + 1, '#c8f0ff').r(fx + 1, fy + 3, 5, 1, '#5a3a24').d(fx, fy + 4, '#5a3a24').d(fx + 5, fy + 4, '#5a3a24');
   } else {
     g.d(fx + 2, fy + 1, '#1a1418').d(fx + 5, fy + 1, n === 5 ? '#ffffff' : '#bfe6ff').r(fx, fy + 3, 6, 2, '#a8a298').r(fx + 1, fy + 5, 5, 2, '#8f8a80').r(fx + 2, fy + 7, 3, 1, '#8f8a80');
   }

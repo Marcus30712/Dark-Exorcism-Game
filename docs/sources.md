@@ -161,6 +161,39 @@
 - **납골당지기**: 지하 묘실은 많았지만 이 직함은 찾지 못했다.
 - 직업으로서의 「괴물 현상금 사냥꾼」은 게임에서 지은 것이다.
 
+## 사진사 (v0.39) — 19세기 사진술
+
+2026-12-23에 아래 주소를 검색해 확인했다(검색 결과의 요약을 읽은 것이고, 원문 전체를 대조하지는 않았다).
+
+| 게임 속 물건·직함 | 확인한 내용 | 출처 |
+|---|---|---|
+| 명함판 사진 | 1854년 파리에서 특허, 1860년대에 크게 유행한 작은 초상 사진 | https://en.wikipedia.org/wiki/Carte_de_visite · https://www.rct.uk/group/381/content/explore/themes/photographic-technologies/carte-de-visite |
+| 섬광 가루 · 마그네슘 섬광 | 마그네슘 가루를 섞은 섬광 가루는 1887년에 나왔고, 마그네슘을 사진에 쓴 것은 1864년부터 | https://en.wikipedia.org/wiki/Flash_(photography) · https://www.cameramuseum.ch/en/discover/permanent-exhibition/the-plate-era/magnesium-flash-photography |
+| 환등기 · 쌍안 환등기 | 렌즈 둘을 위아래로 단 환등기(biunial)는 1850년대 런던에서 나와 1890년대까지 만들어짐 | https://collection.sciencemuseumgroup.org.uk/objects/co8093099/biunial-magic-lantern · https://collections.museumsvictoria.com.au/items/1259066 |
+| 추모 사진사 · 심령 사진사 | 죽은 이를 찍는 추모 사진과, 1860년대에 시작된 심령 사진이 있었음 | https://www.historytoday.com/archive/feature/fake-views-victorian-spirit-photography-and-its-critics |
+
+### 자료를 찾지 못한 것 · 알아 둘 것
+
+- **유리 건판 · 암막 천 · 놋쇠 렌즈 · 증류수**: 19세기 사진술의 물건으로 알고 있으나 이번에 따로 자료를 열어 확인하지 않았다.
+- **심령 사진**은 미국에서 시작되었고, 당시의 강신술(영혼과 통한다는 믿음)과 함께 퍼졌다. 게임에는 직함 이름으로만 쓰고, 그 믿음의 물건이나 의식은 넣지 않았다. 실존 사진사의 이름도 쓰지 않는다.
+- 「그림자 조수」「혼이 찍힌 건판」「양화와 음화」 같은 기술은 게임에서 지은 것이다.
+
+## 곡마단 곡예사 (v0.40) — 19세기 곡마단
+
+2026-12-23에 아래 주소를 검색해 확인했다(검색 결과의 요약을 읽은 것이고, 원문 전체를 대조하지는 않았다).
+
+| 게임 속 물건·직함 | 확인한 내용 | 출처 |
+|---|---|---|
+| 공중그네 곡예사 | 공중그네 묘기는 1859년 11월 12일 파리의 곡마단에서 처음 선보임 | https://www.historytoday.com/archive/months-past/first-flying-trapeze · https://en.wikipedia.org/wiki/Flying_trapeze |
+| 줄타기 곡예사 | 19세기 곡마단에서 줄타기와 공중그네가 함께 발전함 | https://www.historytoday.com/archive/months-past/first-flying-trapeze |
+| 색종이 | 종이 색종이는 1875년 밀라노에서 팔리기 시작했고, 1885년 파리의 새해 전야에 뿌린 기록이 있으며 그 뒤 스무 해 사이 유럽에 퍼짐 | https://en.wikipedia.org/wiki/Confetti |
+
+### 자료를 찾지 못한 것 · 알아 둘 것
+
+- **색종이**는 19세기 끝 무렵의 물건이고, 거리 축제와 새해맞이에서 쓰인 기록만 확인했다. 곡마단 무대에서 뿌렸다는 자료는 찾지 못했다.
+- **굴렁쇠 묘기 · 칼 저글링 · 칼 던지기 · 칼 삼키기 · 행진 북**: 19세기 곡마단의 묘기로 알고 있으나 이번에 따로 자료를 열어 확인하지 않았다.
+- 실존 곡예사의 이름은 쓰지 않는다. 「숨죽인 객석」「기립 박수」「춤추는 칼」 같은 기술은 게임에서 지은 것이다.
+
 ## 쓰지 않은 것
 
 - 소설 속 고유 인물 이름은 「하이드 씨」만 씁니다(작품 이름이 곧 출처 표기). 드라큘라 백작·카르밀라 같은 이름은 쓰지 않고 「밤의 백작」「흡혈 귀부인」으로 둡니다.

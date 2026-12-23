@@ -22,9 +22,9 @@ with sync_playwright() as p:
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
         pg.evaluate("(ids)=>{for(const id of ids)meta.seen[id]={s:1,k:1};saveMeta();openCodex('title');codexTab='dogam';renderCodex();}", NEW); pg.wait_for_timeout(300)
         h = pg.evaluate("()=>document.querySelector('#codexBody').innerText")
-        for id_n in ('객귀', '죽통 나그네', '범이 된 남편', '곰나루 암곰', '길달', '여귀', '흑룡', '바닷속 큰 메기', '삼두구미', '화마'):
+        for id_n in pg.evaluate('ids=>ids.map(i=>EN[i].n)', NEW):
             if id_n not in h: fails.append(f'{vname} ① 도감에 「{id_n}」 없음')
-        if '95' not in pg.evaluate("()=>document.querySelector('#codexSum').innerText"): fails.append(f'{vname} ① 도감 수 95 아님(v22.0 2부 27종 더함)')
+        if '68' not in pg.evaluate("()=>document.querySelector('#codexSum').innerText"): fails.append(f'{vname} ① 도감 수 68 아님')
         pg.screenshot(path=str(OUT / f'{vname}_codex.png'), full_page=True)
         o = pg.evaluate(OVER)
         if o: fails.append(f'{vname} ① 넘침 {o}')
@@ -35,15 +35,15 @@ with sync_playwright() as p:
             pg.screenshot(path=str(OUT / f'{vname}_{st+1}_{id_}.png'))
             if id_ == 'heukryong':
                 e2 = pg.evaluate("()=>{G.eclipse=3;let t=window.__t;for(let i=0;i<3;i++)frame(t+=16);window.__t=t;return G.eclipse>0;}"); pg.screenshot(path=str(OUT / f'{vname}_eclipse.png'))
-            if id_ == 'gaekgwi' and 'clung' not in r['acts']: fails.append(f'{vname} ② 객귀가 실제로 들러붙지 않음 {r}')
+            if id_ == 'gaekgwi' and 'clung' not in r['acts']: fails.append(f'{vname} ② 사슬 찬 유령이 실제로 들러붙지 않음 {r}')
             if r['kind'] != id_: fails.append(f'{vname} ② {st+1}막 엘리트 {r["kind"]}')
             if not r['acts'] and not (id_ == 'gomnaru' and r['kids'] == 2) and not (id_ == 'samdugumi'): fails.append(f'{vname} ② {id_} 9초 동안 행동 없음(암곰은 새끼 둘) {r}')
             if r['ref']: fails.append(f'{vname} ② 다듬기 오류 {r["ref"]}')
         if vname == 'pc':
             url = pg.evaluate(SHEET, NEW)
-            (ROOT / 'docs' / 'img' / 'elite2_all.png').write_bytes(base64.b64decode(url.split(',', 1)[1]))
+            (OUT / 'elite2_all.png').write_bytes(base64.b64decode(url.split(',', 1)[1]))
         ctx.close()
     br.close()
 if errs: fails.append('화면 오류 ' + '; '.join(errs[:3]))
 if fails: print(f'FAIL elite2_ui ({len(fails)})\n  ' + '\n  '.join(fails)); sys.exit(1)
-print('PASS elite2_ui (도감 95 · 1~10막 새 엘리트 출현·행동 · 다듬기 오류 0 · PC·휴대폰 · 넘침 0 · 화면 오류 0 · 모음 그림 docs/img/elite2_all.png)')
+print('PASS elite2_ui (도감 68 · 1~10막 새 엘리트 출현·행동 · 다듬기 오류 0 · PC·휴대폰 · 넘침 0 · 화면 오류 0)')

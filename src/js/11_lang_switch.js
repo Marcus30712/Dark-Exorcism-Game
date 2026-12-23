@@ -70,7 +70,6 @@ const L10N_TABLES = () => ({
   DIFFS,
   MODES,
   TIER_NAME,
-  FLOWERS,
   GRADES,
 });
 const L10N_ORIG = new WeakMap(),
