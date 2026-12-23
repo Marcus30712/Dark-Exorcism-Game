@@ -18,3 +18,4 @@
 - 체험판(제1~5막·원정 5번)과 완전판은 `src/js/05c_trial.js`(`fullOn()`·`trialStop()`·`rushEnd()`, v0.32). **완전판 코드 원문은 저장소·LOG·PR·커밋 글 어디에도 적지 않는다.** 바꿀 때는 `node tools/full_code.js <새 코드>` 뒤 빌드. 시험 틀은 완전판으로 돌고 `trial` 시험만 체험판을 본다.
 - 막 보스의 말은 `src/js/07k_boss_talk.js`의 `BOSS_SAY`(등장 `in`·변신 `p2`/`p3`·죽음 `end`, 세 마디씩. 변신은 `BOSS[id].p2.say`가 「」로 시작하면 그것까지 셋). 운디네 그림도 같은 파일(`UNDINE`).
 - 중간 보스 열의 그림은 `src/js/07j_mid_art.js`(`MA` → `BIG[id].p1`, 막 보스와 같은 `drawBig`이 그린다. v0.34).
+- 퇴마사 공격 모션은 `src/js/13c_hero_motion.js`(표 `HM_TAB` = 무기 → [동작, 든 물건], 물건 그림 `HM_ART`, 지금 동작 `G.hm`, v0.35). 보이기만 하고 판에 영향이 없어야 한다. 새 무기를 넣으면 이 표에도 넣는다(`hero_swing` 시험이 지킨다).
