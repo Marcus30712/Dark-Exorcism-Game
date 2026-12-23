@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dark Exorcism">
-<link rel="apple-touch-icon" href="docs/app/icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="docs/app/icon-192.png">
+<link rel="apple-touch-icon" href="docs/app/icon-180.png?v=43">
+<link rel="icon" type="image/png" sizes="192x192" href="docs/app/icon-192.png?v=43">
 <title>어둠 퇴마록 · DARK EXORCISM</title>
 <meta name="description" content="가스등이 꺼지면 괴물이 몰려온다. 19세기 고딕 호러 도트 로그라이크. 설치 없이 휴대폰과 PC 브라우저에서.">
 <meta property="og:type" content="website">
@@ -487,7 +487,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.42</p>
+    <p class="ver" id="verTag">v0.43</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 클럽 식구가 탈것을 몰고 와서 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -771,7 +771,8 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
     <div class="diagbox" id="a2hsBox"><p class="hint"><b>홈 화면에 추가</b></p>
       <p class="hint" id="a2hsN"></p>
       <div class="row"><button class="btn ghost small" id="a2hsBtn" hidden>홈 화면에 추가 방법</button></div>
-      <ol class="hint homesteps" id="a2hsSteps" hidden><li>사파리 아래(아이패드는 위)의 공유 단추(네모에 위 화살표)를 누릅니다.</li><li>목록을 내려 「홈 화면에 추가」를 고릅니다.</li><li>오른쪽 위 「추가」를 누르면 홈 화면에 어둠 퇴마록 아이콘이 생깁니다.</li><li>앞으로는 그 아이콘으로 여세요. 사파리와 홈 화면 앱은 저장이 따로라, 옮길 때는 위의 「저장 내보내기」를 쓰세요.</li></ol></div>
+      <ol class="hint homesteps" id="a2hsSteps" hidden><li>사파리 아래(아이패드는 위)의 공유 단추(네모에 위 화살표)를 누릅니다.</li><li>목록을 내려 「홈 화면에 추가」를 고릅니다.</li><li>오른쪽 위 「추가」를 누르면 홈 화면에 어둠 퇴마록 아이콘이 생깁니다.</li><li>앞으로는 그 아이콘으로 여세요. 사파리와 홈 화면 앱은 저장이 따로라, 옮길 때는 위의 「저장 내보내기」를 쓰세요.</li></ol>
+      <p class="hint" id="a2hsKeep">새 아이콘으로 바꾸려면 지우고 다시 추가해야 합니다. 앱을 지우면 기록도 지워질 수 있으니 먼저 위의 「저장 내보내기」로 받아 두세요.</p></div>
     <div class="diagbox"><p class="hint"><b>오류 기록</b> · <span id="diagN">기록 없음</span></p>
       <p class="hint">게임이 멈추거나 오류가 나면 이 기기에만 적어 둡니다(바깥으로 보내지 않음). 문제가 있었다면 복사해서 알려 주세요.</p>
       <textarea id="diagText" readonly rows="4" aria-label="오류 기록"></textarea>
@@ -7736,7 +7737,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.42',
+const GAME_VER = 'v0.43',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -27086,8 +27087,8 @@ function showTavHost() {
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '숨은 막 셋: 유령 열차 · 가면무도회 · 뒤집힌 저택',
-  '3·6·9막을 끝내면 문이 열립니다'
+  '새 앱 아이콘 「어둠 속의 눈」',
+  '홈 화면 아이콘을 바꾸기 전에 설정의 「저장 내보내기」로 기록을 받아 두세요'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

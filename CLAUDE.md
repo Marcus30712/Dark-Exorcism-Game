@@ -25,3 +25,4 @@
 - 한밤의 사건(막마다 30초쯤, 원정 제외)은 `src/js/09d_events.js`(표 `EVT`, 그림 `EVA`, 지금 사건 `G.ev`, v0.41). 도둑은 `EN.gobthief`(도감에 세지 않는 `helper`)로, 때릴 수 있는 괴물이라 `updEnemies`에서 `e.evt`만 따로 움직인다.
 - 판을 낼 때마다 `src/js/10b_update.js`의 `WHATS_NEW`(바뀐 점 1~3줄, 쉬운 말)를 고친다. 빌드가 `version.json`에 실어 예전 판의 업데이트 팝업에 보인다(v0.41).
 - 숨은 막(3·6·9막 선술집 뒤, 첫 바퀴·완전판)은 `src/js/09e_hidden_acts.js`(표 `HID`, 그림 `HIDA`, 지금 방 `G.hid`, v0.42). `$('#tavGo')` → `hidGate(openPath)`. 방 가운데가 (0,0)이고 나올 때 원래 자리·물건을 돌려놓는다. 바깥 막은 `G.bossDone`이라 저절로 쉰다. 바닥은 `hidGround`, 위에 덮는 것(굴다리·어둠)은 `hidLight`가 `vfxLight` 대신 그린다. 브라우저에서 볼 때는 체험판이라 `fullOn=()=>true`를 먼저.
+- 앱 아이콘은 `tools/app_icon.py`가 그린다(`docs/app/icon-*.png` 네 장, v0.43). 바꾸면 `src/shell.html`의 `?v=` 번호도 올린다(사파리가 옛 그림을 붙들고 있음).
