@@ -332,7 +332,7 @@ function runEarned(cleared) {
   const hy = Math.pow(HYUNG_COIN, (G.hyung || []).length);
   return Math.round(
     (G.coins +
-      (Math.floor(G.kills / 25) +
+      (Math.floor(G.kills / 150) +
         (G.mode === 'tale' ? G.tale.act : G.stage) * 15 +
         (cleared ? 150 : 0) +
         G.loop * 150) *
@@ -1506,7 +1506,7 @@ function statHTML() {
 function buildHTML() {
   return (
     (G.pet
-      ? `<div class="slot pet" title="${PETS[G.pet.type].n}"><img src="${big(PSPR[G.pet.type].n, 2)}" alt="${PETS[G.pet.type].n}"><b>${G.pet.lv}</b></div>`
+      ? `<div class="slot pet" title="${PETS[G.pet.type].n}"><img src="${big(PET_FORM[G.pet.type][petStage(G.pet.lv)][0].n, 2)}" alt="${PETS[G.pet.type].n}"><b>${G.pet.lv}</b></div>`
       : '') +
     G.weapons
       .map(w => {
@@ -2750,7 +2750,7 @@ function renderHelp() {
         _t('레벨 10에서 1차 전직을 고르면 바로 펫을 고른다. 한 번 고르면 그 출정 동안 바뀌지 않는다.'),
         _t('펫은 죽지 않고 괴물에게 맞지도 않는다. 곁을 따라다니며 기술을 스스로 쓴다.'),
         _t(
-          '펫 레벨은 레벨 10에서 1로 시작해 네 레벨마다 하나씩 오른다(최대 10). 오를 때마다 기술 피해 +30%, 범위 +7%.'
+          '펫 레벨은 레벨 10에서 1로 시작해 네 레벨마다 하나씩 오른다(최대 10). 오를 때마다 기술 피해 +30%, 범위 +7%. 레벨 4·6·8에서는 모습도 바뀐다.'
         ),
         _t('기술은 셋이다. <b>일반 공격</b> {a}초 · <b>홀딩 기술</b> {h}초 · <b>궁극기</b> {u}초마다 쓴다.', {
           a: PET_CD.a,

@@ -316,7 +316,8 @@ function kill(e) {
     if (tr && tr.kill) tr.kill(G.tale.R, e);
   }
   const r = rand() / G.P.drop;
-  if (r < 0.025) dropItem('coin', e.x + 2, e.y);
+  if (r < 0.0125) dropItem('coin', e.x + 2, e.y); // v0.38 절반으로(사용자 승인). 빵과 복주머니의 확률은 그대로
+  else if (r < 0.025) return;
   else if (r < 0.031 && !G.mods.noTteok) dropItem('tteok', e.x, e.y);
   else if (r < 0.0328) dropItem('pouch', e.x, e.y);
 }
@@ -1875,7 +1876,8 @@ function update(dt) {
   const tmM = P.might;
   if (G.taleMight) P.might *= 1 + G.taleMight;
   try {
-    const used = []; // v0.35 이번 장면에 나간 무기(보이는 동작만)
+    const used = [], // v0.35 이번 장면에 나간 무기(보이는 동작만)
+      soon = []; // v0.38 곧 나갈 무기
     for (const w of G.weapons) {
       const d = WD[w.id],
         t0 = w.t;
@@ -1888,9 +1890,10 @@ function update(dt) {
       runW(w, d.type === 'c' ? dt * G.mods.cls : dt, P);
       postW(w, dt, P, p0, z0, f0, m0, s0);
       if (typeof w.t === 'number' && w.t > (t0 || 0) + 0.05) used.push(w.id);
+      else if (w.t > 0 && w.t <= hmLead(w.id)) soon.push([w.id, w.t]);
       else if (w.id === 'cofflid' && !G.hm && hmLid(w)) used.push(w.id);
     }
-    hmPick(used);
+    hmPick(used, soon.length && hmFoe() ? soon : []);
     CUR_SRC = null;
   } finally {
     P.might = tmM;
@@ -2021,7 +2024,9 @@ function update(dt) {
     if (d < 8) {
       it.dead = true;
       if (it.k === 'coin') {
-        G.coins += Math.round((1 + P.coinPlus) * G.mods.coin);
+        const c = (1 + P.coinPlus) * G.mods.coin + (G.coinF || 0) + 1e-9; // v0.38 소수점은 다음 실링으로 넘겨 설명의 %와 맞춘다
+        G.coins += Math.floor(c);
+        G.coinF = c - Math.floor(c);
         snd(1200, 0.06, 'triangle', 0.03);
         if (duoOn('bokrok')) {
           const r = rand();
@@ -2812,12 +2817,18 @@ function petGrow() {
   if (!pt) return;
   const nl = clamp(1 + Math.floor((G.P.lvl - 10) / 4), 1, 10);
   if (nl <= pt.lv) return;
-  const before = {a: petSkill(pt, 'a'), h: petSkill(pt, 'h'), u: petSkill(pt, 'u')};
+  const before = {a: petSkill(pt, 'a'), h: petSkill(pt, 'h'), u: petSkill(pt, 'u')},
+    form = petStage(pt.lv);
   pt.lv = nl;
   const learned = [];
   for (const k of ['a', 'h', 'u']) {
     const now = petSkill(pt, k);
     if (now && now !== before[k]) learned.push(now.n);
+  }
+  if (petStage(nl) > form) {
+    particle(pt.x, pt.y - 6, PETS[pt.type].col, 22, 60, 0.7);
+    particle(pt.x, pt.y - 6, '#fff2c0', 14, 40, 0.6);
+    G.fx.push({t: 'ring', x: pt.x, y: pt.y - 4, r: 3, maxR: 26, col: '#ffe6a0', life: 0.5, max: 0.5});
   }
   toast(
     _t('{n} 레벨 {lv}{p}', {
@@ -3091,14 +3102,14 @@ function petUpd(dt) {
 function drawPet() {
   const pt = G.pet;
   if (!pt) return;
-  const s = PSPR[pt.type],
+  const s = petSprite(pt), // v0.38 레벨에 따라 자란 모습
     fy = pt.type === 'falcon';
   const pk = entK();
   if (fy) {
-    shadow(pt.x, pt.y + 14, 3 * pk);
-  } else shadow(pt.x, pt.y, 5 * pk);
+    shadow(pt.x, pt.y + 14, (3 + petStage(pt.lv)) * pk);
+  } else shadow(pt.x, pt.y, (4 + petStage(pt.lv)) * pk);
   const bob = fy ? Math.sin(pt.ph * 8) * 1.5 : Math.sin(pt.ph * 10) > 0 ? -1 : 0;
-  const flip = (pt.vx || 0) > 0;
+  const flip = (pt.vx || 0) < 0;
   drawSpr(s, pt.x, pt.y + bob, flip, pt.white > 0, pk);
   if (G.petGuard > 0) {
     b.strokeStyle = 'rgba(176,112,46,0.7)';

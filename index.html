@@ -453,7 +453,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.37</p>
+    <p class="ver" id="verTag">v0.38</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 클럽 식구가 탈것을 몰고 와서 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -4263,7 +4263,7 @@ function castUlt() {
   const pv = CUR_SRC;
   CUR_SRC = 'ult';
   toastUlt(className(), u.n);
-  heroMotion('ult', 'up', HM_ITEM[G.cid] || 'pen', 0.6); // v0.35
+  heroMotion('ult', 'up', HM_ITEM[G.cid] || 'pen', 0.8); // v0.35
   flash('255,230,160', 0.25);
   snd(220, 0.5, 'sawtooth', 0.05);
   if (G.cid === 'professor') {
@@ -6053,17 +6053,17 @@ Object.assign(WD, {
 });
 Object.assign(PD, {
   huntlog: {name: '사냥 일지', max: 5, job: 'hunter', desc: '경험치 +6% · 치명타 +3%'},
-  purse: {name: '돈주머니', max: 5, job: 'hunter', desc: '줍는 범위 +20% · 실링 +20%'},
+  purse: {name: '돈주머니', max: 5, job: 'hunter', desc: '줍는 범위 +20% · 실링 +10%'},
   scale: {name: '저울', max: 5, job: 'hunter', desc: '치명 피해 +12% · 공격력 +4%'},
-  bait: {name: '미끼', max: 5, job: 'hunter', desc: '빵·실링·복주머니가 더 자주 나온다 (+25%)'}
+  bait: {name: '미끼', max: 5, job: 'hunter', desc: '빵·실링·복주머니가 더 자주 나온다 (+15%)'}
 });
 STATS.xpGain.huntlog = 0.06;
 STATS.crit.huntlog = 0.03;
 STATS.magnet.purse = 0.2;
-STATS.coinPlus.purse = 0.2;
+STATS.coinPlus.purse = 0.1; // v0.38 조선판은 0.2
 STATS.critDmg.scale = 0.12;
 STATS.might.scale = 0.04;
-STATS.drop.bait = 0.25;
+STATS.drop.bait = 0.15; // v0.38 조선판은 0.25
 Object.assign(WD, {
   mark: {
     name: '표적 찍기',
@@ -7205,13 +7205,15 @@ function exUpper(g, L, sw, arm) {
   if (b === 'professor') {
     if (L.item !== 'staff') g.r(4, 9, 1, 18, '#8a5a34').r(3, 5, 3, 1, '#c9a24a').r(3, 6, 3, 3, '#ffd27a').d(4, 7, '#fff6d8').d(4, 4, '#c9a24a');
     g.p([[9, 11], [16, 11], [19 + sw, 25], [6 + sw, 25]], A).p([[9, 11], [11, 11], [9 + sw, 25], [6 + sw, 25]], D).p([[11, 11], [16, 11], [14, 19], [12, 19]], '#efe6d2').r(12, 12, 2, 6, T === '#e8e2d0' ? '#8a2430' : exDk(T, 0.12)).r(9, 19, 8, 1, gold);
-    g.p([[6, 14], [9, 11], [16, 11], [19, 14], [18, 16], [15, 13], [10, 13], [7, 16]], B).r(4, 14 + arm, 2, 2, sk).r(5, 12 + arm, 2, 3, A).r(18, 14, 2, 3, A);
+    g.p([[6, 14], [9, 11], [16, 11], [19, 14], [18, 16], [15, 13], [10, 13], [7, 16]], B).r(4, 14 + arm, 2, 2, sk).r(5, 12 + arm, 2, 3, A);
+    if (!L.noarm) g.r(18, 14, 2, 3, A); // noarm: 움직이는 팔을 따로 그리는 중(v0.38)
   } else if (b === 'doctor') {
     const AP = L.item === 'vial' ? '#8a5c3c' : '#ece8dc';
     g.p([[8, 11], [17, 11], [19 + sw, 24], [6 + sw, 24]], A).p([[8, 11], [10, 11], [8 + sw, 24], [6 + sw, 24]], D).p([[10, 13], [16, 13], [17 + sw, 23], [8 + sw, 23]], AP).p([[10, 13], [11, 13], [10 + sw, 23], [8 + sw, 23]], exDk(AP, 0.22)).r(10, 11, 1, 3, AP).r(15, 11, 1, 3, AP).r(11, 11, 4, 2, T).r(9, 18, 8, 1, exDk(AP, 0.35));
     if (L.item === 'saw' || !n) g.r(13, 19, 3, 2, '#a8242c').d(12, 21, '#a8242c').d(14, 22, '#a8242c');
     if (L.item === 'vial') g.r(11, 20, 1, 2, '#7fe07f').r(13, 20, 1, 2, '#c080ff').r(15, 20, 1, 2, '#ff8a4a');
-    g.r(5, 12, 3, 6 + arm, B).r(17, 12, 3, 4, B).r(5, 18 + arm, 2, 2, sk);
+    g.r(5, 12, 3, 6 + arm, B).r(5, 18 + arm, 2, 2, sk);
+    if (!L.noarm) g.r(17, 12, 3, 4, B);
     if (L.item !== 'staff' && L.item !== 'vial') g.r(1, 19 + arm, 7, 5, '#6a3c24').r(1, 19 + arm, 7, 1, '#a86a40').r(3, 18 + arm, 3, 1, '#2a1a10').r(4, 21 + arm, 1, 2, '#e0b048');
   } else if (b === 'hunter') {
     if (L.item !== 'gun' && !L.bare) EX_ITEM.gun(g); // bare: 지금 손에 들고 휘두르는 중(v0.35)
@@ -7219,12 +7221,14 @@ function exUpper(g, L, sw, arm) {
     g.p([[8, 14], [17, 14], [18 + sw, 23], [7 + sw, 23]], A).r(7, 19, 11, 1, '#3a2618').r(12, 19, 2, 1, gold);
     g.p([[9, 11], [16, 11], [21 + sw, 18], [4 + sw, 18]], C).p([[9, 11], [11, 11], [8 + sw, 18], [4 + sw, 18]], exDk(C, 0.3)).r(4 + sw, 18, 17, 1, exDk(C, 0.45));
     for (let i = 0; i < 5; i++) g.d(6 + i * 3 + sw, 16, exLt(C, 0.3));
-    g.e(12.5, 11.5, 5, 1.6, '#b89a6c').r(9, 10, 7, 1, '#dcc49a').r(18, 15, 2, 2, sk).r(5, 18 + arm, 2, 2, sk);
+    g.e(12.5, 11.5, 5, 1.6, '#b89a6c').r(9, 10, 7, 1, '#dcc49a').r(5, 18 + arm, 2, 2, sk);
+    if (!L.noarm) g.r(18, 15, 2, 2, sk);
   } else {
     // 묘지기: 굽은 등, 기운 외투, 어깨의 삽
     if (L.item !== 'gun' && !L.bare) g.l(4, 4, 11, 19, '#a8743a').p([[1, 0], [6, 0], [6, 3], [4, 6], [1, 4]], '#9aa0ac').r(2, 1, 1, 3, '#dfe3ea');
     g.p([[5, 15], [7, 11], [11, 9], [17, 12], [19 + sw, 25], [5 + sw, 25]], A).p([[5, 15], [7, 11], [9, 10], [8, 18], [8 + sw, 25], [5 + sw, 25]], D).p([[7, 11], [11, 9], [14, 11], [9, 13]], B);
-    g.r(9, 21, 3, 3, exLt(D, 0.2)).r(14, 17, 3, 3, exDk(T, 0.35)).l(6, 18, 18, 19, '#c0a468').r(12, 19, 1, 3, '#c0a468').r(18, 16, 3, 2, sk);
+    g.r(9, 21, 3, 3, exLt(D, 0.2)).r(14, 17, 3, 3, exDk(T, 0.35)).l(6, 18, 18, 19, '#c0a468').r(12, 19, 1, 3, '#c0a468');
+    if (!L.noarm) g.r(18, 16, 3, 2, sk);
   }
   if (n >= 3) for (let i = 0; i < 12; i += 2) g.d((b === 'hunter' ? 5 : 7) + i + sw, b === 'hunter' ? 17 : 24, gold);
   if (n >= 4) g.r(6, 12, 3, 1, gold).r(16, 12, 3, 1, gold).d(6, 13, gold).d(18, 13, gold);
@@ -7247,6 +7251,7 @@ function exUpper(g, L, sw, arm) {
   if (L.hat === 'beak') g.p([[fx + 5, fy], [fx + 8, fy + 1], [fx + 12, fy + 6], [fx + 8, fy + 4], [fx + 5, fy + 5]], '#cdbb92').l(fx + 6, fy + 1, fx + 11, fy + 5, '#ece2c8'); // 부리는 두건 앞으로
   const it = L.item === 'bag' && b === 'hunter' ? 'trap' : L.item; // 덫사냥꾼은 강철 덫
   if (it && EX_ITEM[it]) EX_ITEM[it](g, 20, L.hat === 'beak' ? 20 : 16); // 부리를 가리지 않게 약병은 낮게
+  if (L.noarm) return;
   if (L.item !== 'gun') g.r(19, L.hat === 'beak' ? 19 : 16, 2, 2, sk);
   else g.r(8, 18, 2, 2, sk).r(16, 12, 2, 2, sk);
 }
@@ -7291,6 +7296,7 @@ for (const cid in CHARS) {
     });
 }
 /* ======================= meta (per-browser save) ======================= */
+/* v0.38 값을 모두 2배로(사용자 승인). 이미 올린 단계는 그대로 */
 const UPG = [
   {
     id: 'hp',
@@ -7298,7 +7304,7 @@ const UPG = [
     desc: '시작 최대 체력 +10',
     b: {name: '맑은 피', desc: '초당 체력 회복 +0.1'},
     max: 5,
-    cost: l => 30 + l * 30
+    cost: l => 60 + l * 60
   },
   {
     id: 'might',
@@ -7306,7 +7312,7 @@ const UPG = [
     desc: '공격력 +5%',
     b: {name: '급소 찌르기', desc: '치명타 확률 +3%'},
     max: 5,
-    cost: l => 40 + l * 40
+    cost: l => 80 + l * 80
   },
   {
     id: 'spd',
@@ -7314,7 +7320,7 @@ const UPG = [
     desc: '이동 속도 +4%',
     b: {name: '끌어당김', desc: '줍는 범위 +12%'},
     max: 4,
-    cost: l => 35 + l * 35
+    cost: l => 70 + l * 70
   },
   {
     id: 'xp',
@@ -7322,7 +7328,7 @@ const UPG = [
     desc: '경험치 획득 +10%',
     b: {name: '재물운', desc: '출정 뒤 받는 실링 +8%'},
     max: 5,
-    cost: l => 40 + l * 35
+    cost: l => 80 + l * 70
   },
   {
     id: 'rr',
@@ -7330,7 +7336,7 @@ const UPG = [
     desc: '출정마다 카드 섞기 +1',
     b: {name: '물리기 손질', desc: '출정마다 물리기 +1'},
     max: 2,
-    cost: l => 80 + l * 80
+    cost: l => 160 + l * 160
   },
   {
     id: 'revive',
@@ -7338,7 +7344,7 @@ const UPG = [
     desc: '쓰러지면 한 번 되살아난다',
     b: {name: '강철 로켓 목걸이', desc: '받는 피해 −10%'},
     max: 1,
-    cost: () => 220
+    cost: () => 440
   }
 ];
 const JOBTASK = {
@@ -7696,7 +7702,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.37',
+const GAME_VER = 'v0.38',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -10362,7 +10368,8 @@ function kill(e) {
     if (tr && tr.kill) tr.kill(G.tale.R, e);
   }
   const r = rand() / G.P.drop;
-  if (r < 0.025) dropItem('coin', e.x + 2, e.y);
+  if (r < 0.0125) dropItem('coin', e.x + 2, e.y); // v0.38 절반으로(사용자 승인). 빵과 복주머니의 확률은 그대로
+  else if (r < 0.025) return;
   else if (r < 0.031 && !G.mods.noTteok) dropItem('tteok', e.x, e.y);
   else if (r < 0.0328) dropItem('pouch', e.x, e.y);
 }
@@ -11921,7 +11928,8 @@ function update(dt) {
   const tmM = P.might;
   if (G.taleMight) P.might *= 1 + G.taleMight;
   try {
-    const used = []; // v0.35 이번 장면에 나간 무기(보이는 동작만)
+    const used = [], // v0.35 이번 장면에 나간 무기(보이는 동작만)
+      soon = []; // v0.38 곧 나갈 무기
     for (const w of G.weapons) {
       const d = WD[w.id],
         t0 = w.t;
@@ -11934,9 +11942,10 @@ function update(dt) {
       runW(w, d.type === 'c' ? dt * G.mods.cls : dt, P);
       postW(w, dt, P, p0, z0, f0, m0, s0);
       if (typeof w.t === 'number' && w.t > (t0 || 0) + 0.05) used.push(w.id);
+      else if (w.t > 0 && w.t <= hmLead(w.id)) soon.push([w.id, w.t]);
       else if (w.id === 'cofflid' && !G.hm && hmLid(w)) used.push(w.id);
     }
-    hmPick(used);
+    hmPick(used, soon.length && hmFoe() ? soon : []);
     CUR_SRC = null;
   } finally {
     P.might = tmM;
@@ -12067,7 +12076,9 @@ function update(dt) {
     if (d < 8) {
       it.dead = true;
       if (it.k === 'coin') {
-        G.coins += Math.round((1 + P.coinPlus) * G.mods.coin);
+        const c = (1 + P.coinPlus) * G.mods.coin + (G.coinF || 0) + 1e-9; // v0.38 소수점은 다음 실링으로 넘겨 설명의 %와 맞춘다
+        G.coins += Math.floor(c);
+        G.coinF = c - Math.floor(c);
         snd(1200, 0.06, 'triangle', 0.03);
         if (duoOn('bokrok')) {
           const r = rand();
@@ -12858,12 +12869,18 @@ function petGrow() {
   if (!pt) return;
   const nl = clamp(1 + Math.floor((G.P.lvl - 10) / 4), 1, 10);
   if (nl <= pt.lv) return;
-  const before = {a: petSkill(pt, 'a'), h: petSkill(pt, 'h'), u: petSkill(pt, 'u')};
+  const before = {a: petSkill(pt, 'a'), h: petSkill(pt, 'h'), u: petSkill(pt, 'u')},
+    form = petStage(pt.lv);
   pt.lv = nl;
   const learned = [];
   for (const k of ['a', 'h', 'u']) {
     const now = petSkill(pt, k);
     if (now && now !== before[k]) learned.push(now.n);
+  }
+  if (petStage(nl) > form) {
+    particle(pt.x, pt.y - 6, PETS[pt.type].col, 22, 60, 0.7);
+    particle(pt.x, pt.y - 6, '#fff2c0', 14, 40, 0.6);
+    G.fx.push({t: 'ring', x: pt.x, y: pt.y - 4, r: 3, maxR: 26, col: '#ffe6a0', life: 0.5, max: 0.5});
   }
   toast(
     _t('{n} 레벨 {lv}{p}', {
@@ -13137,14 +13154,14 @@ function petUpd(dt) {
 function drawPet() {
   const pt = G.pet;
   if (!pt) return;
-  const s = PSPR[pt.type],
+  const s = petSprite(pt), // v0.38 레벨에 따라 자란 모습
     fy = pt.type === 'falcon';
   const pk = entK();
   if (fy) {
-    shadow(pt.x, pt.y + 14, 3 * pk);
-  } else shadow(pt.x, pt.y, 5 * pk);
+    shadow(pt.x, pt.y + 14, (3 + petStage(pt.lv)) * pk);
+  } else shadow(pt.x, pt.y, (4 + petStage(pt.lv)) * pk);
   const bob = fy ? Math.sin(pt.ph * 8) * 1.5 : Math.sin(pt.ph * 10) > 0 ? -1 : 0;
-  const flip = (pt.vx || 0) > 0;
+  const flip = (pt.vx || 0) < 0;
   drawSpr(s, pt.x, pt.y + bob, flip, pt.white > 0, pk);
   if (G.petGuard > 0) {
     b.strokeStyle = 'rgba(176,112,46,0.7)';
@@ -18128,7 +18145,7 @@ function undineRise(t) {
   const v = Math.min((4.5 - t - 0.35) / 0.9, (t - 0.12) / 0.55);
   return v <= 0 ? 0 : v >= 1 ? 1 : UNDINE_STEP.filter(q => q <= v).pop();
 }
-const UK = 0.62;
+const UK = 0.434; // v0.38 정령 셋의 크기(v0.37의 70%). 줄인 그림이 아니라 작은 크기로 다시 칠한다
 const undineSpr = (f, rise) => {
   const c = new P2X(56, 66, UK, 12),
     A = '#3a7ac8',
@@ -18435,6 +18452,74 @@ function drawSky() {
   if (r > 0 && r < 1 && vrand() < 0.5) particle(g.x + vrnd(-8, 8), g.y - (air ? 16 : 2), vrand() < 0.5 ? c[0] : c[1], 1, 34, 0.5);
   if (air) shadow(g.x, G.P.y, 9);
   drawSpr(spiritSpr(g.k, g.t, Math.floor(G.time * 3) % 2), g.x, g.y + 4 + (air ? Math.sin(G.time * 2.4) * 2 : 0), g.x > G.P.x, false, 1, Math.min(1, g.t * 5, (4.5 - g.t) * 5 + 0.2) * 0.95);
+}
+/* ======================= v0.38 자라는 펫 =======================
+   펫 셋 × 네 모습(레벨 1·4·6·8, 새 기술을 배우는 때) × 움직임 두 장. 모두 오른쪽을 본다. 보이기만 한다: 기술의 위력·범위는 그대로.
+   고양이 임금은 영국 민담 「고양이 임금」(기록은 18세기부터)에서, 유령 사냥개는 이미 있던 8레벨 기술 이름에서 가져왔다. */
+const petDog=[
+ f=>{const c=new P2X(34,28,0.392,4),A='#b8925e',D='#7a5a3a',L='#dcbc88',j=f?1.6:0;
+  c.l(10,18,10-j,26,D,3.4).l(20,18,20+j,26,D,3.4).l(13,19,13+j,26,A,3.4).l(23,19,23-j,26,A,3.4).e(6,10,25,22,A).e(9,16,22,23,L).l(7,13,3,8-j,A,2.6);
+  c.e(17,1,33,16,A).e(24,7,34,15,L).p([[18,3],[14,6],[15,14],[20,10]],D).e(26,5,29.6,9,'#1a1014').r(27.4,5.6,1.4,1.4,'#fff').r(31.6,8.6,2.6,2.4,'#1a1014').l(27,14,31,13,'#5a2a2a',1.2).r(28,14,2.4,3,'#e07a8a');return c.c.spr('#1c120c');},
+ f=>{const c=new P2X(44,34,0.42,4),A='#a8845a',D='#5a4030',L='#cda878',j=f?3:0;
+  c.l(11,20,8-j,32,D,4).l(28,20,31+j,32,D,4).l(15,21,16+j,32,A,4).l(32,21,30-j,32,A,4).p([[7,12],[14,9],[32,9],[36,16],[32,24],[12,23],[6,19]],A).p([[7,12],[14,9],[14,22],[12,23],[6,19]],D).p([[14,20],[30,20],[31,24],[14,23]],L).l(7,13,1,6-j/2,A,3);
+  c.p([[28,8],[32,1],[40,1],[44,7],[43,13],[36,16],[30,15]],A).p([[37,7],[45,8],[45,13],[38,14]],'#4a3428').p([[30,2],[27,5],[28,12],[32,8]],D).r(36,5,2.6,2.6,'#1a1014').r(37,5,1,1,'#fff').r(43,7,2.6,2.4,'#120c0c').l(28,10,33,17,'#b83030',2.6).r(31,16,2.4,2.4,'#e8c050');return c.c.spr('#160e0a');},
+ f=>{const c=new P2X(54,42,0.364,8),A='#8c6844',D='#4a3224',L='#b8905e',j=f?4:0;
+  c.l(13,26,9-j,40,D,5.4).l(35,26,39+j,40,D,5.4).l(18,27,19+j,40,A,5.4).l(40,27,37-j,40,A,5.4).p([[7,15],[16,10],[40,9],[46,18],[41,30],[15,29],[6,23]],A).p([[7,15],[16,10],[17,28],[15,29],[6,23]],D).p([[18,12],[38,11],[36,15],[20,16]],L).l(8,16,1,7-j/2,A,3.6).l(24,14,27,21,'#d8b08a',1.2).l(28,14,31,20,'#d8b08a',1.2);
+  c.p([[34,9],[39,-1],[49,-2],[55,6],[54,14],[45,19],[37,18]],A).p([[46,5],[56,7],[56,14],[47,16]],'#33221a').p([[38,1],[34,-4],[41,-1]],D).p([[47,-1],[50,-6],[51,1]],D).r(45,3,3.4,3,'#ffb030').r(46.6,3,1.4,3,'#1a1014').r(53.6,6,3,2.6,'#120c0c').p([[48,13],[50,13],[49,17]],'#fff').p([[52,13],[54,13],[53,16.6]],'#fff');
+  c.l(33,10,40,20,'#3a3440',4.4);for(const[x,y]of[[32,12],[35,16.6],[39,21]])c.p([[x-2.6,y],[x+1,y+1.6],[x-2.4,y+4]],'#e4eaf2');return c.c.spr('#120b08');},
+ f=>{const c=new P2X(68,54,0.35,10),A='#3a4a78',D='#222c50',L='#6a8ac8',G='#8ff0ff',G2='#3ab0e8',j=f?5:0,q=f?3:0;
+  for(let i=0;i<7;i++)c.p([[14+i*5,16-i*.6],[6+i*5-q,2+(i%2)*5-q/2],[21+i*5,13-i*.6]],i%2?G:G2);
+  c.p([[10,22],[0,16-q],[2,24],[-2,32-q],[10,28]],G2).p([[10,23],[3,19-q],[5,25],[10,27]],G);
+  c.l(16,32,11-j,49,D,6).l(43,32,48+j,49,D,6).l(22,33,24+j,49,A,6).l(49,33,45-j,49,A,6);for(const x of[11-j,24+j,45-j,48+j])c.p([[x-4,50],[x-5,44],[x,47],[x+4,43],[x+4,50]],G);
+  c.p([[8,20],[19,14],[48,12],[55,22],[50,36],[18,35],[7,29]],A).p([[8,20],[19,14],[20,34],[18,35],[7,29]],D).p([[22,16],[46,14],[43,19],[24,21]],L);
+  c.p([[40,14],[42,5],[50,1],[59,3],[62,9],[68,12],[68,21],[61,25],[50,26],[43,23]],A).p([[58,10],[69,12],[69,21],[60,23]],D).p([[43,5],[38,8],[39,19],[45,16],[48,6]],D).p([[41,8],[40,16],[43,13]],L).e(51,7,58,13.4,G).r(54,8.6,2.6,3,'#fff').r(66,11,3.4,3.4,'#0c1022').p([[58,20],[61.4,20],[59.6,27]],'#e8ffff').p([[64,20],[67,20],[65.4,26]],'#e8ffff').l(58,20,68,19.4,G,1.3).l(49,4,57,4.6,L,1.4);
+  c.l(42,17,49,29,'#c8d0e0',4.4).r(46,27,4.4,4.4,'#e8c050');for(let i=0;i<4;i++)c.e(44+i*1.4-q/3,31+i*4,48.4+i*1.4-q/3,35.4+i*4,i%2?'#8a94a8':'#c8d0e0');return c.c.spr('#0a1024');}];
+const petCat=[
+ f=>{const c=new P2X(32,28,0.392,4),A='#2c2a3a',L='#4a4660',j=f?1.6:0;
+  c.l(9,20,9-j,26,A,3).l(18,20,18+j,26,A,3).l(12,20,12+j,26,L,3).l(21,20,21-j,26,L,3).e(5,11,23,23,A).l(6,16,2,10,A,2.6).l(2,10,3,5-j,A,2.4).e(14,2,31,17,A).p([[15,6],[15,-2],[21,3]],A).p([[24,3],[29,-2],[30,7]],A).p([[16,4],[16.6,0],[19,3]],'#c87a90').p([[26,3],[28.6,0],[29,5]],'#c87a90').e(17.6,7,22.6,13,'#ffe050').e(24.6,7,29.6,13,'#ffe050').r(20,8,1.6,4,'#141018').r(27,8,1.6,4,'#141018').r(23,12.6,1.8,1.4,'#e08aa0');return c.c.spr('#0c0a14');},
+ f=>{const c=new P2X(42,34,0.42,4),A='#262434',L='#46425c',j=f?3:0;
+  c.l(11,20,8-j,32,A,3.6).l(27,20,30+j,32,A,3.6).l(15,21,16+j,32,L,3.6).l(30,21,28-j,32,L,3.6).p([[7,14],[14,11],[30,11],[33,17],[30,24],[12,24],[6,20]],A).l(14,13,29,12.6,L,1.6).l(7,16,2,10,A,3).l(2,10,5,2-j/2,A,2.8);
+  c.e(25,1,42,17,A).p([[26,6],[26,-4],[32,2]],A).p([[35,2],[41,-4],[41,7]],A).p([[27,3],[27.6,-1],[30,2]],'#b86a80').p([[37,2],[40,-1],[40,4]],'#b86a80').p([[29,8],[34,6],[33,11]],'#ffe050').p([[36,6],[41,8],[37,11]],'#ffe050').r(31.6,7,1.4,3.6,'#141018').r(38,7,1.4,3.6,'#141018').r(35,11,1.8,1.4,'#e08aa0').l(28,15,38,17,'#b83030',2).e(32,15.6,35.6,19,'#e8c050');return c.c.spr('#0a0812');},
+ f=>{const c=new P2X(54,42,0.364,9),A='#201e30',L='#48426a',V='#8a6ac8',j=f?4:0;
+  c.l(14,26,10-j,40,A,4.6).l(34,26,38+j,40,A,4.6).l(19,27,20+j,40,L,4.6).l(38,27,35-j,40,L,4.6).p([[8,17],[17,12],[38,11],[43,19],[39,30],[15,30],[7,25]],A).l(17,14,37,13,L,2);for(let i=0;i<5;i++)c.p([[14+i*5,28],[19+i*5,28],[16+i*5,34]],A);
+  c.p([[9,18],[1,13],[0,2-j/2],[6,-4-j/2],[9,2-j/2],[6,8],[12,15]],A).l(4,2-j/2,5,9,L,1.8);
+  c.p([[33,16],[29,20],[34,22],[33,27],[39,23],[43,27],[45,21],[50,20],[47,14]],L).e(32,0,52,19,A).p([[33,7],[31,-7],[40,1]],A).p([[44,1],[51,-7],[52,8]],A).p([[34,3],[33.4,-3],[38,1]],V).p([[46,1],[50,-3],[50,4]],V);
+  c.p([[36,9],[42,6],[41,12]],'#ffe850').p([[45,6],[51,9],[46,12]],'#ffe850').r(39,7.4,1.6,4,'#141018').r(47,7.4,1.6,4,'#141018').r(43,13,2,1.6,'#e08aa0').p([[42,-1],[46,1],[44,4],[43.4,1.6]],'#fff4b0');return c.c.spr('#07060e');},
+ f=>{const c=new P2X(64,56,0.35,16),A='#1c1830',L='#4a3e7a',V='#b080ff',V2='#6a4ac0',G='#f0c040',j=f?5:0,q=f?3:0;
+  c.l(17,34,12-j,51,A,5.4).l(42,34,47+j,51,A,5.4).l(23,35,25+j,51,L,5.4).l(47,35,43-j,51,L,5.4);
+  c.p([[16,20],[42,16],[50,24],[40,40],[24,46+q],[8,42],[0,46-q],[6,32]],'#7a2040').p([[16,20],[42,16],[44,20],[20,26]],'#b03058').l(1,45-q,9,41,G,1.6).l(9,41,24,45+q,G,1.6).l(24,45+q,40,39,G,1.6);
+  c.p([[12,24],[4,18],[0,6-q],[5,-4-q],[12,-2-q],[9,6],[16,20]],A).p([[5,-3-q],[2,-10-q],[7,-7-q],[10,-14-q],[13,-6-q],[12,0-q]],V).p([[6,-3-q],[8,-9-q],[11,-3-q]],'#f0e0ff');
+  c.p([[38,20],[33,25],[39,27],[38,33],[45,28],[50,33],[52,26],[59,25],[55,17]],'#e8e0f0').e(37,1,61,24,A).p([[38,10],[35,-6],[46,3]],A).p([[52,3],[62,-6],[61,11]],A).p([[39,5],[37.6,-2],[43,3]],V).p([[55,3],[60,-2],[59,6]],V);
+  c.p([[41,12],[49,8],[48,16]],'#fff080').p([[52,8],[60,12],[53,16]],'#fff080').r(45,9.4,1.8,5,'#141018').r(55,9.4,1.8,5,'#141018').r(49.6,17,2.4,1.8,'#e08aa0').l(46,20,50,21,'#e8d8f0',1).l(51,21,56,20,'#e8d8f0',1);
+  c.p([[42,3],[40,-7],[45,-2],[49,-10],[53,-2],[58,-7],[56,3]],G).r(42,1,14,2.6,'#a87820').r(48,-3,2.6,2.6,'#d03a5a');
+  for(const[x,y]of f?[[24,6],[30,0],[62,34],[20,52]]:[[22,8],[31,3],[60,38],[30,53]])c.e(x-2,y-2,x+2,y+2,V).r(x-.6,y-.6,1.4,1.4,'#fff');return c.c.spr('#0a0618');}];
+const petOwl=[
+ f=>{const c=new P2X(30,28,0.392,4),A='#d8ccb0',D='#a89878',L='#f4ecd8',j=f?-4:3;
+  c.p([[6,13],[0,9+j],[2,18+j/2],[8,20]],D).p([[24,13],[30,9+j],[28,18+j/2],[22,20]],D).e(5,4,25,25,A).e(9,13,21,24,L).e(7,5,15.6,14,L).e(14.6,5,23.6,14,L).e(9,7,14,12,'#1a1418').e(16.6,7,21.6,12,'#1a1418').r(11.6,7.6,1.4,1.4,'#fff').r(19.2,7.6,1.4,1.4,'#fff').p([[14,12],[17,12],[15.4,15.6]],'#e0a040').l(12,25,12,27,'#e0a040',1.4).l(18,25,18,27,'#e0a040',1.4);return c.c.spr('#241c12');},
+ f=>{const c=new P2X(48,34,0.42,6),A='#8a7a5a',D='#5a4c36',L='#c8b88e',W='#ece0c0',j=f?-8:6;
+  for(const s of[-1,1]){const X=x=>24+s*x;c.p([[X(7),12],[X(15),6+j*.6],[X(24),8+j],[X(22),15+j*.8],[X(16),20+j*.4],[X(8),22]],D).p([[X(7),13],[X(15),8+j*.6],[X(21),9+j],[X(14),16+j*.4]],A);}
+  c.e(14,5,34,31,A).e(17,14,31,30,L);for(const[x,y]of[[20,18],[26,18],[23,22],[19,24],[27,24]])c.r(x,y,2,1.4,D);c.e(15,2,33,17,A).e(16,4,24.6,14,W).e(23.4,4,32,14,W).e(18,6,23,11.6,'#ffb830').e(25,6,30,11.6,'#ffb830').r(20,7.4,2,3,'#141014').r(26.6,7.4,2,3,'#141014').p([[22.6,11],[25.6,11],[24,15]],'#e0a040').p([[21,30],[24,34],[27,30]],D);return c.c.spr('#1a130a');},
+ f=>{const c=new P2X(64,46,0.364,10),A='#74603e',D='#44361f',L='#b89c66',W='#e8d8b0',j=f?-11:8;
+  for(const s of[-1,1]){const X=x=>32+s*x;c.p([[X(8),16],[X(18),7+j*.6],[X(31),8+j],[X(32),14+j],[X(27),17+j*.9],[X(26),21+j*.7],[X(20),22+j*.5],[X(18),26+j*.3],[X(9),28]],D).p([[X(8),17],[X(18),9+j*.6],[X(29),9+j],[X(20),17+j*.5],[X(10),23]],A).l(X(12),17+j*.3,X(25),12+j*.9,L,1.6);}
+  c.e(20,7,44,40,A).e(24,18,40,39,L);for(let r=0;r<4;r++)for(let i=0;i<3;i++)c.p([[26+i*4.6-(r%2)*1.4,22+r*4],[29+i*4.6-(r%2)*1.4,22+r*4],[27.4+i*4.6-(r%2)*1.4,25+r*4]],D);
+  c.e(21,3,43,22,A).p([[22,8],[18,-6],[29,3]],D).p([[42,8],[46,-6],[35,3]],D).e(22.4,6,32.6,18,W).e(31.4,6,41.6,18,W).e(24.6,8,31,15,'#ff9a20').e(33,8,39.4,15,'#ff9a20').r(27,9.6,2.2,3.8,'#141014').r(35,9.6,2.2,3.8,'#141014').p([[30,14],[34,14],[32,20]],'#3a3030').l(24,7,31,9,D,1.8).l(40,7,33,9,D,1.8).l(28,39,26,44,'#c89040',2).l(36,39,38,44,'#c89040',2).p([[27,40],[32,46],[37,40]],D);return c.c.spr('#120d06');},
+ f=>{const c=new P2X(84,58,0.35,12),A='#34406e',D='#1c2448',L='#6a80c0',W='#e0ecff',G='#ffe890',j=f?-14:10;
+  for(const s of[-1,1]){const X=x=>42+s*x;c.p([[X(9),20],[X(22),8+j*.6],[X(40),8+j],[X(42),15+j],[X(36),18+j*.95],[X(36),23+j*.85],[X(29),24+j*.7],[X(28),29+j*.5],[X(20),29+j*.4],[X(10),34]],D).p([[X(9),21],[X(22),10+j*.6],[X(38),9+j],[X(28),19+j*.7],[X(11),29]],A).l(X(13),21+j*.3,X(33),13+j*.92,L,1.8);
+   for(const[x,y]of[[20,16],[27,13],[34,11],[16,23],[24,21]])c.r(X(x)-.8,y+j*(x/40),1.8,1.8,G);}
+  c.e(27,9,57,49,A).e(32,22,52,48,'#4a5a94');for(let r=0;r<4;r++)for(let i=0;i<3;i++)c.p([[34+i*6-(r%2)*2,27+r*5],[38+i*6-(r%2)*2,27+r*5],[36+i*6-(r%2)*2,31+r*5]],r%2?L:W);
+  c.e(28,4,56,28,A).p([[29,11],[23,-9],[38,4]],D).p([[55,11],[61,-9],[46,4]],D).p([[29,6],[25,-5],[34,4]],L).p([[55,6],[59,-5],[50,4]],L).e(29.6,8,42.6,23,W).e(41.4,8,54.4,23,W).e(32,10.6,40.4,19.4,G).e(43.6,10.6,52,19.4,G).e(34,12,39,18,'#fffbe8').e(45.6,12,50.6,18,'#fffbe8').r(35.6,12.6,2.4,5,'#141a30').r(46.4,12.6,2.4,5,'#141a30').p([[39.4,18],[44.6,18],[42,26]],'#2a3050');
+  c.p([[38,2],[42,-6],[46,2],[42,6]],G).p([[40.4,2],[42,-2],[43.6,2],[42,4]],'#fff').l(37,48,34,54,'#c8a050',2.4).l(47,48,50,54,'#c8a050',2.4).p([[35,49],[42,58],[49,49]],D);return c.c.spr('#080c20');}];
+
+const PET_FORM = {tiger: petDog, bear: petCat, falcon: petOwl};
+for (const k in PET_FORM) {
+  PET_FORM[k] = PET_FORM[k].map(fn => [fn(0), fn(1)]);
+  PSPR[k] = PET_FORM[k][1][0]; // 과업 휘장 같은 작은 그림
+}
+const petStage = lv => (lv >= 8 ? 3 : lv >= 6 ? 2 : lv >= 4 ? 1 : 0);
+function petSprite(pt) {
+  const fy = pt.type === 'falcon',
+    go = fy || Math.abs(pt.vx || 0) > 4;
+  return PET_FORM[pt.type][petStage(pt.lv)][go ? Math.floor(G.time * (fy ? 5 : 8)) % 2 : 0];
 }
 /* ======================= v19.4 막별 새 엘리트(설계 docs/specs/2026-11-03-막별-엘리트.md) =======================
    중간 보스를 쓰러뜨리기 전에는 기존 엘리트(STAGES[i].elite), 뒤에는 새 엘리트(STAGES[i].elite2, 없으면 기존).
@@ -21250,7 +21335,7 @@ function renderStatus() {
         _t(
           '<div class="strow"><span class="ic"><img src="{p}" alt=""></span><div><p><b>{n}</b> <small>펫 Lv {lv}/10</small></p><p>{p2}</p></div>{p3}</div>',
           {
-            p: big(PSPR[pt.type].n, 2),
+            p: big(PET_FORM[pt.type][petStage(pt.lv)][0].n, 2),
             n: Pp.n,
             lv: pt.lv,
             p2:
@@ -22407,7 +22492,7 @@ function runEarned(cleared) {
   const hy = Math.pow(HYUNG_COIN, (G.hyung || []).length);
   return Math.round(
     (G.coins +
-      (Math.floor(G.kills / 25) +
+      (Math.floor(G.kills / 150) +
         (G.mode === 'tale' ? G.tale.act : G.stage) * 15 +
         (cleared ? 150 : 0) +
         G.loop * 150) *
@@ -23581,7 +23666,7 @@ function statHTML() {
 function buildHTML() {
   return (
     (G.pet
-      ? `<div class="slot pet" title="${PETS[G.pet.type].n}"><img src="${big(PSPR[G.pet.type].n, 2)}" alt="${PETS[G.pet.type].n}"><b>${G.pet.lv}</b></div>`
+      ? `<div class="slot pet" title="${PETS[G.pet.type].n}"><img src="${big(PET_FORM[G.pet.type][petStage(G.pet.lv)][0].n, 2)}" alt="${PETS[G.pet.type].n}"><b>${G.pet.lv}</b></div>`
       : '') +
     G.weapons
       .map(w => {
@@ -24825,7 +24910,7 @@ function renderHelp() {
         _t('레벨 10에서 1차 전직을 고르면 바로 펫을 고른다. 한 번 고르면 그 출정 동안 바뀌지 않는다.'),
         _t('펫은 죽지 않고 괴물에게 맞지도 않는다. 곁을 따라다니며 기술을 스스로 쓴다.'),
         _t(
-          '펫 레벨은 레벨 10에서 1로 시작해 네 레벨마다 하나씩 오른다(최대 10). 오를 때마다 기술 피해 +30%, 범위 +7%.'
+          '펫 레벨은 레벨 10에서 1로 시작해 네 레벨마다 하나씩 오른다(최대 10). 오를 때마다 기술 피해 +30%, 범위 +7%. 레벨 4·6·8에서는 모습도 바뀐다.'
         ),
         _t('기술은 셋이다. <b>일반 공격</b> {a}초 · <b>홀딩 기술</b> {h}초 · <b>궁극기</b> {u}초마다 쓴다.', {
           a: PET_CD.a,
@@ -27521,7 +27606,7 @@ function drawHeroBody() {
     dx = -(P.face || 1) * k;
   } else if (P.turnT > 0 && mo) s = F.leanF;
   else if (P.moving) s = F.walk[wf];
-  else if (M) s = q.bx * (P.face || 1) * M.s > 0 ? F.leanF : q.bx ? F.leanB : F.breathe;
+  else if (M) s = q.bx > 1.1 ? F.leanF : q.bx < -1.1 ? F.leanB : q.by > 0.7 ? F.breathe : F.stand;
   else if (G.time % 1.4 > 0.95) s = F.breathe;
   if (P.hopT > 0) {
     const t = 1 - P.hopT / HOP_T;
@@ -27531,7 +27616,10 @@ function drawHeroBody() {
   if (P.fast && mo && P.trail && !LOW)
     P.trail.forEach(([tx, ty], i) => drawSpr(F.walk[(wf + 3 - i) % 4], tx, ty, P.face < 0, false, k, 0.28 - i * 0.08));
   if (P.iframe > 0 && Math.floor(G.time * 20) % 2) return;
-  if (M) dx += q.bx * M.s * k;
+  if (M) {
+    dx += q.bx * M.s * k;
+    dy += Math.min(0, Math.round(q.by)) * k;
+  }
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, false);
   drawSpr(s, P.x + dx, P.y + dy, (M ? M.s : P.face) < 0, P.iframe > 0.3, k);
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, true);
@@ -29986,7 +30074,9 @@ const HM_TAB = {
 /* 스스로 움직이거나 늘 켜져 있어 「쓰는 순간」이 없는 것 */
 const HM_NONE = new Set(['raven', 'hound', 'revival', 'lampring', 'folio', 'constable', 'vermin', 'beaters', 'horn', 'diggers']);
 const HM_ITEM = {professor: 'pen', doctor: 'syringe', hunter: 'gun', gravedigger: 'spade'}; // 기술과 필살기에 치켜드는 물건
-const HM_T = {swing: 0.34, thrust: 0.3, shoot: 0.26, throw: 0.28, spin: 0.42, up: 0.46, push: 0.24};
+/* v0.38 길이와 「맞는 순간」(길이의 몇 할). 재사용 대기가 그만큼 남았을 때 미리 치켜들어, 나가는 순간과 휘두르는 순간이 맞는다 */
+const HM_T = {swing: 0.52, thrust: 0.46, shoot: 0.4, throw: 0.46, spin: 0.62, up: 0.6, push: 0.32},
+  HM_HIT = {swing: 0.42, thrust: 0.4, shoot: 0.24, throw: 0.46, spin: 0.3, up: 0.36, push: 0.3};
 function hmOf(id) {
   if (HM_NONE.has(id)) return null;
   if (HM_TAB[id]) return HM_TAB[id];
@@ -30028,7 +30118,7 @@ const HM_ART = {
 };
 const HM_K = 0.62,
   HM_C = 36, // 그림 한가운데(손)
-  HM_N = 32, // 한 바퀴를 몇 각도로 나누나
+  HM_N = 48, // 한 바퀴를 몇 각도로 나누나
   HM_SPR = {};
 function hmSpr(art, a) {
   const i = ((Math.round((a / TAU) * HM_N) % HM_N) + HM_N) % HM_N,
@@ -30050,21 +30140,40 @@ function hmSpr(art, a) {
   HM_ART[art](q);
   return (HM_SPR[key] = c.spr('#0b0912'));
 }
-/* 이 장면에 나간 무기들(ids) 가운데 하나를 보인다 */
-function hmPick(ids) {
-  if (!HM_ON || !ids.length) return;
+/* used = 이 장면에 나간 무기, soon = 곧 나갈 무기 [이름, 남은 시간]. 하나를 골라 보인다 */
+function hmPick(used, soon = []) {
+  if (!HM_ON || (!used.length && !soon.length)) return;
   const M = G.hm;
-  if (M && (M.lock || M.t > M.max * 0.35)) return; // 하던 동작이 거의 끝나야 다음 동작
+  if (M && (M.lock || 1 - M.t / M.max < Math.min(0.78, HM_HIT[M.m] + 0.3))) return; // 휘두른 뒤 거두는 중부터 다음 동작
   const L = G.hmLast || (G.hmLast = {});
-  let id = null;
-  for (const k of ids) if (hmOf(k) && (id === null || (L[k] || 0) < (L[id] || 0))) id = k;
+  let id = null,
+    late = 0;
+  for (const [k, t] of soon.concat(used.map(k => [k, 0]))) {
+    if (!hmOf(k) || (L[k] && G.time - L[k] < 0.3)) continue; // 미리 시작한 동작을 나가는 순간에 되풀이하지 않게
+    if (id === null || (L[k] || 0) < (L[id] || 0)) {
+      id = k;
+      late = t;
+    }
+  }
   if (id === null) return;
   L[id] = G.time + 0.001;
   heroMotion(id, ...hmOf(id));
+  if (G.hm) G.hm.t = G.hm.max - Math.max(0, HM_HIT[G.hm.m] * G.hm.max - late); // 이미 나갔으면 준비 자세를 건너뛴다
+}
+/* 재사용 대기가 이만큼 남으면 준비를 시작한다 */
+function hmLead(id) {
+  const m = hmOf(id);
+  return m ? HM_HIT[m[0]] * HM_T[m[0]] : 0;
+}
+function hmFoe() {
+  const P = G.P;
+  for (const e of G.enemies) if (!e.dead && !e.hidden && !e.prop && (e.x - P.x) ** 2 + (e.y - P.y) ** 2 < 200 * 200) return true;
+  return false;
 }
 function heroMotion(id, m, art, long) {
   if (!HM_ON) return;
-  const P = G.P;
+  const P = G.P,
+    old = G.hm && hmPose(G.hm);
   let a = P.face < 0 ? Math.PI : 0;
   if (m === 'shoot' || m === 'throw' || m === 'thrust') {
     // 겨누는 쪽: 가장 가까운 괴물(보기만 함)
@@ -30077,8 +30186,9 @@ function heroMotion(id, m, art, long) {
       }
     }
   }
-  const max = long || HM_T[m];
-  G.hm = {id, m, art, a, s: m === 'swing' || m === 'up' || m === 'push' || m === 'spin' ? P.face || 1 : Math.cos(a) < 0 ? -1 : 1, t: max, max, lock: !!long};
+  const max = long || HM_T[m],
+    s = m === 'shoot' || m === 'throw' || m === 'thrust' ? (Math.cos(a) < 0 ? -1 : 1) : P.face || 1;
+  G.hm = {id, m, art, a, s, t: max, max, lock: !!long, from: old && old.s === s ? old : null};
 }
 function hmTick(dt) {
   const M = G.hm;
@@ -30097,7 +30207,7 @@ function hmFrames(L, M) {
   let F = hmLook.get(key);
   if (!F) {
     if (hmLook.size > 40) hmLook.clear();
-    hmLook.set(key, (F = heroFrames({...L, item: 'none', bare: own})));
+    hmLook.set(key, (F = heroFrames({...L, item: 'none', noarm: 1, bare: own})));
   }
   return M.m === 'push' ? heroFrames(L) : F;
 }
@@ -30105,100 +30215,188 @@ const hmEase = (x, a, b2) => {
   const v = clamp((x - a) / (b2 - a), 0, 1);
   return v * v * (3 - 2 * v);
 };
-/* 지금 장면의 자세: 물건 각도 a · 손에서 앞으로 o · 위로 u · 몸이 앞으로 bx · 뒤에 그림 back · 물건이 보임 on */
+/* 열쇠 자세 [[때, 값, 빠르기]...] 사이를 잇는다. 빠르기: 0 부드럽게 · 1 점점 빨라짐(내려칠 때) · 2 점점 느려짐(멈출 때) */
+function hmKey(p, K) {
+  let i = 0;
+  while (i < K.length - 2 && p > K[i + 1][0]) i++;
+  const [t0, v0] = K[i],
+    [t1, v1, q] = K[i + 1],
+    v = clamp((p - t0) / (t1 - t0), 0, 1);
+  return v0 + (v1 - v0) * (q === 1 ? v * v : q === 2 ? 1 - (1 - v) * (1 - v) : v * v * (3 - 2 * v));
+}
+const HM_REST = 0.95; // 팔을 내린 각도(오른쪽을 볼 때, 아래가 +)
+/* 동작마다: arm 팔 각도 · wr 손목(물건이 팔보다 뒤처졌다가 앞서는 만큼) · len 팔 길이 · bx·by 몸이 앞뒤·위아래로 */
+const HM_POSE = {
+  swing: {
+    arm: [[0, HM_REST], [0.26, -2.15, 2], [0.34, -2.3], [0.48, 0.35, 1], [0.62, 0.95, 2], [1, HM_REST]],
+    wr: [[0, 0], [0.26, -0.7, 2], [0.4, -0.55], [0.52, 0.3, 1], [0.64, 0.45, 2], [1, 0.1]],
+    len: [[0, 5], [0.3, 4.5], [0.48, 7.5, 1], [0.66, 6.5], [1, 5]],
+    bx: [[0, 0], [0.28, -1.6, 2], [0.48, 2.4, 1], [0.7, 1.8], [1, 0]],
+    by: [[0, 0], [0.3, -1, 2], [0.48, 1, 1], [0.64, 0.6], [1, 0]]
+  },
+  thrust: {
+    arm: [[0, 0.5], [0.26, 0.25, 2], [0.42, 0, 1], [0.62, 0], [1, 0.5]],
+    wr: [[0, 0.2], [0.26, -0.15], [0.42, 0, 1], [1, 0.2]],
+    len: [[0, 5], [0.28, 0.5, 2], [0.42, 9, 1], [0.58, 8.5], [1, 5]],
+    bx: [[0, 0], [0.28, -2, 2], [0.42, 3, 1], [0.6, 2.6], [1, 0]],
+    by: [[0, 0], [0.28, 0.6], [0.42, 0, 1], [1, 0]]
+  },
+  shoot: {
+    arm: [[0, 0.6], [0.2, 0, 2], [0.25, 0], [0.34, -0.4, 2], [0.62, 0.08], [0.78, 0], [1, 0.6]],
+    wr: [[0, 0.15], [0.2, 0], [0.34, -0.15, 2], [0.6, 0], [1, 0.15]],
+    len: [[0, 5], [0.2, 6.5], [0.25, 6.5], [0.32, 3, 2], [0.62, 6], [1, 5]],
+    bx: [[0, 0], [0.2, 0.6], [0.25, 0.6], [0.34, -2, 2], [0.7, 0], [1, 0]],
+    by: [[0, 0], [0.34, -0.4], [0.6, 0], [1, 0]]
+  },
+  throw: {
+    arm: [[0, HM_REST], [0.28, -2.3, 2], [0.34, -2.4], [0.5, 0, 1], [0.66, 0.9, 2], [1, HM_REST]],
+    wr: [[0, 0], [0.3, -0.5, 2], [0.48, 0.1, 1], [1, 0]],
+    len: [[0, 5], [0.3, 4.5], [0.48, 8, 1], [0.66, 6], [1, 5]],
+    bx: [[0, 0], [0.3, -1.6, 2], [0.5, 2.2, 1], [0.7, 1.4], [1, 0]],
+    by: [[0, 0], [0.3, -0.6], [0.5, 0.6, 1], [1, 0]]
+  },
+  spin: {
+    arm: [[0, HM_REST], [0.18, HM_REST + 0.7, 2], [0.28, HM_REST - 0.4, 1], [0.8, HM_REST - TAU], [1, HM_REST - TAU]],
+    wr: [[0, 0], [0.2, 0.3], [0.34, 0.4], [0.8, 0.25], [1, 0]],
+    len: [[0, 5], [0.3, 6.5], [0.75, 6.5], [1, 5]],
+    bx: [[0, 0], [0.2, -1], [0.4, 1], [0.6, -1], [0.8, 0.6], [1, 0]],
+    by: [[0, 0], [0.3, -1], [0.7, -0.6], [1, 0]]
+  },
+  up: {
+    arm: [[0, HM_REST], [0.1, HM_REST + 0.25], [0.34, -1.75, 2], [0.46, -1.5], [0.74, -1.55], [1, HM_REST]],
+    wr: [[0, 0], [0.3, -0.35], [0.46, 0], [0.74, 0], [1, 0.1]],
+    len: [[0, 5], [0.1, 4], [0.34, 8.5, 2], [0.74, 8], [1, 5]],
+    bx: [[0, 0], [1, 0]],
+    by: [[0, 0], [0.12, 1, 2], [0.34, -1.6, 2], [0.74, -1], [1, 0]]
+  },
+  push: {
+    arm: [[0, HM_REST], [1, HM_REST]],
+    wr: [[0, 0], [1, 0]],
+    len: [[0, 5], [1, 5]],
+    bx: [[0, 0], [0.3, 3, 1], [0.5, 2.6], [1, 0]],
+    by: [[0, 0], [0.3, 0.6], [1, 0]]
+  }
+};
+/* p 때의 팔: 겨누는 동작은 a를 기준으로, 나머지는 보는 쪽을 기준으로 */
+function hmArm(M, p) {
+  const K = HM_POSE[M.m],
+    aim = M.m === 'shoot' || M.m === 'thrust',
+    s = M.s,
+    base = aim ? (s > 0 ? M.a : Math.PI - M.a) : 0, // 오른쪽을 보는 것으로 바꾸어 셈
+    arm = base + hmKey(p, K.arm),
+    a = arm + hmKey(p, K.wr);
+  return {arm, a, len: hmKey(p, K.len)};
+}
 function hmPose(M) {
   const p = 1 - M.t / M.max,
-    s = M.s;
-  if (M.m === 'swing') {
-    const A = p < 0.3 ? -2.1 - hmEase(p, 0, 0.3) * 0.5 : -2.6 + hmEase(p, 0.3, 0.62) * 3.4;
-    return {a: s > 0 ? A : Math.PI - A, o: 0, u: 0, bx: p < 0.3 ? -1 : 1, back: p < 0.34, on: true, p};
+    K = HM_POSE[M.m],
+    q = hmArm(M, p),
+    F = M.from,
+    v = F ? 1 - hmEase(p, 0, 0.2) : 0; // 하던 자세에서 이어서
+  let bx = hmKey(p, K.bx),
+    by = hmKey(p, K.by);
+  if (v > 0) {
+    const near = (x, y) => x + (Math.atan2(Math.sin(y - x), Math.cos(y - x)) || 0) * v;
+    q.arm = near(q.arm, F.arm);
+    q.a = near(q.a, F.a);
+    q.len += (F.len - q.len) * v;
+    bx += (F.bx - bx) * v;
+    by += (F.by - by) * v;
   }
-  if (M.m === 'thrust') {
-    const k = p < 0.25 ? -5 * hmEase(p, 0, 0.25) : -5 + 13 * hmEase(p, 0.25, 0.45) - 8 * hmEase(p, 0.65, 1);
-    return {a: M.a, o: k, u: 0, bx: k > 0 ? 1 : -1, back: false, on: true, p};
-  }
-  if (M.m === 'shoot') {
-    const k = -5 * (1 - hmEase(p, 0.1, 1));
-    return {a: M.a - s * 0.35 * (1 - hmEase(p, 0.05, 0.8)), o: k, u: 0, bx: p < 0.6 ? -1 : 0, back: false, on: true, p};
-  }
-  if (M.m === 'throw') {
-    const A = -2.5 + hmEase(p, 0.1, 0.55) * 2.6;
-    return {a: s > 0 ? A : Math.PI - A, o: 0, u: 0, bx: p < 0.3 ? -1 : 1, back: p < 0.25, on: p < 0.55, p};
-  }
-  if (M.m === 'spin') {
-    const A = -0.6 + p * TAU;
-    return {a: s > 0 ? A : Math.PI - A, o: 0, u: 0, bx: 0, back: Math.sin(A) < -0.3, on: true, p};
-  }
-  if (M.m === 'up') {
-    const k = hmEase(p, 0, 0.3) - hmEase(p, 0.8, 1);
-    return {a: -Math.PI / 2, o: 0, u: 9 * k, bx: 0, back: false, on: true, p};
-  }
-  return {a: M.a, o: 0, u: 0, bx: p < 0.7 ? 2 : 0, back: false, on: false, p}; // push
+  const up = Math.sin(q.arm) < -0.35 && Math.cos(q.arm) < 0.1; // 어깨 뒤로 넘긴 동안은 몸 뒤
+  return {...q, p, s: M.s, bx, by, back: up && M.m !== 'up', on: M.m !== 'push' && !(M.m === 'throw' && p > 0.5)};
 }
-/* 몸 앞(front)이나 뒤에 물건과 자국을 그린다 */
+/* 어깨 → 손. 화면 좌표 */
+function hmHand(q, x, y, k) {
+  const sx = x + q.s * 2.5 * k,
+    sy = y - 11.5 * k;
+  return {sx, sy, hx: sx + q.s * Math.cos(q.arm) * q.len * k, hy: sy + Math.sin(q.arm) * q.len * k};
+}
+/* 몸 앞(front)이나 뒤에 팔·물건·자국을 그린다. x·y = 발 */
 function drawHeroMotion(M, q, x, y, k, front) {
-  if (q.back === front) return;
-  const s = M.s,
-    hx = x + s * 5 * k + Math.cos(q.a) * q.o * k,
-    hy = y - (8.6 + q.u) * k + (M.m === 'up' ? 0 : Math.sin(q.a) * q.o * k),
+  if (q.back === front || M.m === 'push') return;
+  const s = q.s,
     p = q.p,
-    fx = LOW ? 0 : Math.min(1, meta.set.fxA + 0.15);
-  if (front && fx && M.m === 'swing' && p > 0.34 && p < 0.86) {
-    // 호: 지나온 자리에 옅게
-    const z = 1 - hmEase(p, 0.45, 0.86),
-      a0 = s > 0 ? -2.4 : Math.PI + 2.4,
-      a1 = q.a;
-    for (const [r, al, c] of [[17, 0.6, '#fff6d8'], [14.5, 0.36, '#ffd98a'], [12, 0.2, '#ffb060']]) {
-      b.globalAlpha = al * z * fx;
-      b.strokeStyle = c;
-      b.lineWidth = 2 * k;
-      b.beginPath();
-      b.arc(hx, hy, r * k, s > 0 ? a0 : a1, s > 0 ? a1 : a0);
-      b.stroke();
+    H = hmHand(q, x, y, k),
+    fx = LOW ? 0 : Math.min(1, meta.set.fxA + 0.15),
+    turn = v => (s > 0 ? v : Math.PI - v), // 왼쪽을 볼 때는 거울처럼
+    A = turn(q.a);
+  // 날이 지나온 자리: 조금 앞의 자세들을 이어 만든 초승달
+  if (fx && q.on && (M.m === 'swing' || M.m === 'spin') && p > 0.3 && p < 0.84) {
+    const n = 9,
+      back = M.m === 'swing' ? 0.15 : 0.13,
+      R0 = HM_LEN[M.art] || 14,
+      out = [],
+      inn = [],
+      z = 1 - hmEase(p, 0.56, 0.84);
+    for (let i = 0; i <= n; i++) {
+      const u = hmArm(M, Math.max(0.3, p - (back * i) / n)),
+        h = hmHand({...u, s}, x, y, k),
+        t = turn(u.a),
+        w = 1 - i / n;
+      out.push([h.hx + Math.cos(t) * R0 * k, h.hy + Math.sin(t) * R0 * k]);
+      inn.push([h.hx + Math.cos(t) * R0 * (1 - 0.5 * w) * k, h.hy + Math.sin(t) * R0 * (1 - 0.5 * w) * k]);
     }
-    b.globalAlpha = 1;
-  }
-  if (front && fx && M.m === 'spin') {
-    b.globalAlpha = 0.35 * (1 - p) * fx;
-    b.strokeStyle = M.art === 'lamp' ? '#ffd060' : M.art === 'iron' ? '#ff9a4a' : '#e4eaf2';
-    b.lineWidth = 2 * k;
+    const c = M.art === 'lamp' ? ['#ffb040', '#fff0b0'] : M.art === 'iron' ? ['#ff7a2a', '#ffd890'] : ['#b8c8e0', '#ffffff'];
+    b.globalAlpha = 0.42 * z * fx;
+    b.fillStyle = c[0];
     b.beginPath();
-    b.arc(hx, hy, 15 * k, s > 0 ? q.a - 1.5 : q.a, s > 0 ? q.a : q.a + 1.5);
-    b.stroke();
+    out.concat(inn.reverse()).forEach(([X, Y], i) => (i ? b.lineTo(X, Y) : b.moveTo(X, Y)));
+    b.fill();
+    b.globalAlpha = 0.75 * z * fx;
+    b.fillStyle = c[1];
+    out.slice(0, 7).forEach(([X, Y], i) => b.fillRect(R(X), R(Y), Math.max(1, (i < 3 ? 2 : 1) * k), Math.max(1, k)));
     b.globalAlpha = 1;
   }
-  if (front && fx && M.m === 'thrust' && p > 0.28 && p < 0.7) {
-    b.globalAlpha = 0.6 * (1 - hmEase(p, 0.35, 0.7)) * fx;
+  if (fx && M.m === 'thrust' && p > 0.34 && p < 0.7) {
+    b.globalAlpha = 0.6 * (1 - hmEase(p, 0.42, 0.7)) * fx;
     b.fillStyle = '#fff6d8';
-    for (let i = 0; i < 9; i++) for (const w of [-2.4, 2.4]) b.fillRect(R(hx + (Math.cos(q.a) * (i * 2 - 4) - Math.sin(q.a) * w) * k), R(hy + (Math.sin(q.a) * (i * 2 - 4) + Math.cos(q.a) * w) * k), k, k);
+    for (let i = 0; i < 9; i++) for (const w of [-2.4, 2.4]) b.fillRect(R(H.hx + Math.cos(A) * (i * 2 - 4) * k - Math.sin(A) * w * k), R(H.hy + Math.sin(A) * (i * 2 - 4) * k + Math.cos(A) * w * k), k, k);
     b.globalAlpha = 1;
   }
+  // 소매와 손
+  const L = playerLook(),
+    [c0, c1, sk] = hmSleeve(L),
+    n = Math.max(2, Math.ceil(q.len));
+  for (const [w, c] of [[4, '#0b0912'], [2, c0]])
+    for (let i = 0; i <= n; i++) {
+      b.fillStyle = w === 2 && i > n * 0.5 ? c1 : c;
+      b.fillRect(R(H.sx + ((H.hx - H.sx) * i) / n - (w * k) / 2), R(H.sy + ((H.hy - H.sy) * i) / n - (w * k) / 2), w * k, w * k);
+    }
   if (q.on) {
-    const spr = hmSpr(M.art, q.a);
-    drawSpr(spr, hx, hy + (spr.hgt * k) / 2, false, false, k);
+    const spr = hmSpr(M.art, A);
+    drawSpr(spr, H.hx, H.hy + (spr.hgt * k) / 2, false, false, k);
   }
-  if (front && M.m === 'shoot' && p < 0.3) {
+  b.fillStyle = sk;
+  b.fillRect(R(H.hx - k), R(H.hy - k), 2 * k, 2 * k);
+  if (M.m === 'shoot' && p > 0.24 && p < 0.38) {
     // 총구 불빛
-    const L = M.art === 'pistol' ? 12 : 17,
-      mx = hx + Math.cos(q.a) * L * k,
-      my = hy + Math.sin(q.a) * L * k;
+    const l = M.art === 'pistol' ? 12 : 17,
+      mx = H.hx + Math.cos(A) * l * k,
+      my = H.hy + Math.sin(A) * l * k;
     b.fillStyle = '#ff9a3a';
     b.fillRect(R(mx - 3 * k), R(my - k), 6 * k, 2 * k);
     b.fillRect(R(mx - k), R(my - 3 * k), 2 * k, 6 * k);
     b.fillStyle = '#fff6c8';
     b.fillRect(R(mx - k * 1.5), R(my - k * 1.5), 3 * k, 3 * k);
   }
-  if (front && fx && M.m === 'up' && p > 0.22 && p < 0.9) {
-    const g = (p - 0.22) / 0.68,
-      cy = hy - 8 * k;
+  if (fx && M.m === 'up' && p > 0.34 && p < 0.86) {
+    const g = (p - 0.34) / 0.52,
+      cy = H.hy - 8 * k;
     b.globalAlpha = (1 - g) * fx;
     b.fillStyle = '#ffe6a0';
     for (let i = 0; i < 8; i++) {
-      const A = (i * TAU) / 8 + 0.2,
+      const t = (i * TAU) / 8 + 0.2,
         r0 = 7 + g * 7;
-      for (let j = 0; j < 3; j++) b.fillRect(R(hx + Math.cos(A) * (r0 + j * 1.4) * k), R(cy + Math.sin(A) * (r0 + j * 1.4) * k), k, k);
+      for (let j = 0; j < 3; j++) b.fillRect(R(H.hx + Math.cos(t) * (r0 + j * 1.4) * k), R(cy + Math.sin(t) * (r0 + j * 1.4) * k), k, k);
     }
     b.globalAlpha = 1;
   }
+}
+/* 손에서 날 끝까지(화면 도트) */
+const HM_LEN = {spade: 16, saw: 15, scalpel: 13, butt: 14, racket: 13, lamp: 18, iron: 12, knife: 15, gun: 15};
+function hmSleeve(L) {
+  const A = pxMix(L.A, '#8a86a8', 0.12);
+  return [exDk(A, 0.12), exLt(A, 0.12), EX_SKIN[L.b] || '#ecc4a0'];
 }
 </script>
