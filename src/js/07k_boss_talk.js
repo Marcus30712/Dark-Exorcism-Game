@@ -358,10 +358,3 @@ const undineSpr = (f, rise) => {
   return c.c.spr('#0c2038');
 };
 const UNDINE = UNDINE_STEP.map(r => [undineSpr(0, r), undineSpr(1, r)]);
-function drawUndine(g) {
-  const r = undineRise(g.t),
-    s = UNDINE[UNDINE_STEP.indexOf(r)][Math.floor(G.time * 3) % 2];
-  if (r > 0 && r < 1 && vrand() < 0.5)
-    particle(g.x + vrnd(-8, 8), g.y - 2, vrand() < 0.5 ? '#d8f6ff' : '#7fc8f0', 1, 34, 0.5);
-  drawSpr(s, g.x, g.y + 4, g.x > G.P.x, false, 1, Math.min(1, g.t * 5, (4.5 - g.t) * 5 + 0.2) * 0.95);
-}

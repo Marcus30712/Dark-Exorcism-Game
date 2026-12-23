@@ -74,12 +74,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .badge.lb{background:#9a6a10}
 .badge.ap{background:#4a6a3a} /* v22.1 견습 */.badge.awk{background:#7a2018}.badge.duo{background:#3a1a4a}.badge.hard{background:#7a2018}.badge.door{background:#2f6b5a}
 
-#toast{position:fixed;left:50%;top:26%;transform:translateX(-50%);pointer-events:none;text-align:center;font-family:var(--f-disp);white-space:nowrap}
-#toast div{animation:tst 2.2s forwards;font-size:20px;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
+#toast{position:fixed;left:0;right:0;top:26%;padding:0 12px;pointer-events:none;text-align:center;font-family:var(--f-disp);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+#toast div{width:fit-content;max-width:100%;margin:0 auto;animation:tst 2.2s forwards;font-size:20px;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
 #toast div.big{font-size:clamp(26px,6vw,44px);color:var(--gold)}
 #toast div.red{color:#ff8a75}
 #toast div.ult{font-size:clamp(28px,7vw,52px);color:#ff6a50;animation-duration:2.6s}
-#toast div.ult small{display:block;font-size:.4em;color:var(--hanji);letter-spacing:.3em}
+#toast div.ult small{display:block;font-size:.4em;color:var(--hanji);letter-spacing:.2em}
+#toast div.ult em{display:block;font-size:.6em;font-style:normal;line-height:1.3;margin-top:2px}
 #task{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center}
 #task div{background:var(--hanji);color:var(--sumi);padding:6px 12px;font-size:13px;box-shadow:3px 3px 0 #00000066;animation:tst 3s forwards;white-space:nowrap}
 #task div b{color:#7a2a1e;font-family:var(--f-disp);font-weight:400;font-size:15px}
@@ -452,7 +453,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.36</p>
+    <p class="ver" id="verTag">v0.37</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 클럽 식구가 탈것을 몰고 와서 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -7695,7 +7696,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.36',
+const GAME_VER = 'v0.37',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -12584,17 +12585,9 @@ function updEnemies(dt, P) {
 const SKY = {
   pung: {
     n: '실프',
-    t: '바람을 다스리는 신',
+    t: '바람을 다스리는 정령',
     col: '#bfe8ff',
     rgb: '191,232,255',
-    look: lk('wreath', '#dfeef8', {
-      H: '#e8d890',
-      h: '#7fd0a0',
-      T: '#8fd3ff',
-      L: '#3a6fd0',
-      item: 'wand',
-      aura: '#bfe8ff'
-    }),
     fx: [
       {id: 'gale', n: '순풍', d: '이동 속도 +35%'},
       {id: 'swift', n: '질풍', d: '투사체 속도 +40% · 범위 +15%'},
@@ -12606,7 +12599,6 @@ const SKY = {
     t: '물과 비를 다스리는 정령',
     col: '#7fb0ff',
     rgb: '127,176,255',
-    look: lk('hood', '#3a5f9e', {H: '#5a8ac8', T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'orb', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
       {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
@@ -12618,14 +12610,6 @@ const SKY = {
     t: '구름을 다스리는 신',
     col: '#efe6d2',
     rgb: '239,230,210',
-    look: lk('grayhair', '#efe6d2', {
-      H: '#efe6d2',
-      h: '#b0b8c8',
-      T: '#b0b8c8',
-      L: '#e0b048',
-      item: 'staff',
-      aura: '#ffffff'
-    }),
     fx: [
       {id: 'veil', n: '운무', d: '받는 피해 −25%'},
       {id: 'mist', n: '구름 장막', d: '재사용 대기 −20%'},
@@ -12637,6 +12621,10 @@ const SKY_T = 30;
 function skyOn(id) {
   return G.sky && G.sky.t > 0 && G.sky.fx === id;
 }
+/* v0.37 가호 이름은 크게, 효과는 그 아랫줄에 작게(한 줄로 쓰면 휴대폰에서 양쪽이 잘렸다) */
+function skyToast(god, f) {
+  toastBig(_t('{n} 강림 · {t}', {n: god.n, t: god.t}), `${f.n}<em>${_t('{d} ({SKY_T}초)', {d: f.d, SKY_T})}</em>`);
+}
 function skyArrive() {
   const P = G.P,
     keys = Object.keys(SKY),
@@ -12647,7 +12635,7 @@ function skyArrive() {
   G.skyGod = {k, x: P.x + 40, y: P.y + (k === 'usa' ? 4 : -60), t: 4.5}; // v0.33 운디네는 바닥에서
   G.rs.sky = (G.rs.sky || 0) + 1;
   recompute();
-  toastBig(_t('{n} 강림 · {t}', {n: god.n, t: god.t}), _t('{n} — {d} ({SKY_T}초)', {n: f.n, d: f.d, SKY_T: SKY_T}));
+  skyToast(god, f);
   flash(god.rgb, 0.3);
   particle(P.x, P.y - 8, god.col, 20, 60, 0.8);
   snd(523, 0.3, 'triangle', 0.05);
@@ -12663,8 +12651,8 @@ function updSky(dt) {
   const g = G.skyGod;
   if (g) {
     g.t -= dt;
-    const tx = P.x + 28,
-      ty = P.y + (g.k === 'usa' ? 4 : -30);
+    const tx = P.x + (g.k === 'usa' ? 28 : 34), // v0.37 큰 그림이 퇴마사와 가운데 글씨를 가리지 않게 옆에
+      ty = P.y + (g.k === 'usa' ? 4 : -10);
     g.x += (tx - g.x) * Math.min(1, 3 * dt);
     g.y += (ty - g.y) * Math.min(1, 3 * dt);
     if (rand() < 0.3) particle(g.x + rnd(-8, 8), g.y + 2, g.k === 'usa' ? '#7fc8f0' : '#efe6d2', 1, 10, 0.6);
@@ -12718,37 +12706,6 @@ function updSky(dt) {
   }
   if (k.fx === 'rain' && rand() < 0.4)
     particle(P.x + rnd(-W / 2, W / 2), P.y + rnd(-H / 2, H / 2), '#7fb0ff', 1, 6, 0.4);
-}
-function drawSky() {
-  const g = G.skyGod;
-  if (!g) return;
-  if (g.k === 'usa') {
-    drawUndine(g); // v0.33 물웅덩이에서 솟는다
-    return;
-  }
-  const a = Math.min(1, g.t * 1.5),
-    god = SKY[g.k];
-  b.globalAlpha = a * 0.85;
-  b.fillStyle = '#efe6d2';
-  for (const [ox, oy, r] of [
-    [-7, 1, 5],
-    [0, 0, 7],
-    [7, 1, 5],
-    [-3, 3, 5],
-    [4, 3, 5]
-  ]) {
-    b.beginPath();
-    b.ellipse(g.x + ox, g.y + oy, r, r * 0.55, 0, 0, TAU);
-    b.fill();
-  }
-  b.globalAlpha = a * 0.3;
-  b.fillStyle = god.col;
-  b.beginPath();
-  b.ellipse(g.x, g.y - 8, 10, 12, 0, 0, TAU);
-  b.fill();
-  b.globalAlpha = a;
-  drawSpr(charSpr(god.look), g.x, g.y - 1 + Math.sin(G.time * 2) * 1.5, g.x > G.P.x);
-  b.globalAlpha = 1;
 }
 const JW_LOOK = lk('tophat', '#1c1c24', {H: '#1a1a22', h: '#c23b2a', T: '#efe6d2', L: '#c23b2a', C: '#7a2018', item: 'wand'});
 ESPR.jwclone = ESPR.jwshade = charSpr(JW_LOOK);
@@ -18418,12 +18375,66 @@ const undineSpr = (f, rise) => {
   return c.c.spr('#0c2038');
 };
 const UNDINE = UNDINE_STEP.map(r => [undineSpr(0, r), undineSpr(1, r)]);
-function drawUndine(g) {
+/* ======================= v0.37 실프와 님부스 =======================
+   운디네(07k)와 같은 방식: 나타나는 그림 여러 장 × 움직임 두 장. 실프는 회오리에서, 님부스는 작은 비구름에서 나타났다가 그리로 돌아간다.
+   보이기만 한다: 가호의 때·종류·길이(30초)는 SKY 표 그대로. r = 0 시작 · 0.5 나타나는 중 · 1 다 나타남 */
+/* 실프: 회오리에서 풀려나는 바람의 여인. 잠자리 날개, 발 대신 바람 꼬리 */
+const sylphSpr=(f,r)=>{const c=new P2X(66,70,UK,8),A='#cfeee0',A2='#8fc8b4',L='#f4fff8',S='#f4e4d4',S2='#d4b8a4',H='#f0dc90',H2='#c4a050',W='#d8f8ff',W2='#8fd8f0',N='#5fb0a0',j=f?2:0;
+ const ring=(y,w,o)=>{c.l(33-w+o,y+1,33+w+o,y-1,A2,2).l(33-w*.7+o,y+2.4,33+w*.75+o,y+.6,L,1.2);};
+ if(r<.35){for(let i=0;i<7;i++)ring(60-i*5,4+i*2.1+(i+f)%2*2,((i+f)%3-1)*3);for(const[x,y]of[[16,30],[50,38],[44,20],[22,50]])c.p([[x,y+j],[x+4,y-2+j],[x+6,y+2+j],[x+2,y+3+j]],'#7fd0a0');return c.c.spr('#12302c');}
+ const g=r<.7?.7:1,wy=f?-3:2; // 날개
+ for(const s of[-1,1]){const X=x=>33+s*x*g;c.p([[X(4),26],[X(14),8+wy],[X(28),2+wy*2],[X(31),8+wy*2],[X(20),20+wy],[X(6),30]],W2).p([[X(6),25],[X(15),11+wy],[X(27),5+wy*2],[X(28),8+wy*2],[X(18),18+wy],[X(8),28]],W);
+  c.p([[X(4),30],[X(20),28-wy],[X(28),34-wy],[X(24),39-wy],[X(8),35]],W2).p([[X(7),31],[X(19),30-wy],[X(25),34-wy],[X(22),37-wy],[X(9),34]],W);c.l(X(6),27,X(27),6+wy*2,'#5fb0d0',.8).l(X(7),32,X(25),35-wy,'#5fb0d0',.8);}
+ // 바람 꼬리
+ c.p([[27,34],[39,34],[42,46],[37,56],[40,64],[30,68+j/2],[34,60],[27,52],[24,44]],A).p([[27,34],[30,34],[28,46],[31,54],[34,60],[27,52],[24,44]],A2).l(35,37,38,47,L,1.6).l(36,54,34,64,L,1.4);
+ ring(58,9,f?2:-2);ring(64,6,f?-2:2);if(r<.7)for(let i=0;i<4;i++)ring(50-i*7,13-i,((i+f)%2)*4-2);
+ c.p([[27,24],[39,24],[40,30],[38,36],[28,36],[26,30]],A).p([[27,24],[30,24],[30,36],[28,36],[26,30]],A2).l(28,26,38,26,L,1.2).l(28,35,38,35,H2,1.4);
+ c.p([[28,20],[38,20],[40,25],[26,25]],S);c.r(31,17,5,5,S2);
+ c.l(39,23,47,28,S,2.6).l(47,28,54,22-j,S,2.4).l(27,23,20,30,S2,2.6).l(20,30,14,27+j,S2,2.4);
+ c.p([[52,20-j],[58,14-j],[62,18-j],[57,23-j]],'#7fd0a0').l(53,21-j,61,17-j,N,.8);
+ c.e(25,3,41,20,S).p([[25,9],[28,5],[29,19],[27,16]],S2).r(33,11,2.2,3.2,'#2a6a5a').r(38,11,2.2,3.2,'#2a6a5a').r(33.6,11,1,1.2,'#fff').r(38.6,11,1,1.2,'#fff').l(34,17,37.6,16.6,'#c87878',1.2).r(31,15,2,1.4,'#f0b0a0');
+ c.p([[40,6],[43,1],[43,9]],S);
+ c.p([[24,14],[22,6],[27,0],[35,-1],[41,3],[42,8],[37,4],[31,6],[27,10],[25,18],[19,24+j/2],[11,22+j],[16,19],[20,16]],H).p([[24,14],[22,6],[27,0],[27,8],[24,18],[19,24+j/2],[20,16]],H2).l(29,1,37,1,'#fff4c0',1.2);
+ c.l(25,4,40,2,'#5fae78',1.6);for(const[x,y]of[[25,3],[30,.6],[35,0],[40,1.6]])c.p([[x-2,y],[x,y-4],[x+2.4,y]],'#7fd0a0');
+ for(const[x,y]of f?[[8,44],[52,46],[56,58]]:[[10,40],[54,50],[14,56]])c.p([[x,y],[x+4,y-2],[x+5,y+1.6],[x+1,y+2.4]],'#7fd0a0');
+ return c.c.spr('#12302c');};
+/* 님부스: 구름이 부풀어 수염 난 거인이 된다. 구름이 곧 몸 */
+const nimbSpr=(f,r)=>{const c=new P2X(72,66,UK,8),C='#f0ece0',D='#b4b8c8',D2='#8890a8',L='#ffffff',G='#e0b048',S='#e8c8a8',S2='#c09a7c',j=f?1.6:0;
+ const puff=(l,k)=>{for(const[x,y,q]of l)c.e(x-q,y-q*.86,x+q,y+q*.86,k);};
+ if(r<.35){const l=[[24,44,8],[36,40,11],[48,44,8],[30,48,7],[42,48,7]];puff(l,D);puff(l.map(([x,y,q])=>[x-1,y-2,q*.76]),C);puff([[34,36,5]],L);c.l(26,56,24,61+j,'#7fb0e0',1.4).l(37,56,35,62-j,'#7fb0e0',1.4).l(46,55,44,60+j,'#7fb0e0',1.4);return c.c.spr('#262a3c');}
+ const low=[[12,52-j,9],[24,55,10],[36,56,11],[48,55,10],[60,52-j,9],[20,46,10],[52,46,10]];puff(low,D2);puff(low.map(([x,y,q])=>[x-1,y-3,q*.86]),D);puff(low.map(([x,y,q])=>[x-2,y-5,q*.62]),C);
+ if(r>=.7){ // 어깨와 팔
+ puff([[20,33,9],[52,33,9],[36,38,14]],D);puff([[19,31,7.4],[51,31,7.4],[35,36,12]],C);
+ puff([[10,40+j,6],[62,36-j,6]],D);puff([[9,39+j,4.8],[61,35-j,4.8]],C);c.e(4,41+j,12,48+j,S).e(60,24-j,68,32-j,S);
+ c.l(64,8-j,64,58,'#8a5a34',2.6).l(63,10-j,63,56,'#b0804e',1).p([[58,6-j],[64,-4-j],[70,6-j],[64,11-j]],G).p([[61,5-j],[64,0-j],[67,5-j],[64,8-j]],'#fff4b0');}
+ // 얼굴
+ c.e(24,4,48,29,S).p([[24,13],[28,7],[29,26],[26,22]],S2).r(33,15,3,2.8,'#3a4a78').r(42,15,3,2.8,'#3a4a78').r(34,15,1,1,'#fff').r(43,15,1,1,'#fff').p([[37,15],[41,21],[36,21]],S2);
+ puff([[34,12,3],[43,12,3]],L);c.l(31,12,37,11,D,1).l(40,11,46,12,D,1);
+ const be=[[28,25,6],[36,28,8],[45,25,6],[31,33,7],[42,33,7],[36,40+j,6.6],[35,46+j,4]];puff(be,D);puff(be.map(([x,y,q])=>[x-.8,y-1.6,q*.8]),L);puff([[32,22,3.4],[41,22,3.4]],C);c.l(34.6,24.4,39,24.4,'#9a4a4a',1.4);
+ const ha=[[24,9,6],[30,3,6.6],[38,1,7],[46,4,6],[50,10,5]];puff(ha,D);puff(ha.map(([x,y,q])=>[x-.8,y-1.6,q*.78]),L);
+ c.p([[27,6],[28,0],[31,4],[34,-3],[37,3],[41,-3],[43,4],[47,0],[47,6]],G).r(27,5,20,2.4,'#a87820');
+ if(f)c.p([[26,58],[31,58],[28,62],[32,62],[25,70],[27,64],[24,64]],'#ffe060');else c.p([[46,58],[51,58],[48,62],[52,62],[45,70],[47,64],[44,64]],'#ffe060');
+ return c.c.spr('#262a3c');};
+
+const SPIRIT = {
+  usa: UNDINE,
+  pung: [0, 0.5, 1].map(r => [sylphSpr(0, r), sylphSpr(1, r)]),
+  unsa: [0, 0.5, 1].map(r => [nimbSpr(0, r), nimbSpr(1, r)])
+};
+/* t = 남은 시간(4.5 → 0), f = 움직임 0·1 */
+function spiritSpr(k, t, f) {
+  const S = SPIRIT[k];
+  return S[k === 'usa' ? UNDINE_STEP.indexOf(undineRise(t)) : Math.min(2, Math.floor(undineRise(t) * 2.5))][f];
+}
+function drawSky() {
+  const g = G.skyGod;
+  if (!g) return;
   const r = undineRise(g.t),
-    s = UNDINE[UNDINE_STEP.indexOf(r)][Math.floor(G.time * 3) % 2];
-  if (r > 0 && r < 1 && vrand() < 0.5)
-    particle(g.x + vrnd(-8, 8), g.y - 2, vrand() < 0.5 ? '#d8f6ff' : '#7fc8f0', 1, 34, 0.5);
-  drawSpr(s, g.x, g.y + 4, g.x > G.P.x, false, 1, Math.min(1, g.t * 5, (4.5 - g.t) * 5 + 0.2) * 0.95);
+    air = g.k !== 'usa',
+    c = {usa: ['#d8f6ff', '#7fc8f0'], pung: ['#f4fff8', '#7fd0a0'], unsa: ['#ffffff', '#b4b8c8']}[g.k];
+  if (r > 0 && r < 1 && vrand() < 0.5) particle(g.x + vrnd(-8, 8), g.y - (air ? 16 : 2), vrand() < 0.5 ? c[0] : c[1], 1, 34, 0.5);
+  if (air) shadow(g.x, G.P.y, 9);
+  drawSpr(spiritSpr(g.k, g.t, Math.floor(G.time * 3) % 2), g.x, g.y + 4 + (air ? Math.sin(G.time * 2.4) * 2 : 0), g.x > G.P.x, false, 1, Math.min(1, g.t * 5, (4.5 - g.t) * 5 + 0.2) * 0.95);
 }
 /* ======================= v19.4 막별 새 엘리트(설계 docs/specs/2026-11-03-막별-엘리트.md) =======================
    중간 보스를 쓰러뜨리기 전에는 기존 엘리트(STAGES[i].elite), 뒤에는 새 엘리트(STAGES[i].elite2, 없으면 기존).
@@ -25154,7 +25165,7 @@ function renderHelp() {
     h += hcard(
       _t('하늘 별자리의 강림'),
       _t(
-        '<p>바람의 실프·물의 운디네·구름의 님부스 가운데 하나가 막마다 한 번, 30~95초 사이 아무 때나 내려온다. 실프와 님부스는 구름을 타고 오고, 운디네는 바닥에 고인 물에서 솟는다. 셋 가운데 한 가지 가호를 무작위로 내리며 {SKY_T}초 동안 이어진다. 남은 시간은 오른쪽 위 정보창에 나온다.</p>',
+        '<p>바람의 실프·물의 운디네·구름의 님부스 가운데 하나가 막마다 한 번, 30~95초 사이 아무 때나 내려온다. 실프는 회오리에서, 운디네는 바닥에 고인 물에서, 님부스는 비구름에서 모습을 드러낸다. 셋 가운데 한 가지 가호를 무작위로 내리며 {SKY_T}초 동안 이어진다. 남은 시간은 오른쪽 위 정보창에 나온다.</p>',
         {SKY_T: SKY_T}
       ) +
         Object.keys(SKY)

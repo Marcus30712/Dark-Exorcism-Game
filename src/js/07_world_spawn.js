@@ -2539,17 +2539,9 @@ function updEnemies(dt, P) {
 const SKY = {
   pung: {
     n: '실프',
-    t: '바람을 다스리는 신',
+    t: '바람을 다스리는 정령',
     col: '#bfe8ff',
     rgb: '191,232,255',
-    look: lk('wreath', '#dfeef8', {
-      H: '#e8d890',
-      h: '#7fd0a0',
-      T: '#8fd3ff',
-      L: '#3a6fd0',
-      item: 'wand',
-      aura: '#bfe8ff'
-    }),
     fx: [
       {id: 'gale', n: '순풍', d: '이동 속도 +35%'},
       {id: 'swift', n: '질풍', d: '투사체 속도 +40% · 범위 +15%'},
@@ -2561,7 +2553,6 @@ const SKY = {
     t: '물과 비를 다스리는 정령',
     col: '#7fb0ff',
     rgb: '127,176,255',
-    look: lk('hood', '#3a5f9e', {H: '#5a8ac8', T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'orb', aura: '#7fb0ff'}),
     fx: [
       {id: 'rain', n: '단비', d: '초당 체력 회복 +3'},
       {id: 'mire', n: '진창', d: '괴물 이동 속도 −30%'},
@@ -2573,14 +2564,6 @@ const SKY = {
     t: '구름을 다스리는 신',
     col: '#efe6d2',
     rgb: '239,230,210',
-    look: lk('grayhair', '#efe6d2', {
-      H: '#efe6d2',
-      h: '#b0b8c8',
-      T: '#b0b8c8',
-      L: '#e0b048',
-      item: 'staff',
-      aura: '#ffffff'
-    }),
     fx: [
       {id: 'veil', n: '운무', d: '받는 피해 −25%'},
       {id: 'mist', n: '구름 장막', d: '재사용 대기 −20%'},
@@ -2592,6 +2575,10 @@ const SKY_T = 30;
 function skyOn(id) {
   return G.sky && G.sky.t > 0 && G.sky.fx === id;
 }
+/* v0.37 가호 이름은 크게, 효과는 그 아랫줄에 작게(한 줄로 쓰면 휴대폰에서 양쪽이 잘렸다) */
+function skyToast(god, f) {
+  toastBig(_t('{n} 강림 · {t}', {n: god.n, t: god.t}), `${f.n}<em>${_t('{d} ({SKY_T}초)', {d: f.d, SKY_T})}</em>`);
+}
 function skyArrive() {
   const P = G.P,
     keys = Object.keys(SKY),
@@ -2602,7 +2589,7 @@ function skyArrive() {
   G.skyGod = {k, x: P.x + 40, y: P.y + (k === 'usa' ? 4 : -60), t: 4.5}; // v0.33 운디네는 바닥에서
   G.rs.sky = (G.rs.sky || 0) + 1;
   recompute();
-  toastBig(_t('{n} 강림 · {t}', {n: god.n, t: god.t}), _t('{n} — {d} ({SKY_T}초)', {n: f.n, d: f.d, SKY_T: SKY_T}));
+  skyToast(god, f);
   flash(god.rgb, 0.3);
   particle(P.x, P.y - 8, god.col, 20, 60, 0.8);
   snd(523, 0.3, 'triangle', 0.05);
@@ -2618,8 +2605,8 @@ function updSky(dt) {
   const g = G.skyGod;
   if (g) {
     g.t -= dt;
-    const tx = P.x + 28,
-      ty = P.y + (g.k === 'usa' ? 4 : -30);
+    const tx = P.x + (g.k === 'usa' ? 28 : 34), // v0.37 큰 그림이 퇴마사와 가운데 글씨를 가리지 않게 옆에
+      ty = P.y + (g.k === 'usa' ? 4 : -10);
     g.x += (tx - g.x) * Math.min(1, 3 * dt);
     g.y += (ty - g.y) * Math.min(1, 3 * dt);
     if (rand() < 0.3) particle(g.x + rnd(-8, 8), g.y + 2, g.k === 'usa' ? '#7fc8f0' : '#efe6d2', 1, 10, 0.6);
@@ -2673,37 +2660,6 @@ function updSky(dt) {
   }
   if (k.fx === 'rain' && rand() < 0.4)
     particle(P.x + rnd(-W / 2, W / 2), P.y + rnd(-H / 2, H / 2), '#7fb0ff', 1, 6, 0.4);
-}
-function drawSky() {
-  const g = G.skyGod;
-  if (!g) return;
-  if (g.k === 'usa') {
-    drawUndine(g); // v0.33 물웅덩이에서 솟는다
-    return;
-  }
-  const a = Math.min(1, g.t * 1.5),
-    god = SKY[g.k];
-  b.globalAlpha = a * 0.85;
-  b.fillStyle = '#efe6d2';
-  for (const [ox, oy, r] of [
-    [-7, 1, 5],
-    [0, 0, 7],
-    [7, 1, 5],
-    [-3, 3, 5],
-    [4, 3, 5]
-  ]) {
-    b.beginPath();
-    b.ellipse(g.x + ox, g.y + oy, r, r * 0.55, 0, 0, TAU);
-    b.fill();
-  }
-  b.globalAlpha = a * 0.3;
-  b.fillStyle = god.col;
-  b.beginPath();
-  b.ellipse(g.x, g.y - 8, 10, 12, 0, 0, TAU);
-  b.fill();
-  b.globalAlpha = a;
-  drawSpr(charSpr(god.look), g.x, g.y - 1 + Math.sin(G.time * 2) * 1.5, g.x > G.P.x);
-  b.globalAlpha = 1;
 }
 const JW_LOOK = lk('tophat', '#1c1c24', {H: '#1a1a22', h: '#c23b2a', T: '#efe6d2', L: '#c23b2a', C: '#7a2018', item: 'wand'});
 ESPR.jwclone = ESPR.jwshade = charSpr(JW_LOOK);
