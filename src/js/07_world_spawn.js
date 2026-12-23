@@ -236,9 +236,10 @@ function kill(e) {
     snd(300, 0.08, 'square', 0.03);
     const r = rand();
     if (r < 0.35 && !G.mods.noTteok) dropItem('tteok', e.x, e.y);
-    else if (r < 0.7) {
+    else if (r < 0.595) {
+      // v0.46 나무통의 실링 35% → 24.5%(사용자 승인). 줄어든 몫은 큰 구슬로
       for (let i = 0; i < 3; i++) dropItem('coin', e.x + rnd(-4, 4), e.y + rnd(-3, 3));
-    } else if (r < 0.82) dropItem('pouch', e.x, e.y);
+    } else if (r >= 0.7 && r < 0.82) dropItem('pouch', e.x, e.y);
     else G.gems.push({x: e.x, y: e.y, v: 10 + G.stage * 6, mag: false});
     return;
   }
@@ -317,7 +318,7 @@ function kill(e) {
     if (tr && tr.kill) tr.kill(G.tale.R, e);
   }
   const r = rand() / G.P.drop;
-  if (r < 0.0125) dropItem('coin', e.x + 2, e.y); // v0.38 절반으로(사용자 승인). 빵과 복주머니의 확률은 그대로
+  if (r < 0.00875) dropItem('coin', e.x + 2, e.y); // v0.38 절반, v0.46 거기서 30% 더(사용자 승인). 빵과 복주머니의 확률은 그대로
   else if (r < 0.025) return;
   else if (r < 0.031 && !G.mods.noTteok) dropItem('tteok', e.x, e.y);
   else if (r < 0.0328) dropItem('pouch', e.x, e.y);
@@ -2399,7 +2400,7 @@ function updEnemies(dt, P) {
     if (e.frz > 0) spd = 0;
     let vx = (dx / d) * spd,
       vy = (dy / d) * spd;
-    if (e.evt) [vx, vy] = evThiefMove(e, dx, dy, d, spd); // v0.41 도둑은 달아난다
+    if (e.evt) [vx, vy] = evMove(e, dx, dy, d, spd); // v0.41 도둑은 달아나고, v0.46 현상수배 괴물은 맴돌다 달려든다
     else if (spd > 0)
       switch (e.ai) {
         case 'zig': {
@@ -2528,7 +2529,7 @@ function updEnemies(dt, P) {
       }
       if (!e.fly) pushOut(e, e.r);
     }
-    if (d < e.r + P.r && P.iframe <= 0 && e.frz <= 0 && !e.inv && !e.evt && !(e.clT > 0) && !(e.prepT > 0)) {
+    if (d < e.r + P.r && P.iframe <= 0 && e.frz <= 0 && !e.inv && e.evt !== 'gobthief' && !(e.clT > 0) && !(e.prepT > 0)) {
       damageFrom(e.elite ? e.kind : e.ek || null, e.dmg);
       if (e.vr === 'hex') P.slowT = 1.5;
     }

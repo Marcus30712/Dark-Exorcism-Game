@@ -8,7 +8,7 @@ const tick=(sec,f)=>{for(let i=0;i<sec*60;i++){if(f&&f(i)===false)return;G.elite
 const clear=()=>{G.enemies=G.enemies.filter(e=>e.evt);G.ebul.length=0;};
 // 1. 때: 30초에 시작, 막마다 한 번, 같은 사건이 잇달아 나오지 않음, 원정에는 없음
 go();G.spawnT=9;tick(29.5,clear);ok(!G.ev,'29.5초에는 아직 없음');tick(1,clear);ok(G.ev&&EVT[G.ev.k],'30초에 시작');
-{let last=null,seen=new Set();for(let i=0;i<30;i++){const k=evPick();ok(k!==last,'잇달아 같은 사건 '+k);last=G.evLast=k;seen.add(k);}ok(seen.size===3,'세 사건이 모두 나옴');}
+{let last=null,seen=new Set();for(let i=0;i<60;i++){const k=evPick();ok(k!==last,'잇달아 같은 사건 '+k);last=G.evLast=k;seen.add(k);}ok(['coach','lamp','thief'].every(k=>seen.has(k)),'세 사건이 모두 나옴');}   // v0.46 직업 사건이 더해짐(class_events)
 go(null,0,'rush');tick(35,clear);ok(!G.ev&&G.evAt===undefined,'원정에는 없음');
 go();nextStage();ok(G.evAt===30&&!G.ev,'다음 막에도 30초에 다시');
 // 보상 재기
