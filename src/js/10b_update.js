@@ -3,13 +3,17 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '새 과업 여덟: 한밤의 사건과 숨은 막',
-  '도둑을 의사로도 잡기 쉬워졌습니다'
+  '영어로도 즐길 수 있습니다: 시작 화면 위 English 단추',
+  '한국어 화면과 기록은 그대로입니다'
+];
+const WHATS_NEW_EN = [
+  'Now in English: use the buttons above the title',
+  'Your records stay as they are'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
 function updNotes(j) {
-  return (j && Array.isArray(j.note) ? j.note : []).filter(s => typeof s === 'string' && s).slice(0, 3);
+  return (j && LANG === 'en' && Array.isArray(j.note_en) ? j.note_en : j && Array.isArray(j.note) ? j.note : []).filter(s => typeof s === 'string' && s).slice(0, 3);
 }
 /* v0.41 팝업: 새 판 번호 · 바뀐 점 · 기록이 남는다는 안내 */
 function updPop(ver, notes) {

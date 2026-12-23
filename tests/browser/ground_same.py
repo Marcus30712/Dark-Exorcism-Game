@@ -18,7 +18,7 @@ SNAP = """(o)=>{meta.set.vfx=o.v;meta.set.perf=o.perf;applyPerf();show(null);new
 def shots(path, v, perf):
     out = []
     with sync_playwright() as p:
-        br = p.chromium.launch(); ctx = br.new_context(viewport={'width': 1280, 'height': 720}); ctx.add_init_script("window.requestAnimationFrame=()=>0;")
+        br = p.chromium.launch(); ctx = br.new_context(locale='ko-KR', viewport={'width': 1280, 'height': 720}); ctx.add_init_script("window.requestAnimationFrame=()=>0;")
         ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page(); pg.goto('file://' + str(pathlib.Path(path).resolve())); pg.wait_for_timeout(400)
         for st in range(10):
             for (x, y) in ((-200, -120), (1337, -811)):
@@ -40,7 +40,7 @@ import base64
 with sync_playwright() as p:
     br = p.chromium.launch()
     for vname, vopt in (('pc', dict(viewport={'width': 1280, 'height': 720})), ('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2))):
-        ctx = br.new_context(**vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+        ctx = br.new_context(locale='ko-KR', **vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
         pg = ctx.new_page(); pg.goto('file://' + str(pathlib.Path(new).resolve())); pg.wait_for_timeout(400)
         for st in range(10):
             r = pg.evaluate(PAIR, {'st': st, 'x': -213, 'y': -147, 'dx': 77, 'dy': 53})

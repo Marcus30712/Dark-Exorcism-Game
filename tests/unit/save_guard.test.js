@@ -25,11 +25,11 @@ if(want==='rescue'){
 }else{
   if(process.env.SAVE){const o=JSON.parse(require('fs').readFileSync(process.env.SAVE,'utf8')),bq=saveParse(localStorage.getItem(SAVE_BAK)||'null');ok(bq&&bq.coins===o.coins,'제대로 읽힌 저장이 백업 칸에(v20.4부터는 불러오며 옮긴 뒤 저장한 것일 수 있음 — 실링 '+o.coins+' / '+(bq&&bq.coins)+')');}
   ok(saveRescue===null&&localStorage.getItem(SAVE_BROKEN)===null,'멀쩡한 저장은 복구 안내 없음');
-  meta.coins=12345;meta.set.lang='zh';meta.tale.frag.woochi=2;meta.stats.kills=7;meta.note='한글·漢字 그대로';
+  meta.coins=12345;meta.set.lang='en';meta.tale.frag.woochi=2;meta.stats.kills=7;meta.note='한글·漢字 그대로';
   const code=saveCode();
   ok(code.startsWith('DEX1:')&&/^[A-Za-z0-9+/=:]+$/.test(code),'코드는 DEX1: + base64');
   const back=saveDecode(code);
-  ok(back&&back.coins===12345&&back.set.lang==='zh'&&back.tale.frag.woochi===2&&back.stats.kills===7,'코드가 진행을 그대로 담음');
+  ok(back&&back.coins===12345&&back.set.lang==='en'&&back.tale.frag.woochi===2&&back.stats.kills===7,'코드가 진행을 그대로 담음');
   ok(back&&back.note==='한글·漢字 그대로','한글·한자가 깨지지 않음');
   ok(saveDecode(' \n'+code.slice(0,20)+'\n  '+code.slice(20)+'\n')!==null,'줄바꿈·띄어쓰기가 섞여도 읽음');
   for(const bad of ['', 'hello', 'DEX1:', 'DEX1:@@@', 'DEX1:'+btoa('[1,2]'), 'DEX1:'+btoa('"str"'), 'DEX1:'+btoa('{"coins":1'), '{"coins":1}'])

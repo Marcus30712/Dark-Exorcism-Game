@@ -175,7 +175,7 @@ function openTemper(cb) {
   openPick(
     'FORGE',
     _t('명장의 담금질'),
-    _t('대장장이 무쇠가 무기 하나를 다시 두드려 움직임을 바꿉니다. 셋 가운데 하나를 고르세요.'),
+    _t('대장장이 휴가 무기 하나를 다시 두드려 움직임을 바꿉니다. 셋 가운데 하나를 고르세요.'),
     cards
   );
 }
@@ -304,7 +304,7 @@ function openDk() {
   const P = G.P,
     cost = Math.round(P.maxHp * (G.ks === 'gamtu' ? 0.08 : 0.15));
   openPick(
-    'GOBLIN PATH',
+    'FAIRY PATH',
     _t('요정 샛길'),
     _t(
       '「내 길로 들어올 테냐? 대가는 피 한 사발, 이번 막이 끝날 때까지 짐 하나. 그 대신 막이 끝나면 내 보물을 하나 주지.」'

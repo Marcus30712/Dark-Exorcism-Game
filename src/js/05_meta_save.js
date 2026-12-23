@@ -199,6 +199,7 @@ function saveParse(raw) {
   }
 }
 let meta = {coins: 0, up: {}, best: null},
+  saveHad = false, // v0.45 켤 때 이미 저장이 있었나(언어를 고른 적 없는 예전 사용자는 한국어 그대로)
   saveRescue = null; // saveRescue: 'bak'(백업으로 살림)·'none'(백업도 없음) → 시작 화면 안내
 {
   let raw = null;
@@ -207,6 +208,7 @@ let meta = {coins: 0, up: {}, best: null},
   } catch (e) {}
   if (raw != null && !raw.trim()) raw = null; // v20.4 빈 저장(빈 글·띄어쓰기만)은 저장이 없는 것으로 — 「읽을 수 없음」 안내 없이 새로 시작
   const s = raw == null ? null : saveParse(raw);
+  saveHad = raw != null;
   if (s) {
     meta = Object.assign(meta, s);
     try {
@@ -405,7 +407,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.44',
+const GAME_VER = 'v0.45',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};

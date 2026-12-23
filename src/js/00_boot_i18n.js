@@ -31,17 +31,14 @@ let S = 3,
   vig = null;
 
 /* ======================= 언어 (v18.0) =======================
-   한국어 원문이 곧 열쇠다. _t('원문', {변수}) → 한국어면 원문, 간체면 I18N.zh[원문]에 변수를 끼워 넣는다.
+   한국어 원문이 곧 열쇠다. _t('원문', {변수}) → 한국어면 원문, 영어면 I18N.en[원문](src/i18n/en/*.json)에 변수를 끼워 넣는다.
    끼워 넣기 {name}, 한국어 조사 {name:을}·{name:으로}·{name:이}·{name:은}·{name:과} (마지막 글자가 한글이 아니면 받침 없음).
    같은 원문이 뜻이 다를 때만 '원문|꼬리표'. 데이터 표는 applyLang()이 사전으로 덧씌운다. 설계: docs/specs/2026-10-24-다국어.md */
-const I18N = {zh: {}};
+const I18N = {en: {}};
 let LANG = 'ko';
-const LANG_ZH_PUBLIC = true;
-let tMissed = false; // v18.1: 간체 사전이 다 채워져 시작 화면·설정에 언어 단추를 연다
+let tMissed = false;
 const FD = () =>
-  LANG === 'zh'
-    ? '"Noto Serif SC","Noto Serif CJK SC","Songti SC","SimSun","Song Myung", serif'
-    : '"Song Myung", serif'; // 캔버스 제목 글꼴(간체는 간체 글꼴 먼저)
+  LANG === 'en' ? '"IM Fell English","Song Myung",Georgia,serif' : '"Song Myung", serif'; // 캔버스 제목 글꼴
 const jongOf = w => {
   w = String(w);
   const c = w.charCodeAt(w.length - 1) - 0xac00;
@@ -53,7 +50,7 @@ function fillT(s, v, ko = true) {
   return s.replace(/\{(\w+)(?::(을|를|이|가|은|는|과|와|으로|로))?\}/g, (m, k, j) => {
     if (!v || !(k in v)) return m;
     const x = String(v[k]);
-    if (!j || !ko) return x; // 간체 문구에 {x:을}이 남아도 조사를 붙이지 않음
+    if (!j || !ko) return x; // 영어 문구에 {x:을}이 남아도 조사를 붙이지 않음
     const jg = jongOf(x);
     if (j === '으로' || j === '로') return x + (jg === 0 || jg === 8 ? '로' : '으로'); //i18n-skip 조사 고르기
     const p = JOSA[j];
@@ -74,3 +71,6 @@ function _t(s, v) {
   }
   return fillT(z, v, false);
 } //i18n-skip 오류 기록 글은 한국어
+/* v0.45 언어마다 다른 글자 묶기: 이름 따옴표, 막 번호와 막 이름 사이 */
+const qt = s => (LANG === 'ko' ? '「' + s + '」' : '“' + s + '”'),
+  actT = s => s.sub + (LANG === 'ko' ? ' ' : ' · ') + s.name;

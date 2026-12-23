@@ -16,7 +16,7 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     for vname, vopt in [('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)), ('pc', dict(viewport={'width': 1280, 'height': 800}))]:
         for mode, js in START.items():
-            ctx = br.new_context(**vopt); ctx.add_init_script("Object.defineProperty(navigator,'language',{get:()=>'ko-KR'})"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+            ctx = br.new_context(locale='ko-KR', **vopt); ctx.add_init_script("Object.defineProperty(navigator,'language',{get:()=>'ko-KR'})"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
             pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
             pg.evaluate("()=>{" + js + "G.P.hp=G.P.maxHp=1e7;for(let i=0;i<60&&modal;i++){if(modal==='scene')sceneNext();else show(null);}for(let i=0;i<120;i++)frame(100000+i*16);}")

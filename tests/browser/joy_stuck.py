@@ -14,7 +14,7 @@ def ok(c, m):
 def tp(x, y, i): return {'x': x, 'y': y, 'id': i, 'radiusX': 5, 'radiusY': 5, 'force': 1}
 with sync_playwright() as p:
     br = p.chromium.launch()
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+    ctx = br.new_context(locale='ko-KR', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); ctx.route('**/fonts.g*/**', lambda r: r.abort())
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(game)); pg.wait_for_timeout(400)
     cdp = ctx.new_cdp_session(pg); T = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': pts})
     start = "()=>{newGame('professor','gilil',0,'normal');G.queue.length=0;show(null);G.P.hp=G.P.maxHp=1e7;G.enemies.length=0;}"

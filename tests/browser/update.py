@@ -15,7 +15,7 @@ fails, errs = [], []
 def ok(c, m):
     if not c: fails.append(m)
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 780}); pg.on("pageerror", lambda e: errs.append(str(e)))
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={"width": 390, "height": 780}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(1200)
     cur = pg.evaluate("GAME_VER")
     ok(not pg.is_visible("#updBar"), "같은 판이면 알림이 안 보임")

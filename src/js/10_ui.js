@@ -551,7 +551,7 @@ function evoHTML(o) {
     p: st.rows
       .map(
         r =>
-          `<span class="er">${epH(r.wid, r.own ? wName({id: r.wid, lv: r.lv}) : WD[r.wid].name, r.own, r.own && r.lv)} <i class="${r.own ? 'y' : 'n'}">${r.own ? _t('보유 LV ') + r.lv : _t('없음')}</i> + ${pn} → <b>${r.evoName}</b></span>`
+          `<span class="er">${epH(r.wid, r.own ? wName({id: r.wid, lv: r.lv}) : WD[r.wid].name, r.own, r.own && r.lv)} <i class="${r.own ? 'y' : 'n'}">${r.own ? _t('보유 LV ') + r.lv : _t('없음|짝')}</i> + ${pn} → <b>${r.evoName}</b></span>`
       )
       .join(''),
     p2: st.ready ? _t('<em>보물상자를 열면 진화</em>') : ''
@@ -860,7 +860,7 @@ function openAdv() {
           name5: t.name,
           p4: br.tiers
             .slice(1)
-            .map(x => `${x.name}(${WD[x.skill].name})`)
+            .map(x => `${x.name}${LANG === 'ko' ? '' : ' '}(${WD[x.skill].name})`)
             .join(' → ')
         }
       );
@@ -1003,7 +1003,7 @@ function openPet() {
       _t('<p><b>{lab} · {p}초</b> {p2}</p>', {
         lab: lab,
         p: PET_CD[k],
-        p2: p.sk[k].map(s => `Lv ${s.lv} 「${s.n}」 ${s.d}`).join(' → ')
+        p2: p.sk[k].map(s => `Lv ${s.lv} ${qt(s.n)} ${s.d}`).join(' → ')
       });
     bt.innerHTML = `<span class="badge" style="background:${p.col}">${p.kind}</span><div class="top"><img src="${big(PSPR[id].n, 5)}" alt=""><b>${p.n}</b></div><p>${p.d}</p>${row('a', _t('일반 공격'))}${row('h', _t('홀딩 기술'))}${row('u', _t('궁극기'))}`;
     const f = () => pickPet(id);
@@ -1867,7 +1867,7 @@ function renderTalePrep() {
     });
   }
   const go = $('#goBtn');
-  go.textContent = tale ? _t('설화 출정') : _t('출정');
+  go.textContent = tale ? _t('설화 출정') : _t('출정|단추');
   go.disabled = tale && !prep.tale;
   $('#prepTitle').textContent = tale ? _t('설화 출정 준비') : _t('{name} · 출정 준비', {name: CHARS[selChar].name});
 }
@@ -2107,7 +2107,7 @@ function renderCodex() {
       {
         p: STAGES.map(
           (s, i) =>
-            `<h3>${s.sub} ${s.name}</h3><div class="dgrid">${DOGAM_IDS.filter(id => EN[id].st === i + 1)
+            `<h3>${actT(s)}</h3><div class="dgrid">${DOGAM_IDS.filter(id => EN[id].st === i + 1)
               .map(id => {
                 const e = EN[id],
                   m = meta.seen[id];
@@ -2147,7 +2147,7 @@ function renderShop() {
         name2: u.b.name,
         id3: u.id,
         p4: mx || meta.coins < c ? 'disabled' : '',
-        p5: mx ? _t('완료') : c + _t('실링')
+        p5: mx ? _t('완료') : _t('{c}실링', {c: c})
       }
     );
     d.querySelector('#upa-' + u.id).onclick = () => {
@@ -2852,7 +2852,7 @@ function renderHelp() {
     h += hcard(
       _t('합공 (무기 합체)'),
       _t(
-        '<p>짝이 맞는 두 무기를 <b>모두 진화</b>시킨 채 보물 상자를 열면 두 무기가 하나로 합쳐진다. 무기 칸이 하나 비고, 두 무기의 공격은 피해 +20%(약방울은 +20% 없음)로 그대로 나가며, 합공 무기만의 기술이 더해진다. 인장 칸은 3개.</p>'
+        '<p>짝이 맞는 두 무기를 <b>모두 진화</b>시킨 채 보물 상자를 열면 두 무기가 하나로 합쳐진다. 무기 칸이 하나 비고, 두 무기의 공격은 피해 +20%(약방울은 +20% 없음)로 그대로 나가며, 합공 무기만의 기술이 더해진다. 인장 칸은 4개.</p>'
       ) +
         FUSE.map(
           f =>
@@ -2965,7 +2965,7 @@ function renderHelp() {
         '<p>막마다 절반 확률로, 40~110초 사이 청록색 요정의 불 문이 열린다(청록 화살표). 1.2초 서 있으면 요정이 거래를 건다. 들어가면 체력 15%를 내고 그 막이 끝날 때까지 <b>짐</b> 하나를 진다. 막을 평정하면 갈림길 보상보다 먼저 <b>요정의 보물</b> 셋 가운데 하나를 고른다. 문은 45초 뒤 꺼진다.</p><p><b>짐</b>: {p}</p>',
         {
           p: Object.values(DKC)
-            .map(c => `${c.n}(${c.d})`)
+            .map(c => `${c.n}${LANG === 'ko' ? '' : ' '}(${c.d})`)
             .join(' · ')
         }
       ) +
@@ -3181,7 +3181,7 @@ function renderHelp() {
       const nm = id => (meta.seen[id] ? EN[id].n : '???');
       const sk = d => d.skills.map(k => BSK[k].label).join(', ');
       h += hcard(
-        `${s.sub} ${s.name}`,
+        actT(s),
         _t(
           '<p><b>일반</b> {p} · <b>엘리트</b> {p2}</p><p><b>중간 보스</b> {p3} · {p4}</p><p><b>막 보스</b> {p5} · {p6} · <b>필살기</b> {p7}</p>',
           {
@@ -3594,6 +3594,7 @@ $('#resetBtn').onclick = () => {
     return;
   try {
     localStorage.removeItem(SAVE_KEY);
+    sessionStorage.setItem(LANG_ONCE, LANG); // 언어는 그대로
   } catch (e) {}
   location.reload();
 };

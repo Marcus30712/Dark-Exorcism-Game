@@ -23,7 +23,7 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     for vname, vopt in VIEWS:
         for rich in (False, True):
-            ctx = br.new_context(**vopt); ctx.add_init_script(ZH + INIT); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+            ctx = br.new_context(locale='ko-KR', **vopt); ctx.add_init_script(ZH + INIT); ctx.route('**/fonts.g*/**', lambda r: r.abort())
             pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(500)
             if rich: pg.evaluate(RICH)

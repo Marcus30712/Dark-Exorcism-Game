@@ -6,7 +6,7 @@ out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 IDS = ['geolgwi', 'samjokgu', 'heukho', 'tanju', 'palcheok', 'sadu', 'daein', 'cheongu', 'taejagwi', 'yeongno']
 errs = []
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 640, "height": 400}); pg.on("pageerror", lambda e: errs.append(str(e)))
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={"width": 640, "height": 400}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500)
     pg.add_style_tag(content=".achv{display:none!important}")
     for st, eid in enumerate(IDS):

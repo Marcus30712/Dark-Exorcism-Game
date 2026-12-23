@@ -1811,7 +1811,7 @@ function stageToast() {
   const s = curStg(),
     lp = G.loop ? _t(' · {p}바퀴', {p: G.loop + 1}) : '';
   toast(`${s.sub} · ${s.name}${lp}`, 'big');
-  $('#stageName').textContent = `${s.sub} ${s.name}${lp}`;
+  $('#stageName').textContent = actT(s) + lp;
 }
 /* 그 갈래에서 갈 수 있는 마지막 전직 단계(갈래를 아직 안 골랐으면 첫 갈래 기준) */
 function tierMax(cid, br) {

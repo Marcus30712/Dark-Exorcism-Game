@@ -16,7 +16,7 @@ T5 = "()=>{show(null);newGame('professor','gilil',0,'normal');G.queue.length=0;s
 with sync_playwright() as p:
     br = p.chromium.launch()
     for vname, vopt in (('pc', dict(viewport={'width': 1280, 'height': 720})), ('phone', dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2))):
-        ctx = br.new_context(**vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
+        ctx = br.new_context(locale='ko-KR', **vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
         a = pg.evaluate(T5); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / f'{vname}_adv6.png'))
         if '6차' not in a['eye'] or '60' not in a['eye']: fails.append(f'{vname} ① 눈썹 글 {a["eye"]}')

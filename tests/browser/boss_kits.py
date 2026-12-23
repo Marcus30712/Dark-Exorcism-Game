@@ -29,7 +29,7 @@ SHOTS = [(0, 'dokchief', 'caneFlurry', 600), (0, 'dokchief', 'potion', 700), (1,
 MIDS = {'yagwang', 'jangsan', 'geumdwaeji', 'geodaeha', 'yeommae', 'yeoksin', 'baekdusan', 'bulgae', 'jigwi', 'jangjamari'}
 errs = []
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 640, "height": 400}); pg.on("pageerror", lambda e: errs.append(str(e)))
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={"width": 640, "height": 400}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500)
     pg.add_style_tag(content=".achv{display:none!important}")  # 막을 건너뛰어 뜨는 과업 알림은 가린다
     for st, bid, sk, wait in SHOTS:

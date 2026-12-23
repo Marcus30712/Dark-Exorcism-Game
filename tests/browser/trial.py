@@ -8,7 +8,7 @@ def ok(c, m):
     if not c: bad.append(m)
 with sync_playwright() as p:
     b = p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 390, "height": 760}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = ctx.new_page()
+    ctx = b.new_context(locale='ko-KR', viewport={"width": 390, "height": 760}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = ctx.new_page()
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     def go(): pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(700); pg.evaluate("()=>{FULL_HASH=codeHash('TESTAB12');FULL_LOADED=undefined;renderCode();}")
     def shot(n): pg.wait_for_timeout(500); pg.screenshot(path=str(out / (n + ".png")))

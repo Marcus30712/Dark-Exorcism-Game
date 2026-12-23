@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parents[2]; out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/mid_art'); out.mkdir(parents=True, exist_ok=True)
 errs = []; bad = []
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 760}, device_scale_factor=2); pg.on("pageerror", lambda e: errs.append(str(e)))
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={"width": 390, "height": 760}, device_scale_factor=2); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500); pg.add_style_tag(content=".achv,#toast{display:none!important}")
     for i in range(10):
         r = pg.evaluate("""i=>{meta.set.story=false;window.requestAnimationFrame=()=>0;newGame('professor',null,0,'normal','normal',7+i);G.queue.length=0;show(null);G.stage=i;G.enemies.length=0;G.P.hp=G.P.maxHp=1e7;spawnBoss(STAGES[i].mid,true);const e=G.mid;e.hp=e.maxHp=1e9;

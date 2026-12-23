@@ -28,7 +28,7 @@ JS = r"""
 })()
 """
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1220, 'height': 2100})
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={'width': 1220, 'height': 2100})
     pg.goto((ROOT / 'index.html').as_uri()); pg.wait_for_timeout(500); pg.evaluate(JS); pg.wait_for_timeout(200)
     pg.locator('#sheet').screenshot(path=str(OUT / 'sheet.png')); b.close()
 print('sheet →', OUT / 'sheet.png')

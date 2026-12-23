@@ -1577,7 +1577,7 @@ function render() {
             b.fillStyle = '#7a2018';
             b.fillRect(X - 4, Y - 5, 8, 1);
             b.fillRect(X - 4, Y + 4, 8, 1);
-            b.font = 'bold 7px "Song Myung", serif';
+            b.font = 'bold 7px ' + FD();
             b.textAlign = 'center';
             b.fillStyle = '#1a1418';
             b.fillText(LAW[pi % LAW.length], X, Y + 2);
@@ -2650,10 +2650,8 @@ if (LAB) {
   };
 }
 function start() {
-  {
-    const l = detectLang();
-    setLang(l === 'zh' && !LANG_ZH_PUBLIC ? 'ko' : l, false);
-  }
+  setLang(detectLang(), false);
+  meta.set.lang = LANG; // v0.45 정해진 언어를 기억(다음 저장 때 함께 적힘) → 다음에 열어도 같은 언어
   bindLangSw();
   renderTitle();
   if (LAB) openLab();

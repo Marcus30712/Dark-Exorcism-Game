@@ -32,7 +32,7 @@ def img(durl): return Image.open(io.BytesIO(base64.b64decode(durl.split(',')[1])
 with sync_playwright() as p:
     br = p.chromium.launch()
     def open_page(path, w, h, mob):
-        ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=mob, has_touch=mob)
+        ctx = br.new_context(locale='ko-KR', viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=mob, has_touch=mob)
         ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.add_init_script(SEED)
         pg.goto('file://' + str(path)); pg.wait_for_timeout(400); return ctx, pg, errs

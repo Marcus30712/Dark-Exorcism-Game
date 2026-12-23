@@ -7,7 +7,7 @@ SET = "([k,st])=>{meta.set.story=false;newGame('professor',null,0,'normal','norm
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((320, 568), (390, 760), (1280, 720)):
-        pg = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=2); pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg = b.new_page(locale='ko-KR', viewport={"width": w, "height": h}, device_scale_factor=2); pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500); pg.add_style_tag(content=".achv{display:none!important}"); pg.evaluate(SET, ["", 0])
         r = pg.evaluate("""()=>{const bad=[];for(let i=0;i<10;i++){const id=STAGES[i].boss;G.stage=i;G.enemies.length=0;spawnBoss(id,false);const e=G.boss;
           for(const[k,p]of[['in',0],['p2',1],['p3',2],['end',2]])for(const t of bossLines(id,k)){e.p2=p;e.x=G.P.x+(k==='in'?W:30);e.y=G.P.y-30;G.bossSay={txt:t,e,k,t:2,x:e.x,y:e.y,col:'#c9a24a'};render();

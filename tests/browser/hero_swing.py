@@ -13,7 +13,7 @@ JS = r"""L=>{meta.set.story=false;window.requestAnimationFrame=()=>0;const bad=[
   G.hm=null;render();const a=b.getImageData(0,0,b.canvas.width,b.canvas.height).data.slice();heroMotion(id,...hmOf(id));G.hm.t=G.hm.max*.55;render();const d=b.getImageData(0,0,b.canvas.width,b.canvas.height).data;let q=0;for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-a[i])+Math.abs(d[i+1]-a[i+1])+Math.abs(d[i+2]-a[i+2])>40)q++;if(q<30)bad.push(id+' 달라진 점 '+q);
  });return [c.toDataURL(),bad];}"""
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 760}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={"width": 390, "height": 760}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500); url, bad = pg.evaluate(JS, L); (out / "모션.png").write_bytes(base64.b64decode(url.split(',')[1])); b.close()
 if errs: bad.append("오류 " + str(errs[:3]))
 print("FAIL hero_swing | " + " | ".join(bad) if bad else "PASS hero_swing (브라우저)"); sys.exit(1 if bad else 0)

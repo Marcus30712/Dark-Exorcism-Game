@@ -5,7 +5,7 @@ root = pathlib.Path(__file__).resolve().parents[2]
 CHK = """()=>[...document.querySelectorAll('img')].filter(i=>{const v=i.closest('[hidden]');if(v)return false;const s=i.getAttribute('src');return !s||(!s.startsWith('data:')&&/undefined|null/.test(s))||(i.complete&&i.naturalWidth===0)}).map(i=>String(i.getAttribute('src')).slice(0,24)+' · '+((i.closest('.it,.strow,.hrow,div')||{}).innerText||'').slice(0,24))"""
 errs, bad, n = [], [], 0
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 844}); pg.on("pageerror", lambda e: errs.append(str(e)))
+    b = p.chromium.launch(); pg = b.new_page(locale='ko-KR', viewport={"width": 390, "height": 844}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(600)
     def look(where):
         global n
