@@ -38,7 +38,7 @@ function scene(fxA){
 {const L=scene(0.4);
  const sl=L.filter(e=>e.op==='stroke'&&e.stroke==='#abcdef');
  ok(sl.length>0&&sl.every(e=>Math.abs(e.a-0.4)<1e-9),'흐리게: 베기 효과의 실제 투명도는 0.4 (지금 '+sl.map(e=>e.a)+')');
- const ink=L.filter(e=>e.op==='fill'&&e.fill==='#14203a');
+ const ink=L.filter(e=>e.op==='fill'&&e.fill==='#24469a');
  ok(ink.length>0&&ink.every(e=>Math.abs(e.a-0.4)<1e-9),'흐리게: 잉크 탄환의 실제 투명도는 0.4 (지금 '+ink.map(e=>e.a)+')');
  const iBul=L.findIndex(e=>e.op==='fillRect'&&e.fill==='#ff5a8a');
  ok(iBul>=0&&L[iBul].a===1,'흐리게: 괴물 탄은 진하기 1이어야 함');

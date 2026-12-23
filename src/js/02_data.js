@@ -1446,7 +1446,7 @@ function nuke(dmg, frz) {
 }
 function pulseRing(x, y, R0, dmg, c, kb = 40) {
   aoe(x, y, R0, dmg, kb);
-  G.fx.push({t: 'ring', x, y, r: 4, maxR: R0, col: c, life: 0.35, max: 0.35});
+  G.fx.push({t: 'ring', x, y, r: 4, maxR: R0, col: c, life: 0.5, max: 0.5, fat: 1}); // v0.31 두껍게
 }
 function chainHit(start, jumps, dmg, c, frz) {
   const P = G.P;

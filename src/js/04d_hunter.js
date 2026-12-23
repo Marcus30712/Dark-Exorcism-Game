@@ -135,6 +135,7 @@ Object.assign(WD, {
           t: i * 0.3,
           f: () => {
             pulseRing(P.x, P.y, R0, dmg, '#c9a06a', 150);
+            LOOK.quake(P.x, P.y, R0);
             G.shake = Math.max(G.shake, meta.set.shake ? 2 : 0);
             particle(P.x, P.y, '#c9a06a', 10, 60, 0.35);
             snd(90, 0.12, 'square', 0.05);
@@ -196,6 +197,7 @@ Object.assign(WD, {
       const R0 = L5(w, [64, 72, 72, 80, 88]) * P.area,
         dmg = L5(w, [26, 26, 34, 34, 44]) * P.might;
       pulseRing(P.x, P.y, R0, dmg, '#c23b2a', 220);
+      LOOK.stakes(P.x, P.y, R0);
       for (const e of near(P.x, P.y, R0, TMP2)) e.slow = Math.max(e.slow, 1.2);
       w.t = L5(w, [3.6, 3.6, 3.6, 3, 2.8]) * P.cd;
     }

@@ -3,7 +3,7 @@ const fsH=require('fs');const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const FX=JSON.parse(fsH.readFileSync('tests/fixtures/gravedigger_rules.json','utf8'));
 const C=CHARS.gravedigger;ok(!!C&&C.name==='묘지기'&&C.seal==='G'&&C.start==='spade','묘지기 · 봉인 G · 시작 무기 삽');
 if(C){
- const norm=f=>String(f).replace(/'[^'\n]*[가-힣一-鿿][^'\n]*'/g,"''").replace(/\/\/[^\n]*/g,'').replace(/\s+/g,'');
+ const norm=f=>String(f).replace(/^\s*LOOK\.\w+\(.*\);$/gm,'')/* v0.31 그림만 더하는 한 줄은 빼고 견준다 */.replace(/'[^'\n]*[가-힣一-鿿][^'\n]*'/g,"''").replace(/\/\/[^\n]*/g,'').replace(/\s+/g,'');
  const B={};C.base(B);ok(JSON.stringify(B)===JSON.stringify(FX.base),'기본 능력치 '+JSON.stringify(B)+' / '+JSON.stringify(FX.base));
  ok(C.branches.map(b=>b.name).join()==='묘지의 길,파수의 길','갈래 이름 '+C.branches.map(b=>b.name));
  ok(C.branches[0].tiers.map(t=>t.name).join()==='무덤 일꾼,수석 묘지기,묘지 관리인,납골당지기,망자의 벗','묘지의 길 직함 '+C.branches[0].tiers.map(t=>t.name));
