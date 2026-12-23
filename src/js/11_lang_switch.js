@@ -190,7 +190,7 @@ function switchLang(l) {
 }
 let langSwBound = false;
 function bindLangSw() {
-  if (!LANG_ZH_PUBLIC || langSwBound) return;
+  if (!LANG_ZH_PUBLIC || langSwBound || LANG_NAMES.length < 2) return; // v0.39 고를 언어가 하나면 단추를 만들지 않음
   langSwBound = true;
   const box = $('#langSw'),
     sel = $('#setLang');
