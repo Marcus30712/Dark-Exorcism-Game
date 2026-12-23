@@ -115,6 +115,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   if (e.dead || e.inv) return;
   const P = G.P;
   let crit = false;
+  if (e.evt) dmg = Math.max(dmg, e.maxHp * 0.03); // v0.44 도둑: 약하게 여러 번 때리는 직업(의사)도 잡을 수 있게
   if (e.wetT > 0 && e.kind === 'hwama') dmg *= 1.5; // v19.5 드므 곁의 화마
   if (e.prop) {
     kill(e);

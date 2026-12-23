@@ -22,7 +22,8 @@
 - 화면 가운데 큰 글씨(`toastBig`·`toastUlt`)를 새로 쓰면 `python3 tests/browser/toast_fit.py`로 휴대폰 폭에서 잘리지 않는지 잰다.
 - 펫 그림은 `src/js/07m_pets.js`(`PET_FORM[종류][모습][장면]`, 모습은 `petStage(레벨)` = 1·4·6·8에서 바뀜, v0.38). 공격 모션의 자세는 `13c`의 `HM_POSE`(팔 각도·손목·팔 길이·몸), 맞는 순간은 `HM_HIT`.
 - 배경음 24곡은 `tools/bgm/songs.py`(가락)·`synth.py`(악기)를 고친 뒤 `python3 tools/bgm.py`(1분쯤, numpy·scipy·ffmpeg)로 다시 만든다. mp3를 손으로 바꾸지 않는다. 재생은 `src/js/05d_bgm.js`(`bgmWanted` = 지금 들려야 할 곡, v0.40). 확인: `tests/browser/bgm_tool.py`·`bgm_play.py`·`bgm_perf.py`.
-- 한밤의 사건(막마다 30초쯤, 원정 제외)은 `src/js/09d_events.js`(표 `EVT`, 그림 `EVA`, 지금 사건 `G.ev`, v0.41). 도둑은 `EN.gobthief`(도감에 세지 않는 `helper`)로, 때릴 수 있는 괴물이라 `updEnemies`에서 `e.evt`만 따로 움직인다.
+- 한밤의 사건(막마다 30초쯤, 원정 제외)은 `src/js/09d_events.js`(표 `EVT`, 그림 `EVA`, 지금 사건 `G.ev`, v0.41). 도둑은 `EN.gobthief`(도감에 세지 않는 `helper`)로, 때릴 수 있는 괴물이라 `updEnemies`에서 `e.evt`만 따로 움직인다. 한 번 맞을 때 적어도 체력의 3%(`hurt`, 사용자 승인 v0.44).
 - 판을 낼 때마다 `src/js/10b_update.js`의 `WHATS_NEW`(바뀐 점 1~3줄, 쉬운 말)를 고친다. 빌드가 `version.json`에 실어 예전 판의 업데이트 팝업에 보인다(v0.41).
 - 숨은 막(3·6·9막 선술집 뒤, 첫 바퀴·완전판)은 `src/js/09e_hidden_acts.js`(표 `HID`, 그림 `HIDA`, 지금 방 `G.hid`, v0.42). `$('#tavGo')` → `hidGate(openPath)`. 방 가운데가 (0,0)이고 나올 때 원래 자리·물건을 돌려놓는다. 바깥 막은 `G.bossDone`이라 저절로 쉰다. 바닥은 `hidGround`, 위에 덮는 것(굴다리·어둠)은 `hidLight`가 `vfxLight` 대신 그린다. 브라우저에서 볼 때는 체험판이라 `fullOn=()=>true`를 먼저.
 - 앱 아이콘은 `tools/app_icon.py`가 그린다(`docs/app/icon-*.png` 네 장, v0.43). 바꾸면 `src/shell.html`의 `?v=` 번호도 올린다(사파리가 옛 그림을 붙들고 있음).
+- 과업을 더하면 한 판의 수(`G.rs`)를 `src/js/10_ui.js`의 합치는 목록에도 넣어야 다음 판에 이어진다. README 카드의 과업 수는 `tools/cards.py`가 세지만 README의 그림 설명(alt)은 손으로 고친다.
