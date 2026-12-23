@@ -1147,6 +1147,15 @@ function drawGuideUI() {
     py = (P.y - RCY) * k,
     hh = 20 * entK() * k,
     hw = 8 * entK() * k;
+  let hudB = 0; // v0.39 위쪽 정보(처치·실링·보스 막대)의 아래 끝. 말풍선과 표지는 그 아래에만
+  {
+    const el = $('#hud');
+    if (el && !el.hidden) {
+      const r = el.getBoundingClientRect(),
+        cr = cvs.getBoundingClientRect();
+      if (r.height) hudB = Math.min(VH * 0.35, (r.bottom - cr.top) * DPR);
+    }
+  }
   for (const q of BUBQ) {
     ctx.globalAlpha = q.a == null ? 1 : q.a;
     const ck = q.txt + '|' + q.col + '|' + fs;
@@ -1161,7 +1170,7 @@ function drawGuideUI() {
     let bx = Math.round(clamp(q.x * k - pw / 2, 4 * u, VW - pw - 4 * u)),
       by = Math.round(q.y * k - ph - 5 * u);
     if (bx < px + hw && bx + pw > px - hw && by < py && by + ph > py - hh) by = Math.round(py - hh - ph - 6 * u); // 퇴마사 머리와 겹치면 위로 비킴
-    by = Math.round(clamp(by, 4 * u, VH - ph - 4 * u));
+    by = Math.round(clamp(by, hudB + 4 * u, VH - ph - 4 * u));
     const tx = Math.round(clamp(q.x * k, bx + 3 * u, bx + pw - 3 * u)),
       d = Math.max(1, Math.round(u));
     ctx.fillStyle = '#0a080c';
@@ -1194,7 +1203,7 @@ function drawGuideUI() {
       d = Math.max(1, Math.round(sz / 16)),
       mg = sz / 2 + 8 * d,
       ex = clamp(e.x * k, mg, VW - mg);
-    let ey = clamp(e.y * k, mg, VH - mg);
+    let ey = clamp(e.y * k, hudB + mg, VH - mg);
     if (hb && ey + mg > hb.top) ey = hb.top - mg;
     const x = Math.round(ex - sz / 2),
       y = Math.round(ey - sz / 2);

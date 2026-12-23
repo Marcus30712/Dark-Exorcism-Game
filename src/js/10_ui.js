@@ -671,6 +671,7 @@ let armUntil = 0;
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   $('#overlay').hidden = !id;
+  $('#toast').style.visibility = id ? 'hidden' : ''; // v0.39 창 뒤에 큰 알림이 비치지 않게(없애면 닫을 때 움직임이 처음부터 다시 돌아서 가리기만)
   modal = id;
   {
     const hb = $('#hudbtns');
