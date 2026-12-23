@@ -16,3 +16,4 @@
 - 보스 2페이즈는 `src/js/07f_boss_phase2.js`(표 `BOSS[id].p2`, 그림 `BIG[id]`, 변신 `G.morph`, 새 기술의 예고 시간은 `p2t()`로 감싼다). 6~10막은 `07g_boss_phase2b.js`. 3단계(체력 70·40%는 `PHASE_AT`, 단계별 초당 피해 상한은 `PHASE_CAP`, v0.30)는 표 `BOSS[id].p3`·그림 `BIG[id].p3`, 1~5막은 `07h_boss_phase3.js`(v0.28), 6~10막은 `07i_boss_phase3b.js`(v0.29). `e.p2`는 변신한 횟수(0·1·2), 지금 표는 `phaseNow(e)`. 막 보스 열은 모두 큰 그림이라 「2배」 설정에서도 1배로 그린다.
 - 퇴마사 기술의 새 그림은 `src/js/13b_skill_looks.js`(`LOOK`, 효과 종류 `halo`·`puff`·`stamp`·`scroll`·`pillar`·`stakes`). 새 기술을 넣거나 그림을 고치면 `python3 tests/browser/skill_looks.py`로 눈에 보이는지 잰다.
 - 체험판(제1~5막·원정 5번)과 완전판은 `src/js/05c_trial.js`(`fullOn()`·`trialStop()`·`rushEnd()`, v0.32). **완전판 코드 원문은 저장소·LOG·PR·커밋 글 어디에도 적지 않는다.** 바꿀 때는 `node tools/full_code.js <새 코드>` 뒤 빌드. 시험 틀은 완전판으로 돌고 `trial` 시험만 체험판을 본다.
+- 막 보스의 말은 `src/js/07k_boss_talk.js`의 `BOSS_SAY`(등장 `in`·변신 `p2`/`p3`·죽음 `end`, 세 마디씩. 변신은 `BOSS[id].p2.say`가 「」로 시작하면 그것까지 셋). 운디네 그림도 같은 파일(`UNDINE`).

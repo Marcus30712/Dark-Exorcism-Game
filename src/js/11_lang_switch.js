@@ -13,6 +13,7 @@ const L10N_TABLES = () => ({
   TASKS,
   CHARS,
   EN,
+  BOSS_SAY,
   NPCS,
   TALES,
   PD,

@@ -273,6 +273,7 @@ function phase2Start(e) {
   d.innerHTML = _t('<small>{who}, 모습을 바꾸다</small>{name}', {who: bnm(e), name: N.to.n});
   $('#toast').innerHTML = '';
   $('#toast').appendChild(d);
+  bossTalk(e, e.p2 ? 'p3' : 'p2'); // v0.33
   flash('255,240,220', 0.35);
   snd(70, 1.2, 'sawtooth', 0.07);
 }
@@ -310,7 +311,7 @@ function morphTick(dt) {
   e.last = null;
   e.ultI = 0;
   e.cd = 0.9;
-  toast(_t(D.say), 'red');
+  if (D.say[0] !== '「') toast(_t(D.say), 'red'); // 보스가 하는 말은 말풍선으로(v0.33), 풀이글만 여기
 }
 /* 하이드의 뛰는 높이 등 그림만 움직이는 값은 e.hop */
 function drawBig(e) {

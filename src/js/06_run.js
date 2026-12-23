@@ -1613,6 +1613,7 @@ function taleAct(i, heal = true) {
   G.gfx = [];
   G.skyAt = rnd(32, 95);
   G.skyGod = null;
+  G.bossSay = null;
   G.anom = null;
   G.anomAt = undefined;
   G.trace = null;
