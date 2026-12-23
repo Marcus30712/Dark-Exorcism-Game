@@ -120,6 +120,15 @@ const p3Turn = (label, times, n, step, rest, len, w, dy, col, plan) => ({
   },
   mv: 0
 });
+/* 화면을 넓은 띠 넷으로 덮고 (x,y) 둘레의 네모만 남긴다. S = 네모의 반지름, lit = 안전한 자리의 불빛 */
+function p3Safe(x, y, S, t, col, lit) {
+  const L = W * 2;
+  bkLine(x - L / 2, y - S - H / 2, 0, L, H, t, bdmg(), col);
+  bkLine(x - L / 2, y + S + H / 2, 0, L, H, t, bdmg(), col);
+  bkLine(x - S, y, Math.PI, W, S * 2, t, bdmg(), col);
+  bkLine(x + S, y, 0, W, S * 2, t, bdmg(), col);
+  for (let q = 0; q < 4; q++) G.fx.push({t: 'ring', x, y, r: 24 - q * 5, maxR: 28, col: lit, life: t, max: t});
+}
 Object.assign(BSK, {
   /* ── 하이드: 의사와 하이드 ── */
   doctorScream: p2Rep('의사의 비명', 5, 0.8, 1.0, 0.2, (e, i) => {
@@ -358,16 +367,8 @@ Object.assign(BSK, {
         a = rand() * TAU,
         sx = P.x + Math.cos(a) * 52,
         sy = P.y + Math.sin(a) * 46,
-        t = p2t(1.6),
-        S = 46,
-        C = '#7a3aba',
-        L = W * 2;
-      // 위 · 아래 · 왼쪽 · 오른쪽의 넓은 띠 넷
-      bkLine(sx - L / 2, sy - S - H / 2, 0, L, H, t, bdmg(), C);
-      bkLine(sx - L / 2, sy + S + H / 2, 0, L, H, t, bdmg(), C);
-      bkLine(sx - S, sy, Math.PI, W, S * 2, t, bdmg(), C);
-      bkLine(sx + S, sy, 0, W, S * 2, t, bdmg(), C);
-      for (let q = 0; q < 4; q++) G.fx.push({t: 'ring', x: sx, y: sy, r: 24 - q * 5, maxR: 28, col: '#ffe08a', life: t, max: t});
+        t = p2t(1.6);
+      p3Safe(sx, sy, 46, t, '#7a3aba', '#ffe08a');
     },
     () => toast(_t('잠들면 끝이다. 등불이 비추는 자리로'), 'red')
   )

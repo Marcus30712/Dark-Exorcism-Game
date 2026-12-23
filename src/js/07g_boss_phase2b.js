@@ -510,10 +510,7 @@ Object.assign(BSK, {
         bkRunner('bk_bigbat', x, y + 26, a, 440, t, 0.6, 1);
       }
     },
-    e => {
-      if (e.ultI > 1) G.dark = p2t(8); // 두 번째(체력 15%)에는 등불까지 꺼진다
-      toast(_t('새벽은 오지 않는다. 박쥐 떼의 빈 곳으로'), 'red');
-    }
+    () => toast(_t('새벽은 오지 않는다. 박쥐 떼의 빈 곳으로'), 'red')
   )
 });
 Object.assign(BOSS.bulgasari, {

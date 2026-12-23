@@ -1,12 +1,17 @@
-// v0.28 보스 3단계: 65%·30%에서 변신, 필살기 80·45·15%, 3단계 기술 = 2단계 새 기술 + 3단계 새 기술, 숫자는 그대로
+// v0.28·v0.29 보스 3단계(열 막): 65%·30%에서 변신, 필살기 80·45·15%, 3단계 기술 = 2단계 새 기술 + 3단계 새 기술, 숫자는 그대로
 meta.set.story=false;const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const P3T={
  dokchief:[['doctorScream','fourLegRush'],'tornApart'],
  gumiho:[['beastPounce','tailSweep'],'redHunt'],
  gangcheol:[['headCharge','thunderClap'],'skyFall'],
  imugi:[['toothJaw','gazeSweep'],'abyssSwallow'],
- eoduk:[['curtainFall','eyeRain'],'eternalSleep']};
-const ids=STAGES.map(s=>s.boss);
+ eoduk:[['curtainFall','eyeRain'],'eternalSleep'],
+ bulgasari:[['sixLegs','railRush'],'runawayTrain'],
+ jiha:[['mountainFist','caveBreath'],'mountainKneel'],
+ samdu:[['boneWhirl','boltEye'],'fourWings'],
+ saja:[['boneCart','fourArms'],'soulMarch'],
+ geuseunde:[['batTide','shadowHand'],'foreverNight']};
+const ids=STAGES.map(s=>s.boss);ok(ids.every(id=>P3T[id]&&BOSS[id].p3),'막 보스 열 모두 3단계');
 const fight=(id,o={})=>{newGame('professor',null,0,o.diff||'normal','normal',11);G.queue.length=0;show(null);G.stage=ids.indexOf(id);G.P.hp=G.P.maxHp=1e7;G.P.iframe=1e9;G.enemies.length=0;G.weapons.length=0;if(o.mods)Object.assign(G.mods,o.mods);spawnBoss(id,!!o.mid);const e=o.mid?G.mid:G.boss;e.x=G.P.x+70;e.y=G.P.y-20;return e;};
 const tick=(n)=>{for(let i=0;i<n;i++){G.P.iframe=1e9;G.P.hp=G.P.maxHp;G.spawnT=9;update(1/60);if(modal){G.queue.length=0;show(null);}}};
 let errs=0;const oe=console.error;console.error=()=>{errs++;};
