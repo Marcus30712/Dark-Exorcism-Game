@@ -60,7 +60,9 @@ const HM_TAB = {
 /* 스스로 움직이거나 늘 켜져 있어 「쓰는 순간」이 없는 것 */
 const HM_NONE = new Set(['raven', 'hound', 'revival', 'lampring', 'folio', 'constable', 'vermin', 'beaters', 'horn', 'diggers']);
 const HM_ITEM = {professor: 'pen', doctor: 'syringe', hunter: 'gun', gravedigger: 'spade'}; // 기술과 필살기에 치켜드는 물건
-const HM_T = {swing: 0.34, thrust: 0.3, shoot: 0.26, throw: 0.28, spin: 0.42, up: 0.46, push: 0.24};
+/* v0.38 길이와 「맞는 순간」(길이의 몇 할). 재사용 대기가 그만큼 남았을 때 미리 치켜들어, 나가는 순간과 휘두르는 순간이 맞는다 */
+const HM_T = {swing: 0.52, thrust: 0.46, shoot: 0.4, throw: 0.46, spin: 0.62, up: 0.6, push: 0.32},
+  HM_HIT = {swing: 0.42, thrust: 0.4, shoot: 0.24, throw: 0.46, spin: 0.3, up: 0.36, push: 0.3};
 function hmOf(id) {
   if (HM_NONE.has(id)) return null;
   if (HM_TAB[id]) return HM_TAB[id];
@@ -102,7 +104,7 @@ const HM_ART = {
 };
 const HM_K = 0.62,
   HM_C = 36, // 그림 한가운데(손)
-  HM_N = 32, // 한 바퀴를 몇 각도로 나누나
+  HM_N = 48, // 한 바퀴를 몇 각도로 나누나
   HM_SPR = {};
 function hmSpr(art, a) {
   const i = ((Math.round((a / TAU) * HM_N) % HM_N) + HM_N) % HM_N,
@@ -124,21 +126,40 @@ function hmSpr(art, a) {
   HM_ART[art](q);
   return (HM_SPR[key] = c.spr('#0b0912'));
 }
-/* 이 장면에 나간 무기들(ids) 가운데 하나를 보인다 */
-function hmPick(ids) {
-  if (!HM_ON || !ids.length) return;
+/* used = 이 장면에 나간 무기, soon = 곧 나갈 무기 [이름, 남은 시간]. 하나를 골라 보인다 */
+function hmPick(used, soon = []) {
+  if (!HM_ON || (!used.length && !soon.length)) return;
   const M = G.hm;
-  if (M && (M.lock || M.t > M.max * 0.35)) return; // 하던 동작이 거의 끝나야 다음 동작
+  if (M && (M.lock || 1 - M.t / M.max < Math.min(0.78, HM_HIT[M.m] + 0.3))) return; // 휘두른 뒤 거두는 중부터 다음 동작
   const L = G.hmLast || (G.hmLast = {});
-  let id = null;
-  for (const k of ids) if (hmOf(k) && (id === null || (L[k] || 0) < (L[id] || 0))) id = k;
+  let id = null,
+    late = 0;
+  for (const [k, t] of soon.concat(used.map(k => [k, 0]))) {
+    if (!hmOf(k) || (L[k] && G.time - L[k] < 0.3)) continue; // 미리 시작한 동작을 나가는 순간에 되풀이하지 않게
+    if (id === null || (L[k] || 0) < (L[id] || 0)) {
+      id = k;
+      late = t;
+    }
+  }
   if (id === null) return;
   L[id] = G.time + 0.001;
   heroMotion(id, ...hmOf(id));
+  if (G.hm) G.hm.t = G.hm.max - Math.max(0, HM_HIT[G.hm.m] * G.hm.max - late); // 이미 나갔으면 준비 자세를 건너뛴다
+}
+/* 재사용 대기가 이만큼 남으면 준비를 시작한다 */
+function hmLead(id) {
+  const m = hmOf(id);
+  return m ? HM_HIT[m[0]] * HM_T[m[0]] : 0;
+}
+function hmFoe() {
+  const P = G.P;
+  for (const e of G.enemies) if (!e.dead && !e.hidden && !e.prop && (e.x - P.x) ** 2 + (e.y - P.y) ** 2 < 200 * 200) return true;
+  return false;
 }
 function heroMotion(id, m, art, long) {
   if (!HM_ON) return;
-  const P = G.P;
+  const P = G.P,
+    old = G.hm && hmPose(G.hm);
   let a = P.face < 0 ? Math.PI : 0;
   if (m === 'shoot' || m === 'throw' || m === 'thrust') {
     // 겨누는 쪽: 가장 가까운 괴물(보기만 함)
@@ -151,8 +172,9 @@ function heroMotion(id, m, art, long) {
       }
     }
   }
-  const max = long || HM_T[m];
-  G.hm = {id, m, art, a, s: m === 'swing' || m === 'up' || m === 'push' || m === 'spin' ? P.face || 1 : Math.cos(a) < 0 ? -1 : 1, t: max, max, lock: !!long};
+  const max = long || HM_T[m],
+    s = m === 'shoot' || m === 'throw' || m === 'thrust' ? (Math.cos(a) < 0 ? -1 : 1) : P.face || 1;
+  G.hm = {id, m, art, a, s, t: max, max, lock: !!long, from: old && old.s === s ? old : null};
 }
 function hmTick(dt) {
   const M = G.hm;
@@ -171,7 +193,7 @@ function hmFrames(L, M) {
   let F = hmLook.get(key);
   if (!F) {
     if (hmLook.size > 40) hmLook.clear();
-    hmLook.set(key, (F = heroFrames({...L, item: 'none', bare: own})));
+    hmLook.set(key, (F = heroFrames({...L, item: 'none', noarm: 1, bare: own})));
   }
   return M.m === 'push' ? heroFrames(L) : F;
 }
@@ -179,99 +201,187 @@ const hmEase = (x, a, b2) => {
   const v = clamp((x - a) / (b2 - a), 0, 1);
   return v * v * (3 - 2 * v);
 };
-/* 지금 장면의 자세: 물건 각도 a · 손에서 앞으로 o · 위로 u · 몸이 앞으로 bx · 뒤에 그림 back · 물건이 보임 on */
+/* 열쇠 자세 [[때, 값, 빠르기]...] 사이를 잇는다. 빠르기: 0 부드럽게 · 1 점점 빨라짐(내려칠 때) · 2 점점 느려짐(멈출 때) */
+function hmKey(p, K) {
+  let i = 0;
+  while (i < K.length - 2 && p > K[i + 1][0]) i++;
+  const [t0, v0] = K[i],
+    [t1, v1, q] = K[i + 1],
+    v = clamp((p - t0) / (t1 - t0), 0, 1);
+  return v0 + (v1 - v0) * (q === 1 ? v * v : q === 2 ? 1 - (1 - v) * (1 - v) : v * v * (3 - 2 * v));
+}
+const HM_REST = 0.95; // 팔을 내린 각도(오른쪽을 볼 때, 아래가 +)
+/* 동작마다: arm 팔 각도 · wr 손목(물건이 팔보다 뒤처졌다가 앞서는 만큼) · len 팔 길이 · bx·by 몸이 앞뒤·위아래로 */
+const HM_POSE = {
+  swing: {
+    arm: [[0, HM_REST], [0.26, -2.15, 2], [0.34, -2.3], [0.48, 0.35, 1], [0.62, 0.95, 2], [1, HM_REST]],
+    wr: [[0, 0], [0.26, -0.7, 2], [0.4, -0.55], [0.52, 0.3, 1], [0.64, 0.45, 2], [1, 0.1]],
+    len: [[0, 5], [0.3, 4.5], [0.48, 7.5, 1], [0.66, 6.5], [1, 5]],
+    bx: [[0, 0], [0.28, -1.6, 2], [0.48, 2.4, 1], [0.7, 1.8], [1, 0]],
+    by: [[0, 0], [0.3, -1, 2], [0.48, 1, 1], [0.64, 0.6], [1, 0]]
+  },
+  thrust: {
+    arm: [[0, 0.5], [0.26, 0.25, 2], [0.42, 0, 1], [0.62, 0], [1, 0.5]],
+    wr: [[0, 0.2], [0.26, -0.15], [0.42, 0, 1], [1, 0.2]],
+    len: [[0, 5], [0.28, 0.5, 2], [0.42, 9, 1], [0.58, 8.5], [1, 5]],
+    bx: [[0, 0], [0.28, -2, 2], [0.42, 3, 1], [0.6, 2.6], [1, 0]],
+    by: [[0, 0], [0.28, 0.6], [0.42, 0, 1], [1, 0]]
+  },
+  shoot: {
+    arm: [[0, 0.6], [0.2, 0, 2], [0.25, 0], [0.34, -0.4, 2], [0.62, 0.08], [0.78, 0], [1, 0.6]],
+    wr: [[0, 0.15], [0.2, 0], [0.34, -0.15, 2], [0.6, 0], [1, 0.15]],
+    len: [[0, 5], [0.2, 6.5], [0.25, 6.5], [0.32, 3, 2], [0.62, 6], [1, 5]],
+    bx: [[0, 0], [0.2, 0.6], [0.25, 0.6], [0.34, -2, 2], [0.7, 0], [1, 0]],
+    by: [[0, 0], [0.34, -0.4], [0.6, 0], [1, 0]]
+  },
+  throw: {
+    arm: [[0, HM_REST], [0.28, -2.3, 2], [0.34, -2.4], [0.5, 0, 1], [0.66, 0.9, 2], [1, HM_REST]],
+    wr: [[0, 0], [0.3, -0.5, 2], [0.48, 0.1, 1], [1, 0]],
+    len: [[0, 5], [0.3, 4.5], [0.48, 8, 1], [0.66, 6], [1, 5]],
+    bx: [[0, 0], [0.3, -1.6, 2], [0.5, 2.2, 1], [0.7, 1.4], [1, 0]],
+    by: [[0, 0], [0.3, -0.6], [0.5, 0.6, 1], [1, 0]]
+  },
+  spin: {
+    arm: [[0, HM_REST], [0.18, HM_REST + 0.7, 2], [0.28, HM_REST - 0.4, 1], [0.8, HM_REST - TAU], [1, HM_REST - TAU]],
+    wr: [[0, 0], [0.2, 0.3], [0.34, 0.4], [0.8, 0.25], [1, 0]],
+    len: [[0, 5], [0.3, 6.5], [0.75, 6.5], [1, 5]],
+    bx: [[0, 0], [0.2, -1], [0.4, 1], [0.6, -1], [0.8, 0.6], [1, 0]],
+    by: [[0, 0], [0.3, -1], [0.7, -0.6], [1, 0]]
+  },
+  up: {
+    arm: [[0, HM_REST], [0.1, HM_REST + 0.25], [0.34, -1.75, 2], [0.46, -1.5], [0.74, -1.55], [1, HM_REST]],
+    wr: [[0, 0], [0.3, -0.35], [0.46, 0], [0.74, 0], [1, 0.1]],
+    len: [[0, 5], [0.1, 4], [0.34, 8.5, 2], [0.74, 8], [1, 5]],
+    bx: [[0, 0], [1, 0]],
+    by: [[0, 0], [0.12, 1, 2], [0.34, -1.6, 2], [0.74, -1], [1, 0]]
+  },
+  push: {
+    arm: [[0, HM_REST], [1, HM_REST]],
+    wr: [[0, 0], [1, 0]],
+    len: [[0, 5], [1, 5]],
+    bx: [[0, 0], [0.3, 3, 1], [0.5, 2.6], [1, 0]],
+    by: [[0, 0], [0.3, 0.6], [1, 0]]
+  }
+};
+/* p 때의 팔: 겨누는 동작은 a를 기준으로, 나머지는 보는 쪽을 기준으로 */
+function hmArm(M, p) {
+  const K = HM_POSE[M.m],
+    aim = M.m === 'shoot' || M.m === 'thrust',
+    s = M.s,
+    base = aim ? (s > 0 ? M.a : Math.PI - M.a) : 0, // 오른쪽을 보는 것으로 바꾸어 셈
+    arm = base + hmKey(p, K.arm),
+    a = arm + hmKey(p, K.wr);
+  return {arm, a, len: hmKey(p, K.len)};
+}
 function hmPose(M) {
   const p = 1 - M.t / M.max,
-    s = M.s;
-  if (M.m === 'swing') {
-    const A = p < 0.3 ? -2.1 - hmEase(p, 0, 0.3) * 0.5 : -2.6 + hmEase(p, 0.3, 0.62) * 3.4;
-    return {a: s > 0 ? A : Math.PI - A, o: 0, u: 0, bx: p < 0.3 ? -1 : 1, back: p < 0.34, on: true, p};
+    K = HM_POSE[M.m],
+    q = hmArm(M, p),
+    F = M.from,
+    v = F ? 1 - hmEase(p, 0, 0.2) : 0; // 하던 자세에서 이어서
+  let bx = hmKey(p, K.bx),
+    by = hmKey(p, K.by);
+  if (v > 0) {
+    const near = (x, y) => x + (Math.atan2(Math.sin(y - x), Math.cos(y - x)) || 0) * v;
+    q.arm = near(q.arm, F.arm);
+    q.a = near(q.a, F.a);
+    q.len += (F.len - q.len) * v;
+    bx += (F.bx - bx) * v;
+    by += (F.by - by) * v;
   }
-  if (M.m === 'thrust') {
-    const k = p < 0.25 ? -5 * hmEase(p, 0, 0.25) : -5 + 13 * hmEase(p, 0.25, 0.45) - 8 * hmEase(p, 0.65, 1);
-    return {a: M.a, o: k, u: 0, bx: k > 0 ? 1 : -1, back: false, on: true, p};
-  }
-  if (M.m === 'shoot') {
-    const k = -5 * (1 - hmEase(p, 0.1, 1));
-    return {a: M.a - s * 0.35 * (1 - hmEase(p, 0.05, 0.8)), o: k, u: 0, bx: p < 0.6 ? -1 : 0, back: false, on: true, p};
-  }
-  if (M.m === 'throw') {
-    const A = -2.5 + hmEase(p, 0.1, 0.55) * 2.6;
-    return {a: s > 0 ? A : Math.PI - A, o: 0, u: 0, bx: p < 0.3 ? -1 : 1, back: p < 0.25, on: p < 0.55, p};
-  }
-  if (M.m === 'spin') {
-    const A = -0.6 + p * TAU;
-    return {a: s > 0 ? A : Math.PI - A, o: 0, u: 0, bx: 0, back: Math.sin(A) < -0.3, on: true, p};
-  }
-  if (M.m === 'up') {
-    const k = hmEase(p, 0, 0.3) - hmEase(p, 0.8, 1);
-    return {a: -Math.PI / 2, o: 0, u: 9 * k, bx: 0, back: false, on: true, p};
-  }
-  return {a: M.a, o: 0, u: 0, bx: p < 0.7 ? 2 : 0, back: false, on: false, p}; // push
+  const up = Math.sin(q.arm) < -0.35 && Math.cos(q.arm) < 0.1; // 어깨 뒤로 넘긴 동안은 몸 뒤
+  return {...q, p, s: M.s, bx, by, back: up && M.m !== 'up', on: M.m !== 'push' && !(M.m === 'throw' && p > 0.5)};
 }
-/* 몸 앞(front)이나 뒤에 물건과 자국을 그린다 */
+/* 어깨 → 손. 화면 좌표 */
+function hmHand(q, x, y, k) {
+  const sx = x + q.s * 2.5 * k,
+    sy = y - 11.5 * k;
+  return {sx, sy, hx: sx + q.s * Math.cos(q.arm) * q.len * k, hy: sy + Math.sin(q.arm) * q.len * k};
+}
+/* 몸 앞(front)이나 뒤에 팔·물건·자국을 그린다. x·y = 발 */
 function drawHeroMotion(M, q, x, y, k, front) {
-  if (q.back === front) return;
-  const s = M.s,
-    hx = x + s * 5 * k + Math.cos(q.a) * q.o * k,
-    hy = y - (8.6 + q.u) * k + (M.m === 'up' ? 0 : Math.sin(q.a) * q.o * k),
+  if (q.back === front || M.m === 'push') return;
+  const s = q.s,
     p = q.p,
-    fx = LOW ? 0 : Math.min(1, meta.set.fxA + 0.15);
-  if (front && fx && M.m === 'swing' && p > 0.34 && p < 0.86) {
-    // 호: 지나온 자리에 옅게
-    const z = 1 - hmEase(p, 0.45, 0.86),
-      a0 = s > 0 ? -2.4 : Math.PI + 2.4,
-      a1 = q.a;
-    for (const [r, al, c] of [[17, 0.6, '#fff6d8'], [14.5, 0.36, '#ffd98a'], [12, 0.2, '#ffb060']]) {
-      b.globalAlpha = al * z * fx;
-      b.strokeStyle = c;
-      b.lineWidth = 2 * k;
-      b.beginPath();
-      b.arc(hx, hy, r * k, s > 0 ? a0 : a1, s > 0 ? a1 : a0);
-      b.stroke();
+    H = hmHand(q, x, y, k),
+    fx = LOW ? 0 : Math.min(1, meta.set.fxA + 0.15),
+    turn = v => (s > 0 ? v : Math.PI - v), // 왼쪽을 볼 때는 거울처럼
+    A = turn(q.a);
+  // 날이 지나온 자리: 조금 앞의 자세들을 이어 만든 초승달
+  if (fx && q.on && (M.m === 'swing' || M.m === 'spin') && p > 0.3 && p < 0.84) {
+    const n = 9,
+      back = M.m === 'swing' ? 0.15 : 0.13,
+      R0 = HM_LEN[M.art] || 14,
+      out = [],
+      inn = [],
+      z = 1 - hmEase(p, 0.56, 0.84);
+    for (let i = 0; i <= n; i++) {
+      const u = hmArm(M, Math.max(0.3, p - (back * i) / n)),
+        h = hmHand({...u, s}, x, y, k),
+        t = turn(u.a),
+        w = 1 - i / n;
+      out.push([h.hx + Math.cos(t) * R0 * k, h.hy + Math.sin(t) * R0 * k]);
+      inn.push([h.hx + Math.cos(t) * R0 * (1 - 0.5 * w) * k, h.hy + Math.sin(t) * R0 * (1 - 0.5 * w) * k]);
     }
-    b.globalAlpha = 1;
-  }
-  if (front && fx && M.m === 'spin') {
-    b.globalAlpha = 0.35 * (1 - p) * fx;
-    b.strokeStyle = M.art === 'lamp' ? '#ffd060' : M.art === 'iron' ? '#ff9a4a' : '#e4eaf2';
-    b.lineWidth = 2 * k;
+    const c = M.art === 'lamp' ? ['#ffb040', '#fff0b0'] : M.art === 'iron' ? ['#ff7a2a', '#ffd890'] : ['#b8c8e0', '#ffffff'];
+    b.globalAlpha = 0.42 * z * fx;
+    b.fillStyle = c[0];
     b.beginPath();
-    b.arc(hx, hy, 15 * k, s > 0 ? q.a - 1.5 : q.a, s > 0 ? q.a : q.a + 1.5);
-    b.stroke();
+    out.concat(inn.reverse()).forEach(([X, Y], i) => (i ? b.lineTo(X, Y) : b.moveTo(X, Y)));
+    b.fill();
+    b.globalAlpha = 0.75 * z * fx;
+    b.fillStyle = c[1];
+    out.slice(0, 7).forEach(([X, Y], i) => b.fillRect(R(X), R(Y), Math.max(1, (i < 3 ? 2 : 1) * k), Math.max(1, k)));
     b.globalAlpha = 1;
   }
-  if (front && fx && M.m === 'thrust' && p > 0.28 && p < 0.7) {
-    b.globalAlpha = 0.6 * (1 - hmEase(p, 0.35, 0.7)) * fx;
+  if (fx && M.m === 'thrust' && p > 0.34 && p < 0.7) {
+    b.globalAlpha = 0.6 * (1 - hmEase(p, 0.42, 0.7)) * fx;
     b.fillStyle = '#fff6d8';
-    for (let i = 0; i < 9; i++) for (const w of [-2.4, 2.4]) b.fillRect(R(hx + (Math.cos(q.a) * (i * 2 - 4) - Math.sin(q.a) * w) * k), R(hy + (Math.sin(q.a) * (i * 2 - 4) + Math.cos(q.a) * w) * k), k, k);
+    for (let i = 0; i < 9; i++) for (const w of [-2.4, 2.4]) b.fillRect(R(H.hx + Math.cos(A) * (i * 2 - 4) * k - Math.sin(A) * w * k), R(H.hy + Math.sin(A) * (i * 2 - 4) * k + Math.cos(A) * w * k), k, k);
     b.globalAlpha = 1;
   }
+  // 소매와 손
+  const L = playerLook(),
+    [c0, c1, sk] = hmSleeve(L),
+    n = Math.max(2, Math.ceil(q.len));
+  for (const [w, c] of [[4, '#0b0912'], [2, c0]])
+    for (let i = 0; i <= n; i++) {
+      b.fillStyle = w === 2 && i > n * 0.5 ? c1 : c;
+      b.fillRect(R(H.sx + ((H.hx - H.sx) * i) / n - (w * k) / 2), R(H.sy + ((H.hy - H.sy) * i) / n - (w * k) / 2), w * k, w * k);
+    }
   if (q.on) {
-    const spr = hmSpr(M.art, q.a);
-    drawSpr(spr, hx, hy + (spr.hgt * k) / 2, false, false, k);
+    const spr = hmSpr(M.art, A);
+    drawSpr(spr, H.hx, H.hy + (spr.hgt * k) / 2, false, false, k);
   }
-  if (front && M.m === 'shoot' && p < 0.3) {
+  b.fillStyle = sk;
+  b.fillRect(R(H.hx - k), R(H.hy - k), 2 * k, 2 * k);
+  if (M.m === 'shoot' && p > 0.24 && p < 0.38) {
     // 총구 불빛
-    const L = M.art === 'pistol' ? 12 : 17,
-      mx = hx + Math.cos(q.a) * L * k,
-      my = hy + Math.sin(q.a) * L * k;
+    const l = M.art === 'pistol' ? 12 : 17,
+      mx = H.hx + Math.cos(A) * l * k,
+      my = H.hy + Math.sin(A) * l * k;
     b.fillStyle = '#ff9a3a';
     b.fillRect(R(mx - 3 * k), R(my - k), 6 * k, 2 * k);
     b.fillRect(R(mx - k), R(my - 3 * k), 2 * k, 6 * k);
     b.fillStyle = '#fff6c8';
     b.fillRect(R(mx - k * 1.5), R(my - k * 1.5), 3 * k, 3 * k);
   }
-  if (front && fx && M.m === 'up' && p > 0.22 && p < 0.9) {
-    const g = (p - 0.22) / 0.68,
-      cy = hy - 8 * k;
+  if (fx && M.m === 'up' && p > 0.34 && p < 0.86) {
+    const g = (p - 0.34) / 0.52,
+      cy = H.hy - 8 * k;
     b.globalAlpha = (1 - g) * fx;
     b.fillStyle = '#ffe6a0';
     for (let i = 0; i < 8; i++) {
-      const A = (i * TAU) / 8 + 0.2,
+      const t = (i * TAU) / 8 + 0.2,
         r0 = 7 + g * 7;
-      for (let j = 0; j < 3; j++) b.fillRect(R(hx + Math.cos(A) * (r0 + j * 1.4) * k), R(cy + Math.sin(A) * (r0 + j * 1.4) * k), k, k);
+      for (let j = 0; j < 3; j++) b.fillRect(R(H.hx + Math.cos(t) * (r0 + j * 1.4) * k), R(cy + Math.sin(t) * (r0 + j * 1.4) * k), k, k);
     }
     b.globalAlpha = 1;
   }
+}
+/* 손에서 날 끝까지(화면 도트) */
+const HM_LEN = {spade: 16, saw: 15, scalpel: 13, butt: 14, racket: 13, lamp: 18, iron: 12, knife: 15, gun: 15};
+function hmSleeve(L) {
+  const A = pxMix(L.A, '#8a86a8', 0.12);
+  return [exDk(A, 0.12), exLt(A, 0.12), EX_SKIN[L.b] || '#ecc4a0'];
 }

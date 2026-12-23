@@ -584,7 +584,7 @@ function drawHeroBody() {
     dx = -(P.face || 1) * k;
   } else if (P.turnT > 0 && mo) s = F.leanF;
   else if (P.moving) s = F.walk[wf];
-  else if (M) s = q.bx * (P.face || 1) * M.s > 0 ? F.leanF : q.bx ? F.leanB : F.breathe;
+  else if (M) s = q.bx > 1.1 ? F.leanF : q.bx < -1.1 ? F.leanB : q.by > 0.7 ? F.breathe : F.stand;
   else if (G.time % 1.4 > 0.95) s = F.breathe;
   if (P.hopT > 0) {
     const t = 1 - P.hopT / HOP_T;
@@ -594,7 +594,10 @@ function drawHeroBody() {
   if (P.fast && mo && P.trail && !LOW)
     P.trail.forEach(([tx, ty], i) => drawSpr(F.walk[(wf + 3 - i) % 4], tx, ty, P.face < 0, false, k, 0.28 - i * 0.08));
   if (P.iframe > 0 && Math.floor(G.time * 20) % 2) return;
-  if (M) dx += q.bx * M.s * k;
+  if (M) {
+    dx += q.bx * M.s * k;
+    dy += Math.min(0, Math.round(q.by)) * k;
+  }
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, false);
   drawSpr(s, P.x + dx, P.y + dy, (M ? M.s : P.face) < 0, P.iframe > 0.3, k);
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, true);

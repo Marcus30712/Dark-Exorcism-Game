@@ -111,7 +111,7 @@ function undineRise(t) {
   const v = Math.min((4.5 - t - 0.35) / 0.9, (t - 0.12) / 0.55);
   return v <= 0 ? 0 : v >= 1 ? 1 : UNDINE_STEP.filter(q => q <= v).pop();
 }
-const UK = 0.62;
+const UK = 0.434; // v0.38 정령 셋의 크기(v0.37의 70%). 줄인 그림이 아니라 작은 크기로 다시 칠한다
 const undineSpr = (f, rise) => {
   const c = new P2X(56, 66, UK, 12),
     A = '#3a7ac8',

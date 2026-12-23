@@ -147,17 +147,17 @@ Object.assign(WD, {
 });
 Object.assign(PD, {
   huntlog: {name: '사냥 일지', max: 5, job: 'hunter', desc: '경험치 +6% · 치명타 +3%'},
-  purse: {name: '돈주머니', max: 5, job: 'hunter', desc: '줍는 범위 +20% · 실링 +20%'},
+  purse: {name: '돈주머니', max: 5, job: 'hunter', desc: '줍는 범위 +20% · 실링 +10%'},
   scale: {name: '저울', max: 5, job: 'hunter', desc: '치명 피해 +12% · 공격력 +4%'},
-  bait: {name: '미끼', max: 5, job: 'hunter', desc: '빵·실링·복주머니가 더 자주 나온다 (+25%)'}
+  bait: {name: '미끼', max: 5, job: 'hunter', desc: '빵·실링·복주머니가 더 자주 나온다 (+15%)'}
 });
 STATS.xpGain.huntlog = 0.06;
 STATS.crit.huntlog = 0.03;
 STATS.magnet.purse = 0.2;
-STATS.coinPlus.purse = 0.2;
+STATS.coinPlus.purse = 0.1; // v0.38 조선판은 0.2
 STATS.critDmg.scale = 0.12;
 STATS.might.scale = 0.04;
-STATS.drop.bait = 0.25;
+STATS.drop.bait = 0.15; // v0.38 조선판은 0.25
 Object.assign(WD, {
   mark: {
     name: '표적 찍기',

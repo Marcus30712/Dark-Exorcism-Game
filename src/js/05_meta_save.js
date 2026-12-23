@@ -1,4 +1,5 @@
 /* ======================= meta (per-browser save) ======================= */
+/* v0.38 값을 모두 2배로(사용자 승인). 이미 올린 단계는 그대로 */
 const UPG = [
   {
     id: 'hp',
@@ -6,7 +7,7 @@ const UPG = [
     desc: '시작 최대 체력 +10',
     b: {name: '맑은 피', desc: '초당 체력 회복 +0.1'},
     max: 5,
-    cost: l => 30 + l * 30
+    cost: l => 60 + l * 60
   },
   {
     id: 'might',
@@ -14,7 +15,7 @@ const UPG = [
     desc: '공격력 +5%',
     b: {name: '급소 찌르기', desc: '치명타 확률 +3%'},
     max: 5,
-    cost: l => 40 + l * 40
+    cost: l => 80 + l * 80
   },
   {
     id: 'spd',
@@ -22,7 +23,7 @@ const UPG = [
     desc: '이동 속도 +4%',
     b: {name: '끌어당김', desc: '줍는 범위 +12%'},
     max: 4,
-    cost: l => 35 + l * 35
+    cost: l => 70 + l * 70
   },
   {
     id: 'xp',
@@ -30,7 +31,7 @@ const UPG = [
     desc: '경험치 획득 +10%',
     b: {name: '재물운', desc: '출정 뒤 받는 실링 +8%'},
     max: 5,
-    cost: l => 40 + l * 35
+    cost: l => 80 + l * 70
   },
   {
     id: 'rr',
@@ -38,7 +39,7 @@ const UPG = [
     desc: '출정마다 카드 섞기 +1',
     b: {name: '물리기 손질', desc: '출정마다 물리기 +1'},
     max: 2,
-    cost: l => 80 + l * 80
+    cost: l => 160 + l * 160
   },
   {
     id: 'revive',
@@ -46,7 +47,7 @@ const UPG = [
     desc: '쓰러지면 한 번 되살아난다',
     b: {name: '강철 로켓 목걸이', desc: '받는 피해 −10%'},
     max: 1,
-    cost: () => 220
+    cost: () => 440
   }
 ];
 const JOBTASK = {
@@ -404,7 +405,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.37',
+const GAME_VER = 'v0.38',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};

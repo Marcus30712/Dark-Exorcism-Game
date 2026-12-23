@@ -14,8 +14,8 @@ if(C){
  ok(n===14,'무기 4 + 기술 10 ('+n+')');
  FX.tiers.forEach((br,i)=>br.forEach(([sk,ap],j)=>{const t=C.branches[i].tiers[j];ok(t&&t.skill===sk&&norm(t.apply)===ap,'전직 '+(i+1)+'-'+(j+1)+' 기술·보너스');}));
  ok(C.branches.every(b=>b.tiers.length===5),'전직은 다섯까지');
- for(const s in FX.stats)for(const r in FX.stats[s])ok(STATS[s]&&STATS[s][r]===FX.stats[s][r],'유물 능력치 '+s+'.'+r+' = '+(STATS[s]&&STATS[s][r])+' / '+FX.stats[s][r]);
- ok(STATS.drop.bait===0.25&&PD.bait&&PD.bait.job==='hunter','미끼: 떨어뜨리는 물건 +25% (조선판 명태와 같음)');
+ for(const s in FX.stats)for(const r in FX.stats[s])if(!(s==='coinPlus'&&r==='purse'))/* v0.38 돈주머니는 economy 시험이 봄 */ok(STATS[s]&&STATS[s][r]===FX.stats[s][r],'유물 능력치 '+s+'.'+r+' = '+(STATS[s]&&STATS[s][r])+' / '+FX.stats[s][r]);
+ ok(STATS.drop.bait===0.15&&PD.bait&&PD.bait.job==='hunter','미끼: 떨어뜨리는 물건 +15% (v0.38 사용자 승인, 조선판 명태는 +25%)');
  for(const id in FX.fuse){const a=FX.fuse[id],f=FUSE.find(x=>x.id===id);ok(f&&f.a===a.a&&f.b===a.b&&f.cd===a.cd&&f.job==='hunter'&&norm(f.fx)===a.fx,'합공 '+id+' 이 조선판과 다름');}
  for(const r of ['huntlog','purse','scale','bait'])ok(PD[r]&&PD[r].job==='hunter'&&PD[r].max===5,'유물 '+r);
  ok(ULT.hunter&&typeof hunterUlt==='function','궁극기');
