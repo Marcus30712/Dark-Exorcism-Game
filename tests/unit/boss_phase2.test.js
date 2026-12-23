@@ -15,7 +15,7 @@ const ids=STAGES.map(s=>s.boss);ok(ids.every(id=>P2T[id]&&BOSS[id].p2),'막 보�
 const fight=(id,o={})=>{newGame('professor',null,0,o.diff||'normal','normal',11);G.queue.length=0;show(null);G.stage=ids.indexOf(id);G.P.hp=G.P.maxHp=1e7;G.P.iframe=1e9;G.enemies.length=0;G.weapons.length=0;if(o.mods)Object.assign(G.mods,o.mods);spawnBoss(id,!!o.mid);const e=o.mid?G.mid:G.boss;e.x=G.P.x+70;e.y=G.P.y-20;return e;};
 const tick=(n)=>{for(let i=0;i<n;i++){G.P.iframe=1e9;G.P.hp=G.P.maxHp;G.spawnT=9;update(1/60);if(modal){G.queue.length=0;show(null);}}};
 let errs=0;const oe=console.error;console.error=()=>{errs++;};
-for(const id in P2T){const D=BOSS[id],[drop,add,ult]=P2T[id],T3=!!D.p3,M1=T3?0.65:0.5,U1=T3?0.8:0.6,U2=T3?0.45:0.25; // v0.28 3단계가 있는 보스는 65% 변신 · 80·45%
+for(const id in P2T){const D=BOSS[id],[drop,add,ult]=P2T[id],T3=!!D.p3,M1=T3?0.7:0.5,U1=T3?0.85:0.6,U2=T3?0.6:0.25; // v0.30 70% 변신 · 85·60%
  if(!D.p2){ok(false,id+' 2페이즈 없음');continue;}
  ok(D.p2.drop.join()===drop.join()&&D.p2.add.join()===add.join()&&D.p2.ults.map(u=>u.sk).join()===ult,id+' 표');
  ok(drop.every(k=>D.skills.includes(k)),id+' 버리는 기술은 1페이즈 기술');
@@ -30,10 +30,10 @@ for(const id in P2T){const D=BOSS[id],[drop,add,ult]=P2T[id],T3=!!D.p3,M1=T3?0.6
   ok(e.sc===sc&&e.r===r&&e.maxHp===mh&&e.spd===sp&&e.dmg===dm,id+' 크기·체력·빠르기·피해 그대로');
   tick(200);ok(!G.morph,id+' 두 번 변신하지 않음');
   e.act=null;e.cd=99;e.hp=e.maxHp*U2;tick(1);ok(e.act===ult,id+' 25%는 2페이즈 필살기 ('+e.act+')');try{render();}catch(x){ok(false,id+' '+x.message);}}
- // 2) 60%는 1페이즈 필살기, 끝나야 변신
- {const e=fight(id);e.cd=99;e.hp=e.maxHp*U1;tick(1);ok(e.act===D.ults[0].sk,id+' 60%는 1페이즈 필살기');e.hp=e.maxHp*0.4;tick(3);ok(!G.morph&&e.ulting,id+' 필살기 도중에는 변신하지 않음');for(let i=0;i<900&&!G.morph;i++)tick(1);ok(!!G.morph,id+' 필살기가 끝나면 변신');}
+ // 2) 1페이즈 필살기 도중에도 문턱을 넘으면 끊고 변신(v0.30)
+ {const e=fight(id);e.cd=99;e.hp=e.maxHp*U1;tick(1);ok(e.act===D.ults[0].sk,id+' 60%는 1페이즈 필살기');e.hp=e.maxHp*0.4;tick(1);ok(!!G.morph&&!e.ulting&&!e.act&&!G.pull,id+' 필살기를 끊고 바로 변신');}
  // 3) 단숨에 깎여도 변신이 먼저
- {const e=fight(id);e.ults=[U2];e.hp=e.maxHp*(T3?0.4:0.1);tick(1);ok(!!G.morph,id+' 10%로 떨어져도 변신이 먼저');tick(95);ok(e.act===ult,id+' 그다음 필살기');}
+ {const e=fight(id);e.ults=[U2];e.hp=e.maxHp*(T3?0.45:0.1);tick(1);ok(!!G.morph,id+' 10%로 떨어져도 변신이 먼저');tick(95);ok(e.act===ult,id+' 그다음 필살기');}
  // 4) 중간 보스로는 변신하지 않음, 빌린 기술은 남음
  {const e=fight(id,{mid:1});e.hp=e.maxHp*0.3;tick(5);ok(!G.morph&&!e.p2,id+' 중간 보스는 그대로');}
  {const e=fight(id,{mods:{borrow:1}}),b=e.skills[e.skills.length-1];e.ults=[];e.hp=e.maxHp*M1;tick(100);ok(e.skills.includes(b),id+' 빌린 기술은 남음');}

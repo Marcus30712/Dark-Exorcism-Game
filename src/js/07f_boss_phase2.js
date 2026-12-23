@@ -235,13 +235,18 @@ ESPR.bk_maw = BIG.imugi.p2[0];
 }
 
 /* ======================= 변신 ======================= */
+/* v0.30 단계가 바뀌는 체력과, 단계마다 1초에 깎일 수 있는 최대 체력(BOSS_CAP의 몇 배인지는 bossCap).
+   v0.29까지는 필살기가 끝나기를 기다리는 사이 체력이 계속 깎여 3단계가 1~3초 만에 끝났다 */
+const PHASE_AT = [0.7, 0.4],
+  PHASE_CAP = [BOSS_CAP, 0.04, 0.03];
+const bossCap = e => (e.mid ? MID_CAP : PHASE_CAP[e.p2 || 0]);
 /* v0.28 다음 모습과 그때의 체력. e.p2 = 지금까지 변신한 횟수(0·1·2). 3단계 표가 없으면 50%에 한 번 */
 function phaseNext(e) {
   const D = e.def,
     n = e.p2 || 0;
   if (e.mid || !D.p2) return null;
-  if (!n) return {to: D.p2, at: D.p3 ? 0.65 : 0.5};
-  return n === 1 && D.p3 ? {to: D.p3, at: 0.3} : null;
+  if (!n) return {to: D.p2, at: D.p3 ? PHASE_AT[0] : 0.5};
+  return n === 1 && D.p3 ? {to: D.p3, at: PHASE_AT[1]} : null;
 }
 const phaseNow = e => (e.p2 ? (e.p2 === 2 ? e.def.p3 : e.def.p2) : null);
 function phase2Start(e) {

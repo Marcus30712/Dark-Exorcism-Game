@@ -132,7 +132,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     const ap = !!(HSRC && HSRC.startsWith('ap:')),
       kT = ap ? 'capApT' : 'capT',
       kD = ap ? 'capApD' : 'capD';
-    const cap = e.maxHp * (e.mid ? MID_CAP : BOSS_CAP) ;
+    const cap = e.maxHp * bossCap(e);
     if (G.time - (e[kT] ?? -9) >= 1) {
       e[kT] = G.time;
       e[kD] = 0;
@@ -1517,8 +1517,8 @@ function spawnBoss(id, isMid) {
   );
   let ults = [];
   if (!isMid) {
-    ults = (D.p3 ? [0.8, 0.45, 0.15] : D.thr || [0.6, 0.25]).slice();
-    if (G.mods.extraUlt) ults.unshift(0.85);
+    ults = (D.p3 ? [0.85, 0.6, 0.25] : D.thr || [0.6, 0.25]).slice();
+    if (G.mods.extraUlt) ults.unshift(D.p3 ? 0.95 : 0.85);
   } else if (G.mods.midUlt) ults = [0.5];
   const e = spawnEnemy(id, G.P.x + Math.cos(a) * R0, G.P.y + Math.sin(a) * R0, {
     boss: true,
@@ -1570,7 +1570,7 @@ function spawnBoss(id, isMid) {
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
   const D = e.def;
-  const next = e.ulting ? null : phaseNext(e);
+  const next = phaseNext(e); // v0.30 필살기 도중에도 끊고 변신한다
   if (next && e.hp / e.maxHp <= next.at) {
     phase2Start(e); // v0.26 2단계 · v0.28 3단계
     return;
