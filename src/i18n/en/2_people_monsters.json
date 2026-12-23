@@ -492,7 +492,6 @@
  "마차 말": "Carriage Horse",
  "이동 속도 +7% · 끌어오는 거리 +10%": "Movement speed +7% · Pickup range +10%",
  "마스티프": "Mastiff",
- "개": "Dog",
  "앞장서 달려들어 물어뜯는 큰 사냥개. 몇 마리에 큰 피해를 몰아준다.": "A great hound that leads the charge and bites. It pours heavy damage into a few monsters.",
  "물어뜯기": "Bite",
  "가까운 괴물에게 달려들어 문다.": "Rushes a nearby monster and bites.",
@@ -534,5 +533,6 @@
  "밤 사냥": "Night Hunt",
  "화면 곳곳에 여덟 번 내리꽂힌다.": "Dives eight times across the screen.",
  "달 없는 밤": "Moonless Night",
- "열네 번 내리꽂힌다.": "Dives fourteen times."
+ "열네 번 내리꽂힌다.": "Dives fourteen times.",
+ "개": "Dog"
 }
