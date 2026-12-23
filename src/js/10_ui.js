@@ -365,9 +365,17 @@ function mergeRun() {
     'temper',
     'dkIn',
     'quests',
-    'rageKills'
+    'rageKills',
+    'events',
+    'ev_coach',
+    'ev_lamp',
+    'ev_thief',
+    'hid_train',
+    'hid_ball',
+    'hid_house'
   ])
     st[k] = (st[k] || 0) + (rs[k] || 0);
+  st.hid = Math.max(st.hid || 0, rs.hid || 0); // v0.44 한 출정에서 통과한 숨은 막
   st.comboMax = Math.max(st.comboMax || 0, rs.comboMax || 0);
   for (const k in rs) if (k.startsWith('boss_')) st[k] = (st[k] || 0) + rs[k];
   if (G.mode !== 'tale') st.maxStage = Math.max(st.maxStage || 0, G.stage + 1);

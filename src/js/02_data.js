@@ -1340,9 +1340,9 @@ const TASKS = [
   T('b_imugi', '바다뱀을 잡다', '바다뱀 퇴치', 'boss_imugi', 1, {sk: 1}, '물리기 +1'),
   T('b_saja', '명부를 찢다', '앙쿠 퇴치', 'boss_saja', 1, {bn: 1}, '봉인 +1'),
   T('b_bul', '쇠로 된 사람', '증기 인간 퇴치', 'boss_bulgasari', 1, {unlock: 'card:hongsu'}, '타로 카드 · 달'),
-  T('elite10', '엘리트 사냥꾼', '엘리트 10마리 퇴치', 'elites', 10, {unlock: 'w:congreve'}, '신기전 해금'),
+  T('elite10', '엘리트 사냥꾼', '엘리트 10마리 퇴치', 'elites', 10, {unlock: 'w:congreve'}, '콩그리브 로켓 해금'),
   T('mid10', '중간 보스 사냥', '중간 보스 10마리 퇴치', 'mids', 10, {coins: 120}, '실링 120'),
-  T('tteok20', '빵 좋아하는 퇴마사', '빵 20개 먹기', 'tteok', 20, {unlock: 'w:reagent'}, '약탕 해금'),
+  T('tteok20', '빵 좋아하는 퇴마사', '빵 20개 먹기', 'tteok', 20, {unlock: 'w:reagent'}, '시약 플라스크 해금'),
   T('pot30', '나무통 깨기', '나무통 30개 깨기', 'pots', 30, {coins: 40}, '실링 40'),
   T('shrine5', '별을 읽는 눈', '점성술 천막에서 5번 기도', 'shrines', 5, {unlock: 'card:samjae'}, '타로 카드 · 운명의 수레바퀴'),
   T('shrine20', '별자리의 벗', '점성술 천막에서 20번 기도', 'shrines', 20, {rr: 1}, '카드 섞기 +1'),
@@ -1350,7 +1350,7 @@ const TASKS = [
   T('evo1', '첫 진화', '무기 하나를 진화', 'evo', 1, {coins: 50}, '실링 50'),
   T('evo6', '진화의 대가', '서로 다른 무기 6종 진화', 'evo', 6, {bn: 1}, '봉인 +1'),
   T('lv30', '깊어진 수련', '한 출정에서 레벨 30 도달', 'maxLevel', 30, {sk: 1}, '물리기 +1'),
-  T('t_professor', '교수 1차 전직', '교수로 1차 전직', 'tier_professor', 1, {unlock: 'w:telegram'}, '서찰 해금'),
+  T('t_professor', '교수 1차 전직', '교수로 1차 전직', 'tier_professor', 1, {unlock: 'w:telegram'}, '전보 해금'),
   T('t5_professor', '현자가 되다', '교수로 5차 전직', 'tier_professor', 5, {coins: 150}, '실링 150'),
   T('pet10', '짐승과 한 몸', '펫 레벨 10 달성', 'petLv', 10, {coins: 120}, '실링 120'),
   T('dogam30', '괴물 도감 절반', '괴물 30종 만나기', 'codex', 30, {coins: 100}, '실링 100'),
@@ -1393,7 +1393,7 @@ const TASKS = [
   T('h_three', '불길한 석 장', '불길한 카드 세 장을 얹고 제10막 평정', 'hyungClear', 3, {coins: 500}, '실링 500'),
   T(
     'h_all',
-    '일곱 흉살을 넘다',
+    '일곱 가지 불길함을 넘다',
     '불길한 카드 일곱 가지를 모두 한 번씩 얹고 제10막 평정',
     'hyungKinds',
     7,
@@ -1401,7 +1401,16 @@ const TASKS = [
     '실링 700'
   ),
   T('rage10', '성난 괴물 잠재우기', '성난 엘리트 10마리 퇴치', 'rageKills', 10, {coins: 100}, '실링 100'),
-  T('rage50', '노여움을 거두다', '성난 엘리트 50마리 퇴치', 'rageKills', 50, {coins: 300}, '실링 300')
+  T('rage50', '노여움을 거두다', '성난 엘리트 50마리 퇴치', 'rageKills', 50, {coins: 300}, '실링 300'),
+  // v0.44 한밤의 사건(v0.41)과 숨은 막(v0.42)
+  T('ev10', '밤길의 해결사', '한밤의 사건 10번 해내기', 'events', 10, {coins: 80}, '실링 80'),
+  T('ev_coach5', '마부의 친구', '한밤의 사건에서 마차 5번 지키기', 'ev_coach', 5, {coins: 60}, '실링 60'),
+  T('ev_lamp5', '등불지기', '한밤의 사건에서 가스등을 모두 켜기 5번', 'ev_lamp', 5, {coins: 60}, '실링 60'),
+  T('ev_thief5', '도둑 잡는 손', '한밤의 사건에서 도둑 5번 잡기', 'ev_thief', 5, {sk: 1}, '물리기 +1'),
+  T('hid_train', '새벽 역', '숨은 막 유령 열차 통과', 'hid_train', 1, {coins: 100}, '실링 100'),
+  T('hid_ball', '가면을 벗기다', '숨은 막 가면무도회 통과', 'hid_ball', 1, {coins: 100}, '실링 100'),
+  T('hid_house', '거꾸로 선 집', '숨은 막 뒤집힌 저택 통과', 'hid_house', 1, {coins: 100}, '실링 100'),
+  T('hid_all', '세 개의 문', '한 출정에서 숨은 막 셋을 모두 통과', 'hid', 3, {bn: 1}, '봉인 +1')
 ];
 const MAXKEYS = new Set([
   'maxStage',
@@ -1413,7 +1422,8 @@ const MAXKEYS = new Set([
   'bestLoop',
   'comboMax',
   'hyungClear',
-  'hyungKinds'
+  'hyungKinds',
+  'hid'
 ]);
 
 /* ======================= weapon / skill archetypes ======================= */

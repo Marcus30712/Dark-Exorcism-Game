@@ -107,6 +107,7 @@ function evEnd(win) {
     return;
   }
   G.rs.events = (G.rs.events || 0) + 1;
+  G.rs['ev_' + ev.k] = (G.rs['ev_' + ev.k] || 0) + 1;
   const o = ev.k === 'thief' ? ev.e : ev.k === 'coach' ? ev : P,
     xp = Math.ceil(P.next / P.xpGain), // 레벨 하나쯤
     n = Math.min(12, xp),

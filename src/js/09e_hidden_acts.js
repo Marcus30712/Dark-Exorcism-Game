@@ -76,6 +76,7 @@ function hidEnd(win) {
   for (const g of G.gems) g.mag = true;
   if (win) {
     G.rs.hid = (G.rs.hid || 0) + 1;
+    G.rs['hid_' + h.k] = (G.rs['hid_' + h.k] || 0) + 1;
     toastBig(HID[h.k].win, _t('별자리의 가호 · 체력 회복'), 2.2);
     snd(990, 0.4, 'triangle', 0.05);
   } else {
