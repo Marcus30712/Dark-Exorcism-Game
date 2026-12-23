@@ -104,13 +104,10 @@ const VFX_WX = {
 };
 // 빛나는 물건: post=땅에 선 것(몸체를 그림), float=떠다니는 빛 · c=빛 색 · r=빛 반지름 · d=격자 칸(96px)마다 나올 확률
 const VFX_LAMP = {
-  chorong: {post: 1, c: '255,170,80', r: 52, d: 0.22},
-  torch: {post: 1, c: '255,140,60', r: 50, d: 0.16},
-  boat: {post: 1, c: '255,190,110', r: 46, d: 0.14},
-  seokdeung: {post: 1, c: '255,200,120', r: 48, d: 0.18},
-  candle: {post: 1, c: '255,180,90', r: 40, d: 0.18},
-  fishfire: {post: 1, c: '255,150,70', r: 46, d: 0.12},
-  palace: {post: 1, c: '255,120,80', r: 46, d: 0.1},
+  gas: {post: 1, c: '255,205,120', r: 56, d: 0.18},
+  lantern: {post: 1, c: '255,180,95', r: 50, d: 0.16},
+  brazier: {post: 1, c: '255,135,55', r: 54, d: 0.15},
+  candelabra: {post: 1, c: '255,195,110', r: 48, d: 0.16},
   firefly: {float: 14, c: '210,255,140', r: 10},
   snow: {float: 10, c: '220,235,255', r: 12},
   neokbul: {float: 12, c: '140,200,255', r: 16}
@@ -621,47 +618,52 @@ function vfxLights(cx, cy) {
 }
 // 땅에 선 빛나는 물건의 몸체(작은 도트)
 function vfxLampBody(k, x, y, t, tx) {
-  // 등불 몸체(빛은 따로 그린다): gas 가스등 · lantern 기둥에 건 손등 · brazier 화톳불 · candelabra 촛대 · window 불 켜진 창
+  // 등불 몸체(빛은 따로 그린다): gas 가스등 · lantern 기둥에 건 등불 · brazier 화로 · candelabra 촛대
+  // 불빛이 둘레를 밝히므로 몸체는 밝은 쇠·나무 색으로 그려야 묻히지 않는다(vfx_table 시험)
   const sw = Math.round(Math.sin(t * 1.6 + tx) * 0.6),
-    fl = Math.sin(t * 14 + tx) > 0;
-  b.fillStyle = 'rgba(0,0,0,0.35)';
-  b.fillRect(x - 3, y, 8, 2);
+    fl = Math.sin(t * 14 + tx) > 0,
+    px = (c, X, Y, w, h) => {
+      b.fillStyle = c;
+      b.fillRect(x + X, y + Y, w, h);
+    };
+  px('rgba(0,0,0,0.35)', -3, 0, 9, 2);
   if (k === 'gas') {
-    b.fillStyle = '#1c1c24';
-    b.fillRect(x, y - 2, 5, 2);
-    b.fillRect(x + 2, y - 17, 1, 15);
-    b.fillRect(x, y - 18, 5, 1);
-    b.fillRect(x + 1, y - 23, 3, 1);
-    b.fillStyle = fl ? '#ffe08a' : '#ffd27a';
-    b.fillRect(x + 1, y - 22, 3, 4);
+    px('#4a4654', 0, -2, 5, 2); // 받침
+    px('#6a6678', 1, -4, 3, 2);
+    px('#6a6678', 2, -17, 1, 13); // 기둥
+    px('#8e8a9c', 0, -18, 5, 1); // 가로대
+    px('#3a3644', 0, -24, 5, 6); // 유리집
+    px(fl ? '#ffe08a' : '#ffd27a', 1, -23, 3, 4);
+    px('#8e8a9c', 1, -25, 3, 1);
+    px('#8e8a9c', 2, -26, 1, 1);
   } else if (k === 'lantern') {
-    b.fillStyle = '#3a2a20';
-    b.fillRect(x, y - 16, 1, 16);
-    b.fillRect(x, y - 16, 4, 1);
-    b.fillStyle = '#1c1c24';
-    b.fillRect(x + 3 + sw, y - 15, 3, 1);
-    b.fillRect(x + 3 + sw, y - 10, 3, 1);
-    b.fillStyle = fl ? '#ffd27a' : '#ffb84a';
-    b.fillRect(x + 3 + sw, y - 14, 3, 4);
+    px('#8a6240', 0, -17, 1, 17); // 나무 기둥과 팔
+    px('#6a4a30', 1, -1, 1, 1);
+    px('#8a6240', 0, -17, 5, 1);
+    px('#6a4a30', 1, -15, 1, 1);
+    px('#8e8a9c', 4 + sw, -16, 1, 1); // 고리와 등
+    px('#6a6678', 3 + sw, -15, 3, 1);
+    px('#3a3644', 2 + sw, -14, 5, 4);
+    px(fl ? '#ffd27a' : '#ffb84a', 3 + sw, -14, 3, 4);
+    px('#6a6678', 3 + sw, -10, 3, 1);
   } else if (k === 'brazier') {
-    b.fillStyle = '#2a2a30';
-    b.fillRect(x + 1, y - 6, 6, 3);
-    b.fillRect(x + 2, y - 3, 1, 3);
-    b.fillRect(x + 5, y - 3, 1, 3);
-    b.fillStyle = fl ? '#ffb040' : '#ff7a30';
-    b.fillRect(x + 2, y - 9, 4, 3);
-    b.fillStyle = '#ffe08a';
-    b.fillRect(x + 3 + (fl ? 0 : 1), y - 11, 1, 2);
+    px('#6a6678', 1, -3, 1, 3); // 다리
+    px('#6a6678', 6, -3, 1, 3);
+    px('#4a4654', 2, -2, 4, 1);
+    px('#8e8a9c', 0, -7, 8, 1); // 쇠 화로
+    px('#6a6678', 0, -6, 8, 1);
+    px('#4a4654', 1, -5, 6, 2);
+    px(fl ? '#ff7a30' : '#e85a20', 1, -8, 6, 1); // 숯과 불꽃
+    px(fl ? '#ffb040' : '#ff9a30', fl ? 2 : 1, -11, 3, 3);
+    px(fl ? '#ff9a30' : '#ffb040', 4, fl ? -10 : -12, 2, fl ? 2 : 4);
+    px('#ffe08a', fl ? 3 : 4, fl ? -13 : -10, 1, 2);
   } else if (k === 'candelabra') {
-    b.fillStyle = '#8a6a3a';
-    b.fillRect(x + 3, y - 8, 1, 8);
-    b.fillRect(x, y - 8, 7, 1);
-    b.fillRect(x + 2, y - 1, 3, 1);
+    px('#8a6a3a', 3, -8, 1, 8);
+    px('#8a6a3a', 0, -8, 7, 1);
+    px('#8a6a3a', 2, -1, 3, 1);
     for (const o of [0, 3, 6]) {
-      b.fillStyle = '#e8dcc0';
-      b.fillRect(x + o, y - 11, 1, 3);
-      b.fillStyle = fl ? '#ffd040' : '#ff9a30';
-      b.fillRect(x + o, y - 13, 1, 2);
+      px('#e8dcc0', o, -11, 1, 3);
+      px(fl ? '#ffd040' : '#ff9a30', o, -13, 1, 2);
     }
   }
 }

@@ -3,7 +3,13 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 ok(typeof STAGE_VFX!=='undefined'&&Array.isArray(STAGE_VFX),'STAGE_VFX 표가 있음');
 if(typeof STAGE_VFX!=='undefined'){
  ok(STAGE_VFX.length===STAGES.length&&STAGES.length===10,'열 막 모두 표 '+STAGE_VFX.length);
- STAGE_VFX.forEach((v,i)=>{ok(v&&typeof v.night==='number'&&v.night>=0&&v.night<=1,`${i+1}막 night 0~1`);ok(v&&/^#[0-9a-f]{6}$/i.test(v.tint||''),`${i+1}막 tint 색`);ok(v&&v.lamp,`${i+1}막 빛나는 물건`);});
+ STAGE_VFX.forEach((v,i)=>{ok(v&&typeof v.night==='number'&&v.night>=0&&v.night<=1,`${i+1}막 night 0~1`);ok(v&&/^#[0-9a-f]{6}$/i.test(v.tint||''),`${i+1}막 tint 색`);ok(v&&v.lamp,`${i+1}막 빛나는 물건`);
+  // v0.49 이름만 있고 등불 표에 없으면 조용히 꺼진다(v0.5~v0.48에 일곱 막이 그랬다): 표에 있고, 실제로 그려지는지까지 본다
+  const L=v&&VFX_LAMP[v.lamp];ok(L&&(L.post||L.float)&&/^\d+,\d+,\d+$/.test(L.c)&&L.r>0,`${i+1}막 등불 「${v&&v.lamp}」이 등불 표(VFX_LAMP)에 있어야 함`);});
+ for(const k in VFX_LAMP)ok(STAGE_VFX.some(v=>v.lamp===k),`등불 표의 「${k}」를 쓰는 막이 없음(남은 이름표)`);
+ // v0.49 땅에 선 등불의 몸체: 불빛이 둘레를 밝히면 어두운 몸체는 묻혀 불꽃만 떠 보인다. 불꽃 아래 6칸 안에 밝은 칸이 다섯은 있어야 한다
+ {const lum=c=>{const m=/^#([0-9a-f]{6})$/i.exec(c);if(!m)return 0;const v=parseInt(m[1],16);return (0.3*(v>>16)+0.59*((v>>8)&255)+0.11*(v&255))/255;};const f0=b.fillRect;
+  for(const k in VFX_LAMP)if(VFX_LAMP[k].post){let n=0,all=0;b.fillRect=(x,y,w,h)=>{all+=w*h;for(let r=0;r<h;r++)if(y+r>=-6&&y+r<0&&lum(b.fillStyle)>=0.33)n+=w;};vfxLampBody(k,0,0,1.3,2);b.fillRect=f0;ok(all>0,'등불 「'+k+'」의 몸체 그림이 없음');ok(n>=5,'등불 「'+k+'」의 몸체가 어두워 불꽃만 떠 보임 (아래쪽 밝은 칸 '+n+')');}}
  for(let i=1;i<9;i++)ok(STAGE_VFX[i].night>=STAGE_VFX[i-1].night,`${i+1}막 밤이 ${i}막보다 얕아지지 않음`);
  ok(STAGE_VFX[9].dawn===true,'10막 새벽 표시');
  // v18.3 날씨·풀

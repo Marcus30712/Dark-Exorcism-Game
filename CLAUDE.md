@@ -10,6 +10,12 @@
 - 퇴마사는 조선판 직업을 하나씩 옮긴다(의사 `04c_doctor.js` ← 의원, 사냥꾼 `04d_hunter.js` ← 상인, 묘지기 `04e_gravedigger.js` ← 장수, `tools/port_<직업>.py`). 규칙이 같은지는 `tests/fixtures/<직업>_rules.json`과 견준다. 직업 표 밖의 표(`SEAL_OFF`·`AWK_STATIC`·`AWK_NONE`)에도 이름표가 있다(`job_tables` 시험).
 - 사진사(v0.48)는 `src/js/04g_photographer.js` ← 무당(`tools/port_photographer.py`). 이 파일은 `04f_exorcists.js`보다 뒤에 읽히므로 차림의 몸 이름표(`look.b`)를 파일 끝에서 직접 붙인다. 도는 건판·렌즈 탄·삼각대의 그림은 `13_render.js`에서 조선판 이름표(`talisman`·`knife`·`flag`)로 그린다.
 - 곡마단 곡예사(v0.48)는 `src/js/04h_acrobat.js` ← 기생(`tools/port_acrobat.py`). 굴렁쇠 탄·저글링 칼·색종이 자리는 `13_render.js`에서 조선판 이름표(`note`·`blade`·`petal`)로 그린다. 탄 `knife`는 출처(`p.src`)가 사진사의 렌즈면 렌즈, 아니면 던지는 칼로 그린다.
+- 장판·경고의 그림은 `src/js/13d_zone_looks.js`(v0.49·v0.50, 설계 `docs/superpowers/specs/2026-12-24-zone-visuals-design.md`). 규칙은 읽기만 하고, 그림은 `hash()`·`G.time`만 쓴다(게임 난수 금지). 절약 모드는 얼룩과 범위 선만.
+  - 퇴마사 장판: 재질 표 `ZMAT`(색은 `zoneCols`), 고르기 `zoneMat` = `ZKIND`(종류) → `ZSRC`(기술 이름표) → `plain`, 장식 `ZDECO`, 작은 그림 `ZSPR`. 새 장판을 넣으면 재질을 적는다. 범위는 점선이고 **붉은 바닥·붉은 테를 쓰지 않는다**(괴물 것과 헷갈림). 위에 놓이는 물건(삼각대·덫·납탄·색종이)은 `13_render.js`의 `zoneItems`.
+  - 괴물 장판(`ezoneMat`)과 경고·터진 자리(`warnMat`)는 **색에서 재질을 읽는다**. 이름과 어긋나는 색은 `EZMAT_COL`·`WMAT_COL`에 적는다(푸른 번개·물·푸른 불은 그냥 두면 얼음이 된다). 새 강적 기술을 넣으면 색을 확인한다. 피해 장판은 붉은 실선 테, 느림 장판은 붉지 않은 실선 테.
+  - 갈수록 빨라지는 경고 장식은 `G.time × 속도`로 재지 말고 `wPh`를 쓴다(판이 길수록 튄다). 움직이지 않는 바닥은 `zBaseSpr`로 한 번만 그린다. 터진 자리 `G.scars`는 그림일 뿐이라 규칙 코드에서 읽지 않는다.
+  - 고치면 `python3 tests/browser/zone_looks.py`·`warn_looks.py`로 범위 선·넘침·움직임을 잰다. 안내서의 첫 카드(`10_ui.js` 「장판과 경고 표식 읽기」)도 같이 맞춘다.
+- 막마다의 등불은 `STAGE_VFX[].lamp`의 이름이 `VFX_LAMP` 표에 있어야 켜진다(`12_vfx_mood.js`, 몸체는 `vfxLampBody`). 없으면 오류 없이 꺼진다(v0.5~v0.48에 일곱 막이 그랬다. `vfx_table` 시험이 지킨다).
 - 한자, 조선판 낱말, 십자가·성수 같은 종교 물건, 실존 인물, 1900년 이후 작품의 고유 이름은 넣지 않는다.
 - 사용자의 약속 낱말: 「커밋」 = 작업 가지에만, 「푸시」 = 올리고 PR을 열어 main에 합침(사이트 반영). 설명·질문은 한국어.
 - 퇴마사 그림은 `src/js/04f_exorcists.js`(26×28칸, 직업별 몸 + 모자 + 든 물건). 차림 표(`look`)의 `hat`·`item`·색을 읽는다. 조력자·클럽 식구는 `01_sprites.js`의 옛 틀. 기술·별자리 아이콘은 `01c_icons.js`.

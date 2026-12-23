@@ -59,6 +59,7 @@ function hidClear() {
   G.ebul.length = 0;
   G.warns = [];
   G.ezones = [];
+  G.scars = [];
   G.pull = null;
   G.wind = null;
   G.projs.length = 0;
