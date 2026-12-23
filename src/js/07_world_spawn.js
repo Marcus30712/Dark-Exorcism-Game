@@ -1670,6 +1670,7 @@ function bossDown(e) {
 /* ======================= update ======================= */
 function update(dt) {
   bossSayTick(dt);
+  hmTick(dt);
   if (G.morph) {
     morphTick(dt); // v0.26 보스가 변신하는 1.5초: 모두 멈춘다
     return;
@@ -1874,8 +1875,10 @@ function update(dt) {
   const tmM = P.might;
   if (G.taleMight) P.might *= 1 + G.taleMight;
   try {
+    const used = []; // v0.35 이번 장면에 나간 무기(보이는 동작만)
     for (const w of G.weapons) {
-      const d = WD[w.id];
+      const d = WD[w.id],
+        t0 = w.t;
       CUR_SRC = w.id;
       const p0 = G.projs.length,
         z0 = G.zones.length,
@@ -1884,7 +1887,10 @@ function update(dt) {
         s0 = G.spirits.length;
       runW(w, d.type === 'c' ? dt * G.mods.cls : dt, P);
       postW(w, dt, P, p0, z0, f0, m0, s0);
+      if (typeof w.t === 'number' && w.t > (t0 || 0) + 0.05) used.push(w.id);
+      else if (w.id === 'cofflid' && !G.hm && hmLid(w)) used.push(w.id);
     }
+    hmPick(used);
     CUR_SRC = null;
   } finally {
     P.might = tmM;

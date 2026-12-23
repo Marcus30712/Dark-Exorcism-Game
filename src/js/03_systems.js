@@ -109,6 +109,7 @@ function castUlt() {
   const pv = CUR_SRC;
   CUR_SRC = 'ult';
   toastUlt(className(), u.n);
+  heroMotion('ult', 'up', HM_ITEM[G.cid] || 'pen', 0.6); // v0.35
   flash('255,230,160', 0.25);
   snd(220, 0.5, 'sawtooth', 0.05);
   if (G.cid === 'professor') {

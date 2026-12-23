@@ -1459,6 +1459,7 @@ function nextStage() {
   G.skyAt = rnd(32, 95);
   G.skyGod = null;
   G.bossSay = null;
+  G.hm = null;
   G.anom = null;
   G.anomAt = rnd(20, 90);
   G.dkC = null;
