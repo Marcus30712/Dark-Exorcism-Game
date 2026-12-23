@@ -18,7 +18,7 @@ JS = r"""
   head('물건 · 장소'); for (const [k, n] of [['coin', '실링'], ['pouch', '돈주머니'], ['pot', '나무통'], ['bottari', '행상의 가방']]) { put(ICS[k], px, py, 6, n); px += 96; }
   x.drawImage(SHRINE_IMG(), px, py - 14, 96, 96); x.fillStyle = '#efe6d2'; x.fillText('점성술 천막', px + 100, py + 30); py += 96;
   head('동무와 인물'); for (const k in PETS) { put(PSPR[k], px, py, 4, PETS[k].n); px += 100; }
-  put(charSpr(JW_LOOK), px, py, 4, '떠돌이 마술사'); px += 110; for (const k in SKY) { put(charSpr(SKY[k].look), px, py, 4, SKY[k].n); px += 90; }
+  put(charSpr(JW_LOOK), px, py, 4, '떠돌이 마술사'); px += 110; for (const k in SKY) { put(SPIRIT[k].at(-1)[0], px, py, 2, SKY[k].n); px += 90; }
   put(SPR_YJ, px, py, 4, '순경'); px += 80; for (const [k, n] of [['halmi', '점술 노파'], ['pojol', '점등원'], ['dokkaebi', '레프러콘']]) { put(GNPC[k], px, py, 4, n); px += 90; } py += 100;
   head('클럽 식구'); for (const k in NPCS) { const L = NPCS[k].look && NPCS[k].look(); if (L) { put(charSpr(L), px, py, 4, NPCS[k].n); px += 120; } } py += 100;
   head('교수와 전직'); const C = CHARS.professor; put(charSpr(C.look), px, py, 4, C.name); px += 100;

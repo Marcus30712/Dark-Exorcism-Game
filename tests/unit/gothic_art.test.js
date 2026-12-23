@@ -14,11 +14,11 @@ const petTxt=Object.values(PETS).map(p=>[p.n,p.kind,p.d,...Object.values(p.sk).f
 const m=petTxt.match(/범|호랑이|산군|곰|송골매|해동청|포효/);ok(!m,'펫 글에 「'+(m&&m[0])+'」');
 // 펫 능력의 수(레벨·개수)는 그대로
 ok(Object.values(PETS).every(p=>['a','h','u'].every(g=>p.sk[g].length===2)),'펫 기술 여섯씩 그대로');
-// 인물: 마술사는 부채 대신 지팡이, 정령·식구는 조선 모자·물건 부품을 쓰지 않음
+// 인물: 마술사는 부채 대신 지팡이, 식구는 조선 모자·물건 부품을 쓰지 않음
 ok(JW_LOOK.item==='wand'&&!!ITEMS.wand,'마술사 지팡이');
 const GONE_H=['tang','flower','gokkal','helm','crown','gache','hwagwan','jokduri','paraengi'],GONE_I=['fan','gourd'];
 for(const h of GONE_H)ok(!HATS[h],'조선 모자 부품 '+h);for(const i of GONE_I)ok(!ITEMS[i],'조선 물건 부품 '+i);
-const looks=[JW_LOOK,...Object.values(SKY).map(s=>s.look),...Object.values(NPCS).map(n=>n.look&&n.look()).filter(Boolean)];
+const looks=[JW_LOOK,...Object.values(NPCS).map(n=>n.look&&n.look()).filter(Boolean)];
 for(const L of looks){ok(!!HATS[L.hat],'없는 모자 '+L.hat);ok(!L.item||!!ITEMS[L.item],'없는 물건 '+L.item);}
-ok(looks.length>=8,'본 차림 수 '+looks.length);
+ok(looks.length>=6,'본 차림 수 '+looks.length);
 if(fails.length){console.log('FAIL gothic_art ('+fails.length+')\n  '+fails.slice(0,30).join('\n  '));process.exitCode=1;}else console.log('PASS gothic_art');
