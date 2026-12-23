@@ -318,7 +318,7 @@ function kill(e) {
     if (tr && tr.kill) tr.kill(G.tale.R, e);
   }
   const r = rand() / G.P.drop;
-  if (r < 0.00875) dropItem('coin', e.x + 2, e.y); // v0.38 절반, v0.46 거기서 30% 더(사용자 승인). 빵과 복주머니의 확률은 그대로
+  if (r < 0.00875) dropItem('coin', e.x + 2, e.y); // v0.38 절반, v0.46 거기서 30% 더(사용자 승인). 빵과 행운 주머니의 확률은 그대로
   else if (r < 0.025) return;
   else if (r < 0.031 && !G.mods.noTteok) dropItem('tteok', e.x, e.y);
   else if (r < 0.0328) dropItem('pouch', e.x, e.y);
@@ -594,14 +594,6 @@ function summonRing(c, kind, n, R0 = 26) {
     spawnEnemy(kind, c.x + Math.cos(a) * R0, c.y + Math.sin(a) * R0 * 0.8);
   }
 }
-function eatProj(e, R0) {
-  for (const p of G.projs) {
-    if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < R0 * R0) {
-      p.dead = true;
-      particle(p.x, p.y, '#8a8494', 1, 20);
-    }
-  }
-}
 function chaseTick(e, dt, sp) {
   const P = G.P,
     a = angTo(e, P);
@@ -680,32 +672,6 @@ const BSK = {
       return false;
     },
     mv: 0
-  },
-  goldRain: {
-    label: '금화 쏟기',
-    start(e) {
-      e.k = 3.6;
-      e.kt = 0;
-      summonRing(e, 'dokkaebi', 8);
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      e.kt -= dt;
-      if (e.kt <= 0) {
-        e.kt = 0.11;
-        warn({
-          x: G.P.x + rnd(-W / 2 + 10, W / 2 - 10),
-          y: G.P.y + rnd(-H / 2 + 10, H / 2 - 10),
-          r: 15,
-          t: 0.8,
-          dmg: bdmg(),
-          col: '#ffd040',
-          fx: 'gold'
-        });
-      }
-      return e.k <= 0;
-    },
-    mv: 0.3
   },
   foxOrbs: {
     label: '원혼 구슬',
@@ -838,29 +804,6 @@ const BSK = {
     },
     mv: 0.2
   },
-  coil: {
-    label: '휘감기',
-    start(e) {
-      e.k = 2.6;
-      e.ca = angTo(G.P, e);
-      e.kt = 0;
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      e.ca += 2.2 * dt;
-      const R0 = 45 + 55 * Math.max(0, e.k / 2.6),
-        P = G.P;
-      e.x = P.x + Math.cos(e.ca) * R0;
-      e.y = P.y + Math.sin(e.ca) * R0 * 0.8;
-      e.kt -= dt;
-      if (e.kt <= 0) {
-        e.kt = 0.3;
-        ebul(e.x, e.y - 5, angTo(e, P), 80, {col: '#7fc0ff'});
-      }
-      return e.k <= 0;
-    },
-    mv: 0
-  },
   pillars: {
     label: '물기둥',
     start(e) {
@@ -904,57 +847,6 @@ const BSK = {
       return (e.k -= dt) <= 0;
     },
     mv: 0.5
-  },
-  ascend: {
-    label: '솟구치기',
-    start(e) {
-      e.inv = true;
-      e.hidden = true;
-      e.k = 3.4;
-      e.kt = 0;
-      e.ph = 0;
-      flash('20,40,80', 0.6);
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      e.kt -= dt;
-      const P = G.P;
-      if (e.ph === 0) {
-        if (e.kt <= 0) {
-          e.kt = 0.09;
-          warn({
-            x: P.x + rnd(-W / 2 + 8, W / 2 - 8),
-            y: P.y + rnd(-H / 2 + 8, H / 2 - 8),
-            r: 12,
-            t: 0.7,
-            dmg: bdmg(),
-            col: '#bfe0ff',
-            fx: 'bolt'
-          });
-        }
-        if (e.k <= 0) {
-          e.ph = 1;
-          e.k = 1.3;
-          e.lx = P.x;
-          e.ly = P.y;
-          warn({x: P.x, y: P.y, r: 42, t: 1.3, dmg: bdmg() * 1.6, fx: 'slam'});
-        }
-      } else if (e.k <= 0) {
-        e.inv = false;
-        e.hidden = false;
-        e.x = e.lx;
-        e.y = e.ly - 4;
-        if (e.segs)
-          for (const s of e.segs) {
-            s.x = e.x;
-            s.y = e.y;
-          }
-        ringB(e, 16, 80);
-        return true;
-      }
-      return false;
-    },
-    mv: 0
   },
   ledger: {
     label: '명부 낙인',
@@ -1067,7 +959,7 @@ const BSK = {
     label: '담장 넘기',
     start(e) {
       G.P.slowT = 3;
-      toast(_t('신발을 빼앗겼다! 걸음이 느려진다'), 'red');
+      toast(_t('발이 묶였다! 걸음이 느려진다'), 'red');
       ringB(e, 10, 60);
       e.k = 0.8;
     },
@@ -1093,34 +985,6 @@ const BSK = {
       return e.k <= 0;
     },
     mv: 0.5
-  },
-  hailStorm: {
-    label: '우박 폭풍',
-    start(e) {
-      e.k = 4.5;
-      e.kt = 0;
-      const a = rand() * TAU;
-      G.wind = {x: Math.cos(a) * 38, y: Math.sin(a) * 38, t: 4.5};
-      flash('180,200,230', 0.4);
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      e.kt -= dt;
-      if (e.kt <= 0) {
-        e.kt = 0.06;
-        const P = G.P;
-        warn({
-          x: P.x + rnd(-W / 2 + 6, W / 2 - 6),
-          y: P.y + rnd(-H / 2 + 6, H / 2 - 6),
-          r: 12,
-          t: 0.75,
-          dmg: bdmg() * 0.8,
-          col: '#bfe0ff'
-        });
-      }
-      return e.k <= 0;
-    },
-    mv: 0.3
   },
   stormTrail: {
     label: '번개 질주',
@@ -1213,28 +1077,6 @@ const BSK = {
     },
     mv: 0.2
   },
-  blackout: {
-    label: '칠흑',
-    start(e) {
-      G.dark = 6;
-      e.k = 2;
-      e.kt = 0;
-      e.sc = Math.min(4.6, e.sc + 0.5);
-      e.r = Math.min(22, e.r + 2);
-      ringB(e, 18, 60);
-      toast(_t('빛이 사라진다'), 'red');
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      e.kt -= dt;
-      if (e.kt <= 0) {
-        e.kt = 0.6;
-        summonRing(G.P, e.def.minion || 'dalgyal', 3, 80);
-      }
-      return e.k <= 0;
-    },
-    mv: 0.5
-  },
   spikes: {
     label: '쇠가시',
     start(e) {
@@ -1252,48 +1094,6 @@ const BSK = {
       return e.k <= 0 && e.kt < 0;
     },
     mv: 0.3
-  },
-  eat: {
-    label: '쇠 먹기',
-    start(e) {
-      e.k = 1.6;
-      G.pull = {src: e, spd: 50};
-      toast(_t('증기 인간이 쇠붙이를 빨아들인다'), 'red');
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      eatProj(e, 40);
-      if (e.k <= 0) {
-        G.pull = null;
-        return true;
-      }
-      return false;
-    },
-    mv: 0
-  },
-  ironFeast: {
-    label: '쇠 삼키기',
-    start(e) {
-      e.k = 4;
-      e.kt = 0;
-      G.pull = {src: e, spd: 35};
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      e.kt -= dt;
-      eatProj(e, 55);
-      if (e.kt <= 0) {
-        e.kt = 0.5;
-        ringB(e, 12, 70, rand());
-        e.sc = Math.min(4.2, e.sc + 0.05);
-      }
-      if (e.k <= 0) {
-        G.pull = null;
-        return true;
-      }
-      return false;
-    },
-    mv: 0
   },
   heads: {
     label: '세 머리 숨결',
@@ -1316,86 +1116,6 @@ const BSK = {
       return e.k <= 0 && e.kt < 0;
     },
     mv: 0.3
-  },
-  nineHeads: {
-    label: '아홉 머리',
-    start(e) {
-      e.k = 4;
-      e.kt = 0;
-      e.sa = 0;
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      e.kt -= dt;
-      if (e.kt <= 0) {
-        e.kt = 0.15;
-        e.sa += 0.17;
-        for (let i = 0; i < 9; i++) ebul(e.x, e.y - 20, e.sa + (i / 9) * TAU, 70);
-      }
-      return e.k <= 0;
-    },
-    mv: 0
-  },
-  dive: {
-    label: '급강하',
-    start(e) {
-      e.ph = 0;
-      e.k = 0.7;
-      e.da = angTo(e, G.P);
-      warn({kind: 'line', x: e.x, y: e.y, a: e.da, len: 300, w: 18, t: 0.7, dmg: 0});
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      if (e.ph === 0 && e.k <= 0) {
-        e.ph = 1;
-        e.k = 0.75;
-      }
-      if (e.ph === 1) {
-        e.x += Math.cos(e.da) * 400 * dt;
-        e.y += Math.sin(e.da) * 400 * dt;
-        e.vx = Math.cos(e.da);
-        if (e.k <= 0) return true;
-      }
-      return false;
-    },
-    mv: 0
-  },
-  tripleDive: {
-    label: '세 머리 급강하',
-    start(e) {
-      e.n = 3;
-      e.ph = 2;
-      e.k = 0;
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      const P = G.P;
-      if (e.ph === 2 && e.k <= 0) {
-        if (e.n <= 0) return true;
-        e.n--;
-        const a = rand() * TAU;
-        e.x = P.x + Math.cos(a) * 130;
-        e.y = P.y + Math.sin(a) * 100;
-        e.da = angTo(e, P);
-        warn({kind: 'line', x: e.x, y: e.y, a: e.da, len: 300, w: 22, t: 0.6, dmg: 0});
-        e.ph = 0;
-        e.k = 0.6;
-        for (let i = 0; i < 8; i++) ebul(e.x, e.y, (i / 8) * TAU, 55, {col: '#c9a06a'});
-      } else if (e.ph === 0 && e.k <= 0) {
-        e.ph = 1;
-        e.k = 0.75;
-      } else if (e.ph === 1) {
-        e.x += Math.cos(e.da) * 420 * dt;
-        e.y += Math.sin(e.da) * 420 * dt;
-        e.vx = Math.cos(e.da);
-        if (e.k <= 0) {
-          e.ph = 2;
-          e.k = 0.3;
-        }
-      }
-      return false;
-    },
-    mv: 0
   },
   feather: {
     label: '깃털 화살',
@@ -1432,52 +1152,6 @@ const BSK = {
     },
     mv: 0.3
   },
-  grow: {
-    label: '커지기',
-    start(e) {
-      e.sc = Math.min(4.6, e.sc + 0.3);
-      e.r = Math.min(22, e.r + 1.5);
-      summonRing(e, e.def.minion || 'kkeomeok', 5);
-      e.k = 0.8;
-      flash('0,0,0', 0.25);
-    },
-    tick(e, dt) {
-      return (e.k -= dt) <= 0;
-    },
-    mv: 0
-  },
-  eclipse: {
-    label: '그림자 장막',
-    start(e) {
-      G.dark = 5;
-      e.k = 4;
-      e.kt = 0;
-      toast(_t('그림자가 하늘을 덮는다'), 'red');
-    },
-    tick(e, dt) {
-      e.k -= dt;
-      e.kt -= dt;
-      if (e.kt <= 0) {
-        e.kt = 0.8;
-        ringB(e, 32, 58, rand(), rand() * TAU);
-        const P = G.P,
-          a = rand() * Math.PI;
-        warn({
-          kind: 'line',
-          x: P.x - Math.cos(a) * 200,
-          y: P.y - Math.sin(a) * 200,
-          a,
-          len: 400,
-          w: 12,
-          t: 1.0,
-          dmg: bdmg(),
-          col: '#b070ff'
-        });
-      }
-      return e.k <= 0;
-    },
-    mv: 0.2
-  }
 };
 /* 플레이어 힘(최근 20초 동안 준 피해의 초당 값)에 맞춘 보스 체력 */
 const BOSS_MAXX = 4,
@@ -2044,16 +1718,10 @@ function update(dt) {
         G.rs.tteok++;
         particle(P.x, P.y, '#7fe0a0', 8, 40);
         snd(660, 0.1, 'triangle');
-      } else if (it.k === 'grain') {
-        if (G.tale && G.tale.R.grain !== undefined) {
-          G.tale.R.grain++;
-          particle(P.x, P.y - 4, '#e0b048', 6, 30, 0.4);
-          snd(700, 0.08, 'triangle', 0.03);
-        }
       } else if (it.k === 'pouch') {
         for (const g of G.gems) g.mag = true;
         snd(880, 0.2, 'triangle');
-        toast(_t('복주머니: 구슬을 모두 끌어온다'));
+        toast(_t('행운 주머니: 구슬을 모두 끌어온다'));
       } else if (it.k === 'chest') {
         openChest(1);
       } /* v19.6: 삼재의 강화 +1은 막 끝 상자에만 */
@@ -2734,14 +2402,9 @@ const PROP = {
     ],
     PAL
   ),
-  grain: mk(
-    ['...nn....', '..oyyo...', '.oyyyyo..', 'oyyoyyyo.', 'oyyyyoyo.', 'oyoyyyyo.', '.oyyyyo..', '..oooo...'],
-    PAL
-  ),
   // 새벽: 지붕과 굴뚝 너머로 뜨는 해
   dawn: mk(['....yy....', '...yyyy...', '..yyyyyy..', 'rryyyyyyrr', 'k.kkRRkk.k', 'kkkkkkkkkk', 'kXkkXkkXkk'], PAL)
 };
-ICS.grain = PROP.grain;
 function artSpr(a) {
   if (!a) return null;
   if (a === 'jw') return charSpr(JW_LOOK);

@@ -563,5 +563,3 @@ Object.assign(BOSS, {
   samdu: {skills: ['boulderDrop', 'shadowTalon', 'gust', 'wreck'], ults: [{n: '짝이 온다', sk: 'mate'}]},
   geuseunde: {skills: ['nightChildren', 'batSwarm', 'mist', 'wallCrawl', 'hypnoEye', 'soilBox'], ults: [{n: '박쥐 날개 휩쓸기', sk: 'wingSweep'}], thr: [0.7, 0.4, 0.15]}
 });
-/* 아무도 쓰지 않게 된 조선판 기술 */
-for (const k of ['coil', 'ascend', 'gazeGrow', 'blackout', 'dive', 'grow', 'eclipse']) delete BSK[k];

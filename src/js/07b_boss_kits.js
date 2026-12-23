@@ -862,15 +862,13 @@ for (const k of ['languor', 'lockedDoor', 'threeNames']) {
   };
 }
 
-/* 공용 기술의 조선판 이름 */
+/* 공용 기술의 이름 */
 BSK.ring.label = '흩뿌리기';
 BSK.foxOrbs.label = '도는 불씨';
 BSK.ring2.label = '푸른 불 고리';
 BSK.ledger.label = '이름 부르기';
 BSK.gate.label = '넋의 행렬';
 BSK.heads.label = '세 갈래 숨결';
-/* 이제 아무도 쓰지 않는 조선판 필살기 */
-for (const k of ['goldRain', 'nineHeads', 'tripleDive', 'ironFeast', 'eat', 'hailStorm']) delete BSK[k];
 
 /* 막 보스 기술표 — 바다뱀·악몽·록·밤의 백작은 07d_boss_four.js(v0.22) */
 Object.assign(BOSS, {

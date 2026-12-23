@@ -184,6 +184,23 @@ const LOOK = {
     lookGlow(x, y, 8, '#7fffb0', 0.18 + 0.08 * Math.sin(G.time * 4));
     drawSpr(LOOK_SPR.vial, x, y + 7, false, false, 0.8);
   },
+  // v0.39 사진사 「혼이 찍힌 건판」: 들고만 있어도 보이게, 어깨 위를 도는 유리 건판 속에 흐릿한 얼굴
+  soulplate(P) {
+    const a = G.time * 1.2 + 2,
+      x = R(P.x + Math.cos(a) * 16),
+      y = R(P.y - 12 + Math.sin(a) * 5);
+    lookGlow(x, y, 9, '#bfe8ff', 0.16 + 0.08 * Math.sin(G.time * 3));
+    b.fillStyle = '#6a4a2a';
+    b.fillRect(x - 5, y - 6, 10, 12);
+    b.fillStyle = '#9ad0ff';
+    b.fillRect(x - 4, y - 5, 8, 10);
+    b.fillStyle = Math.sin(G.time * 3) > 0 ? '#ffffff' : '#dff2ff';
+    b.fillRect(x - 2, y - 3, 4, 4);
+    b.fillRect(x - 3, y + 1, 6, 3);
+    b.fillStyle = '#1a2238';
+    b.fillRect(x - 1, y - 2, 1, 1);
+    b.fillRect(x + 1, y - 2, 1, 1);
+  },
   // 관 뚜껑: 앞쪽에 막는 자리를 보여 주는 빛 테
   shield(x, y, a, r) {
     b.globalAlpha = 0.55 + 0.2 * Math.sin(G.time * 5);
@@ -218,6 +235,15 @@ const LOOK = {
   },
   puff(x, y, r, col, lite, t) {
     G.fx.push({t: 'puff', x, y, r, col, lite, sd: vrand() * 9, life: t, max: t});
+  },
+  // v0.40 곡예사 「느린 왈츠」: 박자마다 화면 안 괴물 머리 위로 보랏빛 기포가 피어오른다
+  waltz() {
+    let n = 0;
+    for (const e of G.enemies) {
+      if (e.dead || e.prop || !inView(e) || n >= 40) continue;
+      LOOK.puff(e.x, e.y - 5, 8, '#b07fd0', '#f0d8ff', 0.6);
+      n++;
+    }
   },
   toxins() {
     LOOK.cloud('#9a48d8', '#e0b0ff', 190);

@@ -4,10 +4,12 @@
 - 빌드: `src/`를 고친 뒤 `python3 build.py`. **`index.html`을 직접 고치지 않는다.** 판 번호는 `src/js/05_meta_save.js`의 `GAME_VER` 한 곳. 빌드가 `sw.js` 캐시 이름과 `version.json`(앱의 업데이트 확인이 읽음)을 맞춘다.
 - 화면 글을 고친 뒤에는 `NODE_PATH=<@babel/parser가 깔린 곳>/node_modules python3 tools/i18n_keys.py`로 원문 목록(`docs/i18n/원문.json`)을 다시 뽑아야 `no_joseon` 시험이 새 글을 본다.
 - 코드 속 괴물·별자리·타로 이름표(id)는 조선퇴마록 것 그대로다(예: `gumiho` = 흡혈 귀부인). 화면 이름은 표의 `n`·`name`. 짝은 `docs/sources.md`와 `tools/reskin_*.py`에 있다.
-- 영어(v0.45): 화면 글을 더하거나 고치면 `src/i18n/en/*.json`에 영어를 같이 넣는다(열쇠 = 한국어 원문 그대로. `{자리표시}`와 태그를 지킨다). 빠지면 `i18n_en` 시험이 잡고, 화면에서 한글이 남거나 넘치는지는 `python3 tests/browser/lang_en.py <그림 폴더>`로 잰다. 한 낱말이 자리에 따라 다르게 번역되면 `원문|꼬리표`. 말투는 19세기 고딕풍, 이름은 이미 있는 번역을 따른다. 번역된 글을 `「`나 한글로 가르는 코드는 쓰지 않는다. 「막 이름」은 `actT()`, 이름 따옴표는 `qt()`. 판을 낼 때 `WHATS_NEW_EN`도 고친다. 브라우저 시험은 `locale`을 꼭 적는다(안 적으면 영어로 열림).
+- 영어(v0.45): 화면 글을 더하거나 고치면 `src/i18n/en/*.json`에 영어를 같이 넣는다(열쇠 = 한국어 원문 그대로. `{자리표시}`와 태그를 지킨다). 빠지면 `i18n_en` 시험이 잡고, 화면에서 한글이 남거나 넘치는지는 `python3 tests/browser/lang_en.py <그림 폴더>`로 잰다. 한국어 화면의 넘침은 끝에 `ko`를 붙인다. 한 낱말이 자리에 따라 다르게 번역되면 `원문|꼬리표`. 말투는 19세기 고딕풍, 이름은 이미 있는 번역을 따른다. 번역된 글을 `「`나 한글로 가르는 코드는 쓰지 않는다. 「막 이름」은 `actT()`, 이름 따옴표는 `qt()`. 판을 낼 때 `WHATS_NEW_EN`도 고친다. 브라우저 시험은 `locale`을 꼭 적는다(안 적으면 영어로 열림).
 - 규칙·수치는 조선퇴마록 v22.8과 같게 유지한다(`professor` 시험이 지킨다). 밸런스를 바꾸려면 먼저 사용자에게 묻는다. 승인된 예외(v0.38 실링): 떨어질 확률 0.875%·나무통 실링 24.5%(v0.46에 30% 더 줄임), 돈주머니 +10%, 미끼 +15%, 처치 보너스 150마리마다, 수련장 값 2배, 천칭자리 0.5실링(v0.40) (`economy` 시험이 지킨다).
 - 예외(v0.7~, 사용자 승인): 강적의 **공격 모양**은 종마다 따로 만든다(막 보스 `src/js/07b_boss_kits.js`, 중간 보스 `07c_mid_kits.js`, 엘리트 `08c_elite_kits.js`, 그림 `07a_boss_art.js`, 초안 `docs/attack-draft.md`). 체력·피해량 숫자는 여전히 그대로.
 - 퇴마사는 조선판 직업을 하나씩 옮긴다(의사 `04c_doctor.js` ← 의원, 사냥꾼 `04d_hunter.js` ← 상인, 묘지기 `04e_gravedigger.js` ← 장수, `tools/port_<직업>.py`). 규칙이 같은지는 `tests/fixtures/<직업>_rules.json`과 견준다. 직업 표 밖의 표(`SEAL_OFF`·`AWK_STATIC`·`AWK_NONE`)에도 이름표가 있다(`job_tables` 시험).
+- 사진사(v0.48)는 `src/js/04g_photographer.js` ← 무당(`tools/port_photographer.py`). 이 파일은 `04f_exorcists.js`보다 뒤에 읽히므로 차림의 몸 이름표(`look.b`)를 파일 끝에서 직접 붙인다. 도는 건판·렌즈 탄·삼각대의 그림은 `13_render.js`에서 조선판 이름표(`talisman`·`knife`·`flag`)로 그린다.
+- 곡마단 곡예사(v0.48)는 `src/js/04h_acrobat.js` ← 기생(`tools/port_acrobat.py`). 굴렁쇠 탄·저글링 칼·색종이 자리는 `13_render.js`에서 조선판 이름표(`note`·`blade`·`petal`)로 그린다. 탄 `knife`는 출처(`p.src`)가 사진사의 렌즈면 렌즈, 아니면 던지는 칼로 그린다.
 - 한자, 조선판 낱말, 십자가·성수 같은 종교 물건, 실존 인물, 1900년 이후 작품의 고유 이름은 넣지 않는다.
 - 사용자의 약속 낱말: 「커밋」 = 작업 가지에만, 「푸시」 = 올리고 PR을 열어 main에 합침(사이트 반영). 설명·질문은 한국어.
 - 퇴마사 그림은 `src/js/04f_exorcists.js`(26×28칸, 직업별 몸 + 모자 + 든 물건). 차림 표(`look`)의 `hat`·`item`·색을 읽는다. 조력자·클럽 식구는 `01_sprites.js`의 옛 틀. 기술·별자리 아이콘은 `01c_icons.js`.
@@ -20,11 +22,12 @@
 - 막 보스의 말은 `src/js/07k_boss_talk.js`의 `BOSS_SAY`(등장 `in`·변신 `p2`/`p3`·죽음 `end`, 세 마디씩. 변신은 `BOSS[id].p2.say`가 「」로 시작하면 그것까지 셋). 운디네 그림도 같은 파일(`UNDINE`). 실프·님부스와 정령 그리기(`SPIRIT`·`drawSky`)는 `07l_spirits.js`(v0.37).
 - 중간 보스 열의 그림은 `src/js/07j_mid_art.js`(`MA` → `BIG[id].p1`, 막 보스와 같은 `drawBig`이 그린다. v0.34).
 - 중간 보스 2페이즈(체력 50%)는 `src/js/07n_mid_phase2.js`(그림 `MA2` → `BIG[id].p2`, 표 `BOSS[id].p2`·`midP2`, 작은 그림 `ESPR.mk_*`, v0.47). `drop`을 비워 두어 1페이즈 기술이 모두 빠진다. 변신 뒤 초당 피해 상한 6%(`bossCap`). 필살기는 어려움·불운 8부터 75%(옛것)·25%(새것). 이름 없는 피조물은 20세기 영화의 생김새(초록 피부, 목의 전극, 납작한 머리)를 쓰지 않는다.
+- 엘리트 스물의 그림은 `src/js/08d_elite_art.js`(`ELA(id, 너비, 높이, 여백, 그리기)`, 장면 셋 = 걷기 둘 + 행동, v0.48). `BIGEL`에 든 것은 늘 1배로 그리고 오른쪽을 본다. 넓이는 중간 보스의 절반쯤(`elite_art` 시험). 맞는 범위 `r`은 그대로 9.
 - 퇴마사 공격 모션은 `src/js/13c_hero_motion.js`(표 `HM_TAB` = 무기 → [동작, 든 물건], 물건 그림 `HM_ART`, 지금 동작 `G.hm`, v0.35). 보이기만 하고 판에 영향이 없어야 한다. 새 무기를 넣으면 이 표에도 넣는다(`hero_swing` 시험이 지킨다).
 - 화면 가운데 큰 글씨(`toastBig`·`toastUlt`)를 새로 쓰면 `python3 tests/browser/toast_fit.py`로 휴대폰 폭에서 잘리지 않는지 잰다.
 - 펫 그림은 `src/js/07m_pets.js`(`PET_FORM[종류][모습][장면]`, 모습은 `petStage(레벨)` = 1·4·6·8에서 바뀜, v0.38). 공격 모션의 자세는 `13c`의 `HM_POSE`(팔 각도·손목·팔 길이·몸), 맞는 순간은 `HM_HIT`.
 - 배경음 24곡은 `tools/bgm/songs.py`(가락)·`synth.py`(악기)를 고친 뒤 `python3 tools/bgm.py`(1분쯤, numpy·scipy·ffmpeg)로 다시 만든다. mp3를 손으로 바꾸지 않는다. 재생은 `src/js/05d_bgm.js`(`bgmWanted` = 지금 들려야 할 곡, v0.40). 확인: `tests/browser/bgm_tool.py`·`bgm_play.py`·`bgm_perf.py`.
-- 한밤의 사건(막마다 30초쯤, 원정 제외)은 `src/js/09d_events.js`(표 `EVT`, 그림 `EVA`, 지금 사건 `G.ev`, v0.41). 도둑은 `EN.gobthief`(도감에 세지 않는 `helper`)로, 때릴 수 있는 괴물이라 `updEnemies`에서 `e.evt`만 따로 움직인다. 한 번 맞을 때 적어도 체력의 3%(`hurt`, 사용자 승인 v0.44). 직업 사건(v0.46)은 `EVT[k].cls`가 직업 이름인 것(교수 `pages`·의사 `sick`·사냥꾼 `track`·묘지기 `grave`)으로, `evPick`이 막 하나 걸러 하나씩 낸다. 새 퇴마사를 넣으면 직업 사건도 하나 넣는다. 때릴 수 있는 것은 `evFoe`, 걸음은 `evMove`(`class_events` 시험).
+- 한밤의 사건(막마다 30초쯤, 원정 제외)은 `src/js/09d_events.js`(표 `EVT`, 그림 `EVA`, 지금 사건 `G.ev`, v0.41). 도둑은 `EN.gobthief`(도감에 세지 않는 `helper`)로, 때릴 수 있는 괴물이라 `updEnemies`에서 `e.evt`만 따로 움직인다. 한 번 맞을 때 적어도 체력의 3%(`hurt`, 사용자 승인 v0.44). 직업 사건(v0.46)은 `EVT[k].cls`가 직업 이름인 것(교수 `pages`·의사 `sick`·사냥꾼 `track`·묘지기 `grave`·사진사 `photo`·곡예사 `hoops`)으로, `evPick`이 막 하나 걸러 하나씩 낸다. 새 퇴마사를 넣으면 직업 사건도 하나 넣는다. 때릴 수 있는 것은 `evFoe`, 걸음은 `evMove`(`class_events` 시험).
 - 판을 낼 때마다 `src/js/10b_update.js`의 `WHATS_NEW`(바뀐 점 1~3줄, 쉬운 말)를 고친다. 빌드가 `version.json`에 실어 예전 판의 업데이트 팝업에 보인다(v0.41).
 - 숨은 막(3·6·9막 선술집 뒤, 첫 바퀴·완전판)은 `src/js/09e_hidden_acts.js`(표 `HID`, 그림 `HIDA`, 지금 방 `G.hid`, v0.42). `$('#tavGo')` → `hidGate(openPath)`. 방 가운데가 (0,0)이고 나올 때 원래 자리·물건을 돌려놓는다. 바깥 막은 `G.bossDone`이라 저절로 쉰다. 바닥은 `hidGround`, 위에 덮는 것(굴다리·어둠)은 `hidLight`가 `vfxLight` 대신 그린다. 브라우저에서 볼 때는 체험판이라 `fullOn=()=>true`를 먼저.
 - 앱 아이콘은 `tools/app_icon.py`가 그린다(`docs/app/icon-*.png` 네 장, v0.43). 바꾸면 `src/shell.html`의 `?v=` 번호도 올린다(사파리가 옛 그림을 붙들고 있음).

@@ -441,13 +441,27 @@ function drawZone(z) {
   if (z.kind === 'flag') {
     pxArea(z.x, z.y, z.r, z.col, a * 0.6, G.time, false);
     b.globalAlpha = 1;
-    b.fillStyle = '#4a3a30';
-    b.fillRect(R(z.x), R(z.y - 18), 1, 18);
+    // v0.39 사진사의 삼각대: 세 다리 위에 상자 카메라, 렌즈는 자리마다 다른 빛
+    const tx = R(z.x),
+      ty = R(z.y);
+    b.strokeStyle = '#8a5a2b';
+    b.lineWidth = 1;
+    b.beginPath();
+    for (const dx of [-5, 0, 5]) {
+      b.moveTo(tx + 0.5, ty - 13);
+      b.lineTo(tx + dx + 0.5, ty);
+    }
+    b.stroke();
+    b.fillStyle = '#4a3424';
+    b.fillRect(tx - 4, ty - 19, 8, 6);
+    b.fillStyle = '#7a5a3a';
+    b.fillRect(tx - 4, ty - 19, 8, 1);
     b.fillStyle = z.col;
-    const wv = Math.sin(G.time * 6 + z.x) > 0 ? 1 : 0;
-    b.fillRect(R(z.x + 1), R(z.y - 18), 6 + wv, 5);
-    b.fillStyle = '#1a1418';
-    b.fillRect(R(z.x + 3), R(z.y - 16), 2, 1);
+    b.fillRect(tx + 4, ty - 17, 2, 3);
+    if (Math.sin(G.time * 6 + z.x) > 0.6) {
+      b.fillStyle = '#ffffff';
+      b.fillRect(tx + 6, ty - 17, 1, 3);
+    }
     emblem(z.src, z.x, z.y + ry, a);
     return;
   }
@@ -477,8 +491,8 @@ function drawZone(z) {
     }
   } else if (z.kind === 'petal') {
     b.globalAlpha = 0.9;
-    b.fillStyle = '#ffb0d0';
     for (let i = 0; i < 6; i++) {
+      b.fillStyle = ['#ffd86a', '#ff8ab0', '#8fd3ff', '#7fe07f', '#f2e6d2', '#ff8ab0'][i]; // v0.40 꽃잎 → 색종이
       const t = (G.time * 1.2 + i / 6) % 1;
       b.fillRect(
         R(z.x + Math.cos(i * 2.1 + z.x) * z.r * 0.7 + Math.sin(t * 6) * 2),
@@ -958,7 +972,7 @@ function drawWarn(w) {
   }
   b.globalAlpha = 1;
 }
-/* v17.5 점성술 천막: 서낭나무(오색 천·금줄) + 돌무더기 + 허수아비 + 당 지기 할머니 */
+/* 점성술 천막 */
 function shrineStatic(g, x, y) {
   // 점성술 천막: 붉고 흰 줄무늬 천막, 금빛 술, 꼭대기의 별 깃발
   g.fillStyle = 'rgba(224,176,72,0.14)';
@@ -1443,8 +1457,9 @@ function render() {
       continue;
     }
     const s = ESPR2[e.spr2 || e.kind] ? ESPR2[e.spr2 || e.kind][eliteFrame(e)] : ESPR[e.spr] || ESPR[e.kind],
-      esc = e.sc * entK(e);
-    const flip = e.left ? e.vx > 0 : e.vx < 0;
+      big = BIGEL.has(e.kind), // v0.48 엘리트 새 그림은 늘 1배, 오른쪽을 본다
+      esc = big ? 1 : e.sc * entK(e);
+    const flip = e.left && !big ? e.vx > 0 : e.vx < 0;
     const bob = e.fly ? Math.sin(e.bob) * 1.5 - 2 : Math.sin(e.bob) > 0 ? -1 : 0;
     if (e.boss && e.act && BSK[e.act].mv === 0 && Math.floor(G.time * 10) % 2) {
       b.fillStyle = 'rgba(255,60,40,0.35)';
@@ -1562,7 +1577,35 @@ function render() {
         w.pos.forEach(([x, y, a], pi) => {
           const X = R(x),
             Y = R(y);
-          if (w.look === 'blade') {
+          if (w.look === 'blade' && w.id === 'dropshutter') {
+            // v0.39 사진사의 단두 셔터: 나무틀에 낀 넓은 강철 날
+            b.save();
+            b.translate(X, Y);
+            b.rotate(a + 1.57);
+            b.fillStyle = '#6a4a2a';
+            b.fillRect(-9, -3, 18, 1);
+            b.fillStyle = '#c8ccd6';
+            b.fillRect(-8, -2, 16, 4);
+            b.fillStyle = '#ffffff';
+            b.fillRect(-8, 1, 16, 1);
+            b.fillStyle = '#5a6070';
+            b.fillRect(-2, -1, 4, 2);
+            b.restore();
+          } else if (w.look === 'blade' && (w.id === 'juggle' || w.id === 'fourknives')) {
+            // v0.40 곡예사의 저글링 칼: 빙글빙글 도는 칼 한 자루
+            b.save();
+            b.translate(X, Y);
+            b.rotate(a + G.time * 7);
+            b.fillStyle = '#e6e8f0';
+            b.fillRect(-1, -8, 2, 9);
+            b.fillStyle = '#ffffff';
+            b.fillRect(-1, -8, 1, 2);
+            b.fillStyle = '#c9a24a';
+            b.fillRect(-2, 1, 4, 1);
+            b.fillStyle = '#7a2018';
+            b.fillRect(-1, 2, 2, 4);
+            b.restore();
+          } else if (w.look === 'blade') {
             b.strokeStyle = '#dfe6f0';
             b.lineWidth = 2;
             b.beginPath();
@@ -1582,15 +1625,24 @@ function render() {
             b.fillStyle = '#1a1418';
             b.fillText(LAW[pi % LAW.length], X, Y + 2);
           } else if (w.look === 'sun') {
+            // v0.39 사진사의 양화와 음화: 밝은 판(태움)과 어두운 판(얼림)
             const sun = pi % 2 === 0;
-            b.fillStyle = sun ? '#ff7a3a' : '#e8ecf4';
-            b.beginPath();
-            b.arc(X, Y, 5, 0, TAU);
-            b.fill();
-            b.fillStyle = sun ? '#ffd040' : '#b0c0d8';
-            b.beginPath();
-            b.arc(X - 1, Y - 1, 2.5, 0, TAU);
-            b.fill();
+            b.fillStyle = sun ? '#ffb060' : '#9ad0ff';
+            b.fillRect(X - 5, Y - 6, 10, 12);
+            b.fillStyle = sun ? '#fff6dc' : '#1a2238';
+            b.fillRect(X - 4, Y - 5, 8, 10);
+            b.fillStyle = sun ? '#ffd040' : '#bfe8ff';
+            b.fillRect(X - 2, Y - 3, 3, 3);
+            b.fillRect(X - 3, Y + 2, 6, 1);
+          } else if (w.look === 'talisman') {
+            // v0.39 사진사의 유리 건판: 나무틀에 낀 푸른 유리(이름표는 조선판 그대로)
+            b.fillStyle = '#6a4a2a';
+            b.fillRect(X - 3, Y - 4, 6, 8);
+            b.fillStyle = '#9ad0ff';
+            b.fillRect(X - 2, Y - 3, 4, 6);
+            b.fillStyle = '#ffffff';
+            b.fillRect(X - 2, Y - 3, 1, 2);
+            b.fillRect(X - 1, Y - 3, 1, 1);
           } else {
             b.fillStyle = '#e0b048';
             b.fillRect(X - 2, Y - 3, 4, 6);
@@ -1603,7 +1655,7 @@ function render() {
       if (w.beams)
         for (const [a, len] of w.beams) {
           const c =
-            w.look === 'cloth' ? '#efe6d2' : w.look === 'sun' ? '#ffe3a0' : w.look === 'note' ? '#ffb0d0' : '#bfe8ff';
+            w.look === 'cloth' ? '#4a4460' : w.look === 'sun' ? '#ffe3a0' : w.look === 'note' ? '#ffb0d0' : '#bfe8ff'; // v0.39 천은 검은 암막
           b.globalAlpha = 0.55;
           b.strokeStyle = c;
           b.lineWidth = w.look === 'cloth' ? 5 : 3;
@@ -1622,7 +1674,7 @@ function render() {
           } else b.lineTo(P.x + Math.cos(a) * len, P.y - 3 + Math.sin(a) * len);
           b.stroke();
           b.globalAlpha = 1;
-          b.strokeStyle = '#ffffff';
+          b.strokeStyle = w.look === 'cloth' ? '#a8a4c8' : '#ffffff';
           b.lineWidth = 1;
           b.stroke();
           if (w.look !== 'cloth') {
@@ -1833,19 +1885,47 @@ function render() {
           b.restore();
           break;
         case 'note':
-          b.fillStyle = '#ffb0d0';
-          b.fillRect(x - 2, y, 3, 2);
-          b.fillRect(x, y - 4, 1, 4);
-          b.fillRect(x + 1, y - 4, 2, 1);
+          // v0.40 곡예사의 굴렁쇠: 금빛과 붉은빛이 번갈아 도는 고리(이름표는 조선판 그대로)
+          b.lineWidth = 1.5;
+          b.strokeStyle = '#e0b048';
+          b.beginPath();
+          b.arc(x, y, 4, 0, TAU);
+          b.stroke();
+          b.strokeStyle = '#c23b2a';
+          b.beginPath();
+          b.arc(x, y, 4, G.time * 9, G.time * 9 + 1.6);
+          b.stroke();
+          b.fillStyle = '#fff6c0';
+          b.fillRect(x - 3, y - 3, 1, 1);
           break;
         case 'knife':
           b.save();
           b.translate(x, y);
           b.rotate(a);
-          b.fillStyle = '#dfe6f0';
-          b.fillRect(-1, -1, 6, 2);
-          b.fillStyle = '#c23b2a';
-          b.fillRect(-3, -1, 2, 2);
+          if (p.src !== 'lens' && p.src !== 'f_platelens') {
+            // v0.40 곡예사의 던지는 칼(사진사의 렌즈가 아닌 것)
+            b.fillStyle = '#e6e8f0';
+            b.fillRect(-1, -1, 7, 2);
+            b.fillStyle = '#ffffff';
+            b.fillRect(5, -1, 1, 1);
+            b.fillStyle = '#7a2018';
+            b.fillRect(-4, -1, 3, 2);
+            b.fillStyle = '#c9a24a';
+            b.fillRect(-1, -2, 1, 4);
+            b.restore();
+            break;
+          }
+          // v0.39 사진사의 놋쇠 렌즈: 놋쇠 테에 낀 유리알
+          b.fillStyle = '#c9a24a';
+          b.beginPath();
+          b.arc(0, 0, 3.5, 0, TAU);
+          b.fill();
+          b.fillStyle = '#8fd3ff';
+          b.beginPath();
+          b.arc(0, 0, 2.2, 0, TAU);
+          b.fill();
+          b.fillStyle = '#ffffff';
+          b.fillRect(-1, -2, 1, 1);
           b.restore();
           break;
         case 'bomb':
@@ -2048,6 +2128,7 @@ function render() {
   }
   drawHpBar();
   if (G.weapons.some(w => w.id === 'revival' && w.ready)) LOOK.ready(G.P); // v0.31
+  if (G.weapons.some(w => w.id === 'soulplate')) LOOK.soulplate(G.P); // v0.39
   if (window.__occ) window.__occ(cx, cy);
   b.restore();
   if (vig.width && vig.height) b.drawImage(vig, 0, 0);

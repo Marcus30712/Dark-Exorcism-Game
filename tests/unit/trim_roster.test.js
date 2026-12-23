@@ -1,6 +1,6 @@
 // v0.1 덜어내기(v0.13부터 퇴마사를 다시 하나씩 더함 — ROSTER에 적힌 직업만): 다른 직업의 무기·유물·기술·과업·합공과 2부·견습·6차·설화 묶음이 남아 있지 않다.
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
-const ROSTER=['professor','doctor','hunter','gravedigger'];
+const ROSTER=['professor','doctor','hunter','gravedigger','photographer','acrobat'];
 const cids=Object.keys(CHARS);ok(cids.join()===ROSTER.join(),'퇴마사는 '+ROSTER.join()+' 뿐: '+cids.join());
 for(const c of cids)ok(CHARS[c].branches.length===2&&CHARS[c].branches.every(b=>b.tiers.length===5),c+': 갈래 둘 × 전직 다섯');
 const skills=new Set(cids.flatMap(c=>CHARS[c].branches.flatMap(b=>b.tiers.map(t=>t.skill))));

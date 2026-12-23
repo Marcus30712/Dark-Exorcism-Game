@@ -2,7 +2,7 @@
 meta.set.story=false;const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const kinds=new Set(['swing','thrust','shoot','throw','spin','up','push']);
 // 1. 표
-const NOPE=['raven','hound','revival','lampring','folio','constable','vermin','beaters','horn','diggers']; // 스스로 움직이거나 늘 켜져 있는 것
+const NOPE=['raven','hound','revival','lampring','folio','constable','vermin','beaters','horn','diggers','plate','magiclantern','dropshutter','soulplate','longcloth','posneg','ribbons','fourknives','dancingknives']; // 스스로 움직이거나 늘 켜져 있는 것
 for(const id in WD){const m=hmOf(id);if(NOPE.includes(id)){ok(!m,id+'는 동작이 없어야 함');continue;}ok(m&&kinds.has(m[0]),id+' 동작 '+(m&&m[0]));if(m&&m[0]!=='push')ok(HM_ART[m[1]],id+' 든 물건 그림 '+m[1]);}
 ok(hmOf('spade')[0]==='swing'&&hmOf('bonesaw')[0]==='swing'&&hmOf('scalpel')[0]==='swing'&&hmOf('gunstock')[0]==='swing','휘두르기');
 ok(hmOf('umbrella')[0]==='thrust'&&hmOf('shotgun')[0]==='shoot'&&hmOf('revolver')[0]==='shoot','찌르기·쏘기');
