@@ -1481,6 +1481,7 @@ function nextStage() {
   G.ebul.length = 0;
   G.warns = [];
   G.ezones = [];
+  G.scars = [];
   G.pull = null;
   G.wind = null;
   G.dark = 0;
@@ -2345,7 +2346,7 @@ function hsnap(w, h, fn) {
     rx = RCX,
     ry = RCY;
   try {
-    if (!G) G = {time: 0.45, P: {x: 0, y: 0}};
+    if (!G) G = {time: 0.45, P: {x: 0, y: 0}, zones: [], ezones: [], warns: []}; // 시작 화면: 장판·경고 그림이 목록의 길이를 읽는다
     RCX = 0;
     RCY = 0;
     EMQ.length = 0;
@@ -2375,7 +2376,11 @@ function hsnap(w, h, fn) {
       x.fillRect(ex + 1, ey + 1, 10, 10);
       x.fillStyle = inf.bg;
       x.fillRect(ex + 2, ey + 2, 8, 8);
-      if (inf.ic) x.drawImage(inf.ic, ex + 2, ey + 2, 8, 8);
+      if (inf.full) {
+        x.imageSmoothingEnabled = true; // 게임 화면의 표지와 같게(drawEmblems)
+        x.drawImage(inf.full, ex + 1, ey + 1, 10, 10);
+        x.imageSmoothingEnabled = false;
+      } else if (inf.ic) x.drawImage(inf.ic, ex + 2, ey + 2, 8, 8);
       else if (inf.bang) {
         x.fillStyle = '#fff6d0';
         x.fillRect(ex + 5, ey + 3, 2, 4);
@@ -2486,23 +2491,11 @@ function helpImgs() {
   );
   H.shrine = sn(60, 60, () => drawShrine({x: 34, y: 54, prog: 0, need: 1}), 64); // v17.5 서낭나무·할머니가 들어가게 넓힘
   H.ob = sn(24, 24, () => drawOb(STAGES[0].ob, 12, 18, 7), 32);
-  H.zone = sn(
-    36,
-    24,
-    () => {
-      pxArea(18, 13, 14, '#8fd3ff', 1, 0.3, false);
-      const ry = 14 * 0.75;
-      emblem('inkshot', 18, 13 - ry, 1);
-    },
-    72
-  );
-  H.warn = sn(36, 24, () => drawWarn({x: 18, y: 12, r: 14, t: 0.5, max: 1.2, col: '#ff5a3a', src: 'boss'}), 72);
-  H.line = sn(
-    36,
-    24,
-    () => drawWarn({kind: 'line', x: 2, y: 12, a: 0, len: 32, w: 10, t: 0.6, max: 1.2, col: '#ff5a3a', src: 'boss'}),
-    72
-  );
+  // 장판과 경고: 아이콘과 느낌표가 위쪽 가장자리에 서므로 칸의 위를 넉넉히 둔다. 칸은 3:2(안내서의 그림 자리와 같은 비율)
+  H.zone = sn(48, 32, () => drawZone({x: 24, y: 19, r: 14, life: 7.5, max: 8, kind: 'pool', src: 'toxpool', col: '#7a3aa0'}), 96); // 의사의 독물 웅덩이
+  H.ezone = sn(48, 32, () => drawEZoneLook({x: 24, y: 16, r: 16, life: 2, max: 3, dmg: 1, col: '#ff7a2a'}), 96); // 증기 인간의 쇳물
+  H.warn = sn(48, 32, () => drawWarn({x: 24, y: 19, r: 14, t: 0.5, max: 1.2, col: '#ff5a3a', src: 'boss'}), 96);
+  H.line = sn(48, 32, () => drawWarn({kind: 'line', x: 2, y: 20, a: 0, len: 44, w: 12, t: 0.6, max: 1.2, col: '#ff5a3a', src: 'boss'}), 96);
   H.tele = sn(
     24,
     24,
@@ -2544,13 +2537,14 @@ function renderHelp() {
         rw(
           I.zone,
           _t(
-            '내 장판은 점무늬로 채운 도트 원에 <b>점선 테두리가 돌고</b>, 위쪽 테두리에 <b>그 장판을 만든 무기·기술 아이콘</b>이 붙는다. 아이콘은 왼쪽 위 슬롯 아이콘과 같다. 펫이 깐 장판에는 펫 표식(D·C·O)이 붙는다.'
+            '내 장판은 범위를 <b>가는 점선</b>으로 보인다. 바닥의 모습이 곧 그 장판이다. 거품이 끓으면 독, 풀과 꽃이 자라면 약초원이다. 깔리는 순간에는 위쪽에 <b>그 장판을 만든 무기·기술 아이콘</b>(펫은 D·C·O)이 1초쯤 보인다.'
           )
         ) +
+          rw(I.ezone, _t('<b>붉은 실선 테</b>를 두른 바닥은 괴물이 깐 것이다. 밟고 있으면 다친다. 테가 붉지 않은 안개와 서리는 다치지 않고 <b>걸음만 느려진다</b>.')) +
           rw(
             I.warn,
             _t(
-              '<b>붉은 점선 원과 가운데 ! 표식</b>은 보스나 괴물의 공격 예고다. 안쪽 점무늬가 바깥 테두리까지 차오르면 터지고, 직전에는 테두리가 깜빡인다.'
+              '<b>또렷한 원과 위쪽 ! 표식</b>은 보스나 괴물의 공격 예고다. 가운데에서 커지는 밝은 속이 테에 닿으면 터지고, 직전에는 테가 깜빡인다. 터진 뒤에 남는 금과 그을음은 <b>자국</b>일 뿐이라 밟아도 괜찮다.'
             )
           ) +
           rw(I.line, _t('띠 모양 경고는 돌진·광선 경로다. 화살표(>)가 가리키는 방향으로 온다.'))

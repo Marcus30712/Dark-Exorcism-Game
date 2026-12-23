@@ -436,65 +436,52 @@ function pxArea(x, y, r, col, a, ph, big) {
   b.globalAlpha = 1;
 }
 function drawZone(z) {
-  const a = Math.min(1, z.life / 0.4),
-    ry = z.r * 0.75;
+  drawZoneLook(z); // v0.49 장판의 바닥·범위 선·장식은 13d_zone_looks.js(재질 표)
+}
+/* 장판 위에 놓이는 물건: 사진사의 삼각대 · 묘지기의 납탄 · 곡예사의 색종이 · 사냥꾼의 강철 덫. 13d의 재질 장식이 부른다. f = 사라질 때 옅어지는 정도, g = 그릴 곳(절약 모드는 바탕 그림에 한 번 새긴다) */
+function zoneItems(z, f = 1, g = b) {
   if (z.kind === 'flag') {
-    pxArea(z.x, z.y, z.r, z.col, a * 0.6, G.time, false);
-    b.globalAlpha = 1;
     // v0.39 사진사의 삼각대: 세 다리 위에 상자 카메라, 렌즈는 자리마다 다른 빛
     const tx = R(z.x),
       ty = R(z.y);
-    b.strokeStyle = '#8a5a2b';
-    b.lineWidth = 1;
-    b.beginPath();
+    g.globalAlpha = f;
+    g.strokeStyle = '#8a5a2b';
+    g.lineWidth = 1;
+    g.beginPath();
     for (const dx of [-5, 0, 5]) {
-      b.moveTo(tx + 0.5, ty - 13);
-      b.lineTo(tx + dx + 0.5, ty);
+      g.moveTo(tx + 0.5, ty - 13);
+      g.lineTo(tx + dx + 0.5, ty);
     }
-    b.stroke();
-    b.fillStyle = '#4a3424';
-    b.fillRect(tx - 4, ty - 19, 8, 6);
-    b.fillStyle = '#7a5a3a';
-    b.fillRect(tx - 4, ty - 19, 8, 1);
-    b.fillStyle = z.col;
-    b.fillRect(tx + 4, ty - 17, 2, 3);
+    g.stroke();
+    g.fillStyle = '#4a3424';
+    g.fillRect(tx - 4, ty - 19, 8, 6);
+    g.fillStyle = '#7a5a3a';
+    g.fillRect(tx - 4, ty - 19, 8, 1);
+    g.fillStyle = z.col;
+    g.fillRect(tx + 4, ty - 17, 2, 3);
     if (Math.sin(G.time * 6 + z.x) > 0.6) {
-      b.fillStyle = '#ffffff';
-      b.fillRect(tx + 6, ty - 17, 1, 3);
+      g.fillStyle = '#ffffff';
+      g.fillRect(tx + 6, ty - 17, 1, 3);
     }
-    emblem(z.src, z.x, z.y + ry, a);
-    return;
-  }
-  // v0.14 덫밭·v0.15 납탄 비는 바탕을 옅게 깔아 괴물이 보이게 한다(규칙의 색 값은 그대로, 그림만)
-  const soft = z.kind === 'rice' || z.kind === 'arrows';
-  pxArea(z.x, z.y, z.r, soft ? '#6a5a4a' : z.col, soft ? a * 0.55 : a, G.time + (z.x % 7), z.r >= 30);
-  if (z.r >= 14) emblem(z.src, z.x, z.y - ry, a);
-  b.globalAlpha = a * 0.9;
-  if (z.kind === 'arrows') {
+  } else if (z.kind === 'arrows') {
     // v0.15 묘지기의 납탄 비: 짧은 불빛 줄 + 바닥에 튀는 먼지
-    b.globalAlpha = 0.9;
-    b.strokeStyle = '#ffd98a';
+    g.globalAlpha = 0.9 * f;
+    g.strokeStyle = '#ffd98a';
     for (let i = 0; i < 6; i++) {
       const t = (G.time * 3 + i / 6) % 1,
         ax = z.x + Math.cos(i * 2.4 + z.x) * z.r * 0.7,
         ay = z.y + Math.sin(i * 1.7) * z.r * 0.5 - (1 - t) * 24;
-      b.beginPath();
-      b.moveTo(R(ax), R(ay - 5));
-      b.lineTo(R(ax), R(ay));
-      b.stroke();
-    }
-  } else if (z.kind === 'fire') {
-    b.globalAlpha = 0.9;
-    for (let i = 0; i < 3; i++) {
-      b.fillStyle = i ? '#ffb04a' : '#fff0a0';
-      b.fillRect(R(z.x - 1 + i - 1), R(z.y - 3 - ((G.time * 8 + i) % 3)), 1, 2);
+      g.beginPath();
+      g.moveTo(R(ax), R(ay - 5));
+      g.lineTo(R(ax), R(ay));
+      g.stroke();
     }
   } else if (z.kind === 'petal') {
-    b.globalAlpha = 0.9;
+    g.globalAlpha = 0.9 * f;
     for (let i = 0; i < 6; i++) {
-      b.fillStyle = ['#ffd86a', '#ff8ab0', '#8fd3ff', '#7fe07f', '#f2e6d2', '#ff8ab0'][i]; // v0.40 꽃잎 → 색종이
+      g.fillStyle = ['#ffd86a', '#ff8ab0', '#8fd3ff', '#7fe07f', '#f2e6d2', '#ff8ab0'][i]; // v0.40 꽃잎 → 색종이
       const t = (G.time * 1.2 + i / 6) % 1;
-      b.fillRect(
+      g.fillRect(
         R(z.x + Math.cos(i * 2.1 + z.x) * z.r * 0.7 + Math.sin(t * 6) * 2),
         R(z.y - (1 - t) * 18 + Math.sin(i * 1.7) * z.r * 0.4),
         2,
@@ -503,46 +490,30 @@ function drawZone(z) {
     }
   } else if (z.kind === 'rice') {
     // v0.14 사냥꾼의 덫밭: 벌어진 강철 덫 여럿(톱니 턱 + 가운데 발판)
-    b.globalAlpha = 0.95;
+    g.globalAlpha = 0.95 * f;
     const n = Math.max(4, Math.round(z.r / 5));
     for (let i = 0; i < n; i++) {
       const ox = Math.cos(i * 2.4 + z.x * 0.1) * z.r * (0.25 + 0.5 * hash(i, 3)),
         oy = Math.sin(i * 2.4 + z.x * 0.1) * z.r * 0.7 * (0.25 + 0.5 * hash(i, 5)),
         tx = R(z.x + ox),
         ty = R(z.y + oy);
-      b.fillStyle = '#1a1418';
-      b.fillRect(tx - 4, ty - 3, 9, 7);
-      b.fillStyle = '#3a3540';
-      b.fillRect(tx - 3, ty - 1, 7, 3);
-      b.fillStyle = '#e8ecf4';
-      b.fillRect(tx - 3, ty - 2, 1, 1);
-      b.fillRect(tx - 1, ty - 2, 1, 1);
-      b.fillRect(tx + 1, ty - 2, 1, 1);
-      b.fillRect(tx + 3, ty - 2, 1, 1);
-      b.fillRect(tx - 2, ty + 2, 1, 1);
-      b.fillRect(tx, ty + 2, 1, 1);
-      b.fillRect(tx + 2, ty + 2, 1, 1);
-      b.fillStyle = '#7a2018';
-      b.fillRect(tx - 1, ty, 3, 1);
-    }
-  } else if (z.kind === 'herb') {
-    b.globalAlpha = 0.9;
-    b.fillStyle = '#4f9f4f';
-    for (let i = 0; i < 5; i++) {
-      const ox = Math.cos(i * 1.9 + z.x) * z.r * 0.5,
-        oy = Math.sin(i * 2.3) * z.r * 0.35;
-      b.fillRect(R(z.x + ox), R(z.y + oy - 2), 1, 3);
-      b.fillRect(R(z.x + ox - 1), R(z.y + oy - 2), 3, 1);
-    }
-  } else {
-    b.globalAlpha = a * 0.8;
-    for (let i = 0; i < 3; i++) {
-      const t = (G.time * 1.5 + i / 3) % 1;
-      b.fillStyle = lite(z.col);
-      b.fillRect(R(z.x + Math.cos(i * 2.1 + z.x) * z.r * 0.5), R(z.y - t * 8 + Math.sin(i * 2.1) * z.r * 0.3), 1, 1);
+      g.fillStyle = '#1a1418';
+      g.fillRect(tx - 4, ty - 3, 9, 7);
+      g.fillStyle = '#3a3540';
+      g.fillRect(tx - 3, ty - 1, 7, 3);
+      g.fillStyle = '#e8ecf4';
+      g.fillRect(tx - 3, ty - 2, 1, 1);
+      g.fillRect(tx - 1, ty - 2, 1, 1);
+      g.fillRect(tx + 1, ty - 2, 1, 1);
+      g.fillRect(tx + 3, ty - 2, 1, 1);
+      g.fillRect(tx - 2, ty + 2, 1, 1);
+      g.fillRect(tx, ty + 2, 1, 1);
+      g.fillRect(tx + 2, ty + 2, 1, 1);
+      g.fillStyle = '#7a2018';
+      g.fillRect(tx - 1, ty, 3, 1);
     }
   }
-  b.globalAlpha = 1;
+  g.globalAlpha = 1;
 }
 /* v0.21 새 퇴마사는 예전의 두 배쯤 되는 그림이라 「2배」 설정에서 1.5배만 키운다. heroU = 둘레 고리·빛의 크기 단위 */
 function heroK() {
@@ -903,74 +874,7 @@ function chev(x, y, a, col) {
   }
 }
 function drawWarn(w) {
-  const k = 1 - w.t / w.max,
-    blink = k > 0.6 && Math.floor(G.time * 16) % 2;
-  if (w.kind === 'line') {
-    b.save();
-    b.translate(w.x, w.y);
-    b.rotate(w.a);
-    const h = w.w / 2;
-    b.globalAlpha = 0.12;
-    b.fillStyle = w.col;
-    b.fillRect(0, -h, w.len, w.w);
-    b.globalAlpha = 0.55;
-    b.fillStyle = dith(w.col, false);
-    b.fillRect(0, -h, w.len, w.w);
-    b.globalAlpha = 0.6;
-    b.fillStyle = dith(w.col, true);
-    b.fillRect(0, -h, R(w.len * k), w.w);
-    b.globalAlpha = blink ? 1 : 0.85;
-    b.fillStyle = w.col;
-    const off = Math.floor(G.time * 24) % 6;
-    for (let x = -off; x < w.len; x += 6) {
-      if (x < 0) continue;
-      b.fillRect(x, R(-h), 4, 1);
-      b.fillRect(x, R(h) - 1, 4, 1);
-    }
-    b.restore();
-    b.globalAlpha = 0.9;
-    const sp = (G.time * 60) % 24;
-    for (let d = sp; d < w.len; d += 24) chev(w.x + Math.cos(w.a) * d, w.y + Math.sin(w.a) * d, w.a, '#fff6d0');
-    if (w.src === 'boss') emblem('boss', w.x + Math.cos(w.a) * 14, w.y + Math.sin(w.a) * 14 - w.w / 2 - 6, 0.9);
-  } else {
-    const ry = w.r * 0.75,
-      l = lite(w.col);
-    b.globalAlpha = 0.1;
-    b.fillStyle = w.col;
-    b.beginPath();
-    b.ellipse(w.x, w.y, w.r, ry, 0, 0, TAU);
-    b.fill();
-    b.globalAlpha = 0.5;
-    b.fillStyle = dith(w.col, false);
-    b.fill();
-    b.globalAlpha = 0.7;
-    b.fillStyle = dith(w.col, true);
-    b.beginPath();
-    b.ellipse(w.x, w.y, Math.max(0.5, w.r * k), Math.max(0.5, ry * k), 0, 0, TAU);
-    b.fill();
-    b.globalAlpha = blink ? 1 : 0.9;
-    pxRing(w.x, w.y, w.r, ry, blink ? '#fff6d0' : w.col, -G.time * 14, 4, 3);
-    if (!w.friendly && w.r >= 10) {
-      b.globalAlpha = 1;
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2 + Math.PI / 4,
-          d = 1 + (1 - k) * 4;
-        chev(w.x + Math.cos(a) * (w.r + d), w.y + Math.sin(a) * (ry + d), a + Math.PI, l);
-      }
-    }
-    if (w.friendly) {
-      if (w.r >= 14) emblem(w.src, w.x, w.y - ry, 0.85);
-    } else if (w.r >= 14) emblem(w.src || 'boss', w.x, w.y, 0.9);
-    if (w.friendly) {
-      b.globalAlpha = 1;
-      const fy = w.y - (1 - k) * 90;
-      b.fillStyle = '#fff6c0';
-      b.fillRect(R(w.x - 1), R(fy - 1), 3, 3);
-      b.fillStyle = '#e0b048';
-      b.fillRect(R(w.x), R(fy - 6), 1, 5);
-    }
-  }
-  b.globalAlpha = 1;
+  drawWarnLook(w); // v0.50 경고의 그림은 13d_zone_looks.js
 }
 /* 점성술 천막 */
 function shrineStatic(g, x, y) {
@@ -1345,7 +1249,7 @@ function render() {
   b.save();
   b.translate(-cx, -cy);
   fxLayer(() => {
-    for (const z of G.zones) drawZone(z);
+    for (const z of zoneOrder()) drawZone(z);
     for (const w of wAll())
       if (w.id === 'handbell' && w.R) {
         w.pulse = (w.pulse || 0) - 0.016;
@@ -1363,30 +1267,8 @@ function render() {
       }
   });
   drawDeumeu(b);
-  for (const z of G.ezones) {
-    const a = Math.min(1, z.life),
-      c = z.col || '#7a3aa0',
-      ry = z.r * 0.75;
-    b.globalAlpha = 0.12 * a;
-    b.fillStyle = c;
-    b.beginPath();
-    b.ellipse(z.x, z.y, z.r, ry, 0, 0, TAU);
-    b.fill();
-    b.globalAlpha = 0.75 * a;
-    b.fillStyle = dith(c, true);
-    b.fill();
-    b.globalAlpha = a;
-    pxRing(z.x, z.y, z.r, ry, c, G.time * 6, 3, 2);
-    if (z.r >= 12) {
-      for (let i = 0; i < 3; i++) {
-        const t = (G.time * 0.9 + i / 3 + z.x * 0.01) % 1;
-        b.fillStyle = lite(c);
-        b.fillRect(R(z.x + Math.cos(i * 2.1 + z.y) * z.r * 0.5), R(z.y + Math.sin(i * 2.1) * ry * 0.5 - t * 5), 1, 1);
-      }
-    }
-    if (z.r >= 18) emblem('boss', z.x, z.y, a * 0.8);
-    b.globalAlpha = 1;
-  }
+  drawScars(); // v0.49 터진 자리(보이기만 함)
+  for (const z of G.ezones) drawEZoneLook(z); // v0.49 괴물 장판의 새 그림(13d_zone_looks.js)
   VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun;
   if (!VFX_WARN_UP) for (const w of G.warns) drawWarn(w);
   if (G.shrine) drawShrine(G.shrine);

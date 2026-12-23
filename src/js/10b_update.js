@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '새 퇴마사 둘: 사진사(점성술 천막에서 기도 3번)와 곡마단 곡예사(제9막 도달)',
-  '엘리트 스무 마리를 두 배쯤 큰 그림으로 새로 그렸습니다',
-  '퇴마 수첩에서 결말을 다시 읽을 수 있습니다'
+  '바닥에 깔리는 장판과 괴물의 경고를 새로 그렸습니다. 독은 끓고, 얼음은 자라고, 내려찍기는 금이 갑니다',
+  '괴물의 장판은 붉은 실선, 내 장판은 가는 점선입니다. 경고의 밝은 속이 테에 닿으면 터집니다',
+  '일곱 막에서 꺼져 있던 가스등과 등불, 화로, 촛대가 다시 켜집니다'
 ];
 const WHATS_NEW_EN = [
-  'Two new exorcists: the Photographer (pray three times) and the Circus Acrobat (reach Act IX)',
-  'All twenty elites redrawn, about twice as large',
-  'Read the endings again in the Casebook'
+  'Ground effects and enemy warnings are redrawn: poison bubbles, ice grows and slams crack the floor',
+  'Enemy ground has an unbroken red line, yours a thin dashed one. A warning bursts when its glow touches the ring',
+  'Gas lamps, lanterns, braziers and candelabras burn again in the seven acts where they had gone dark'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

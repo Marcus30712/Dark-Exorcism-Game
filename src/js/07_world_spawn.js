@@ -1812,6 +1812,7 @@ function resolveWarn(w) {
   if (w.fx === 'bolt') G.fx.push({t: 'bolt', x: w.x, y: w.y, life: 0.15, max: 0.15, seed: vrand() * 99});
   if (w.fx === 'gold' && rand() < 0.25) dropItem('coin', w.x, w.y);
   if (w.fx === 'slam') G.shake = Math.max(G.shake, 3);
+  pushScar(w); // v0.49 터진 자리: 그림만 남긴다(규칙은 읽지 않음)
 }
 function updSpirits(dt) {
   const P = G.P;

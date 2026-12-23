@@ -1529,6 +1529,7 @@ function taleAct(i, heal = true) {
   G.ebul.length = 0;
   G.warns = [];
   G.ezones = [];
+  G.scars = [];
   G.pull = null;
   G.wind = null;
   G.dark = 0;
