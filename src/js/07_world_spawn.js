@@ -1523,7 +1523,7 @@ function spawnBoss(id, isMid) {
   if (!isMid) {
     ults = (D.p3 ? [0.85, 0.6, 0.25] : D.thr || [0.6, 0.25]).slice();
     if (G.mods.extraUlt) ults.unshift(D.p3 ? 0.95 : 0.85);
-  } else if (G.mods.midUlt) ults = [0.5];
+  } else if (G.mods.midUlt) ults = D.midP2 ? [0.75, 0.25] : [0.5]; // v0.47 모습마다 한 번
   const e = spawnEnemy(id, G.P.x + Math.cos(a) * R0, G.P.y + Math.sin(a) * R0, {
     boss: true,
     mid: isMid,

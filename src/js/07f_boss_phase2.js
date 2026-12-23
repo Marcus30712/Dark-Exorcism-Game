@@ -239,12 +239,12 @@ ESPR.bk_maw = BIG.imugi.p2[0];
    v0.29까지는 필살기가 끝나기를 기다리는 사이 체력이 계속 깎여 3단계가 1~3초 만에 끝났다 */
 const PHASE_AT = [0.7, 0.4],
   PHASE_CAP = [BOSS_CAP, 0.04, 0.03];
-const bossCap = e => (e.mid ? MID_CAP : PHASE_CAP[e.p2 || 0]);
+const bossCap = e => (e.mid ? (e.p2 ? 0.06 : MID_CAP) : PHASE_CAP[e.p2 || 0]);
 /* v0.28 다음 모습과 그때의 체력. e.p2 = 지금까지 변신한 횟수(0·1·2). 3단계 표가 없으면 50%에 한 번 */
 function phaseNext(e) {
   const D = e.def,
     n = e.p2 || 0;
-  if (e.mid || !D.p2) return null;
+  if (!D.p2 || (e.mid && !D.midP2)) return null; // v0.47 중간 보스 열은 변신한다. 막 보스가 중간 보스로 나오면 그대로
   if (!n) return {to: D.p2, at: D.p3 ? PHASE_AT[0] : 0.5};
   return n === 1 && D.p3 ? {to: D.p3, at: PHASE_AT[1]} : null;
 }
