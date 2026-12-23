@@ -1382,6 +1382,7 @@ function render() {
     if (tr && tr.draw) tr.draw(G.tale.R);
   }
   if (G.dk) drawDk(G.dk);
+  drawEvent();
   drawGuideGfx();
   // depth-sorted: obstacles, enemies, player
   drawObstacles(cx, cy);
@@ -2067,6 +2068,7 @@ function render() {
     if (tg) edgeArrow(tg.x, tg.y, cx, cy, '#ffe08a');
   }
   if (G.dk) edgeSign('dk', G.dk, cx, cy);
+  drawEventEdge(cx, cy);
   const bt = G.boss || G.mid;
   if (bt && !bt.hidden) edgeArrow(bt.x, bt.y, cx, cy, '#ff5a3a');
   if (G.flash) {
@@ -2410,6 +2412,7 @@ function hud() {
     }
     $('#bossfill').style.width = clamp(bt.hp / bt.maxHp, 0, 1) * 100 + '%';
   } else bb.hidden = true;
+  evHud();
 }
 
 function toast(t, cls = '') {
@@ -2418,6 +2421,8 @@ function toast(t, cls = '') {
   d.className = cls;
   const box = $('#toast');
   box.innerHTML = '';
+  box.style.visibility = ''; // v0.41 창이 열린 뒤에 띄운 알림은 창 위에 보인다(창을 열 때 show()가 앞의 알림만 가림)
+  box.classList.toggle('over', !!modal);
   box.appendChild(d);
 }
 function toastBig(sub, main, dur) {
@@ -2428,6 +2433,8 @@ function toastBig(sub, main, dur) {
   d.innerHTML = `<small>${sub}</small>${main}`;
   const box = $('#toast');
   box.innerHTML = '';
+  box.style.visibility = ''; // v0.41 창이 열린 뒤에 띄운 알림은 창 위에 보인다(창을 열 때 show()가 앞의 알림만 가림)
+  box.classList.toggle('over', !!modal);
   box.appendChild(d);
 }
 function toastUlt(who, name) {
@@ -2436,6 +2443,8 @@ function toastUlt(who, name) {
   d.innerHTML = _t('<small>{who}의 필살기</small>{name}', {who: who, name: name});
   const box = $('#toast');
   box.innerHTML = '';
+  box.style.visibility = ''; // v0.41 창이 열린 뒤에 띄운 알림은 창 위에 보인다(창을 열 때 show()가 앞의 알림만 가림)
+  box.classList.toggle('over', !!modal);
   box.appendChild(d);
 }
 

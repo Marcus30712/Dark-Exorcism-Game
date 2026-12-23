@@ -1,6 +1,45 @@
 /* v0.11 업데이트 확인 — 홈 화면에 추가한 앱은 한번 열어 두면 새 판이 나와도 예전 화면에 머문다.
    빌드가 만드는 version.json(판 번호 한 줄)을 저장본 없이 물어보고, 더 높은 판이면 시작 화면에 알린다.
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
+/* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
+const WHATS_NEW = [
+  '막마다 「한밤의 사건」: 마차 지키기 · 가스등 켜기 · 도둑 쫓기',
+  '새 판이 나오면 이렇게 팝업으로 알려 드립니다'
+];
+const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
+  UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
+function updNotes(j) {
+  return (j && Array.isArray(j.note) ? j.note : []).filter(s => typeof s === 'string' && s).slice(0, 3);
+}
+/* v0.41 팝업: 새 판 번호 · 바뀐 점 · 기록이 남는다는 안내 */
+function updPop(ver, notes) {
+  if (UPD.later === ver || modal !== 'title') return;
+  $('#updPopVer').textContent = `${GAME_VER} → ${ver}`;
+  const ul = $('#updNote');
+  ul.innerHTML = '';
+  ul.hidden = !notes.length;
+  for (const s of notes) {
+    const li = document.createElement('li');
+    li.textContent = s; // 인터넷에서 온 글이라 글자로만 넣는다
+    ul.appendChild(li);
+  }
+  $('#updRec').textContent = _t('과업 {a} · 실링 {b} · 연 퇴마사 {c}', {a: meta.done.length, b: meta.coins, c: Object.keys(CHARS).filter(k => unlocked('char:' + k)).length});
+  $('#updPop').hidden = false;
+  UPD.open = true;
+}
+/* 다시 열린 뒤 한 번: 새 판이면 「기록은 그대로」, 아직 옛 판이면(사이트에 퍼지는 중) 팝업을 되풀이하지 않는다 */
+function updWelcome() {
+  let v = null;
+  try {
+    v = localStorage.getItem(UPD_KEY);
+    localStorage.removeItem(UPD_KEY);
+  } catch (_) {}
+  if (!v) return;
+  if (verNewer(v, GAME_VER)) {
+    UPD.later = v;
+    toast(_t('새 판이 아직 퍼지는 중입니다. 잠시 뒤 다시 해 주세요'));
+  } else toast(_t('{v}로 바뀌었습니다. 기록은 그대로입니다', {v: GAME_VER}));
+}
 function verNewer(a, b) {
   if (!a || !b) return false;
   const p = s =>
@@ -28,10 +67,13 @@ async function checkUpdate(manual) {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error('http');
-    const ver = (await r.json()).ver;
+    const j = await r.json(),
+      ver = j.ver;
     if (verNewer(ver, GAME_VER)) {
       $('#updText').textContent = _t('새 판이 나왔습니다: {ver} (지금 {GAME_VER})', {ver, GAME_VER});
       $('#updBar').hidden = false;
+      UPD.ver = ver;
+      if (!manual) updPop(ver, updNotes(j));
       if (manual) toast(_t('새 판이 나왔습니다: {ver}. 시작 화면에서 받을 수 있습니다', {ver}));
     } else {
       $('#updBar').hidden = true;
@@ -53,14 +95,33 @@ async function applyUpdate(reload) {
   } catch (e) {}
   (reload || (() => location.reload()))();
 }
-$('#updBtn').onclick = () => {
-  $('#updBtn').disabled = true;
+const updGo = () => {
+  $('#updBtn').disabled = $('#updGo').disabled = true;
+  $('#updGo').textContent = _t('새 판을 받는 중…');
+  try {
+    if (UPD.ver) localStorage.setItem(UPD_KEY, UPD.ver);
+  } catch (_) {}
   $('#updText').textContent = _t('새 판을 받는 중…');
   applyUpdate();
 };
+$('#updBtn').onclick = $('#updGo').onclick = updGo;
+$('#updLater').onclick = () => {
+  UPD.later = UPD.ver;
+  UPD.open = false;
+  $('#updPop').hidden = true;
+};
+// 팝업이 떠 있는 동안 글쇠가 뒤의 시작 화면으로 새지 않게
+addEventListener('keydown', e => {
+  if (!UPD.open) return;
+  e.stopImmediatePropagation();
+  if (e.code === 'Escape') $('#updLater').onclick();
+}, true);
 $('#updCheckBtn').onclick = () => checkUpdate(true);
 $('#updVer').textContent = GAME_VER;
-addEventListener('load', () => checkUpdate());
+addEventListener('load', () => {
+  updWelcome();
+  checkUpdate();
+});
 addEventListener('pageshow', () => checkUpdate());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) checkUpdate(); // 홈 화면 앱을 다시 열었을 때

@@ -55,6 +55,12 @@ def syntax_check(js):
     r = subprocess.run(['node', '--check', name], capture_output=True, text=True)
     if r.returncode: raise SystemExit('합친 스크립트 문법 오류:\n' + r.stderr[-800:])
 
+def whats_new():
+    """v0.41 업데이트 팝업의 「바뀐 점」: src/js/10b_update.js 의 WHATS_NEW 목록(따옴표 하나짜리 글 1~3줄)"""
+    s = (ROOT / 'src' / 'js' / '10b_update.js').read_text(encoding='utf8')
+    return re.findall(r"'([^']+)'", re.search(r'const WHATS_NEW = \[(.*?)\];', s, re.S).group(1))
+
+
 def main():
     try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')   # 윈도 콘솔(cp1252 등)에서 한글 알림이 오류로 죽지 않게
     except Exception: pass
@@ -63,7 +69,7 @@ def main():
     text = build_text()
     syntax_check(text.split('<script>',1)[1].rsplit('</script>',1)[0])
     ver = game_ver(); sw = sw_text(ver)
-    VJ = ROOT / 'version.json'; vj = json.dumps({'ver': ver}) + '\n'   # v0.11 홈 화면 앱의 업데이트 확인이 읽는 판 번호
+    VJ = ROOT / 'version.json'; vj = json.dumps({'ver': ver, 'note': whats_new()}, ensure_ascii=False) + '\n'   # v0.11 홈 화면 앱의 업데이트 확인이 읽는 판 번호
     if '--check' in sys.argv:
         cur = OUT.read_text(encoding='utf8') if OUT.exists() else ''
         if cur != text:
