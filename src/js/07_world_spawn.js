@@ -1562,6 +1562,7 @@ function spawnBoss(id, isMid) {
   else {
     G.boss = e;
     bkArena(e); // v0.9 싸움터 장식
+    bossTalk(e, 'in'); // v0.33
   }
   if (isMid && G.mods.eliteWithMid) spawnElite();
   toast(`${isMid ? _t('중간 보스') : _t('막 보스')} · ${E.n}`, 'big red');
@@ -1642,6 +1643,7 @@ function bossDown(e) {
     if (!G.boss) $('#bossbar').hidden = true;
     return;
   }
+  bossTalk(e, 'end'); // v0.33
   G.boss = null;
   G.bossDone = true;
   $('#bossbar').hidden = true;
@@ -1667,6 +1669,7 @@ function bossDown(e) {
 
 /* ======================= update ======================= */
 function update(dt) {
+  bossSayTick(dt);
   if (G.morph) {
     morphTick(dt); // v0.26 보스가 변신하는 1.5초: 모두 멈춘다
     return;
@@ -2549,7 +2552,7 @@ const SKY = {
   },
   usa: {
     n: '운디네',
-    t: '비를 다스리는 신',
+    t: '물과 비를 다스리는 정령',
     col: '#7fb0ff',
     rgb: '127,176,255',
     look: lk('hood', '#3a5f9e', {H: '#5a8ac8', T: '#7fb0ff', L: '#efe6d2', C: '#efe6d2', item: 'orb', aura: '#7fb0ff'}),
@@ -2590,7 +2593,7 @@ function skyArrive() {
     god = SKY[k],
     f = god.fx[(rand() * god.fx.length) | 0];
   G.sky = {k, fx: f.id, n: f.n, t: SKY_T, tk: 1};
-  G.skyGod = {k, x: P.x + 40, y: P.y - 60, t: 4.5};
+  G.skyGod = {k, x: P.x + 40, y: P.y + (k === 'usa' ? 4 : -60), t: 4.5}; // v0.33 운디네는 바닥에서
   G.rs.sky = (G.rs.sky || 0) + 1;
   recompute();
   toastBig(_t('{n} 강림 · {t}', {n: god.n, t: god.t}), _t('{n} — {d} ({SKY_T}초)', {n: f.n, d: f.d, SKY_T: SKY_T}));
@@ -2610,10 +2613,10 @@ function updSky(dt) {
   if (g) {
     g.t -= dt;
     const tx = P.x + 28,
-      ty = P.y - 30;
+      ty = P.y + (g.k === 'usa' ? 4 : -30);
     g.x += (tx - g.x) * Math.min(1, 3 * dt);
     g.y += (ty - g.y) * Math.min(1, 3 * dt);
-    if (rand() < 0.3) particle(g.x + rnd(-8, 8), g.y + 2, '#efe6d2', 1, 10, 0.6);
+    if (rand() < 0.3) particle(g.x + rnd(-8, 8), g.y + 2, g.k === 'usa' ? '#7fc8f0' : '#efe6d2', 1, 10, 0.6);
     if (g.t <= 0) {
       particle(g.x, g.y - 6, SKY[g.k].col, 14, 40, 0.6);
       G.skyGod = null;
@@ -2668,6 +2671,10 @@ function updSky(dt) {
 function drawSky() {
   const g = G.skyGod;
   if (!g) return;
+  if (g.k === 'usa') {
+    drawUndine(g); // v0.33 물웅덩이에서 솟는다
+    return;
+  }
   const a = Math.min(1, g.t * 1.5),
     god = SKY[g.k];
   b.globalAlpha = a * 0.85;

@@ -1481,6 +1481,7 @@ function render() {
   for (const m of G.movers) drawShip(m);
   drawPet();
   drawJW();
+  drawBossSay();
   drawSky();
   const hk = heroU();
   shadow(P.x, P.y, 5 * hk);
