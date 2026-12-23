@@ -438,7 +438,7 @@ img.inl{width:20px;height:20px;vertical-align:-5px;image-rendering:pixelated;mar
       <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
     </div>
     <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag">v0.27</p>
+    <p class="ver" id="verTag">v0.28</p>
     <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 클럽 식구가 탈것을 몰고 와서 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막에 닿으면 열립니다.</p>
   </section>
 
@@ -7665,7 +7665,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.27',
+const GAME_VER = 'v0.28',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -11388,7 +11388,7 @@ function spawnBoss(id, isMid) {
   );
   let ults = [];
   if (!isMid) {
-    ults = (D.thr || [0.6, 0.25]).slice();
+    ults = (D.p3 ? [0.8, 0.45, 0.15] : D.thr || [0.6, 0.25]).slice();
     if (G.mods.extraUlt) ults.unshift(0.85);
   } else if (G.mods.midUlt) ults = [0.5];
   const e = spawnEnemy(id, G.P.x + Math.cos(a) * R0, G.P.y + Math.sin(a) * R0, {
@@ -11441,8 +11441,9 @@ function spawnBoss(id, isMid) {
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
   const D = e.def;
-  if (D.p2 && !e.mid && !e.p2 && !e.ulting && e.hp / e.maxHp <= 0.5) {
-    phase2Start(e); // v0.26
+  const next = e.ulting ? null : phaseNext(e);
+  if (next && e.hp / e.maxHp <= next.at) {
+    phase2Start(e); // v0.26 2단계 · v0.28 3단계
     return;
   }
   if (e.ults.length && e.hp / e.maxHp <= e.ults[0] && !e.ulting) {
@@ -11454,7 +11455,7 @@ function bossAI(e, dt) {
     }
     let sk, name;
     if (D.ults) {
-      const U = e.p2 ? D.p2.ults : D.ults,
+      const U = (phaseNow(e) || D).ults,
         u = U[e.ultI % U.length];
       e.ultI++;
       sk = u.sk;
@@ -11482,7 +11483,10 @@ function bossAI(e, dt) {
   }
   e.cd -= dt;
   if (e.cd <= 0) {
-    if (G.mods.bossOrder) {
+    if (e.first) {
+      e.act = e.first;
+      e.first = null;
+    } else if (G.mods.bossOrder) {
       e.act = e.skills[e.si++ % e.skills.length];
     } else {
       const opts = e.skills.filter(s => s !== e.last);
@@ -15973,7 +15977,18 @@ ESPR.bk_maw = BIG.imugi.p2[0];
 }
 
 /* ======================= 변신 ======================= */
+/* v0.28 다음 모습과 그때의 체력. e.p2 = 지금까지 변신한 횟수(0·1·2). 3단계 표가 없으면 50%에 한 번 */
+function phaseNext(e) {
+  const D = e.def,
+    n = e.p2 || 0;
+  if (e.mid || !D.p2) return null;
+  if (!n) return {to: D.p2, at: D.p3 ? 0.65 : 0.5};
+  return n === 1 && D.p3 ? {to: D.p3, at: 0.3} : null;
+}
+const phaseNow = e => (e.p2 ? (e.p2 === 2 ? e.def.p3 : e.def.p2) : null);
 function phase2Start(e) {
+  const N = phaseNext(e);
+  if (e.def.p3) e.ults = e.ults.filter(u => u <= N.at); // 건너뛴 단계의 필살기가 쌓이지 않게
   bkWispOff(e);
   bkBeastOff(e);
   b4BoxOff();
@@ -15988,11 +16003,11 @@ function phase2Start(e) {
   G.ezones.length = 0;
   G.fx = G.fx.filter(f => f.t !== 'runner');
   for (const q of G.enemies) if (q.clone) q.dead = true;
-  G.morph = {e, t: MORPH_T};
+  G.morph = {e, t: MORPH_T, to: N.to, n: (e.p2 || 0) + 1};
   e.flash = 0;
   const d = document.createElement('div');
   d.className = 'ult';
-  d.innerHTML = _t('<small>{who}, 모습을 바꾸다</small>{name}', {who: bnm(e), name: e.def.p2.n});
+  d.innerHTML = _t('<small>{who}, 모습을 바꾸다</small>{name}', {who: bnm(e), name: N.to.n});
   $('#toast').innerHTML = '';
   $('#toast').appendChild(d);
   flash('255,240,220', 0.35);
@@ -16004,7 +16019,7 @@ function morphTick(dt) {
     e = M.e,
     half = M.t > MORPH_T * 0.4;
   M.t -= dt;
-  if (vrand() < 0.5) particle(e.x + vrnd(-22, 22), e.y - vrnd(0, 44), e.def.p2.col, 1, 40, 0.5);
+  if (vrand() < 0.5) particle(e.x + vrnd(-22, 22), e.y - vrnd(0, 44), M.to.col, 1, 40, 0.5);
   for (const p of G.fx) {
     if (p.t !== 'p') continue;
     p.life -= dt;
@@ -16017,15 +16032,17 @@ function morphTick(dt) {
     if (G.flash.t <= 0) G.flash = null;
   }
   if (half && M.t <= MORPH_T * 0.4) {
-    e.p2 = 1;
-    particle(e.x, e.y - 24, e.def.p2.col, 34, 130, 0.8);
+    e.p2 = M.n;
+    particle(e.x, e.y - 24, M.to.col, 34, 130, 0.8);
     snd(140, 0.7, 'square', 0.06);
   }
   if (M.t > 1e-6) return;
-  const D = e.def.p2;
+  const D = M.to,
+    drop = D.drop || e.def.skills; // 3단계에는 1단계 기술이 하나도 남지 않는다
   G.morph = null;
-  e.p2 = 1;
-  e.skills = e.skills.filter(k => !D.drop.includes(k)).concat(D.add);
+  e.p2 = M.n;
+  e.skills = e.skills.filter(k => !drop.includes(k)).concat(D.add);
+  e.first = D.add[(rand() * D.add.length) | 0]; // 변신 직후에는 새 기술부터
   e.si = 0;
   e.last = null;
   e.ultI = 0;
@@ -16039,7 +16056,7 @@ function drawBig(e) {
     fl = e.flash > 0 || (M && Math.floor(M.t * 14) % 2 === 0),
     beast = e.form0 && S.beast,
     f = Math.floor(G.time * (beast || e.act === 'skyRide' || e.act === 'trample' || e.act === 'nightGallop' ? 9 : e.p2 ? 4 : 2.6)) % 2,
-    s = (beast || (e.p2 ? S.p2 : S.p1))[f],
+    s = (beast || (e.p2 === 2 ? S.p3 : e.p2 ? S.p2 : S.p1))[f],
     sh = M ? vrnd(-1.5, 1.5) : 0;
   if (e.kind === 'samdu') {
     // 록은 내려다본 그림: 머리가 퇴마사 쪽을 본다
@@ -16071,7 +16088,7 @@ function drawBig(e) {
     b.ellipse(e.x, e.y + 2, s.w * 0.4, 7, 0, 0, TAU);
     b.fill();
   }
-  const fly = (e.kind === 'gumiho' || e.kind === 'geuseunde') && e.p2 ? 4 + Math.sin(G.time * 2.4) * 2 : 0;
+  const fly = (e.kind === 'gumiho' && e.p2 === 1) || (e.kind === 'geuseunde' && e.p2) ? 4 + Math.sin(G.time * 2.4) * 2 : 0;
   drawSpr(s, e.x + sh, e.y + 4 - (e.hop || 0) - fly, e.vx < 0, fl, 1);
   if (e.kind === 'imugi') {
     b.fillStyle = 'rgba(159,208,220,0.8)';
@@ -16986,6 +17003,385 @@ Object.assign(BOSS.saja, {
 Object.assign(BOSS.geuseunde, {
   p2: {n: '밤 그 자체', say: '「사람의 얼굴은 손님을 맞을 때만 쓰는 것이다」', col: '#a07ad0', drop: ['wallCrawl', 'soilBox'], add: ['giantBat', 'rendingCry'], ults: [{n: '끝나지 않는 밤', sk: 'endlessNight'}]}
 });
+/* ======================= v0.28 보스 3단계 — 1~5막 =======================
+   체력 30%에서 마지막 모습(BOSS[id].p3 · BIG[id].p3). 엔진은 07f의 phaseNext. 설계 docs/superpowers/specs/2026-12-23-boss-three-phases-design.md */
+/* 그림 도구: 좌우 대칭 자리(p3m) · 통째로 옮겨 그리기(p3sh) */
+const p3m = c0 => s => x => c0 + s * x;
+const p3sh = (c, dx, dy) => ({
+  p(a, f) {
+    c.p(a.map(([x, y]) => [x + dx, y + dy]), f);
+    return this;
+  },
+  e(a, y0, d, y1, f) {
+    c.e(a + dx, y0 + dy, d + dx, y1 + dy, f);
+    return this;
+  },
+  r(x, y, w, h, f) {
+    c.r(x + dx, y + dy, w, h, f);
+    return this;
+  },
+  l(a, y0, d, y1, f, t) {
+    c.l(a + dx, y0 + dy, d + dx, y1 + dy, f, t);
+    return this;
+  }
+});
+/* 1 하이드: 등에서 의사의 얼굴이 뜯겨 나오는 네 발 괴물 */
+BIG.dokchief.p3 = bigArt(134,100,.8,6,(c,f)=>{const S='#cbb6a0',D='#8f7a68',H='#3a2a22',K='#2c2834',N='#1a1822',j=f?2:0;
+ c.p([[16,52],[30,50],[34,74],[28,92],[14,92],[20,74]],'#3a322c').r(10,89,20,5,D);for(const x of[11,16,21])c.l(x,92,x-2,95,H,1.6);
+ c.p([[10,50],[18,30],[38,18],[64,20],[84,36],[84,60],[66,70],[34,68],[16,64]],K).p([[10,50],[18,30],[30,22],[26,66],[16,64]],N).p([[40,20],[64,20],[80,34],[58,30]],'#4a4456');
+ for(const[x,y]of[[22,40],[34,52],[58,54],[48,34]])c.p([[x,y],[x+11,y+2],[x+5,y+11]],S).l(x+3,y+2,x+5,y+7,H,1.2);
+ for(let i=0;i<6;i++)c.p([[20+i*8,25-i*.6],[25+i*8,12-(i%2)*4],[29+i*8,24]],D);
+ c.p([[30,26],[34,4],[46,-4],[56,2],[56,20],[46,30]],S).p([[30,26],[34,4],[39,0],[38,28]],D).p([[33,8],[36,-3],[48,-6],[57,3],[50,1],[40,4],[37,12]],'#b8b0a4').e(39,6,45,12,'#fff').e(48,6,54,12,'#fff').r(41,8,2,3,'#3a5a7a').r(50,8,2,3,'#3a5a7a').e(42,15,51,25+j,'#2a0c10').l(39,13,37,20,'#7ab0d8',1.4).l(54,13,55,19,'#7ab0d8',1.4);
+ c.p([[36,26],[58,24],[56,32],[40,32]],'#7a1c26');for(let i=0;i<4;i++)c.l(38+i*5,30,40+i*5,22,'#d8a090',1.4);
+ for(const[x,o,C]of[[62,-j,D],[84,j,S]]){c.p([[x-10,42],[x+8,40],[x+10,62],[x-4,64]],x>70?K:N).p([[x-4,60],[x+10,58],[x+9,84+o],[x-6,84+o]],C);for(let i=0;i<7;i++)c.l(x-3+(i*5)%11,62+i*3,x-1+(i*5)%11,67+i*3,H,1.4);c.e(x-10,80+o,x+13,94+o,C);for(let q=0;q<4;q++)c.l(x-7+q*6,91+o,x-6+q*6.6,97,'#2a201c',2.4);}
+ c.p([[66,24],[86,22],[96,44],[90,62],[70,60]],K).p([[78,22],[92,26],[94,34],[80,34]],'#4a4456');c=p3sh(c,21,-6);
+ c.p([[70,24],[92,20],[106,32],[108,48],[98,60],[78,58],[70,44]],S).p([[70,24],[77,23],[80,57],[70,44]],D).p([[68,26],[72,12],[90,10],[106,20],[108,30],[94,25],[80,28],[74,42]],H).l(84,31,93,35,H,2.6).l(98,35,105,30,H,2.6).e(85,34,92,40,'#fff0a0').e(98,34,104,40,'#fff0a0').r(88,35,2,4,'#a01818').r(101,35,2,4,'#a01818').p([[94,37],[99,45],[92,45]],D).p([[80,47],[107,46],[103,60+j],[86,62+j]],'#2a0c10');for(let x=82;x<105;x+=4)c.p([[x,47],[x+3,47],[x+1.5,53]],'#fff6e0');for(let x=87;x<102;x+=5)c.p([[x,60+j],[x+3,60+j],[x+1.5,54+j]],'#fff6e0');
+ return'#100c0e';});
+/* 2 귀부인: 검은 짐승의 등에서 솟은 귀부인 */
+BIG.gumiho.p3 = bigArt(116,104,.8,6,(c,f)=>{const B='#2c2438',L='#52466a',R1='#a01c2c',R2='#6a0f20',S='#f0e6de',j=f?3:0;
+ for(let i=0;i<5;i++)c.l(14,60,2+i*3,38+i*3-(i%2?j:0),i%2?R1:B,3.4);
+ for(const[x,o]of[[20,-j],[34,j],[70,-j],[82,j]]){c.p([[x-6,66],[x+8,66],[x+6+o,84],[x-3+o,84]],B).l(x+1+o,82,x+o*1.5,95,B,6).r(x-4+o*1.5,94,12,4,L);for(const q of[-3,1,5])c.l(x+q+o*1.5,97,x+q+1+o*1.5,100,'#fff',1.4);}
+ c.p([[8,62],[22,50],[60,50],[88,54],[94,68],[80,80],[24,80],[10,74]],B).p([[10,61],[22,50],[60,50],[88,54],[60,60],[22,60]],L);
+ for(const[x,y]of[[24,66],[38,70],[52,66],[66,71]])c.e(x,y,x+7,y+5,'#1a0508').r(x+2,y+1,3,3,'#ff3a4a');
+ c.p([[82,56],[86,42],[92,51],[100,50],[105,40],[108,54],[114,64],[110,80],[94,84],[82,74]],B).p([[86,54],[100,52],[108,58],[94,60]],L).p([[88,59],[97,61],[90,65]],'#ff4a5a').p([[102,61],[110,58],[107,64]],'#ff4a5a').p([[90,68],[113,67],[109,81+j/2],[94,83+j/2]],'#4a0814');for(let x=91;x<111;x+=4)c.p([[x,68],[x+3,68],[x+1.5,75]],'#fff');
+ for(let i=0;i<13;i++){const a=-3.0+i*.235+(f?(i%2?.08:-.08):0);for(let q=0;q<3;q++)c.l(46+q,16,48+q+Math.cos(a)*(30+(i%3)*6),20+Math.sin(a)*(20+(i%2)*6),'#2a1526',2.6);}
+ c.p([[38,30],[58,30],[60,44],[70,60],[62,56],[56,64],[48,57],[40,64],[34,56],[26,60],[36,44]],R1).p([[38,30],[43,30],[40,64],[34,56],[26,60],[36,44]],R2).p([[45,32],[51,32],[50,48],[46,48]],'#d84a54');
+ for(const s of[-1,1]){const X=p3m(48)(s),o=s*j;c.l(X(9),33,X(26),24+o,S,4).l(X(26),24+o,X(34),36+o,S,3.4);for(const q of[30,34,38])c.l(X(q-1),36+o,X(q+2),48+o,'#fff8f0',1.8);}
+ c.e(39,8,57,29,S).p([[39,18],[43,10],[42,28],[40,25]],'#c8b8b4').r(41,15,5,4,'#1a0508').r(50,15,5,4,'#1a0508').r(43,16,2,2,'#ff3a3a').r(51,16,2,2,'#ff3a3a').p([[41,21],[55,21],[52,30],[44,30]],'#4a0810').p([[42,21],[45,21],[43.5,27]],'#fff').p([[51,21],[54,21],[52.5,27]],'#fff').p([[38,8],[42,-3],[46,6],[48,-6],[51,6],[55,-3],[58,8]],'#d8303e');
+ return'#12060c';});
+/* 3 사냥꾼: 먹구름에서 솟은 거인과 말 머리들 */
+BIG.gangcheol.p3 = bigArt(132,110,.8,6,(c,f)=>{c=p3sh(c,6,0);const B='#cfe0e8',D='#7a94a8',C1='#2a3448',C2='#445670',C3='#6a80a0',z=f?'#fff':'#8fe8ff',j=f?3:0;
+ for(const[x,y,r,q]of[[20,84,18,C1],[100,84,18,C1],[60,90,26,C1],[36,76,18,C2],[84,76,18,C2],[60,72,24,C2],[26,72,10,C3],[92,70,11,C3],[48,66,11,C3]])c.e(x-r,y-r*.8,x+r,y+r*.8,q);
+ for(const[x,y,g]of[[28,96,-1],[58,102,1],[92,96,-1]])c.p([[x,y-8],[x+5,y-8],[x+g*4+j*.6,y],[x+g*4+5,y],[x-3,y+10],[x+1,y],[x-4,y]],z);
+ c.p([[42,72],[40,34],[80,34],[78,72]],'#1c2838').r(58,34,4,34,B);for(let i=0;i<6;i++)c.p([[60,39+i*5],[44-i,36+i*5.6],[43-i,40+i*5.6],[60,42+i*5]],B).p([[60,39+i*5],[76+i,36+i*5.6],[77+i,40+i*5.6],[60,42+i*5]],D);c.e(54,46,66,58,f?'#fff':'#5ac8ff');
+ for(const s of[-1,1]){const X=p3m(60)(s),o=s*j;c.p([[X(16),32],[X(30),34],[X(34),52],[X(22),48]],'#2a3c54').l(X(26),38,X(42),28+o,B,5).l(X(42),28+o,X(46),12+o,B,4).e(Math.min(X(41),X(51)),5+o,Math.max(X(41),X(51)),15+o,B);
+  c.p([[X(46),-4+o],[X(56),4+o],[X(50),7+o],[X(58),22+o],[X(45),11+o],[X(50),8+o]],'#fff8b0');
+  // 구름에서 뻗어 나온 말의 목과 긴 머리뼈
+  c.p([[X(18),90],[X(26),66],[X(34),52],[X(42),58],[X(38),74],[X(34),92]],s<0?D:B).l(X(27),72,X(36),76,'#5a748a',1.4).l(X(24),80,X(35),84,'#5a748a',1.4);
+  c.p([[X(33),56],[X(35),46],[X(43),47],[X(49),56],[X(63),74],[X(62),81],[X(55),82],[X(44),70],[X(36),66]],B).p([[X(33),56],[X(35),46],[X(37),46],[X(40),67],[X(36),66]],D).p([[X(44),71],[X(55),83],[X(52),88+j/2],[X(41),76]],D).p([[X(35),47],[X(34),38],[X(39),46]],B);
+  c.e(Math.min(X(40),X(46)),52,Math.max(X(40),X(46)),59,'#0c1420').r(X(43)-1,54,2.4,3,z).r(X(59)-1,75,2.4,2.4,'#0c1420');for(let q=0;q<4;q++)c.r(X(46+q*2.6)-.7,73+q*2.6,1.4,3,'#fff');
+  for(let i=0;i<6;i++)c.l(X(34-i*2.4),47+i*6,X(24-i*3-(i%2)*3),40+i*6+j,i%2?'#5ac8ff':'#b8f0ff',2.6);}
+ c.e(48,8,72,32,B).p([[48,20],[53,10],[52,32],[49,28]],D).r(52,30,16,6+j/2,B).e(51,16,59,25,'#0c1420').e(61,16,69,25,'#0c1420').e(54,18,57,23,z).e(63,18,66,23,z).p([[59,26],[62,26],[60.5,29]],'#0c1420');for(let x=53;x<67;x+=3)c.r(x,30,1,5,'#3a4a5a');
+ for(const s of[-1,1]){const X=p3m(60)(s);c.l(X(8),10,X(20),-3,'#e8dcc0',3).l(X(13),4,X(26),5,'#e8dcc0',2.2).l(X(17),0,X(30),-2,'#e8dcc0',2.2).l(X(20),-3,X(22),-6,'#e8dcc0',2);}
+ return'#080c14';});
+/* 4 바다뱀: 정면으로 벌린 심연의 입 */
+BIG.imugi.p3 = bigArt(116,108,.8,6,(c,f)=>{const E='#7a3a34',D='#4a2224',L='#a85a48',O='#d8603a',j=f?3:0;
+ for(let i=0;i<13;i++){const a=Math.PI+(i/12)*Math.PI,r=52+(i%2)*6-(f&&i%2?4:0),x=58+Math.cos(a)*r,y=56+Math.sin(a)*r*1.06;c.p([[58+Math.cos(a-.12)*34,54+Math.sin(a-.12)*34],[x,y],[58+Math.cos(a+.12)*34,54+Math.sin(a+.12)*34]],i%2?O:'#b03a30').l(58+Math.cos(a)*34,54+Math.sin(a)*34,x,y,'#ffb070',1.2);}
+ c.p([[18,102],[14,70],[24,40],[92,40],[102,70],[98,102]],D);for(let y=78;y<102;y+=6)c.l(22,y,94,y,'#2e1416',1.6);
+ c.e(16,14,100,96,E).e(20,14,96,60,L).e(25,24,91,94,D);
+ c.e(27,30,89,92,'#3a0a10').e(35,40,81,86,'#6a1420').e(43,49,73,79,'#2a040a').e(50,56,66,72,f?'#ffb040':'#ff7a2a').e(54,60,62,68,'#fff4b0');
+ for(let i=0;i<20;i++){const a=(i/20)*6.283,q=.13;const P=(t,r)=>[58+Math.cos(t)*r,61+Math.sin(t)*r];c.p([P(a-q,31),P(a,20-(i%2)*3),P(a+q,31)],'#fff8e0');}
+ for(let i=0;i<14;i++){const a=(i/14)*6.283+.2+j*.05,q=.13;const P=(t,r)=>[58+Math.cos(t)*r,63+Math.sin(t)*r];c.p([P(a-q,22),P(a,14),P(a+q,22)],'#e8c8a0');}
+ for(const s of[-1,1]){const X=p3m(58)(s);for(const[x,y,r]of[[14,21,6],[27,28,5],[35,39,4]])c.e(X(x)-r,y-r,X(x)+r,y+r,'#ffe040').r(X(x)-1,y-r+1,2.4,r*2-2,'#300');c.p([[X(10),14],[X(20),-4],[X(20),17]],O).l(X(38),66,X(52),82+j,O,3).l(X(52),82+j,X(48),98,O,2.4);}
+ for(const[x,y]of[[22,66],[90,58],[30,90],[84,88]])c.p([[x,y],[x+6,y+2],[x+2,y+7]],'#ff8a5a');
+ return'#140808';});
+/* 5 악몽: 침대 휘장을 날개로 편 거대한 악령, 말의 해골을 쓰다 */
+BIG.eoduk.p3 = bigArt(124,108,.8,6,(c,f)=>{const P='#4a1f6a',P2='#6f35a0',P3='#a45ae0',B='#1c1424',S='#6a4058',S2='#8a5a70',j=f?4:0;
+ for(const s of[-1,1]){const X=p3m(62)(s);c.p([[X(8),34],[X(24),8-j],[X(58),0-j],[X(60),30-j],[X(56),60-j],[X(60),88-j],[X(50),78],[X(44),94-j],[X(36),78],[X(28),88],[X(16),64]],P).p([[X(24),8-j],[X(58),0-j],[X(58),12-j],[X(26),20-j]],P2);
+  for(const q of[30,40,50])c.l(X(q-6),16-j,X(q+2),80-j/2,P2,2.6);for(let i=0;i<5;i++)c.p([[X(26+i*8),10-j-i*2],[X(30+i*8),10-j-i*2],[X(28+i*8),18-j-i]],'#e0b048');
+  for(const[a,b]of[[34,34],[46,48],[38,62]]){c.e(X(a)-5,b-3-j/2,X(a)+5,b+4-j/2,'#f0e0ff').r(X(a)-1,b-2-j/2,2.4,5,'#14061e');}}
+ c.p([[38,96],[44,68],[80,68],[86,96]],S);for(const s of[-1,1]){const X=p3m(62)(s);c.p([[X(6),72],[X(30),58],[X(34),70],[X(24),92],[X(10),92]],s<0?S:S2).r(Math.min(X(8),X(28)),90,20,7,S2);for(const q of[12,18,24])c.l(X(q),95,X(q+1),100,'#fff',1.8);}
+ c.p([[42,38],[82,38],[86,62],[76,80],[48,80],[38,62]],S2).p([[42,38],[50,38],[48,80],[38,62]],S).e(50,56,74,78,'#a8788a');
+ c.e(52,60,72,72,'#20040c');for(let x=54;x<70;x+=4)c.p([[x,61],[x+3,61],[x+1.5,66]],'#fff');for(let x=56;x<69;x+=4)c.p([[x,71],[x+3,71],[x+1.5,67]],'#fff');
+ for(const s of[-1,1]){const X=p3m(62)(s),o=s*j/2;c.l(X(20),44,X(34),58+o,s<0?S:S2,7).l(X(34),58+o,X(26),76+o,s<0?S:S2,6);for(const q of[20,25,30])c.l(X(q),76+o,X(q-1),86+o,S2,2.6).l(X(q-1),85+o,X(q-1),89+o,'#fff',1.4);}
+ for(let i=0;i<9;i++)c.p([[46+i*4,16],[42+i*5,-5+((i+f)%3)*4],[51+i*4,16]],i%2?'#c05aff':'#ff9aff');
+ c.p([[48,10],[76,10],[78,26],[70,50],[54,50],[46,26]],'#d8d0e4').p([[48,10],[54,10],[56,50],[54,50],[46,26]],'#9a90b0').e(48,18,58,29,'#0a0610').e(66,18,76,29,'#0a0610').e(51,20,56,27,'#ff5aff').e(68,20,73,27,'#ff5aff').r(57,42,3,4,'#0a0610').r(64,42,3,4,'#0a0610');for(let x=55;x<69;x+=3)c.r(x,49,2,4+j/4,'#fff');for(const s of[-1,1]){const X=p3m(62)(s);c.p([[X(12),12],[X(18),-2],[X(17),16]],B);}
+ return'#07040a';});
+
+/* 달려 나가는 조각들 */
+{
+  const d = new SPX(26, 34, 0.86); // 찢긴 의사의 반쪽
+  d.p([[5, 34], [3, 20], [22, 20], [24, 34]], '#2c2834').p([[9, 20], [18, 20], [14, 28]], '#efe6d2').e(4, 2, 23, 23, '#cbb6a0').p([[4, 10], [6, 1], [16, -1], [24, 6], [15, 5], [8, 7]], '#b8b0a4').e(8, 8, 13, 13, '#fff').e(15, 8, 20, 13, '#fff').r(10, 9, 2, 3, '#3a5a7a').r(17, 9, 2, 3, '#3a5a7a').e(11, 15, 18, 22, '#2a0c10');
+  ESPR.bk_doc = d.spr('#100c0e');
+  const h = new SPX(30, 34, 0.86); // 하이드의 반쪽
+  h.p([[3, 34], [1, 18], [26, 18], [29, 34]], '#1a1822').e(3, 2, 27, 27, '#cbb6a0').p([[3, 14], [5, 1], [20, -1], [28, 7], [14, 7], [7, 16]], '#3a2a22').r(12, 10, 5, 4, '#fff0a0').r(20, 10, 5, 4, '#fff0a0').r(14, 11, 2, 3, '#a01818').r(22, 11, 2, 3, '#a01818').p([[9, 18], [27, 17], [24, 26], [12, 27]], '#2a0c10');
+  for (const x of [11, 15, 19, 23]) h.p([[x, 18], [x + 3, 18], [x + 1.5, 23]], '#fff6e0');
+  ESPR.bk_hyde = h.spr('#100c0e');
+  const e = new SPX(40, 30, 0.86); // 떨어져 나온 말의 머리뼈
+  e.p([[0, 20], [6, 6], [14, 0], [19, 4], [30, 14], [39, 22], [37, 28], [28, 27], [18, 19], [10, 24]], '#cfe0e8').p([[0, 20], [6, 6], [10, 4], [12, 23], [10, 24]], '#7a94a8').e(14, 6, 20, 12, '#0c1420').r(16, 8, 2.4, 2.4, '#8fe8ff').r(33, 22, 2, 2, '#0c1420');
+  for (let i = 0; i < 4; i++) e.l(8 - i * 1.6, 6 + i * 4, -1, 3 + i * 5, i % 2 ? '#5ac8ff' : '#b8f0ff', 2).r(24 + i * 3, 21 + i * 1.6, 1.4, 3, '#fff');
+  ESPR.bk_horse = e.spr('#080c14');
+  ESPR.bk_pack = BIG.gumiho.beast[0];
+}
+for (const k of ['bk_doc', 'bk_hyde', 'bk_horse', 'bk_pack']) RUN_RIGHT.add(k);
+
+/* 줄이 차례로 돌며 훑는다. plan(e, 몇 번째) = [시작 각도들, 도는 폭]. 예고도 차례로 떠서 도는 방향이 보인다 */
+const p3Turn = (label, times, n, step, rest, len, w, dy, col, plan) => ({
+  label,
+  start(e) {
+    e.k = 0;
+    e.kt = 0.15;
+  },
+  tick(e, dt) {
+    e.kt -= dt;
+    if (e.kt > 0) return false;
+    if (e.k >= times * n) return true;
+    const i = e.k % n;
+    if (!i) e.tp = plan(e, (e.k / n) | 0);
+    for (const a of e.tp[0]) bkLine(e.x, e.y - dy, a + (e.tp[1] * i) / (n - 1), len, w, p2t(0.75), bdmg(), col);
+    e.k++;
+    e.kt = p2t(e.k % n ? step : rest);
+    return false;
+  },
+  mv: 0
+});
+Object.assign(BSK, {
+  /* ── 하이드: 의사와 하이드 ── */
+  doctorScream: p2Rep('의사의 비명', 5, 0.8, 1.0, 0.2, (e, i) => {
+    // 비명이 고리로 퍼진다. 빈 쪽이 고리마다 옆으로 옮겨 간다
+    if (!i) e.da = angTo(e, G.P) + rnd(-0.5, 0.5);
+    ringB(e, 26, 74, 0, e.da + (i % 2 ? 0.7 : -0.35));
+    G.fx.push({t: 'ring', x: e.x, y: e.y - 40, r: 6, maxR: 70, col: '#7ab0d8', life: 0.5, max: 0.5});
+    if (i % 2) warn({x: G.P.x, y: G.P.y, r: 20, t: p2t(0.8), dmg: bdmg(), col: '#7ab0d8'});
+    snd(700 - i * 60, 0.35, 'sawtooth', 0.03);
+  }),
+  fourLegRush: {
+    label: '네 발 돌진',
+    start(e) {
+      e.k = 4;
+      e.ph = 0;
+      e.mt = 0;
+    },
+    tick: (e, dt) =>
+      bkPasses(e, dt, {
+        len: 270,
+        w: 36,
+        warnT: p2t(0.62),
+        sp: 400,
+        runT: 0.66,
+        rest: 0.22,
+        col: '#cbb6a0',
+        dust: '#8f7a68',
+        dropEvery: 0.2,
+        // 발톱에 뜯긴 돌바닥이 양옆으로 튄다
+        drop: q => {
+          for (const s of [-1, 1]) ebul(q.x, q.y - 4, q.da + s * 1.9, 66, {col: '#c8b8a0', life: 2});
+        }
+      }),
+    mv: 0
+  },
+  tornApart: p2Rep(
+    '둘로 찢기다',
+    6,
+    1.35,
+    1.2,
+    0,
+    (e, i) => {
+      // 한쪽은 의사가, 다른 쪽은 하이드가 휩쓴다. 줄을 넘어 반대쪽으로
+      if (i % 2 === 0) {
+        e.da = rand() * Math.PI;
+        e.gd = {x: G.P.x, y: G.P.y};
+      }
+      const s = i % 2 ? 1 : -1,
+        a = e.da,
+        D = i % 2 ? e.gd : G.P,
+        nx = -Math.sin(a) * s,
+        ny = Math.cos(a) * s,
+        t = p2t(1.1),
+        x = D.x - Math.cos(a) * 220,
+        y = D.y - Math.sin(a) * 220;
+      bkLine(x + nx * 62, y + ny * 62, a, 440, 136, t, bdmg(), s > 0 ? '#c8605a' : '#7ab0d8');
+      for (const q of [16, 62, 108]) bkRunner(s > 0 ? 'bk_hyde' : 'bk_doc', x + nx * q, y + ny * q + 12, a, 440, t, 0.5, 1);
+    },
+    () => toast(_t('몸이 둘로 갈라진다. 붉은 쪽과 푸른 쪽을 번갈아 피하라'), 'red')
+  ),
+
+  /* ── 귀부인: 검은 짐승 ── */
+  beastPounce: p2WithLeap(
+    p2Rep('짐승의 도약', 3, 1.45, 1.0, 0, e => {
+      // 덮친 자리에 발톱 자국이 엇갈려 터진다
+      const P = G.P,
+        x = P.x,
+        y = P.y,
+        o = rand() * Math.PI;
+      p2Leap(e, x, y, 34, p2t(0.95));
+      for (const s of [0, Math.PI / 2]) bkLine(x - Math.cos(o + s) * 95, y - Math.sin(o + s) * 95, o + s, 190, 16, p2t(1.45), bdmg(), '#d8303e');
+    })
+  ),
+  // 꼬리가 앞쪽 반 바퀴를 훑는다. 다음에는 거꾸로
+  tailSweep: p3Turn('꼬리 후리기', 3, 11, 0.07, 1.0, 165, 24, 6, '#c04a7a', (e, i) => {
+    const s = i % 2 ? -1 : 1;
+    return [[angTo(e, G.P) - 1.5 * s], 3 * s];
+  }),
+  redHunt: p2Rep(
+    '붉은 사냥',
+    5,
+    1.6,
+    1.3,
+    0.15,
+    (e, i) => {
+      // 검은 짐승 떼가 옆으로 휩쓴다. 비어 있는 한 줄이 살길
+      const P = G.P,
+        g = rand() < 0.5 ? -1 : 1,
+        a = i % 2 ? Math.PI : 0,
+        t = p2t(1.25);
+      for (let q = -5; q <= 5; q++) {
+        if (q === g) continue;
+        const x = P.x - Math.cos(a) * 200,
+          y = P.y + q * 38;
+        bkLine(x, y, a, 400, 38, t, bdmg(), '#a01c2c');
+        bkRunner('bk_pack', x, y + 10, a, 400, t, 0.6, 0.8);
+      }
+    },
+    () => toast(_t('짐승 떼가 몰려온다. 비어 있는 한 줄로'), 'red')
+  ),
+
+  /* ── 폭풍 사냥꾼: 먹구름의 거인 ── */
+  headCharge: p2Rep('말 머리 돌격', 5, 0.95, 1.1, 0.2, (e, i) => {
+    // 양쪽에서 말 머리가 마주 달려온다. 짝수 번에는 가운데가, 홀수 번에는 위아래가 비어 있다
+    const P = G.P,
+      v = rand() < 0.5,
+      t = p2t(0.9),
+      L = i % 2 ? [0] : [-31, 31];
+    for (const o of L)
+      for (const s of [-1, 1]) {
+        const a = v ? (s > 0 ? Math.PI / 2 : -Math.PI / 2) : s > 0 ? 0 : Math.PI,
+          x = P.x - Math.cos(a) * 170 + (v ? o : 0),
+          y = P.y - Math.sin(a) * 170 + (v ? 0 : o);
+        bkLine(x, y, a, 170, 34, t, bdmg(), '#8fe8ff');
+        bkRunner('bk_horse', x, y + 12, a, 170, t, 0.35, 1);
+      }
+  }),
+  thunderClap: p2Rep('천둥 손뼉', 3, 1.5, 1.0, 0.1, e => {
+    // 두 손이 양옆에서 다가와 한가운데서 부딪친다
+    const P = G.P,
+      x = P.x,
+      y = P.y;
+    for (const s of [-1, 1]) {
+      warn({x: x + s * 84, y, r: 26, t: p2t(0.7), dmg: bdmg(), col: '#fff3a0'});
+      warn({x: x + s * 46, y, r: 28, t: p2t(0.9), dmg: bdmg(), col: '#fff3a0'});
+    }
+    warn({x, y, r: 34, t: p2t(1.1), dmg: bdmg(), col: '#8fe8ff', fx: 'bolt', on2: w => {
+      for (let i = 0; i < 12; i++) ebul(w.x, w.y, (i / 12) * TAU, 78, {col: '#8fe8ff'});
+      G.shake = Math.max(G.shake, 4);
+    }});
+  }),
+  skyFall: p2Rep(
+    '하늘이 무너지다',
+    3,
+    3.0,
+    1.6,
+    0,
+    (e, i) => {
+      // 벼락의 벽이 화면을 가로질러 온다. 벽마다 틈이 하나 있고, 틈은 조금씩 옮겨 간다
+      const P = G.P,
+        s = i % 2 ? -1 : 1,
+        n = 12;
+      let g = P.y + rnd(-20, 20);
+      for (let q = 0; q < n; q++) {
+        const x = P.x + s * (q - (n - 1) / 2) * 32,
+          t = p2t(0.9 + q * 0.17);
+        g = Math.max(P.y - 60, Math.min(P.y + 60, g + rnd(-20, 20)));
+        bkLine(x, g - 30, -Math.PI / 2, H, 32, t, bdmg(), '#8fe8ff');
+        bkLine(x, g + 30, Math.PI / 2, H, 32, t, bdmg(), '#8fe8ff');
+      }
+      snd(70, 1, 'sawtooth', 0.05);
+    },
+    () => toast(_t('벼락의 벽이 다가온다. 벽의 틈에 서라'), 'red')
+  ),
+
+  /* ── 바다뱀: 심연의 입 ── */
+  toothJaw: p2Rep('이빨 고리', 4, 1.45, 1.0, 0.25, (e, i) => {
+    // 위아래(또는 양옆) 이빨이 다물린다. 한가운데 혀 위는 비어 있다
+    const P = G.P,
+      x = P.x,
+      y = P.y,
+      v = i % 2;
+    [72, 48, 25].forEach((d, q) => {
+      for (const s of [-1, 1])
+        for (let j = -4; j <= 4; j++) {
+          const a = j * 19,
+            o = s * (d + Math.abs(j) * -1.5);
+          warn({x: x + (v ? o : a), y: y + (v ? a : o), r: 13, t: p2t(0.75 + q * 0.27), dmg: bdmg(), col: '#ffe8c0'});
+        }
+    });
+  }),
+  // 두 줄기 눈빛이 반 바퀴씩 돌아 사방을 훑는다. 다음에는 거꾸로
+  gazeSweep: p3Turn('눈빛 훑기', 2, 18, 0.12, 1.1, 240, 20, 30, '#ffe040', (e, i) => {
+    const a = angTo(e, G.P) + 0.9;
+    return [[a, a + Math.PI], i ? -Math.PI : Math.PI];
+  }),
+  abyssSwallow: {
+    label: '심연이 삼키다',
+    start(e) {
+      e.k = 7;
+      e.kt = p2t(0.6);
+      G.pull = {src: e, spd: 32};
+      toast(_t('심연이 빨아들인다. 입에서 멀어지고, 다물린 뒤에 숨을 골라라'), 'red');
+    },
+    tick(e, dt) {
+      e.k -= dt;
+      e.kt -= dt;
+      if (e.kt <= 0 && e.k > 0.9) {
+        e.kt = p2t(1.55);
+        const g = rand() * TAU;
+        warn({x: e.x, y: e.y - 8, r: 66, t: p2t(1.2), dmg: bdmg(), col: '#ff7a2a', fx: 'slam', on2: () => {
+          ringB(e, 22, 70, rand(), g);
+          G.shake = Math.max(G.shake, 4);
+        }});
+      }
+      if (e.k <= 0) {
+        G.pull = null;
+        return true;
+      }
+      return false;
+    },
+    mv: 0
+  },
+
+  /* ── 악몽: 휘장의 악령 ── */
+  curtainFall: p2Rep('휘장 덮기', 4, 1.3, 1.1, 0.2, (e, i) => {
+    // 휘장 자락이 줄무늬로 내려온다. 다음에는 비었던 줄로
+    if (!i) e.gd = {x: G.P.x, y: G.P.y};
+    const D = e.gd,
+      t = p2t(1.05);
+    for (let q = -6; q <= 6; q++) {
+      if ((q + i) & 1) continue;
+      const x = D.x + q * 40;
+      if (Math.abs(x - G.P.x) > W / 2 + 24) continue;
+      bkLine(x, G.P.y - H / 2 - 10, Math.PI / 2, H + 20, 38, t, bdmg(), '#8a4ac0');
+    }
+  }),
+  eyeRain: p2Rep('눈알 비', 16, 0.2, 1.3, 0.4, (e, i) => {
+    // 눈알이 떨어져 박히고, 떨어진 자리에서 퇴마사를 한 번 쏘아본다
+    const P = G.P,
+      x = i % 3 ? P.x + rnd(-100, 100) : P.x,
+      y = i % 3 ? P.y + rnd(-90, 90) : P.y,
+      t = p2t(0.95);
+    bkFall('bk_eye', x, y, t);
+    warn({x, y, r: 17, t, dmg: bdmg(), col: '#c05aff', on2: w => ebul(w.x, w.y, angTo(w, G.P), 74, {col: '#ff9aff'})});
+  }),
+  eternalSleep: p2Rep(
+    '영원한 잠',
+    5,
+    2.0,
+    1.4,
+    0,
+    () => {
+      // 방 전체가 꿈에 잠긴다. 등불이 비추는 자리만 안전하다
+      const P = G.P,
+        a = rand() * TAU,
+        sx = P.x + Math.cos(a) * 52,
+        sy = P.y + Math.sin(a) * 46,
+        t = p2t(1.6),
+        S = 46,
+        C = '#7a3aba',
+        L = W * 2;
+      // 위 · 아래 · 왼쪽 · 오른쪽의 넓은 띠 넷
+      bkLine(sx - L / 2, sy - S - H / 2, 0, L, H, t, bdmg(), C);
+      bkLine(sx - L / 2, sy + S + H / 2, 0, L, H, t, bdmg(), C);
+      bkLine(sx - S, sy, Math.PI, W, S * 2, t, bdmg(), C);
+      bkLine(sx + S, sy, 0, W, S * 2, t, bdmg(), C);
+      for (let q = 0; q < 4; q++) G.fx.push({t: 'ring', x: sx, y: sy, r: 24 - q * 5, maxR: 28, col: '#ffe08a', life: t, max: t});
+    },
+    () => toast(_t('잠들면 끝이다. 등불이 비추는 자리로'), 'red')
+  )
+});
+BOSS.dokchief.p3 = {n: '둘이 된 하나', say: '「살려 주시오… 아니, 죽여라. 죽여!」', col: '#7ab0d8', add: ['doctorScream', 'fourLegRush'], ults: [{n: '둘로 찢기다', sk: 'tornApart'}]};
+BOSS.gumiho.p3 = {n: '붉은 짐승의 주인', say: '「걷는 것도 지겹구나. 나를 태워라, 나의 밤아」', col: '#d8303e', add: ['beastPounce', 'tailSweep'], ults: [{n: '붉은 사냥', sk: 'redHunt'}]};
+BOSS.gangcheol.p3 = {n: '먹구름의 거인', say: '사냥꾼도 말도 구름도 이제 한 몸이다', col: '#8fe8ff', add: ['headCharge', 'thunderClap'], ults: [{n: '하늘이 무너지다', sk: 'skyFall'}]};
+BOSS.imugi.p3 = {n: '심연의 입', say: '바다의 밑바닥이 입을 벌린다', col: '#ff7a2a', add: ['toothJaw', 'gazeSweep'], ults: [{n: '심연이 삼키다', sk: 'abyssSwallow'}]};
+BOSS.eoduk.p3 = {n: '휘장의 악령', say: '침대의 휘장이 날개처럼 펼쳐진다', col: '#c05aff', add: ['curtainFall', 'eyeRain'], ults: [{n: '영원한 잠', sk: 'eternalSleep'}]};
 /* ======================= v19.4 막별 새 엘리트(설계 docs/specs/2026-11-03-막별-엘리트.md) =======================
    중간 보스를 쓰러뜨리기 전에는 기존 엘리트(STAGES[i].elite), 뒤에는 새 엘리트(STAGES[i].elite2, 없으면 기존).
    새 엘리트는 12×16 격자 세 장(걷기 2장 + 행동 1장), 행동은 ELITE_AI[eai](e,dt,P,vx,vy) → [vx,vy] 또는 없음.
@@ -27897,8 +28293,8 @@ function hud() {
     bb.hidden = false;
     bb.classList.toggle('mid', !!bt.mid);
     const a = bt.act;
-    $('#bossname').textContent = (bt.p2 && !bt.taleN ? bt.def.p2.n : EN[bt.bossKind].n) + (a ? ` · ${BSK[a].label}` : '');
-    const marks = bt.ults.map(u => `<s style="left:${u * 100}%"></s>`).join('') + (bt.def.p2 && !bt.mid && !bt.p2 ? '<s class="p2" style="left:50%"></s>' : '');
+    $('#bossname').textContent = (bt.p2 && !bt.taleN ? phaseNow(bt).n : EN[bt.bossKind].n) + (a ? ` · ${BSK[a].label}` : '');
+    const marks = bt.ults.map(u => `<s style="left:${u * 100}%"></s>`).join('') + (bt.mid || !bt.def.p2 ? [] : (bt.def.p3 ? [0.65, 0.3] : [0.5]).slice(bt.p2 || 0)).map(u => `<s class="p2" style="left:${u * 100}%"></s>`).join('');
     const box = $('#bossbb');
     if (box.dataset.m !== marks) {
       box.dataset.m = marks;

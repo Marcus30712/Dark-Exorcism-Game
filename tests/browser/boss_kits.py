@@ -15,6 +15,10 @@ SHOTS = [(0, 'dokchief', 'caneFlurry', 600), (0, 'dokchief', 'potion', 700), (1,
          (5, 'bulgasari', 'moltenSpill', 2300), (5, 'bulgasari', 'pistonFist', 800), (5, 'bulgasari', 'furnaceBurst', 1300), (6, 'jiha', 'iceSpikes', 1100), (6, 'jiha', 'rockRoll', 1100), (6, 'jiha', 'avalanche', 1400),
          (7, 'samdu', 'boltFeather', 900), (7, 'samdu', 'thunderDive', 1100), (7, 'samdu', 'tempest', 900), (8, 'saja', 'twinScythe', 1000), (8, 'saja', 'soulHands', 1300), (8, 'saja', 'lastHarvest', 900),
          (9, 'geuseunde', 'giantBat', 1250), (9, 'geuseunde', 'rendingCry', 700), (9, 'geuseunde', 'endlessNight', 2600),
+         # v0.28 3단계
+         (0, 'dokchief', 'doctorScream', 1800), (0, 'dokchief', 'fourLegRush', 900), (0, 'dokchief', 'tornApart', 900), (1, 'gumiho', 'beastPounce', 1000), (1, 'gumiho', 'tailSweep', 900), (1, 'gumiho', 'redHunt', 1200),
+         (2, 'gangcheol', 'headCharge', 900), (2, 'gangcheol', 'thunderClap', 800), (2, 'gangcheol', 'skyFall', 1500), (3, 'imugi', 'toothJaw', 800), (3, 'imugi', 'gazeSweep', 1500), (3, 'imugi', 'abyssSwallow', 1600),
+         (4, 'eoduk', 'curtainFall', 800), (4, 'eoduk', 'eyeRain', 2200), (4, 'eoduk', 'eternalSleep', 1200),
          # v0.9 중간 보스
          (0, 'yagwang', 'blueFlame', 700), (1, 'jangsan', 'howl', 500), (2, 'geumdwaeji', 'sevenPiglets', 1000), (3, 'geodaeha', 'scissor', 500),
          (4, 'yeommae', 'wail', 900), (5, 'yeoksin', 'sevenRooms', 1500), (6, 'baekdusan', 'torch', 1500), (7, 'bulgae', 'moonChaser', 1100),
@@ -28,7 +32,7 @@ with sync_playwright() as p:
     for st, bid, sk, wait in SHOTS:
         pg.evaluate("""([st,bid,sk,mid])=>{meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=st;stageToast();
           G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;spawnBoss(bid,mid);const e=mid?G.mid:G.boss;e.x=G.P.x+70;e.y=G.P.y-30;e.hp=e.maxHp=1e12;e.ults=[];
-          const D2=!mid&&BOSS[bid].p2;if(D2&&(D2.add.includes(sk)||D2.ults[0].sk===sk))e.p2=1;e.act=sk;BSK[sk].start(e);document.querySelector('#toast').innerHTML='';}""", [st, bid, sk, bid in MIDS])
+          const D2=!mid&&BOSS[bid].p2;if(D2&&(D2.add.includes(sk)||D2.ults[0].sk===sk))e.p2=1;const D3=!mid&&BOSS[bid].p3;if(D3&&(D3.add.includes(sk)||D3.ults[0].sk===sk))e.p2=2;e.act=sk;BSK[sk].start(e);document.querySelector('#toast').innerHTML='';}""", [st, bid, sk, bid in MIDS])
         pg.wait_for_timeout(wait)
         pg.screenshot(path=str(out / f"boss_{st+1:02d}_{bid}_{sk}.png"))
         print(bid, sk, pg.evaluate("G.warns.length+G.ebul.length+G.ezones.length"))

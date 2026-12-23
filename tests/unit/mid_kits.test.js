@@ -19,7 +19,7 @@ for(const id of ids){const D=BOSS[id]||{};ok((D.skills||[]).join()===KIT[id][0].
 {const use={};for(const id of [...ids,...STAGES.map(s=>s.boss)])for(const k of [...(BOSS[id].skills||[]),...(BOSS[id].ults||[]).map(u=>u.sk)])(use[k]=use[k]||[]).push(id);
  for(const id of ids){const own=[...KIT[id][0],KIT[id][1]].filter(k=>use[k].length===1).length;ok(own>=3,id+' 만의 기술 '+own+'개');}
  for(const id of ids)for(const k of BOSS[id].skills)ok(!['ring','ring2','charge','summon','foxOrbs','fog','slam','hail','tailFan','pillars','blink','gate','charm','dash3','plague','maskSpin','shoeSteal'].includes(k),id+' 가 옛 공용 기술 '+k+' 을 씀');}
-for(const k in BSK)ok(!/원한|원혼|혼불|홀림|담장 넘기/.test(BSK[k].label||''),'기술 이름 '+k+' = '+BSK[k].label);
+for(const k in BSK)ok(!/(?<!영)원한|원혼|혼불|홀림|담장 넘기/.test(BSK[k].label||''),'기술 이름 '+k+' = '+BSK[k].label);
 let errs=0;const oe=console.error;console.error=()=>{errs++;};
 for(const id of ids)for(const k of [...KIT[id][0],KIT[id][1]]){if(!NEW.includes(k))continue;
  ok(!!BSK[k],'기술 '+k+' 이 있음');if(!BSK[k])continue;
