@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '완전판에 「마지막 전직」이 생겼습니다. 레벨 70에 19세기에 실제로 살았던 열두 사람 가운데 하나의 이름을 잇습니다',
-  '완성된 고유 기술과 새 차림, 발밑의 금빛 고리를 받습니다. 과업도 열둘 늘었습니다',
-  'v0.53에서 라모 사미의 「칼의 물결」은 네 배 세지고, 애니 오클리의 「공중의 은화」는 조금 약해졌습니다'
+  '쓰러뜨린 괴물의 시체가 한동안 바닥에 남습니다. 유령은 빈 옷자락, 불은 재만 남깁니다',
+  '열 막의 길마다 먼저 당한 주민과 짐승, 무너진 집과 부서진 마차가 보입니다. 난이도는 그대로입니다',
+  '보기 힘들면 설정에서 「시체와 핏자국」을 끄세요. 무너진 건물만 남습니다'
 ];
 const WHATS_NEW_EN = [
-  'The full game now has the last Calling: at level 70 you take up the name of one of twelve people who truly lived in the 19th century',
-  'Each brings a mastered art, new attire and a golden ring at your feet. There are twelve new deeds, too',
-  'In v0.53 Ramo Samee’s Tide of Knives strikes four times as hard, and Annie Oakley’s Coin in the Air a little softer'
+  'Slain monsters now lie where they fell for a while. Ghosts leave only an empty robe, and fire only ash',
+  'Along the roads of all ten acts lie the townsfolk and beasts who met the night before you, among ruined houses and broken carriages. The game is no harder than before',
+  'If this is too grim for you, turn off “Corpses and bloodstains” in Settings. Only the ruins will remain'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

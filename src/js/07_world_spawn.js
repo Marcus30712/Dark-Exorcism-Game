@@ -226,6 +226,7 @@ function kill(e) {
   if (e.dead) return;
   if (typeof eliteRevive === 'function' && eliteRevive(e)) return;
   vfxDebris(e);
+  trFall(e); // v0.54 시체(보기만)
   e.dead = true;
   if (G.tide && G.tide.src === e) G.tide = null;
   if (G.deumeu) G.deumeu = G.deumeu.filter(d => d.owner !== e);
@@ -1350,6 +1351,7 @@ function bossDown(e) {
   for (const en of G.enemies)
     if (!en.dead) {
       en.dead = true;
+      trFall(en);
       particle(en.x, en.y, '#efe6d2', 2, 30, 0.3);
     }
   G.mid = null;

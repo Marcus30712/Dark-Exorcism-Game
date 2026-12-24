@@ -77,7 +77,8 @@ function drawGround(cx, cy) {
 }
 function drawObstacles(cx, cy) {
   const st = curStg(),
-    k = st.ob;
+    k = st.ob,
+    si = vfxSi();
   const tx0 = Math.floor(cx / OT) - 1,
     ty0 = Math.floor(cy / OT) - 1,
     tx1 = Math.floor((cx + W) / OT) + 1,
@@ -85,7 +86,10 @@ function drawObstacles(cx, cy) {
   for (let ty = ty0; ty <= ty1; ty++)
     for (let tx = tx0; tx <= tx1; tx++) {
       const o = obstAt(tx, ty);
-      if (o) drawOb(k, R(o.x), R(o.y), o.r);
+      if (!o) continue;
+      const s = trRuinAt(si, tx, ty, o); // v0.54 부서진 건물 토막(부딪히는 자리와 크기는 그대로)
+      if (s) drawRuin(s, o, hash(tx, ty + 3) < 0.5);
+      else drawOb(k, R(o.x), R(o.y), o.r);
     }
 }
 function drawOb(k, x, y, r) {

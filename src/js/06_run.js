@@ -104,6 +104,8 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
     fx: [],
     zones: [],
     ezones: [],
+    fallen: [], // v0.54 쓰러진 괴물의 시체(보이기만)
+    crows: {},
     spirits: [],
     warns: [],
     movers: [],
@@ -1532,6 +1534,7 @@ function taleAct(i, heal = true) {
   G.warns = [];
   G.ezones = [];
   G.scars = [];
+  trClear();
   G.pull = null;
   G.wind = null;
   G.dark = 0;
