@@ -37,4 +37,5 @@
 - 판을 낼 때마다 `src/js/10b_update.js`의 `WHATS_NEW`(바뀐 점 1~3줄, 쉬운 말)를 고친다. 빌드가 `version.json`에 실어 예전 판의 업데이트 팝업에 보인다(v0.41).
 - 숨은 막(3·6·9막 선술집 뒤, 첫 바퀴·완전판)은 `src/js/09e_hidden_acts.js`(표 `HID`, 그림 `HIDA`, 지금 방 `G.hid`, v0.42). `$('#tavGo')` → `hidGate(openPath)`. 방 가운데가 (0,0)이고 나올 때 원래 자리·물건을 돌려놓는다. 바깥 막은 `G.bossDone`이라 저절로 쉰다. 바닥은 `hidGround`, 위에 덮는 것(굴다리·어둠)은 `hidLight`가 `vfxLight` 대신 그린다. 브라우저에서 볼 때는 체험판이라 `fullOn=()=>true`를 먼저.
 - 앱 아이콘은 `tools/app_icon.py`가 그린다(`docs/app/icon-*.png` 네 장, v0.43). 바꾸면 `src/shell.html`의 `?v=` 번호도 올린다(사파리가 옛 그림을 붙들고 있음).
+- 개인 수련(v0.51, 사용자 승인 예외)은 `src/js/05e_personal.js`(표 `PS`·값 `PS_COST`, 저장 `meta.ps`, 판에서는 `G.ps`). 숫자는 표의 `v`에만 두고 글은 `{v}`로 끼운다. 엔진의 고리는 모두 `if (G.ps)` 뒤에 두어 **개인 수련이 없는 판은 조선판 규칙 그대로**여야 한다. 1보다 작은 피해는 `hurt`가 1로 올리므로 `psHurt`로 준다. 비전의 이른 궁극 오의는 `G.psUlt`(60초마다, 본디 크기), 큰 궁극 오의는 `psBig()`(깨친 뒤에만). 새 퇴마사를 넣으면 이 표에도 세 줄을 넣는다(`personal_shop`·`personal_fx` 시험).
 - 과업을 더하면 한 판의 수(`G.rs`)를 `src/js/10_ui.js`의 합치는 목록에도 넣어야 다음 판에 이어진다. README 카드의 과업 수는 `tools/cards.py`가 세지만 README의 그림 설명(alt)은 손으로 고친다.

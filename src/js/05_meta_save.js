@@ -300,6 +300,7 @@ if (!meta.unl) {
 meta.extra = meta.extra || {rr: 0, sk: 0, bn: 0};
 meta.anom = meta.anom || {};
 meta.upB = meta.upB || {};
+meta.ps = meta.ps && typeof meta.ps === 'object' && !Array.isArray(meta.ps) ? meta.ps : {}; // v0.51 개인 수련(값은 psLv가 바로잡아 읽음)
 /* v17.4 조합 시험장: 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·실링·과업이 남지 않음). */
 let LAB = false;
 try {
@@ -403,7 +404,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.50',
+const GAME_VER = 'v0.51',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};

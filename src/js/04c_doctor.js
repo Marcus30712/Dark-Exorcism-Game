@@ -541,7 +541,7 @@ CHARS.doctor = {
   };
 ULT.doctor = {n: '만병통치', g: 'R', d: '24초마다 체력 35%를 회복하고, 화면 안 괴물 모두에게 독을 퍼뜨려 느리게 한다.'};
 function doctorUlt(P, D) {
-  heal((P.maxHp * 0.35) / P.healM);
+  heal((P.maxHp * (psBig() ? 0.5 : 0.35)) / P.healM);
   for (const e of G.enemies)
     if (!e.dead && !e.prop && inView(e)) {
       hurt(e, D * 1.2, 0, 0, 0, true);

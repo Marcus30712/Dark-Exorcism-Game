@@ -544,10 +544,11 @@ for (const br of CHARS.acrobat.branches)
   });
 ULT.acrobat = {n: '대단원', g: 'E', d: '24초마다 화면 안 괴물이 3초 동안 넋을 잃고 멈추고, 색종이 바람이 휩쓴다.'};
 function acroUlt(P, D) {
+    const st = psBig() ? 4.5 : 3;
     for (const e of G.enemies)
       if (!e.dead && !e.prop && inView(e)) {
-        if (e.boss) e.slow = 3;
-        else e.frz = Math.max(e.frz, 3);
+        if (e.boss) e.slow = st;
+        else e.frz = Math.max(e.frz, st);
       }
     G.fx.push({
       t: 'wave',

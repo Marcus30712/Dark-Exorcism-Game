@@ -2116,10 +2116,21 @@ function renderCodex() {
     );
   }
 }
+let shopTab = 'c'; // 수련장 탭: c 공통 수련 · p 개인 수련(v0.51)
 function renderShop() {
   $('#shopCoins').textContent = _t('보유 {coins}실링', {coins: meta.coins});
-  const box = $('#shopList');
+  const box = $('#shopList'),
+    own = shopTab === 'p';
+  $('#tabShopC').setAttribute('aria-selected', !own);
+  $('#tabShopP').setAttribute('aria-selected', own);
+  $('#shopLedeC').hidden = own;
+  $('#shopLedeP').hidden = !own;
+  $('#psWho').hidden = !own;
   box.innerHTML = '';
+  if (own) {
+    renderPersonal(box);
+    return;
+  }
   for (const u of UPG) {
     const l = meta.up[u.id] || 0,
       mx = l >= u.max,
@@ -3023,7 +3034,10 @@ function renderHelp() {
             '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:14px;background:#3a5f9e">▲</span></span><div><p><b>{name}</b> {desc} ↔ <b>{name2}</b> {desc2} <small>(최대 {max}단계)</small></p></div></div>',
             {name: u.name, desc: u.desc, name2: u.b.name, desc2: u.b.desc, max: u.max}
           )
-        ).join('')
+        ).join('') +
+        _t(
+          '<p><b>개인 수련</b>은 퇴마사마다 따로 쌓고, 그 퇴마사로 출정할 때만 힘을 낸다. 시작 무기를 바꾸는 <b>손에 익은 무기</b>(3단계), 재주 하나를 더하는 <b>몸에 밴 솜씨</b>(3단계), 둘을 모두 마치면 열리는 <b>비전</b>이 있다. 비전을 배우면 출정할 때부터 궁극 오의를 쓴다.</p>'
+        )
     );
     h += hcard(
       _t('기록관'),
@@ -3288,8 +3302,17 @@ $('#tabDogam').onclick = () => {
   renderCodex();
 };
 $('#shopBtn').onclick = () => {
+  psSel = selChar || 'professor'; // 개인 수련은 시작 화면에서 고른 퇴마사부터
   renderShop();
   show('shop');
+};
+$('#tabShopC').onclick = () => {
+  shopTab = 'c';
+  renderShop();
+};
+$('#tabShopP').onclick = () => {
+  shopTab = 'p';
+  renderShop();
 };
 $('#shopBack').onclick = () => {
   renderTitle();

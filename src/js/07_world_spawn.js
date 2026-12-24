@@ -121,6 +121,11 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     kill(e);
     return;
   }
+  if (G.ps) {
+    // v0.51 개인 수련
+    dmg = psDmg(e, dmg, noCrit);
+    kb *= psKb(noCrit);
+  }
   if (duoOn('sancheon') && P.hp >= P.maxHp * 0.8) dmg *= 1.25;
   if (!noCrit && (rand() < P.crit || (e.frz > 0 && duoOn('chilyong')))) {
     dmg *= P.critDmg;
@@ -172,6 +177,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
       e.dotT = 2.5;
     }
   }
+  if (G.ps && psOwn(noCrit)) psHit(e, dmg);
   if (meta.set.nums && G.fx.length < CAP.n)
     G.fx.push({
       t: 'num',
@@ -281,6 +287,7 @@ function kill(e) {
     }
     if (e.vr === 'venom') G.ezones.push({x: e.x, y: e.y, r: 14, life: 3, max: 3, dmg: 4 + G.stage * 2, col: '#7fe07f'});
   }
+  if (G.ps && (e.boss || e.elite)) psSnap(); // v0.51 찰나의 섬광
   if (e.boss) {
     bossDown(e);
     return;
@@ -1991,6 +1998,7 @@ function updProjs(dt, P) {
         } else p.dead = true;
         break;
       }
+      if (G.ps) psRoll(p); // v0.51 곡예사의 구르는 기세
       if (--p.pierce <= 0) {
         if (p.bnc > 0 && retarget(p)) {
           p.bnc--;
@@ -2032,6 +2040,10 @@ function updEnemies(dt, P) {
         if (e.dead) continue;
       }
     } else e.dot = 0;
+    if (e.psBn > 0) {
+      psBleed(e, dt); // v0.51 의사의 벌어진 상처
+      if (e.dead) continue;
+    }
     if (e.clone) {
       e.mt -= dt;
       if (e.mode === 'tele') {
@@ -2821,12 +2833,14 @@ function damagePlayer(dmg) {
         G.mods.dmgIn *
         (G.dkC === 'frail' ? 1.25 : 1) *
         (1 - P.dmgRed) *
+        (G.ps ? psGuard() : 1) *
         (jb ? 0.7 : 1) *
         (G.petGuard > 0 ? 0.7 : 1) *
         (G.seongT > 0 ? 0.3 : 1)
     )
   );
   P.hp -= d;
+  if (G.ps) psAid(); // v0.51 응급 처치
   if (DMG_FROM && G.rs) {
     const T = G.rs.eTake || (G.rs.eTake = {});
     T[DMG_FROM] = (T[DMG_FROM] || 0) + d;

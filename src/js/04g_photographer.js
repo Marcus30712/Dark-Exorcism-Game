@@ -544,7 +544,7 @@ for (const br of CHARS.photographer.branches)
   });
 ULT.photographer = {n: '일제 섬광', g: 'F', d: '24초마다 눈부신 섬광 열넷이 괴물 위로 내리꽂힌다.'};
 function photoUlt(P, D) {
-    for (let i = 0; i < 14; i++)
+    for (let i = 0; i < (psBig() ? 20 : 14); i++)
       qpush({
         t: i * 0.12,
         f: () => {
