@@ -1487,6 +1487,7 @@ function nextStage() {
   G.warns = [];
   G.ezones = [];
   G.scars = [];
+  trClear();
   G.pull = null;
   G.wind = null;
   G.dark = 0;
@@ -2206,6 +2207,7 @@ function openSettings(from) {
   $('#setFxA').value = String(s.fxA);
   $('#setScale').value = s.scale;
   $('#setVfx').value = s.vfx;
+  $('#setGore').checked = s.gore;
   {
     const r = $('#setRefine');
     if (r) r.value = s.refine;
@@ -2300,6 +2302,12 @@ function bindSettings() {
     const v = e.target.value;
     s.vfx = ['on', 'soft', 'off'].includes(v) ? v : 'on';
     VFXS.dk.key = '';
+    trReset();
+    save();
+  };
+  $('#setGore').onchange = e => {
+    s.gore = e.target.checked;
+    trReset(); // v0.54 이미 구운 땅에서도 지운다
     save();
   };
   $('#setRefine').onchange = e => {

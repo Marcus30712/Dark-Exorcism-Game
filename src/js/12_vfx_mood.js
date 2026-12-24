@@ -497,6 +497,7 @@ function vfxChunk(si, ix, iy) {
     g.fillRect(0, 0, VFX_CH, VFX_CH);
     vfxGroundTiles(g, st, ox, oy, ox, oy, ox + VFX_CH, oy + VFX_CH);
     vfxDeco(g, V, ox, oy);
+    trBake(g, si, ox, oy); // v0.54 막마다의 장면
   });
   VFXS.chunks.set(key, c);
   VFXS.made = (VFXS.made || 0) + 1;
@@ -674,6 +675,7 @@ function vfxGround(cx, cy) {
     P = G.P,
     dt = Math.min(0.05, Math.max(0, t - VFXS.lastT));
   VFXS.lastT = t;
+  drawFallen(cx, cy); // v0.54 쓰러진 괴물(풀과 등불 아래)
   if (!LOW) vfxGrass(cx, cy, vfxLevel() === 'soft' ? 0.5 : 1); // v18.3
   const k = STAGE_VFX[vfxSi()].lamp;
   if (!LOW && VFX_LAMP[k] && VFX_LAMP[k].post)
@@ -714,6 +716,7 @@ function vfxGround(cx, cy) {
     b.fillRect(sx, sy, q.s, 1);
   }
   b.globalAlpha = 1;
+  drawCrows(cx, cy); // v0.54
 }
 // 세상 그림 뒤, 피해 숫자·괴물 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
 function vfxLight(cx, cy) {
