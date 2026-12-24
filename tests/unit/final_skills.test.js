@@ -1,4 +1,4 @@
-// v0.52 마지막 전직의 고유 기술 열둘: 규칙은 조선판 6차 기술의 5단계 그대로(tests/fixtures/final_rules.json), 이름과 그림만 새것
+// v0.52 마지막 전직의 고유 기술 열둘: 규칙은 조선판 6차 기술의 5단계 그대로(tests/fixtures/final_rules.json), 이름과 그림만 새것. 숫자를 바꾼 것은 CHANGED에 적는다
 {
 const fails = [];
 const ok = (c, m) => {
@@ -9,6 +9,9 @@ const ok = (c, m) => {
 const FXT = JSON.parse(require('fs').readFileSync('tests/fixtures/final_rules.json', 'utf8'));
 const NAMES = {stormcage: '번개 새장', informers: '밀정', carbolic: '석탄산 분무', arsenicmirror: '비소 거울', skycoin: '공중의 은화', posse: '추격대', sinkhole: '꺼지는 땅', vigildogs: '보비의 밤샘', skybelow: '하늘과 지하', photogun: '사진 총', tightrope: '나이아가라 외줄', knifetide: '칼의 물결'};
 const IDS = Object.keys(NAMES);
+// 조선판과 다르게 두기로 한 숫자(사용자 승인). 이 글자만 바꿔 견주므로, 다른 곳이 달라지면 여전히 잡힌다
+// v0.53 칼의 물결 5단계 피해 4배 · 공중의 은화 5단계 피해 15% 낮춤
+const CHANGED = {knifetide: ['94,94,108,140]', '94,94,108,560]'], skycoin: ['120,120,150,150,195]', '120,120,150,150,165]']};
 const early = () => curStg().early[0];
 const mob = (dx, dy, hp = 1e6) => {
   const e = spawnEnemy(early(), G.P.x + dx, G.P.y + dy);
@@ -33,10 +36,12 @@ for (const id of IDS) {
   ok(w.name === NAMES[id], `${id} 이름 ${w.name}`);
   ok(w.type === f.type && w.max === f.max, `${id} 종류·단계`);
   ok(awkTypes(id).join() === f.awk.join(), `${id} 각성 종류 ${awkTypes(id)} / 조선판 ${f.awk}`);
-  const me = ffNorm(w.upd);
+  const me = ffNorm(w.upd),
+    want = CHANGED[id] ? f.upd.replace(...CHANGED[id]) : f.upd;
+  if (CHANGED[id]) ok(want !== f.upd, `${id} 바꾸기로 한 숫자가 견본에 없음`);
   let i = 0;
-  while (i < me.length && me[i] === f.upd[i]) i++;
-  ok(me === f.upd, `${id} 동작 코드가 조선판과 다름 — 여기 「${me.slice(Math.max(0, i - 20), i + 40)}」 / 조선판 「${f.upd.slice(Math.max(0, i - 20), i + 40)}」`);
+  while (i < me.length && me[i] === want[i]) i++;
+  ok(me === want, `${id} 동작 코드가 정한 규칙과 다름 — 여기 「${me.slice(Math.max(0, i - 20), i + 40)}」 / 규칙 「${want.slice(Math.max(0, i - 20), i + 40)}」`);
   ok(Array.isArray(w.desc) && w.desc.length === 1 && w.desc[0].length > 20, `${id} 설명은 완성된 기술 한 줄`);
   ok(!PD[id] && !BLESS[id] && !EN[id], `${id} 이름표가 유물·가호·괴물과 겹침`);
 }
@@ -158,6 +163,18 @@ if (IDS.every(id => WD[id])) {
     ok(a !== null && a <= 30, '공중의 은화: 실링 없이 ' + a + '초에 터짐');
     ok(c !== null && c < a, '공중의 은화: 실링을 주우면 ' + c + '초');
     ok(d === a, '공중의 은화: 실링을 써도 장전은 그대로 ' + d);
+    // v0.53 한 번 터질 때의 피해 165(공격력 1배·치명타 없이, 흔들림 ±10%). 9초면 한 번만 터진다
+    let A;
+    skillRun('skycoin', 5, 9, {
+      setup: () => {
+        A = mob(40, 0);
+      },
+      each: () => {
+        G.P.crit = 0;
+      }
+    });
+    const hit = (1e6 - A.hp) / G.P.might;
+    ok(G.weapons[0].pops === 1 && hit > 165 * 0.89 && hit < 165 * 1.11, `공중의 은화: ${G.weapons[0].pops}번 터져 한 번에 ${Math.round(hit)}(165여야 함)`);
   }
   // 7) 따라다니는 이: 여덟까지
   for (const id of ['posse', 'vigildogs']) {
@@ -295,6 +312,26 @@ if (IDS.every(id => WD[id])) {
     const a = 1e6 - A.hp,
       c = 1e6 - B.hp;
     ok(a > 0 && c > a * 1.5, `칼의 물결: 일반 ${Math.round(a)} < 엘리트 ${Math.round(c)}`);
+    // v0.53 한 번 휩쓸 때의 피해: 보통 괴물 560, 엘리트 1176(공격력 1배·치명타 없이, 흔들림 ±10%)
+    skillRun('knifetide', 5, 1, {
+      setup: () => {
+        const P = G.P;
+        P.dirx = 1;
+        P.diry = 0;
+        P.face = 1;
+        A = mob(40, -4);
+        B = mob(40, 4);
+        B.elite = true;
+      },
+      each: () => {
+        G.P.crit = 0;
+      }
+    });
+    const m = G.P.might,
+      a1 = (1e6 - A.hp) / m,
+      c1 = (1e6 - B.hp) / m;
+    ok(a1 > 560 * 0.89 && a1 < 560 * 1.11, `칼의 물결: 보통 괴물에게 한 번 ${Math.round(a1)}(560이어야 함)`);
+    ok(c1 > 1176 * 0.89 && c1 < 1176 * 1.11, `칼의 물결: 엘리트에게 한 번 ${Math.round(c1)}(1176이어야 함)`);
   }
   // 11) 그림이 판의 난수를 쓰지 않음: 그림 함수가 아무 일도 안 해도 피해가 같다.
   //     skillRun은 게임 난수와 그림 난수를 한 줄기로 합치므로 여기서는 쓰지 않는다(실제 판처럼 씨앗을 준 새 판에서 잰다)
