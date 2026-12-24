@@ -487,5 +487,17 @@
  "없음|짝": "not held",
  "출정|단추": "Set Forth",
  "읽은 결말 {n} / {m}": "Endings read {n} / {m}",
- "결말": "Endings"
+ "결말": "Endings",
+ "곡예사": "Acrobat",
+ "손에 익은 무기 · {n}": "Favoured Weapon · {n}",
+ "몸에 밴 솜씨": "Second Nature",
+ "비전 · {n}": "Secret Art · {n}",
+ "앞의 둘을<br>마치면": "Finish the<br>other two",
+ "다음: {d}": "Next: {d}",
+ "<div class=\"strow pst-line\"><span class=\"ic\"><span class=\"seal\" style=\"background:#8a6a2a\">{g}</span></span><div><p><b>{n}</b> <small>개인 수련 {l}/{m}</small></p><p>{d}</p></div></div>": "<div class=\"strow pst-line\"><span class=\"ic\"><span class=\"seal\" style=\"background:#8a6a2a\">{g}</span></span><div><p><b>{n}</b> <small>Personal Training {l}/{m}</small></p><p>{d}</p></div></div>",
+ "<div class=\"strow\"><span class=\"ic\"><span class=\"seal\" style=\"background:#7a2018\">{g}</span></span><div><p><b>{n}</b> <small>궁극 오의 · 비전</small></p><p><small>다음 펼침까지 {p}초</small></p></div>{p2}</div>": "<div class=\"strow\"><span class=\"ic\"><span class=\"seal\" style=\"background:#7a2018\">{g}</span></span><div><p><b>{n}</b> <small>Ultimate Art · Secret Art</small></p><p><small>Next in {p} seconds</small></p></div>{p2}</div>",
+ "<p><b>개인 수련</b>은 퇴마사마다 따로 쌓고, 그 퇴마사로 출정할 때만 힘을 낸다. 시작 무기를 바꾸는 <b>손에 익은 무기</b>(3단계), 재주 하나를 더하는 <b>몸에 밴 솜씨</b>(3단계), 둘을 모두 마치면 열리는 <b>비전</b>이 있다. 비전을 배우면 출정할 때부터 궁극 오의를 쓴다.</p>": "<p><b>Personal Training</b> is kept separately for each exorcist, and serves only when you set out as that exorcist. There is a <b>Favoured Weapon</b> (3 ranks) that changes the starting weapon, a <b>Second Nature</b> (3 ranks) that adds one knack, and a <b>Secret Art</b> that opens when both are finished. Learn it, and you use the Ultimate Art from the moment you set out.</p>",
+ "고른 퇴마사로 출정할 때만 힘을 낸다.": "It serves only when you set out as the chosen exorcist.",
+ "공통 수련": "Common Training",
+ "개인 수련": "Personal Training"
 }

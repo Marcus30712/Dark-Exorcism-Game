@@ -519,9 +519,10 @@ CHARS.gravedigger = {
   };
 ULT.gravedigger = {n: '장례 행렬', g: 'V', d: '24초마다 영구 마차 세 대가 화면을 가로지르며 들이받는다.'};
 function graveUlt(P, D) {
-    for (let i = 0; i < 3; i++) {
+    const n = psBig() ? 5 : 3;
+    for (let i = 0; i < n; i++) {
       const dir = i % 2 ? -1 : 1,
-        y = P.y + (i - 1) * 40;
+        y = P.y + (i - (n - 1) / 2) * 40;
       G.movers.push({
         x: P.x - dir * (W / 2 + 40),
         y,

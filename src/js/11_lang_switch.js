@@ -39,6 +39,7 @@ const L10N_TABLES = () => ({
   SKY,
   STORY,
   UPG,
+  PS,
   CARDS,
   HYUNG,
   ELITE_RAGE,

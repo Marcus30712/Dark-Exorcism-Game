@@ -240,6 +240,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   recompute();
   G.P.hp = G.P.maxHp;
   addWeapon(C.start);
+  psStart(); // v0.51 개인 수련
   $('#hud').hidden = false;
   $('#hudbtns').hidden = false;
   $('#bossbar').hidden = true;
@@ -309,6 +310,7 @@ function recompute() {
   }
   P.shieldCd = g('hyeonmu') ? 15 - 3 * g('hyeonmu') : 0;
   if (G.callBuff > 0) P.cd *= 0.5;
+  if (G.psEnc > 0) P.cd *= 0.8; // v0.51 곡예사의 앙코르
   if (duoOn('suhwa') && P.shieldCd) P.shieldCd = Math.max(4, P.shieldCd - 3);
   if (G.sky && G.sky.t > 0) {
     const f = G.sky.fx;

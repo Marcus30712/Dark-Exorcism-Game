@@ -121,7 +121,7 @@ function castUlt() {
   flash('255,230,160', 0.25);
   snd(220, 0.5, 'sawtooth', 0.05);
   if (G.cid === 'professor') {
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < (psBig() ? 14 : 9); i++) {
       const tg = randomEnemy();
       warn({
         x: tg ? tg.x : P.x + rnd(-W / 2, W / 2),
@@ -139,6 +139,7 @@ function castUlt() {
   else if (G.cid === 'photographer') photoUlt(P, D); // v0.39
   else if (G.cid === 'acrobat') acroUlt(P, D); // v0.40
   CUR_SRC = pv;
+  if (G.ps) psEncore();
 }
 function awkOptions() {
   const c = [];
@@ -384,6 +385,7 @@ function castCall() {
       break;
   }
   CUR_SRC = pv;
+  if (G.ps) psEncore();
 }
 function updCall(dt) {
   const P = G.P;
@@ -397,13 +399,20 @@ function updCall(dt) {
       recompute();
     }
   }
+  if (G.psEnc > 0) {
+    G.psEnc -= dt;
+    if (G.psEnc <= 0) {
+      G.psEnc = 0;
+      recompute();
+    }
+  }
   if (G.ult) {
     G.ult.t -= dt;
     if (G.ult.t <= 0 && G.clearT === undefined && !G.bossDone) {
       G.ult.t = 24;
       castUlt();
     }
-  }
+  } else if (G.psUlt) psEarly(dt); // v0.51 비전
 }
 
 /* ---- 쌍성의 가호 ---- */

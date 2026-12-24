@@ -489,14 +489,15 @@ CHARS.hunter = {
 };
 ULT.hunter = {n: '일제 사격', g: 'V', d: '24초마다 화면의 괴물 위로 탄이 쏟아져 크게 치고, 현상금 실링이 흩어진다.'};
 function hunterUlt(P, D) {
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (psBig() ? 32 : 16); i++) {
+      // v0.51 비전 재장전: 뒤의 열여섯은 절반 세기
       const tg = randomEnemy();
       warn({
         x: tg ? tg.x : P.x + rnd(-W / 2, W / 2),
         y: tg ? tg.y : P.y + rnd(-H / 2, H / 2),
         r: 28 * P.area,
-        t: 0.4 + i * 0.07,
-        dmg: D * 2.2,
+        t: 0.4 + i * 0.07 + (i < 16 ? 0 : 0.3),
+        dmg: D * (i < 16 ? 2.2 : 1.1),
         friendly: 1,
         col: '#e0b048',
         fx: 'gold'

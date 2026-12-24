@@ -1321,7 +1321,17 @@ function renderStatus() {
           {g: u.g, n: u.n, d: u.d, p: Math.max(0, Math.ceil(G.ult.t)), p2: stDmgBox('ult')}
         )
       );
+    } else if (G.psUlt) {
+      // v0.51 비전: 깨치기 전에 60초마다 쓰는 궁극 오의(설명은 아래 비전 줄에)
+      const u = ULT[G.cid];
+      ex.push(
+        _t(
+          '<div class="strow"><span class="ic"><span class="seal" style="background:#7a2018">{g}</span></span><div><p><b>{n}</b> <small>궁극 오의 · 비전</small></p><p><small>다음 펼침까지 {p}초</small></p></div>{p2}</div>',
+          {g: u.g, n: u.n, p: Math.max(0, Math.ceil(G.psUlt.t)), p2: stDmgBox('ult')}
+        )
+      );
     }
+    if (G.ps) ex.push(psStatus());
     {
       const k = callGod(),
         c = CALL[k];
