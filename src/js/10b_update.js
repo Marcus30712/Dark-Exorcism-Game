@@ -3,12 +3,12 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '수련장에 「개인 수련」이 생겼습니다. 퇴마사마다 시작 무기와 솜씨를 실링으로 키웁니다',
-  '둘을 모두 마치면 비전이 열립니다. 비전을 배우면 출정할 때부터 궁극 오의를 씁니다'
+  '완전판에 「마지막 전직」이 생겼습니다. 레벨 70에 19세기에 실제로 살았던 열두 사람 가운데 하나의 이름을 잇습니다',
+  '완성된 고유 기술과 새 차림, 발밑의 금빛 고리를 받습니다. 과업도 열둘 늘었습니다'
 ];
 const WHATS_NEW_EN = [
-  'The Training Hall now offers Personal Training: spend shillings on each exorcist’s starting weapon and knack',
-  'Finish both and the Secret Art opens. Learn it, and you use the Ultimate Art from the moment you set out'
+  'The full game now has the last Calling: at level 70 you take up the name of one of twelve people who truly lived in the 19th century',
+  'Each brings a mastered art, new attire and a golden ring at your feet. There are twelve new deeds, too'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

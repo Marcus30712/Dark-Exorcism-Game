@@ -246,8 +246,16 @@ function exGrid(L, up = 0, sw = 0, arm = 0, bob = 0, lean = 0, small = false) {
     EX_H = small ? EX_H2 : 28,
     lo = small ? new PX8() : new PX(EX_W, EX_H),
     hi = small ? new PX8() : new PX(EX_W, EX_H);
-  exLegs(lo, L.b, up, L.A);
-  exUpper(hi, L, sw, arm);
+  if (L.fl) {
+    // v0.52 마지막 전직: 사람마다 따로 그린 그림(04j)
+    const F = FL_ART[L.fl];
+    F.legs(lo, up);
+    F.body(hi, sw, arm, L.bare);
+    if (!L.noarm) F.held(hi, arm);
+  } else {
+    exLegs(lo, L.b, up, L.A);
+    exUpper(hi, L, sw, arm);
+  }
   const rows = [];
   for (let y = 0; y < EX_H; y++) {
     let r = '';

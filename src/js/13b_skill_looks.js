@@ -276,6 +276,11 @@ const LOOK_FX = new Set(['halo', 'puff', 'stamp', 'scroll', 'pillar', 'stakes'])
 /* 13_render의 효과 고리가 부른다. 그렸으면 true */
 function drawLookFx(f, k) {
   if (f.life > f.max && LOOK_FX.has(f.t)) return true; // 아직 차례가 아님
+  if (FINAL_FX[f.t]) {
+    FINAL_FX[f.t](f, k); // v0.52 마지막 전직의 기술(13e)
+    b.globalAlpha = 1;
+    return true;
+  }
   if (f.t === 'halo') {
     const r = f.r + (f.maxR - f.r) * (1 - k) ** 0.7;
     b.globalAlpha = 0.13 * k; // 보스 예고가 비쳐 보이게 옅게

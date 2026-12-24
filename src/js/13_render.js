@@ -1414,6 +1414,7 @@ function render() {
       g.height / GLOW_RES
     );
   }
+  if (P.tier >= 6) drawFinalRing(P.x, P.y, hk); // v0.52 마지막 전직: 발밑의 금빛 고리
   const look = playerLook(),
     ps = charSpr(look);
   const pb = P.moving && Math.sin(G.time * 14) > 0 ? -1 : 0;
@@ -2011,6 +2012,7 @@ function render() {
   drawHpBar();
   if (G.weapons.some(w => w.id === 'revival' && w.ready)) LOOK.ready(G.P); // v0.31
   if (G.weapons.some(w => w.id === 'soulplate')) LOOK.soulplate(G.P); // v0.39
+  if (G.P.tier >= 6) fxLayer(drawFinalAura); // v0.52 석탄산 안개 · 떠오르는 은화(효과 투명도 설정을 따른다)
   if (window.__occ) window.__occ(cx, cy);
   b.restore();
   if (vig.width && vig.height) b.drawImage(vig, 0, 0);

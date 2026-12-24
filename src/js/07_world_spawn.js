@@ -352,6 +352,13 @@ function obstAt(tx, ty) {
   return {x: tx * OT + 8 + h2 * 24, y: ty * OT + 8 + hash(tx + 5, ty + 9) * 24, r: 6 + h2 * 6};
 }
 function pushOut(o, r) {
+  if (G.hid && o === G.P && !G.hid.done) {
+    // v0.52 숨은 막에는 장애물 대신 벽이 있다: 한 번에 멀리 옮겨져도(추격대) 방 안에 남는다
+    const E = HID[G.hid.k];
+    o.x = clamp(o.x, -E.hw, E.hw);
+    o.y = clamp(o.y, -E.hh, E.hh);
+    return;
+  }
   const tx = Math.floor(o.x / OT),
     ty = Math.floor(o.y / OT);
   for (let i = -1; i <= 1; i++)
@@ -2910,6 +2917,7 @@ function gainXp(v) {
     G.queue.push(
       P.lvl % 10 === 0 && P.lvl <= 50 ? 'adv' : AWK_LV.includes(P.lvl) ? 'awk' : P.lvl === ULT_LV ? 'ult' : 'lvl'
     );
+    queueFinal(); // v0.52 레벨 70의 마지막 전직(각성과 함께 들고, takeQueued가 전직을 먼저 꺼낸다)
     if (duoOn('gataek')) {
       G.base.maxHp += 2;
       recompute();

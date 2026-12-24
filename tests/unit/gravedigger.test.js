@@ -6,14 +6,14 @@ if(C){
  const norm=f=>String(f).replace(/^\s*LOOK\.\w+\(.*\);$/gm,'')/* v0.31 그림만 더하는 한 줄은 빼고 견준다 */.replace(/'[^'\n]*[가-힣一-鿿][^'\n]*'/g,"''").replace(/\/\/[^\n]*/g,'').replace(/\s+/g,'');
  const B={};C.base(B);ok(JSON.stringify(B)===JSON.stringify(FX.base),'기본 능력치 '+JSON.stringify(B)+' / '+JSON.stringify(FX.base));
  ok(C.branches.map(b=>b.name).join()==='묘지의 길,파수의 길','갈래 이름 '+C.branches.map(b=>b.name));
- ok(C.branches[0].tiers.map(t=>t.name).join()==='무덤 일꾼,수석 묘지기,묘지 관리인,납골당지기,망자의 벗','묘지의 길 직함 '+C.branches[0].tiers.map(t=>t.name));
- ok(C.branches[1].tiers.map(t=>t.name).join()==='야경꾼,묘지 파수꾼,도굴꾼 잡이,야경대장,밤의 문지기','파수의 길 직함 '+C.branches[1].tiers.map(t=>t.name));
+ ok(C.branches[0].tiers.slice(0,5).map(t=>t.name).join()==='무덤 일꾼,수석 묘지기,묘지 관리인,납골당지기,망자의 벗','묘지의 길 직함 '+C.branches[0].tiers.map(t=>t.name));
+ ok(C.branches[1].tiers.slice(0,5).map(t=>t.name).join()==='야경꾼,묘지 파수꾼,도굴꾼 잡이,야경대장,밤의 문지기','파수의 길 직함 '+C.branches[1].tiers.map(t=>t.name));
  let n=0;for(const id in FX.wd){const a=FX.wd[id],w=WD[id];ok(!!w,'없는 무기·기술 '+id);if(!w)continue;n++;
   ok(w.type!=='w'||w.job==='gravedigger','무기의 직업 표시 '+id);ok(w.type===a.type&&w.max===a.max&&!!w.lock===a.lock,id+' 종류·단계·잠김');ok((w.evo||null)===a.evo,id+' 진화 짝 '+w.evo+' / '+a.evo);
   ok((w.desc||[]).length===a.desc,id+' 설명 줄 수');ok(norm(w.upd)===a.upd,id+' 동작 코드가 조선판과 다름');}
  ok(n===14,'무기 4 + 기술 10 ('+n+')');
  FX.tiers.forEach((br,i)=>br.forEach(([sk,ap],j)=>{const t=C.branches[i].tiers[j];ok(t&&t.skill===sk&&norm(t.apply)===ap,'전직 '+(i+1)+'-'+(j+1)+' 기술·보너스');}));
- ok(C.branches.every(b=>b.tiers.length===5),'전직은 다섯까지');
+ ok(C.branches.every(b=>b.tiers.length===6),'전직은 다섯과 마지막 하나(v0.52, final_calling 시험)');
  for(const s in FX.stats)for(const r in FX.stats[s])ok(STATS[s]&&STATS[s][r]===FX.stats[s][r],'유물 능력치 '+s+'.'+r+' = '+(STATS[s]&&STATS[s][r])+' / '+FX.stats[s][r]);
  for(const id in FX.fuse){const a=FX.fuse[id],f=FUSE.find(x=>x.id===id);ok(f&&f.a===a.a&&f.b===a.b&&f.cd===a.cd&&f.job==='gravedigger'&&norm(f.fx)===a.fx,'합공 '+id+' 이 조선판과 다름');}
  for(const r of ['leathercap','gravebell','hearsehorse'])ok(PD[r]&&PD[r].job==='gravedigger'&&PD[r].max===5,'유물 '+r);
@@ -27,7 +27,7 @@ if(C){
   const [sx,sy]=w.shields[0];const q={x:sx,y:sy,life:3,r:2};G.ebul.push(q);WD.cofflid.upd(w,0.016,P);ok(q.life===0,'관 뚜껑이 괴물 탄을 막음');
   ok(SHIELD_ROWS.length===6&&new Set(SHIELD_ROWS.map(r=>r.join())).size===6&&SHIELD_ROWS.every(r=>r.every(l=>l.length===r[0].length)),'관 뚜껑 그림 여섯 · 줄 길이 같음');}
  // 차림: 모든 퇴마사의 모자·옷색·물건 조합이 겹치지 않는다
- const seen=new Set();for(const cid in CHARS){const K=CHARS[cid];for(const Lk of [K.look,...K.branches.flatMap(b=>b.tiers.map(t=>t.look))]){const k=[Lk.hat,Lk.A,Lk.item].join('|');ok(!seen.has(k),'차림 겹침 '+cid+' '+k);seen.add(k);ok(!!HATS[Lk.hat],'없는 모자 '+Lk.hat);ok(!Lk.item||!!ITEMS[Lk.item],'없는 물건 '+Lk.item);}}
+ const seen=new Set();for(const cid in CHARS){const K=CHARS[cid];for(const Lk of [K.look,...K.branches.flatMap(b=>b.tiers.slice(0,5).map(t=>t.look))]){const k=[Lk.hat,Lk.A,Lk.item].join('|');ok(!seen.has(k),'차림 겹침 '+cid+' '+k);seen.add(k);ok(!!HATS[Lk.hat],'없는 모자 '+Lk.hat);ok(!Lk.item||!!ITEMS[Lk.item],'없는 물건 '+Lk.item);}}
  // 글: 한자·조선 낱말 없음
  const texts=[C.name,C.seal,C.trait,C.desc,...C.branches.flatMap(b=>[b.name,...b.tiers.flatMap(t=>[t.name,t.bonus])]),ULT.gravedigger.n,ULT.gravedigger.g,ULT.gravedigger.d,...(STORY.gravedigger||['없음']),ENDING.epi.gravedigger||'없음',...(JOBTASK.gravedigger||['없음'])];
  for(const id of Object.keys(FX.wd)){const w=WD[id];if(w)texts.push(w.name,w.evoName||'',w.evoDesc||'',w.g||'',...(w.desc||[]));}

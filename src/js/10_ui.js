@@ -819,10 +819,11 @@ function grantTier(bi, bonus) {
   P.tier++;
   t.apply(G.base);
   if (bonus) bonus.f(G.base);
-  addWeapon(t.skill);
+  addWeapon(t.skill, P.tier === 6 ? 5 : 1); // v0.52 마지막 전직의 기술은 완성된 채로 받는다(남은 시간이 짧아서)
   recompute();
   refreshSlots();
   show(null);
+  queueFinal(); // 레벨 70을 넘겨 5차를 마친 경우
   toast(_t('{p} 전직 · {name}', {p: TIER_NAME[P.tier], name: t.name}), 'big');
   flash('255,230,160', 0.3);
   particle(P.x, P.y - 6, '#e0b048', 24, 70, 0.7);
@@ -834,7 +835,10 @@ function openAdv() {
     box = $('#advCards');
   box.innerHTML = '';
   advPick = [];
-  $('#advEye').textContent = _t('CLASS ADVANCE · {p}차 · LV {p2}', {p: P.tier + 1, p2: (P.tier + 1) * 10});
+  const fin = P.tier === 5; // v0.52 마지막 전직
+  $('#advEye').textContent = fin
+    ? 'LAST CALLING · LV ' + FINAL_LV
+    : _t('CLASS ADVANCE · {p}차 · LV {p2}', {p: P.tier + 1, p2: (P.tier + 1) * 10});
   if (P.tier === 0) {
     $('#advTitle').textContent = _t('전직의 갈림길');
     $('#advLede').textContent = _t(
@@ -873,21 +877,22 @@ function openAdv() {
       t = br.tiers[P.tier],
       sk = WD[t.skill];
     $('#advTitle').textContent = _t('{name}에서 {name2:으로}', {name: br.tiers[P.tier - 1].name, name2: t.name});
-    $('#advLede').textContent = _t('새 직업과 기술, 새 차림이 주어진다. 함께 받을 수련 하나를 고르면 전직이 끝난다.');
+    $('#advLede').textContent = fin
+      ? _t('19세기에 실제로 살았던 사람의 이름을 잇는다. 함께 받을 수련 하나를 고르면 전직이 끝난다.')
+      : _t('새 직업과 기술, 새 차림이 주어진다. 함께 받을 수련 하나를 고르면 전직이 끝난다.');
     const card = document.createElement('div');
     card.className = 'adv advinfo';
     const bonus = TIER_BONUS.slice()
       .sort(() => rand() - 0.5)
       .slice(0, 3);
     card.innerHTML = _t(
-      '<span class="badge cls">{name} · {p}차</span><div class="top"><img src="{p2}" alt=""><b>{name2}</b></div><div class="sk">{p3}고유 기술 · {name3}</div><p>{p4}</p><div class="bn">전직 보너스 · {bonus}</div><div class="tree">{p5}</div>',
+      '<span class="badge cls">{p}</span><div class="top"><img src="{p2}" alt=""><b>{name2}</b></div><div class="sk">{p3}{art}</div><p>{p4}</p><div class="bn">전직 보너스 · {bonus}</div><div class="tree">{p5}</div>',
       {
-        name: br.name,
-        p: P.tier + 1,
+        p: fin ? _t('{name} · 마지막 전직', {name: br.name}) : _t('{name} · {p}차', {name: br.name, p: P.tier + 1}),
         p2: big(charSpr(t.look).n, 5),
         name2: t.name,
         p3: iconHTML(t.skill),
-        name3: sk.name,
+        art: fin ? _t('완성된 고유 기술 · {name}', {name: sk.name}) : _t('고유 기술 · {name}', {name: sk.name}),
         p4: sk.desc[0] + (t.who ? `<br><small class="who">${t.who}</small>` : ''),
         bonus: t.bonus,
         p5: br.tiers.map((x, i) => (i === P.tier ? `<span>${x.name}</span>` : x.name)).join(' → ')
@@ -2522,6 +2527,12 @@ function helpImgs() {
   H.ok = true;
   return H;
 }
+/* 직업 아래 붙는 설명 한 줄: 의사의 부리 가면(v0.17), 마지막 전직의 인물 소개와 출처(v0.52) */
+function whoLine(t) {
+  if (!t.who) return '';
+  const src = (t.src || []).map(u => `<a href="${u}" target="_blank" rel="noopener">${u.split('/')[2].replace(/^www\./, '')}</a>`).join(' · ');
+  return `<br><small class="who">${t.who}${src ? ` ${_t('출처:')} ${src}` : ''}</small>`;
+}
 function renderHelp() {
   const tb = $('#helpTabs');
   tb.innerHTML = '';
@@ -2599,7 +2610,7 @@ function renderHelp() {
       ) +
         r(I.chest, _t('막 보스를 쓰러뜨리면 보물상자를 열고 <b>선술집</b>에 들른 뒤 다음 막으로 간다.')) +
         r(I.gem, _t('괴물이 떨군 구슬로 레벨이 오른다. 레벨이 오를 때마다 무기나 유물 하나를 고른다.')) +
-        r(I.tier, _t('레벨 10·20·30·40·50에 <b>전직</b>한다.'))
+        r(I.tier, _t('레벨 10·20·30·40·50에 <b>전직</b>한다. 레벨 70에는 실존했던 인물로 <b>마지막 전직</b>을 한다.'))
     );
     h += hcard(
       _t('막 안에서 만나는 것'),
@@ -2750,8 +2761,8 @@ function renderHelp() {
       );
       for (const br of C.branches) {
         body += `<h4>${br.name}</h4><div class="looks"><figure><img src="${big(charSpr(C.look).n, 3)}" alt=""><figcaption>${C.name}</figcaption></figure>${br.tiers.map(t => `<figure><img src="${big(charSpr(t.look).n, 3)}" alt=""><figcaption>${t.name}</figcaption></figure>`).join('')}</div>`;
-        body += `<ol>${br.tiers.map((t, i) => _t('<li><b>Lv {p} {name}</b> · 기술 「{name2}」 {p2} <small>보너스: {bonus}</small></li>', {p: (i + 1) * 10, name: t.name, name2: WD[t.skill].name, p2: WD[t.skill].desc[0], bonus: t.bonus}).replace(/<\/li>$/, t.who ? `<br><small class="who">${t.who}</small></li>` : '</li>')).join('')}</ol>`;
-      } // v0.17 who: 차림·인물 설명 한 줄(의사의 부리 가면)
+        body += `<ol>${br.tiers.map((t, i) => _t('<li><b>Lv {p} {name}</b> · 기술 「{name2}」 {p2} <small>보너스: {bonus}</small></li>', {p: i === 5 ? FINAL_LV : (i + 1) * 10, name: t.name, name2: WD[t.skill].name, p2: WD[t.skill].desc[0], bonus: t.bonus}).replace(/<\/li>$/, whoLine(t) + '</li>')).join('')}</ol>`;
+      }
       h += hcard(`<span class="seal" style="width:28px;height:28px;font-size:18px">${C.seal}</span>${C.name}`, body);
     }
     h += hcard(
@@ -2760,7 +2771,10 @@ function renderHelp() {
         _t('레벨 10에 두 갈래 중 하나를 고른다. 이후 레벨 20·30·40·50에는 같은 갈래의 다음 직업으로 오른다.'),
         _t('전직할 때마다 그 직업의 고유 기술을 얻고, 차림(쓰개·옷·손에 든 것)이 바뀐다. 5차 전직에는 후광이 생긴다.'),
         _t('2차부터는 공격력·체력·재사용 대기·범위·치명타 등 수련 보너스 셋 가운데 하나를 골라 함께 받는다.'),
-        _t('전직은 5차까지 있다.'),
+        _t(
+          '5차를 마친 뒤 레벨 70에 마지막 전직을 한다. 19세기에 실제로 살았던 사람의 이름과 완성된 고유 기술(5레벨)을 받고, 발밑에 금빛 고리가 생긴다.'
+        ),
+        _t('마지막 전직의 열두 사람은 실제로 살았던 인물이지만, 기술과 차림은 새로 지어낸 것이다.'),
         _t('전직 기술은 레벨업에서 다른 카드보다 자주 나오며 5레벨까지 오른다.')
       ])
     );

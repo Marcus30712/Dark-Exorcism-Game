@@ -13,7 +13,7 @@ JS = r"""
  const cv=b.canvas;
  window.__run=(hero,ws,o={})=>{
   newGame(hero,null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=o.st||0;G.enemies.length=0;G.P.hp=G.P.maxHp=1e6;G.weapons.length=0;
-  if(o.tier){G.P.branch=o.br||0;}
+  if(o.tier){G.P.branch=o.br||0;G.P.tier=o.tier;} // v0.52 마지막 전직의 기술은 그 차림으로(견주는 화면도 같은 차림)
   for(const w of ws){addWeapon(w.id);const W0=G.weapons[G.weapons.length-1];W0.lv=w.lv||1;W0.evo=!!w.evo;}
   recompute();G.P.hp=G.P.maxHp*(o.hp||1);
   const D=[];const id=STAGES[0].early[0];
@@ -36,7 +36,7 @@ JS = r"""
  };
  window.__base={};
  window.__cmp=(hero,ws,o)=>{
-  const key=hero+(o.hp||1)+(o.hurt||0)+(o.sec||9)+(o.st||0);const B=__base[key]||(__base[key]=__run(hero,[],{...o,ult:0}).fr);
+  const key=hero+(o.hp||1)+(o.hurt||0)+(o.sec||9)+(o.st||0)+(o.tier||0)+(o.br||0);const B=__base[key]||(__base[key]=__run(hero,[],{...o,ult:0}).fr);
   const r=__run(hero,ws,o);const w=cv.width,h=cv.height;let mx=0,mi=0,vis=0,sum=0,hitN=0,hitBlind=0;const px=[];
   r.fr.forEach(([d,a,hit],i)=>{const c=B[i][1];let n=0;for(let p=0;p<a.length;p+=4){const q=Math.abs(a[p]-c[p])+Math.abs(a[p+1]-c[p+1])+Math.abs(a[p+2]-c[p+2]);if(q>45)n++;}px.push(n);if(i>4&&n>mx){mx=n;mi=i;}if(n>=12)vis++;sum+=n;});
   r.fr.forEach(([d,a,hit],i)=>{if(!hit)return;hitN++;let m=0;for(let j=Math.max(0,i-3);j<=Math.min(px.length-1,i+2);j++)m=Math.max(m,px[j]);if(m<12)hitBlind++;});
@@ -49,9 +49,10 @@ JS = r"""
  for(const k in WD){const d=WD[k];const hero=d.job||Object.keys(CHARS).find(c=>CHARS[c].branches.some(B=>B.tiers.some(t=>t.skill===k)))||(k.startsWith('f_')?'professor':Object.keys(CHARS).find(c=>CHARS[c].start===k)||'professor');
   const nm=d.name;
   if(d.type==='w'){L.push([hero,k,nm,1,0]);if(!k.startsWith('f_')){L.push([hero,k,nm,d.max||5,0]);if(d.evo||d.evoName)L.push([hero,k,d.evoName||nm+'+',d.max||5,1]);}}
-  else L.push([hero,k,nm,1,0]);}
- for(const h in CHARS)L.push([h,'ULT',ULT[h].n,0,0]);
- return L.map(q=>q.concat([(WD[q[1]]?(q[4]?WD[q[1]].evoDesc:Array.isArray(WD[q[1]].desc)?WD[q[1]].desc[Math.max(0,q[3]-1)]:WD[q[1]].desc):ULT[q[0]].d)]));
+  else{const fb=CHARS[hero].branches.findIndex(B=>B.tiers[5]&&B.tiers[5].skill===k);L.push([hero,k,nm,fb<0?1:5,0,fb]);}}
+ for(const q of L)if(q.length<6)q.push(-1);
+ for(const h in CHARS)L.push([h,'ULT',ULT[h].n,0,0,-1]);
+ return L.map(q=>q.concat([(WD[q[1]]?(q[4]?WD[q[1]].evoDesc:Array.isArray(WD[q[1]].desc)?WD[q[1]].desc[q[5]<0?Math.max(0,q[3]-1):0]:WD[q[1]].desc):ULT[q[0]].d)]));
 }"""
 bad = []
 with sync_playwright() as p:
@@ -63,10 +64,10 @@ with sync_playwright() as p:
     pg.wait_for_timeout(600)
     L = pg.evaluate(JS)
     n = 0
-    for h, k, name, lv, ev, ds in L:
-        if lv > 1 and not ev:
-            continue  # 1레벨과 진화만
-        r = pg.evaluate("([h,k,lv,ev])=>k==='ULT'?__cmp(h,[],{ult:1,sec:6}):__cmp(h,[{id:k,lv,evo:ev}],{})", [h, k, lv, ev])
+    for h, k, name, lv, ev, fb, ds in L:
+        if lv > 1 and not ev and fb < 0:
+            continue  # 1레벨과 진화만(마지막 전직의 기술은 늘 5단계)
+        r = pg.evaluate("([h,k,lv,ev,fb])=>k==='ULT'?__cmp(h,[],{ult:1,sec:6}):__cmp(h,[{id:k,lv,evo:ev}],fb<0?{}:{tier:6,br:fb})", [h, k, lv, ev, fb])
         n += 1
         noise = 790 if h == 'professor' else 0  # 교수의 등불이 흔들려 늘 생기는 차이
         blind = r['hitBlind'] / r['hitN'] if r['hitN'] else 0

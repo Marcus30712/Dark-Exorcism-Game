@@ -7,8 +7,8 @@ if(C){
  const B={};C.base(B);ok(JSON.stringify(B)===JSON.stringify(FX.base),'기본 능력치 '+JSON.stringify(B)+' / '+JSON.stringify(FX.base));
  ok(C.trait==='레벨업 선택지 4개 · 범위 +10%','특성 '+C.trait);
  ok(C.branches.map(b=>b.name).join()==='사진관의 길,심령 사진의 길','갈래 이름 '+C.branches.map(b=>b.name));
- ok(C.branches[0].tiers.map(t=>t.name).join()==='사진관 조수,초상 사진사,사진관 주인,왕실 사진사,빛의 거장','사진관의 길 직함 '+C.branches[0].tiers.map(t=>t.name));
- ok(C.branches[1].tiers.map(t=>t.name).join()==='떠돌이 사진사,추모 사진사,심령 사진사,유령 사냥 사진사,밤을 찍는 자','심령 사진의 길 직함 '+C.branches[1].tiers.map(t=>t.name));
+ ok(C.branches[0].tiers.slice(0,5).map(t=>t.name).join()==='사진관 조수,초상 사진사,사진관 주인,왕실 사진사,빛의 거장','사진관의 길 직함 '+C.branches[0].tiers.map(t=>t.name));
+ ok(C.branches[1].tiers.slice(0,5).map(t=>t.name).join()==='떠돌이 사진사,추모 사진사,심령 사진사,유령 사냥 사진사,밤을 찍는 자','심령 사진의 길 직함 '+C.branches[1].tiers.map(t=>t.name));
  // 규칙: 무기·기술 14개의 동작 코드, 단계 수, 진화 짝, 잠김
  let n=0;for(const id in FX.wd){const a=FX.wd[id],w=WD[id];ok(!!w,'없는 무기·기술 '+id);if(!w)continue;n++;
   ok(w.type!=='w'||w.job==='photographer','무기의 직업 표시 '+id);ok(w.type===a.type&&w.max===a.max&&!!w.lock===a.lock,id+' 종류·단계·잠김');ok((w.evo||null)===a.evo,id+' 진화 짝 '+w.evo+' / '+a.evo);
@@ -16,7 +16,7 @@ if(C){
  ok(n===14,'무기 4 + 기술 10 ('+n+')');ok(WD.plate&&WD.plate.evo==='tophat','유리 건판의 진화 짝은 실크해트');
  ok(['plate','lens','flashpowder','magiclantern'].map(k=>WD[k]&&WD[k].name).join()==='유리 건판,놋쇠 렌즈,섬광 가루,환등기','무기 이름');
  FX.tiers.forEach((br,i)=>br.forEach(([sk,ap],j)=>{const t=C.branches[i].tiers[j];ok(t&&t.skill===sk&&norm(t.apply)===ap,'전직 '+(i+1)+'-'+(j+1)+' 기술·보너스');}));
- ok(C.branches.every(b=>b.tiers.length===5),'전직은 다섯까지');
+ ok(C.branches.every(b=>b.tiers.length===6),'전직은 다섯과 마지막 하나(v0.52, final_calling 시험)');
  for(const s in FX.stats)for(const r in FX.stats[s])ok(STATS[s]&&STATS[s][r]===FX.stats[s][r],'유물 능력치 '+s+'.'+r+' = '+(STATS[s]&&STATS[s][r])+' / '+FX.stats[s][r]);
  for(const id in FX.fuse){const a=FX.fuse[id],f=FUSE.find(x=>x.id===id);ok(f&&f.a===a.a&&f.b===a.b&&f.cd===a.cd&&f.job==='photographer'&&norm(f.fx)===a.fx,'합공 '+id+' 이 조선판과 다름');}
  ok(FUSE.find(x=>x.id==='f_platelens')?.cd===5&&FUSE.find(x=>x.id==='f_lanternflash')?.cd===6,'합공 쿨 5 · 6');
@@ -29,7 +29,7 @@ if(C){
   ok(ts.length===14&&ts.every((t,i)=>Math.abs(t-i*0.12)<1e-9),'궁극기 섬광 열넷 · 0.12초 간격 ('+ts.length+')');
   ok(seen.length===14&&seen.every(([r,d])=>Math.abs(d-16)<1e-9&&Math.abs(r-20*P.area)<1e-9),'궁극기 피해 D × 1.6 · 범위 20 × 범위 ('+JSON.stringify(seen[0])+')');}
  // 차림: 모자·옷색·물건 조합이 사진사 안에서도, 다른 퇴마사와도 겹치지 않는다
- const seenL=new Set();for(const cid in CHARS){const K=CHARS[cid];for(const Lk of [K.look,...K.branches.flatMap(b=>b.tiers.map(t=>t.look))]){const k=[Lk.hat,Lk.A,Lk.item].join('|');ok(!seenL.has(k),'차림 겹침 '+cid+' '+k);seenL.add(k);ok(!!HATS[Lk.hat],'없는 모자 '+Lk.hat);ok(!Lk.item||!!ITEMS[Lk.item],'없는 물건 '+Lk.item);}}
+ const seenL=new Set();for(const cid in CHARS){const K=CHARS[cid];for(const Lk of [K.look,...K.branches.flatMap(b=>b.tiers.slice(0,5).map(t=>t.look))]){const k=[Lk.hat,Lk.A,Lk.item].join('|');ok(!seenL.has(k),'차림 겹침 '+cid+' '+k);seenL.add(k);ok(!!HATS[Lk.hat],'없는 모자 '+Lk.hat);ok(!Lk.item||!!ITEMS[Lk.item],'없는 물건 '+Lk.item);}}
  // 글: 한자·조선 낱말 없음
  const texts=[C.name,C.seal,C.trait,C.desc,...C.branches.flatMap(b=>[b.name,...b.tiers.flatMap(t=>[t.name,t.bonus,t.who||''])]),ULT.photographer.n,ULT.photographer.g,ULT.photographer.d,...(STORY.photographer||['없음']),ENDING.epi.photographer||'없음',...(JOBTASK.photographer||['없음'])];
  for(const id of Object.keys(FX.wd)){const w=WD[id];if(w)texts.push(w.name,w.evoName||'',w.evoDesc||'',w.g||'',...(w.desc||[]));}

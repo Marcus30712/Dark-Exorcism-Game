@@ -4,7 +4,7 @@ const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};meta.set.story=false;
 const by=id=>TASKS.find(t=>t.id===id);
 const want={ev10:['events',10,{coins:80}],ev_coach5:['ev_coach',5,{coins:60}],ev_lamp5:['ev_lamp',5,{coins:60}],ev_thief5:['ev_thief',5,{sk:1}],hid_train:['hid_train',1,{coins:100}],hid_ball:['hid_ball',1,{coins:100}],hid_house:['hid_house',1,{coins:100}],hid_all:['hid',3,{bn:1}]};
 for(const id in want){const t=by(id);ok(t&&t.key===want[id][0]&&t.need===want[id][1]&&JSON.stringify(t.rw)===JSON.stringify(want[id][2]),id+' '+JSON.stringify(t));}
-ok(TASKS.length===118&&new Set(TASKS.map(t=>t.id)).size===118,'과업 118가지 ('+TASKS.length+')');
+ok(TASKS.length===130&&new Set(TASKS.map(t=>t.id)).size===130,'과업 130가지: v0.52 마지막 전직 열둘을 더함 ('+TASKS.length+')');
 // 보상 글 = 진짜 이름
 for(const t of TASKS)if(t.rw.unlock){const[k,id]=t.rw.unlock.split(':');const n=k==='w'?WD[id].name:k==='card'?CARDS[id].n:CHARS[id].name;ok(t.rwText.includes(n),t.id+' 보상 글 「'+t.rwText+'」 ≠ '+n);}
 const go=()=>{newGame('professor',null,0,'normal','normal',5);show(null);G.queue.length=0;G.weapons.length=0;};

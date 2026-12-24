@@ -12,5 +12,6 @@ for(const k in HELPERS)ok(RD.includes(NPCS[HELPERS[k].npc].n)&&RD.includes(HELPE
 ok(!/한눈에 보기 \(v/.test(RM),'제목에 판 번호를 적지 않음(낡기 쉬움)');
 {const tiers=Object.values(CHARS).flatMap(c=>c.branches.flatMap(b=>b.tiers)).length;ok(RM.includes('전직 '+tiers)&&RM.includes('괴물 '+DOGAM_IDS.length+'종')&&Object.values(CHARS).every(c=>RM.includes(c.name)),'README 표의 숫자');ok(RM.includes('제1막~제'+(TRIAL_END+1)+'막'),'README 체험판 범위');ok(RM.split('\n').length<60,'README가 다시 길어짐 '+RM.split('\n').length);}
 {const u=UPG.length,p=Object.keys(PS).length*3,mm=RD.match(/공통 수련 (\d+).*개인 수련 (\d+)/);ok(mm&&+mm[1]===u&&+mm[2]===p,'수련장: 문서 '+(mm?mm[1]+'·'+mm[2]:'없음')+' · 게임 '+u+'·'+p);for(const c in PS)ok(['a','b','c'].every(k=>RD.includes(PS[c][k].n)),'개인 수련 이름 '+c);ok(RM.includes('개인 수련 '+p),'README 표의 개인 수련');}
+{const SR=fs.readFileSync('docs/sources.md','utf8');for(const c in CHARS)for(const b of CHARS[c].branches){const t=b.tiers[5];ok(RD.includes(t.name),'안내 문서에 마지막 전직 '+t.name);ok(SR.includes(t.name)&&t.src.every(u=>SR.includes(u)),'출처표에 '+t.name);}} // v0.52
 for(const m of RM.matchAll(/\((docs\/[^)]+|[A-Z]+\.?m?d?)\)|src="([^"]+)"/g)){const f=m[1]||m[2];ok(fs.existsSync(f),'없는 파일 '+f);}
 if(fails.length){console.log('FAIL readme_facts ('+fails.length+')\n  '+fails.join('\n  '));process.exitCode=1;}else console.log('PASS readme_facts '+JSON.stringify(N));

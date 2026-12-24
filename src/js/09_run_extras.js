@@ -1309,7 +1309,7 @@ function renderStatus() {
       ws.length ? ws.map(stWeaponRow).join('') : _t('<p>무기가 없다.</p>')
     );
     h += hcard(
-      _t('직업 기술 <small>{length}/5</small>', {length: cs.length}),
+      _t('직업 기술 <small>{length}/{m}</small>', {length: cs.length, m: tierMax(G.cid, P.branch)}), // v0.52 마지막 전직까지 여섯
       cs.length ? cs.map(stWeaponRow).join('') : _t('<p>1차 전직(Lv 10)에서 첫 기술을 얻는다.</p>')
     );
     const ex = [];
