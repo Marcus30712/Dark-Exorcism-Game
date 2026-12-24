@@ -296,7 +296,7 @@
  " · {name} · {p} 전직": " · {name} · {p} Calling",
  "무기 <small>{length}/{m}</small>": "Weapons <small>{length}/{m}</small>",
  "<p>무기가 없다.</p>": "<p>No weapons.</p>",
- "직업 기술 <small>{length}/5</small>": "Calling arts <small>{length}/5</small>",
+ "직업 기술 <small>{length}/{m}</small>": "Calling arts <small>{length}/{m}</small>",
  "<p>1차 전직(Lv 10)에서 첫 기술을 얻는다.</p>": "<p>You learn your first art with your first Calling (Lv 10).</p>",
  "<div class=\"strow\"><span class=\"ic\"><span class=\"seal\" style=\"background:#7a2018\">{g}</span></span><div><p><b>{n}</b> <small>궁극 오의</small></p><p>{d}</p><p><small>다음 펼침까지 {p}초</small></p></div>{p2}</div>": "<div class=\"strow\"><span class=\"ic\"><span class=\"seal\" style=\"background:#7a2018\">{g}</span></span><div><p><b>{n}</b> <small>Ultimate Art</small></p><p>{d}</p><p><small>Next in {p} seconds</small></p></div>{p2}</div>",
  "<div class=\"strow\"><span class=\"ic\">{p}</span><div><p><b>성좌의 부름 · {n}</b> <small>게이지 {p2}/100</small></p><p>{d}</p></div>{p3}</div>": "<div class=\"strow\"><span class=\"ic\">{p}</span><div><p><b>Star Call · {n}</b> <small>Gauge {p2}/100</small></p><p>{d}</p></div>{p3}</div>",

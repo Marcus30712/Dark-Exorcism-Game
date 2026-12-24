@@ -69,12 +69,24 @@ const HM_TAB = {
   f_hoopmarch: ['swing', 'drumstick'],
   f_knifeconfetti: ['spin', 'jknife'],
   triplespin: ['spin', 'jknife'],
-  knifethrow: ['throw', 'jknife']
+  knifethrow: ['throw', 'jknife'],
+  // 마지막 전직(v0.52)
+  stormcage: ['up', 'ironring'],
+  informers: ['throw', 'mask'],
+  arsenicmirror: ['up', 'marshtube'],
+  skycoin: ['up', 'gun'],
+  sinkhole: ['swing', 'spade'],
+  vigildogs: ['thrust', 'handlamp'],
+  skybelow: ['up', 'arclamp'],
+  photogun: ['shoot', 'photogun'],
+  tightrope: ['push'],
+  knifetide: ['swing', 'sabre']
 };
 /* 스스로 움직이거나 늘 켜져 있어 「쓰는 순간」이 없는 것 */
 const HM_NONE = new Set(['raven', 'hound', 'revival', 'lampring', 'folio', 'constable', 'vermin', 'beaters', 'horn', 'diggers',
   'plate', 'magiclantern', 'dropshutter', 'soulplate', 'longcloth', 'posneg', // v0.39 사진사: 늘 돌거나 켜져 있는 것
-  'ribbons', 'fourknives', 'dancingknives']); // v0.40 곡예사
+  'ribbons', 'fourknives', 'dancingknives', // v0.40 곡예사
+  'carbolic', 'posse']); // v0.52 늘 감도는 안개, 따라다니는 이들
 const HM_ITEM = {professor: 'pen', doctor: 'syringe', hunter: 'gun', gravedigger: 'spade', photographer: 'camera', acrobat: 'hoopring'}; // 기술과 필살기에 치켜드는 물건
 /* v0.38 길이와 「맞는 순간」(길이의 몇 할). 재사용 대기가 그만큼 남았을 때 미리 치켜들어, 나가는 순간과 휘두르는 순간이 맞는다 */
 const HM_T = {swing: 0.52, thrust: 0.46, shoot: 0.4, throw: 0.46, spin: 0.62, up: 0.6, push: 0.32},
@@ -87,6 +99,24 @@ function hmOf(id) {
 }
 /* 든 물건: 손이 (0,0), 끝이 오른쪽 */
 const HM_ART = {
+  // v0.52 마지막 전직: 구리 줄 감은 쇠고리 · 가면 · 비소를 드러내는 유리관 · 야경꾼의 등불 · 전등 · 사진 총 · 굽은 칼
+  ironring: q => {
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6,
+        c = (i + 1) * (Math.PI / 6);
+      q.l(10 + Math.cos(a) * 6, Math.sin(a) * 6, 10 + Math.cos(c) * 6, Math.sin(c) * 6, i % 3 ? '#9aa0ac' : '#e08a3a', 2.6);
+    }
+    q.e(17, -3, 1, '#ffffff').e(19, 0, 1, '#8fd3ff').e(17, 4, 1, '#8fd3ff').e(20, -5, 0.8, '#8fd3ff');
+  },
+  mask: q => q.l(-4, 0, 6, 0, '#c9a24a', 1.8).p([[5, -5], [13, -6], [17, -3], [17, 3], [13, 6], [5, 5]], '#f4efe2').e(12, -2.6, 1.3, '#1a1418').e(12, 2.6, 1.3, '#1a1418').l(7.4, -1.4, 7.4, 1.4, '#c23b2a', 1.4),
+  marshtube: q => q.l(0, 0, 18, -3, '#d6eef4', 3).l(0, 0, 18, -3, '#a8c8d4', 1).e(3, 1, 4, '#cfe4ea').e(3, 1.6, 2.8, '#7fe07f').l(10, -1.6, 14, -2.4, '#3a3c48', 3).e(12, -2, 0.8, '#f4f6ff').e(20, -4, 1.6, '#8fd3ff').e(20, -4, 0.8, '#ffffff'),
+  handlamp: q => q.l(0, 0, 3, 0, '#8a8494', 2).p([[3, -5], [14, -5], [14, 5], [3, 5]], '#4a4650').p([[5, -3], [13, -3], [13, 3], [5, 3]], '#ffd27a').e(9, 0, 1.8, '#fffbe6').p([[14, -4], [18, -7], [18, 7], [14, 4]], '#c9a24a'),
+  arclamp: q => q.l(-3, 0, 6, 0, '#c9a24a', 2.4).e(11, 0, 5.4, '#c9a24a').e(11, 0, 4.4, '#ffe9a0').e(11, 0, 2.4, '#ffffff').e(18, -5, 0.9, '#fff6c0').e(19, 0, 0.9, '#fff6c0').e(18, 5, 0.9, '#fff6c0'),
+  photogun: q => {
+    q.p([[-10, 1], [-2, -2], [2, -2], [2, 2], [-9, 6]], '#7a4426').l(4, -1, 23, -1, '#c2c8d2', 3).l(4, 1, 23, 1, '#747a88', 1.4).p([[22, -4], [25, -4], [25, 3], [22, 3]], '#c9a24a').e(3, 2, 5, '#c9a24a').e(3, 2, 3.8, '#33313e').e(25, -0.6, 1.4, '#c8f0ff');
+    for (let i = 0; i < 6; i++) q.e(3 + Math.cos((i * Math.PI) / 3) * 2.4, 2 + Math.sin((i * Math.PI) / 3) * 2.4, 0.6, '#c8f0ff');
+  },
+  sabre: q => q.l(-4, 0, 2, 0, '#8a5a2b', 2.6).l(2, -4, 2, 4, '#ffd86a', 2).p([[3, -2], [12, -2.4], [19, -6], [23, -9], [21, -3], [14, 1.6], [3, 2]], '#eef2f8').l(4, 1.4, 14, 1, '#9aa4b4', 1.2).l(14, 1, 21, -3.4, '#9aa4b4', 1.2),
   hoopring: q => {
     for (let i = 0; i < 12; i++) {
       const a = (i * Math.PI) / 6,
@@ -384,7 +414,7 @@ function drawHeroMotion(M, q, x, y, k, front) {
   }
   b.fillStyle = sk;
   b.fillRect(R(H.hx - k), R(H.hy - k), 2 * k, 2 * k);
-  if (M.m === 'shoot' && p > 0.24 && p < 0.38) {
+  if (M.m === 'shoot' && M.art !== 'photogun' && p > 0.24 && p < 0.38) {
     // 총구 불빛
     const l = M.art === 'pistol' ? 12 : 17,
       mx = H.hx + Math.cos(A) * l * k,
@@ -409,8 +439,8 @@ function drawHeroMotion(M, q, x, y, k, front) {
   }
 }
 /* 손에서 날 끝까지(화면 도트) */
-const HM_LEN = {spade: 16, saw: 15, scalpel: 13, butt: 14, racket: 13, lamp: 18, iron: 12, knife: 15, gun: 15};
+const HM_LEN = {sabre: 15, spade: 16, saw: 15, scalpel: 13, butt: 14, racket: 13, lamp: 18, iron: 12, knife: 15, gun: 15};
 function hmSleeve(L) {
   const A = pxMix(L.A, '#8a86a8', 0.12);
-  return [exDk(A, 0.12), exLt(A, 0.12), EX_SKIN[L.b] || '#ecc4a0'];
+  return [exDk(A, 0.12), exLt(A, 0.12), L.sk || EX_SKIN[L.b] || '#ecc4a0']; // sk: 마지막 전직은 사람마다 살빛이 다르다(v0.52)
 }

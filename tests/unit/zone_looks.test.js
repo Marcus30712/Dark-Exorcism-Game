@@ -4,7 +4,7 @@ meta.set.story=false;newGame('doctor',null,0,'normal','normal',5);G.queue.length
 if(typeof zoneMat!=='function'||typeof drawZoneLook!=='function'||typeof zoneBudget!=='function')ok(false,'zoneMat · drawZoneLook · zoneBudget 없음');else{
  const mkZ=(o)=>Object.assign({x:G.P.x+20,y:G.P.y+10,r:40,dmg:3,tick:0.5,tt:0,heal:0,life:4,max:8,col:'#7a3aa0',src:'toxpool'},o);
  // 1. 짝: 설계의 11가지
- const PAIR=[[{kind:'pool',src:'toxpool'},'poison'],[{kind:'herb',src:'physic'},'meadow'],[{kind:'fire',src:'cautery'},'ember'],[{src:'arsenic'},'smoke'],[{src:'reagent'},'tonic'],[{src:'quill'},'ink'],[{src:'call'},'star'],
+ const PAIR=[[{src:'sinkhole'},'sinkhole'],[{kind:'pool',src:'toxpool'},'poison'],[{kind:'herb',src:'physic'},'meadow'],[{kind:'fire',src:'cautery'},'ember'],[{src:'arsenic'},'smoke'],[{src:'reagent'},'tonic'],[{src:'quill'},'ink'],[{src:'call'},'star'],
   [{kind:'gust',src:'pet:falcon'},'gust'],[{kind:'rice',src:'trap'},'trapfield'],[{kind:'rice',src:'drive'},'trapfield'],[{kind:'arrows',src:'leadrain'},'leadrain'],
   [{kind:'flag',src:'fivetripods',col:'#d04030'},'lens'],[{kind:'petal',src:'confettirain',col:'#ff9ac0'},'confetti']]; // v0.49 사진사의 삼각대 · 곡예사의 색종이
  for(const [o,m] of PAIR)ok(zoneMat(mkZ(Object.assign({kind:undefined},o)))===m,'재질 짝 '+JSON.stringify(o)+' → '+zoneMat(mkZ(Object.assign({kind:undefined},o)))+' (바라는 값 '+m+')');

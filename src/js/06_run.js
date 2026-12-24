@@ -1709,8 +1709,8 @@ function drawTrace(a) {
     b.stroke();
   }
 }
-function addWeapon(id) {
-  G.weapons.push({id, lv: 1, evo: false, t: 0.2, on: false, pos: []});
+function addWeapon(id, lv = 1) {
+  G.weapons.push({id, lv, evo: false, t: 0.2, on: false, pos: []});
 }
 function stageToast() {
   const s = curStg(),

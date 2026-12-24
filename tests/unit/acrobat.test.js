@@ -7,8 +7,8 @@ if(C){
  const B={};C.base(B);ok(JSON.stringify(B)===JSON.stringify(FX.base),'기본 능력치 '+JSON.stringify(B)+' / '+JSON.stringify(FX.base));
  ok(C.trait==='이동 속도 +10% · 경험치 +10%','특성 '+C.trait);
  ok(C.branches.map(b=>b.name).join()==='무대의 길,칼의 길','갈래 이름 '+C.branches.map(b=>b.name));
- ok(C.branches[0].tiers.map(t=>t.name).join()==='신입 단원,줄타기 곡예사,공중그네 곡예사,간판 곡예사,곡마단의 별','무대의 길 직함 '+C.branches[0].tiers.map(t=>t.name));
- ok(C.branches[1].tiers.map(t=>t.name).join()==='칼 던지기 조수,칼 삼키는 이,칼 던지기 명수,불칼 곡예사,칼춤의 대가','칼의 길 직함 '+C.branches[1].tiers.map(t=>t.name));
+ ok(C.branches[0].tiers.slice(0,5).map(t=>t.name).join()==='신입 단원,줄타기 곡예사,공중그네 곡예사,간판 곡예사,곡마단의 별','무대의 길 직함 '+C.branches[0].tiers.map(t=>t.name));
+ ok(C.branches[1].tiers.slice(0,5).map(t=>t.name).join()==='칼 던지기 조수,칼 삼키는 이,칼 던지기 명수,불칼 곡예사,칼춤의 대가','칼의 길 직함 '+C.branches[1].tiers.map(t=>t.name));
  // 규칙: 무기·기술 14개의 동작 코드, 단계 수, 진화 짝, 잠김
  let n=0;for(const id in FX.wd){const a=FX.wd[id],w=WD[id];ok(!!w,'없는 무기·기술 '+id);if(!w)continue;n++;
   ok(w.type!=='w'||w.job==='acrobat','무기의 직업 표시 '+id);ok(w.type===a.type&&w.max===a.max&&!!w.lock===a.lock,id+' 종류·단계·잠김');ok((w.evo||null)===a.evo,id+' 진화 짝 '+w.evo+' / '+a.evo);
@@ -16,7 +16,7 @@ if(C){
  ok(n===14,'무기 4 + 기술 10 ('+n+')');ok(WD.hoop&&WD.hoop.evo==='hipflask','굴렁쇠의 진화 짝은 휴대용 술병');
  ok(['hoop','juggle','confetti','bassdrum'].map(k=>WD[k]&&WD[k].name).join()==='굴렁쇠,저글링 칼,색종이,큰북','무기 이름');
  FX.tiers.forEach((br,i)=>br.forEach(([sk,ap],j)=>{const t=C.branches[i].tiers[j];ok(t&&t.skill===sk&&norm(t.apply)===ap,'전직 '+(i+1)+'-'+(j+1)+' 기술·보너스');}));
- ok(C.branches.every(b=>b.tiers.length===5),'전직은 다섯까지');
+ ok(C.branches.every(b=>b.tiers.length===6),'전직은 다섯과 마지막 하나(v0.52, final_calling 시험)');
  for(const s in FX.stats)for(const r in FX.stats[s])ok(STATS[s]&&STATS[s][r]===FX.stats[s][r],'유물 능력치 '+s+'.'+r+' = '+(STATS[s]&&STATS[s][r])+' / '+FX.stats[s][r]);
  for(const id in FX.fuse){const a=FX.fuse[id],f=FUSE.find(x=>x.id===id);ok(f&&f.a===a.a&&f.b===a.b&&f.cd===a.cd&&f.job==='acrobat'&&norm(f.fx)===a.fx,'합공 '+id+' 이 조선판과 다름');}
  ok(FUSE.find(x=>x.id==='f_hoopmarch')?.cd===5&&FUSE.find(x=>x.id==='f_knifeconfetti')?.cd===5,'합공 쿨 5 · 5');
@@ -33,7 +33,7 @@ if(C){
   ok(e.frz===1.5,'숨죽인 객석: 괴물이 1.5초 멈춤 ('+e.frz+')');ok(bs.frz===0&&bs.dot>0,'숨죽인 객석: 보스는 멈추지 않고 깎이기만 함 (frz '+bs.frz+', dot '+bs.dot+')');bs.boss=false;
   const h0=P.hp;WD.ovation.upd({id:'ovation',lv:1,t:0},1/60,P);ok(Math.abs((P.hp-h0)-P.maxHp*0.2*P.healM)<1e-6,'기립 박수: 체력 20% 회복 (+'+(P.hp-h0)+' / '+P.maxHp+')');}
  // 차림: 모자·옷색·물건 조합이 곡예사 안에서도, 다른 퇴마사와도 겹치지 않는다
- const seenL=new Set();for(const cid in CHARS){const K=CHARS[cid];for(const Lk of [K.look,...K.branches.flatMap(b=>b.tiers.map(t=>t.look))]){const k=[Lk.hat,Lk.A,Lk.item].join('|');ok(!seenL.has(k),'차림 겹침 '+cid+' '+k);seenL.add(k);ok(!!HATS[Lk.hat],'없는 모자 '+Lk.hat);ok(!Lk.item||!!ITEMS[Lk.item],'없는 물건 '+Lk.item);}}
+ const seenL=new Set();for(const cid in CHARS){const K=CHARS[cid];for(const Lk of [K.look,...K.branches.flatMap(b=>b.tiers.slice(0,5).map(t=>t.look))]){const k=[Lk.hat,Lk.A,Lk.item].join('|');ok(!seenL.has(k),'차림 겹침 '+cid+' '+k);seenL.add(k);ok(!!HATS[Lk.hat],'없는 모자 '+Lk.hat);ok(!Lk.item||!!ITEMS[Lk.item],'없는 물건 '+Lk.item);}}
  // 글: 한자·조선 낱말 없음
  const texts=[C.name,C.seal,C.trait,C.desc,...C.branches.flatMap(b=>[b.name,...b.tiers.flatMap(t=>[t.name,t.bonus,t.who||''])]),ULT.acrobat.n,ULT.acrobat.g,ULT.acrobat.d,...(STORY.acrobat||['없음']),ENDING.epi.acrobat||'없음',...(JOBTASK.acrobat||['없음'])];
  for(const id of Object.keys(FX.wd)){const w=WD[id];if(w)texts.push(w.name,w.evoName||'',w.evoDesc||'',w.g||'',...(w.desc||[]));}

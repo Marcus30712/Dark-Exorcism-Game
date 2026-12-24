@@ -90,13 +90,13 @@ for (const cid in JOBTASK) {
         T(
           'j_6b' + b + '_' + cid,
           C.branches[b].tiers[5].name,
-          `${C.branches[b].name}에서 6차 전직(${C.branches[b].tiers[5].name})`,
+          `${C.branches[b].name}에서 마지막 전직(${C.branches[b].tiers[5].name})`,
           'br' + b + '_' + cid,
           6,
           {coins: 300},
           '실링 300'
         )
-      ), // v19.0 6차
+      ), // v0.52 마지막 전직
     T('j_e_' + cid, N[3], `${eul(sw.name)} ${euro(sw.evoName)} 진화`, 'evo:' + C.start, 1, {coins: 100}, '실링 100'),
     T('j_c_' + cid, N[4], `${euro(C.name)} 제10막 평정`, 'clear_' + cid, 1, {coins: 300}, '실링 300')
   );
@@ -404,7 +404,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.51',
+const GAME_VER = 'v0.52',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};

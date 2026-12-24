@@ -9,7 +9,7 @@ GAME = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..',
 MATS = [('poison', {'kind': 'pool', 'src': 'toxpool', 'col': '#7a3aa0'}), ('meadow', {'kind': 'herb', 'src': 'physic', 'col': '#7fd07f', 'heal': 1}),
         ('ember', {'kind': 'fire', 'src': 'cautery', 'col': '#ff9a4a'}), ('smoke', {'src': 'arsenic', 'col': '#a070d0'}), ('tonic', {'src': 'reagent', 'col': '#8fe0e8', 'heal': 1}),
         ('ink', {'src': 'quill', 'col': '#2a2228'}), ('star', {'src': 'call', 'col': '#c8402c'}), ('gust', {'kind': 'gust', 'src': 'pet:falcon', 'col': '#bfe0ff'}),
-        ('trapfield', {'kind': 'rice', 'src': 'trap', 'col': '#efe6d2'}), ('leadrain', {'kind': 'arrows', 'src': 'leadrain', 'col': '#c9a06a'}), ('plain', {'kind': 'nosuch', 'src': 'nosuch', 'col': '#5ac8d8'}),
+        ('trapfield', {'kind': 'rice', 'src': 'trap', 'col': '#efe6d2'}), ('leadrain', {'kind': 'arrows', 'src': 'leadrain', 'col': '#c9a06a'}), ('sinkhole', {'src': 'sinkhole', 'col': '#a8804a'}), ('plain', {'kind': 'nosuch', 'src': 'nosuch', 'col': '#5ac8d8'}),
         ('lens', {'kind': 'flag', 'src': 'fivetripods', 'col': '#d04030'}), ('confetti', {'kind': 'petal', 'src': 'confettirain', 'col': '#ff9ac0'})]  # v0.49 사진사 · 곡예사
 R0, MAXL = 40, 8
 SETUP = """()=>{window.requestAnimationFrame=()=>0;meta.set.story=false;meta.set.nums=false;meta.set.shake=false;meta.set.vfx='off';meta.set.perf='high';applyPerf();

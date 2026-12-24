@@ -16,7 +16,7 @@
   - 갈수록 빨라지는 경고 장식은 `G.time × 속도`로 재지 말고 `wPh`를 쓴다(판이 길수록 튄다). 움직이지 않는 바닥은 `zBaseSpr`로 한 번만 그린다. 터진 자리 `G.scars`는 그림일 뿐이라 규칙 코드에서 읽지 않는다.
   - 고치면 `python3 tests/browser/zone_looks.py`·`warn_looks.py`로 범위 선·넘침·움직임을 잰다. 안내서의 첫 카드(`10_ui.js` 「장판과 경고 표식 읽기」)도 같이 맞춘다.
 - 막마다의 등불은 `STAGE_VFX[].lamp`의 이름이 `VFX_LAMP` 표에 있어야 켜진다(`12_vfx_mood.js`, 몸체는 `vfxLampBody`). 없으면 오류 없이 꺼진다(v0.5~v0.48에 일곱 막이 그랬다. `vfx_table` 시험이 지킨다).
-- 한자, 조선판 낱말, 십자가·성수 같은 종교 물건, 실존 인물, 1900년 이후 작품의 고유 이름은 넣지 않는다.
+- 한자, 조선판 낱말, 십자가·성수 같은 종교 물건, 실존 인물, 1900년 이후 작품의 고유 이름은 넣지 않는다. 실존 인물은 마지막 전직의 열두 사람만 예외다(사용자 승인 v0.52).
 - 사용자의 약속 낱말: 「커밋」 = 작업 가지에만, 「푸시」 = 올리고 PR을 열어 main에 합침(사이트 반영). 설명·질문은 한국어.
 - 퇴마사 그림은 `src/js/04f_exorcists.js`(26×28칸, 직업별 몸 + 모자 + 든 물건). 차림 표(`look`)의 `hat`·`item`·색을 읽는다. 조력자·클럽 식구는 `01_sprites.js`의 옛 틀. 기술·별자리 아이콘은 `01c_icons.js`.
 - 조력자 여섯과 탈것은 `src/js/07e_helpers.js`(도움의 때·세기는 예전 마술사 값 그대로). 바다뱀·악몽·록·밤의 백작의 그림과 기술은 `src/js/07d_boss_four.js`.
@@ -38,4 +38,5 @@
 - 숨은 막(3·6·9막 선술집 뒤, 첫 바퀴·완전판)은 `src/js/09e_hidden_acts.js`(표 `HID`, 그림 `HIDA`, 지금 방 `G.hid`, v0.42). `$('#tavGo')` → `hidGate(openPath)`. 방 가운데가 (0,0)이고 나올 때 원래 자리·물건을 돌려놓는다. 바깥 막은 `G.bossDone`이라 저절로 쉰다. 바닥은 `hidGround`, 위에 덮는 것(굴다리·어둠)은 `hidLight`가 `vfxLight` 대신 그린다. 브라우저에서 볼 때는 체험판이라 `fullOn=()=>true`를 먼저.
 - 앱 아이콘은 `tools/app_icon.py`가 그린다(`docs/app/icon-*.png` 네 장, v0.43). 바꾸면 `src/shell.html`의 `?v=` 번호도 올린다(사파리가 옛 그림을 붙들고 있음).
 - 개인 수련(v0.51, 사용자 승인 예외)은 `src/js/05e_personal.js`(표 `PS`·값 `PS_COST`, 저장 `meta.ps`, 판에서는 `G.ps`). 숫자는 표의 `v`에만 두고 글은 `{v}`로 끼운다. 엔진의 고리는 모두 `if (G.ps)` 뒤에 두어 **개인 수련이 없는 판은 조선판 규칙 그대로**여야 한다. 1보다 작은 피해는 `hurt`가 1로 올리므로 `psHurt`로 준다. 비전의 이른 궁극 오의는 `G.psUlt`(60초마다, 본디 크기), 큰 궁극 오의는 `psBig()`(깨친 뒤에만). 새 퇴마사를 넣으면 이 표에도 세 줄을 넣는다(`personal_shop`·`personal_fx` 시험).
+- 마지막 전직(v0.52, 레벨 70)은 갈래의 여섯째 칸이다. 규칙 `src/js/04i_final_calling.js`(기술 열둘은 조선판 6차의 5단계 그대로, `tests/fixtures/final_rules.json`과 코드까지 견준다. 견본은 `tools/final_fixture.js`로 다시 뽑는다), 사람 그림과 아이콘 `04j_final_people.js`(`FL_ART[look.fl]`의 `legs`·`body`·`held`. `held`는 공격 모션 동안 빠진다), 효과 `13e_final_looks.js`(기술이 부르는 `FLK` → 그리는 `FINAL_FX`, 늘 떠 있는 `FL_AURA`. 게임 난수 금지). 대기열은 `queueFinal()`이고 각성보다 먼저 열린다. 소개 글과 출처는 `who`·`src`, 표는 `docs/sources.md`. **소개 글은 출처에 있는 것만 적고, 얼굴을 닮게 그리지 않는다.** 새 퇴마사를 넣으면 여섯째 칸 둘도 넣는다(`final_calling`·`final_skills`·`final_looks`, `tests/browser/final_calling.py`).
 - 과업을 더하면 한 판의 수(`G.rs`)를 `src/js/10_ui.js`의 합치는 목록에도 넣어야 다음 판에 이어진다. README 카드의 과업 수는 `tools/cards.py`가 세지만 README의 그림 설명(alt)은 손으로 고친다.

@@ -192,10 +192,32 @@
 
 - **색종이**는 19세기 끝 무렵의 물건이고, 거리 축제와 새해맞이에서 쓰인 기록만 확인했다. 곡마단 무대에서 뿌렸다는 자료는 찾지 못했다.
 - **굴렁쇠 묘기 · 칼 저글링 · 칼 던지기 · 칼 삼키기 · 행진 북**: 19세기 곡마단의 묘기로 알고 있으나 이번에 따로 자료를 열어 확인하지 않았다.
-- 실존 곡예사의 이름은 쓰지 않는다. 「숨죽인 객석」「기립 박수」「춤추는 칼」 같은 기술은 게임에서 지은 것이다.
+- 실존 곡예사의 이름은 마지막 전직(아래 표) 말고는 쓰지 않는다. 「숨죽인 객석」「기립 박수」「춤추는 칼」 같은 기술은 게임에서 지은 것이다.
 
 ## 쓰지 않은 것
 
 - 소설 속 고유 인물 이름은 「하이드 씨」만 씁니다(작품 이름이 곧 출처 표기). 드라큘라 백작·카르밀라 같은 이름은 쓰지 않고 「밤의 백작」「흡혈 귀부인」으로 둡니다.
-- 십자가·성수·기도문은 무기나 아이템으로 쓰지 않습니다. 실존 인물은 나오지 않습니다.
+- 십자가·성수·기도문은 무기나 아이템으로 쓰지 않습니다. 실존 인물은 마지막 전직의 열두 사람(아래)만 나옵니다.
 - 20세기에 나온 작품(1900년 이후)은 바탕으로 삼지 않았습니다.
+
+## 마지막 전직의 열두 사람 (v0.52)
+
+레벨 70의 마지막 전직은 19세기에 실제로 살았던 사람입니다. 소개 글은 아래 출처에 있는 것만 적었습니다(2026-12-24 확인). 기술과 차림은 새로 지어낸 것이고, 얼굴을 닮게 그리지 않았습니다. 실제 인물이나 관련 단체와 관계가 없습니다.
+
+| 인물 | 살았던 때 | 게임에 적은 글 | 출처 |
+|---|---|---|---|
+| 마이클 패러데이 | 1791–1867 | 전자기 유도를 밝힌 왕립연구소의 교수. 1853년에는 저절로 돈다던 강신술 탁자를 실험해, 손이 저도 모르게 민 것임을 보였다. | https://www.rigb.org/node/2696 · https://epsilon.ac.uk/view/faraday/letters/Faraday2691 |
+| 외젠 비도크 | 1775–1857 | 감옥을 드나들다 경찰의 눈이 되어 파리의 수사대를 처음 이끌었고, 1833년 첫 사설 탐정 사무소를 열었다. | https://publicdomainreview.org/essay/eugene-francois-vidocq-and-the-birth-of-the-detective/ |
+| 조지프 리스터 | 1827–1912 | 석탄산으로 상처가 곪는 것을 막는 소독 수술을 연 외과의. 빅토리아 여왕의 종기도 이 방법으로 고쳤다. | https://archiveandlibrary.rcsed.ac.uk/surgeon/3770446-joseph-lister |
+| 마티외 오르필라 | 1787–1853 | 독물학의 창시자로 꼽히는 파리의 의사. 1840년 라파르주 사건에서 몸에 남은 비소를 찾아냈다. | https://www.nlm.nih.gov/exhibition/visibleproofs/galleries/cases/orfila.html |
+| 애니 오클리 | 1860–1926 | 오하이오의 숲에서 사냥해 식구를 먹여 살린 명사수. 1887년 빅토리아 여왕의 즉위 50년 잔치에서 솜씨를 보였다. | https://centerofthewest.org/explore/buffalo-bill/research/annie-oakley/ |
+| 배스 리브스 | 1838–1910 | 노예로 태어나 자유를 얻은 뒤, 1875년부터 서른두 해 동안 연방 보안관보로 일했다. | https://www.nps.gov/fosm/learn/historyculture/bass_reeves.htm |
+| 조지 워커 | 1807–1884 | 넘치던 런던 도심의 묘지를 책으로 알려 장례 개혁을 이끈 의사. 사람들은 그를 「묘지 워커」라 불렀다. | https://en.wikisource.org/wiki/Dictionary_of_National_Biography,_1885-1900/Walker,_George_Alfred |
+| 존 그레이와 보비 | –1858 · 개 –1872 | 에든버러의 야경꾼과 그의 개. 1858년 주인이 묻힌 뒤 보비가 14년 동안 무덤 곁을 지켰다고 전한다(전하는 이야기). | https://www.historic-uk.com/HistoryUK/HistoryofScotland/Greyfriars-Bobby/ |
+| 나다르 | 1820–1910 | 기구를 타고 첫 항공 사진을 찍고, 전등을 들고 파리의 지하 묘지까지 내려가 찍은 사진사. | https://expositions.bnf.fr/les-nadar/en/innovation/underground-paris.html |
+| 에티엔 쥘 마레 | 1830–1904 | 새가 나는 모습을 1초에 열두 장 찍는 「사진 총」을 만든 생리학자. | https://numerabilis.u-paris.fr/medica/bibliotheque-numerique/presentations/marey/03-en.php |
+| 샤를 블롱댕 | 1824–1897 | 1859년 나이아가라 협곡을 외줄로 건넌 첫 사람. | https://www.smithsonianmag.com/history/the-daredevil-of-niagara-falls-110492884/ |
+| 라모 사미 | –1850 | 런던에서 이름을 떨친 인도 출신의 곡예사. 저글링과 칼 삼키기로 이름났다. | https://southasianbritain.org/people/ramo-samee/ |
+
+- 배스 리브스의 「3,000명 체포」는 국립공원청 자료에서 부풀려진 숫자로 보아 쓰지 않았습니다.
+- 보비가 14년 동안 무덤을 지킨 일은 주인이 누구였는지부터 다른 말이 있어 「전하는 이야기」로 적었습니다.
