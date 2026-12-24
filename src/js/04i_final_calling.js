@@ -2,6 +2,8 @@
    5차 전직을 마친 퇴마사가 레벨 70에 19세기에 실제로 살았던 사람의 이름을 잇는다. 설계: docs/superpowers/specs/2026-12-24-final-calling-design.md
    이 파일은 규칙만: 기술 열둘(WD)과 갈래의 여섯째 칸 {name, skill, bonus, apply, look, who 소개 한 줄, src 출처 주소들}.
    기술의 동작과 숫자는 조선퇴마록 6차 기술의 5단계 그대로다(tests/unit/final_skills.test.js가 코드까지 견준다).
+   둘만 다르다(v0.53, 사용자 승인): 「칼의 물결」의 5단계 피해 140 → 560(새 기술 가운데 피해 비중이 가장 낮았다),
+   「공중의 은화」의 5단계 피해 195 → 165(전체 피해의 30%를 넘는 판이 있었다).
    그림: 사람과 아이콘 04j_final_people.js · 효과 13e_final_looks.js(FLK.*, 그림만 그린다).
    실존 인물은 이 열두 사람에게만 쓴다. 소개 글은 설계서의 표에 있는 것만 적는다. */
 const FINAL_LV = 70;
@@ -186,7 +188,7 @@ Object.assign(WD, {
       w.fill = 0;
       w.pops = (w.pops || 0) + 1;
       const R0 = L5(w, [70, 70, 70, 90, 96]) * P.area,
-        dmg = L5(w, [120, 120, 150, 150, 195]) * P.might;
+        dmg = L5(w, [120, 120, 150, 150, 165]) * P.might;
       pulseRing(P.x, P.y, R0, dmg, '#e0b048', 30);
       FLK.coinshot(P.x, P.y, R0);
     }
@@ -391,7 +393,7 @@ Object.assign(WD, {
       const a = Math.atan2(P.diry || 0, P.dirx || 1),
         len = 190,
         wd = L5(w, [18, 18, 24, 24, 30]) * P.area,
-        dmg = L5(w, [72, 94, 94, 108, 140]) * P.might,
+        dmg = L5(w, [72, 94, 94, 108, 560]) * P.might,
         xm = L5(w, [1.6, 1.6, 1.6, 2.1, 2.1]);
       const x0 = P.x,
         y0 = P.y - 3,
