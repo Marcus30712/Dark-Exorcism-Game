@@ -150,7 +150,7 @@ Object.assign(BSK, {
       bkLine(x, y, a, 440, 50, t, bdmg(), '#ff7a2a');
       for (const q of [0, 1, 2]) bkRunner(q ? 'bk_wagon' : 'bk_train', x - Math.cos(a) * q * 40, y - Math.sin(a) * q * 40 + 14, a, 440, t, 0.55, 1.2);
       if (i % 2) ringB(e, 14, 66, rand(), rand() * TAU);
-      snd(300, 0.4, 'square', 0.03);
+      sfx('k_whistle'); // v0.60
     },
     () => toast(_t('기적이 멈추지 않는다. 선로에서 비켜서라'), 'red')
   ),
@@ -197,7 +197,7 @@ Object.assign(BSK, {
         for (const d of [60, 110, 160]) bkRise('bk_ice', e.gd.x + Math.cos(a) * d, e.gd.y + Math.sin(a) * d, p2t(1.2));
       }
       G.shake = Math.max(G.shake, 4);
-      snd(50, 0.9, 'sawtooth', 0.06);
+      sfx('k_rumble');
     },
     () => toast(_t('산이 주저앉으며 땅이 갈라진다. 옆 조각으로 건너가라'), 'red')
   ),
@@ -251,7 +251,7 @@ Object.assign(BSK, {
         bkLine(x + sx * 2, y + sy * 82, sx > 0 ? 0 : Math.PI, 220, 160, t, bdmg(), '#7ac8ff');
         for (let j = 0; j < 2; j++) warn({x: x + sx * (45 + j * 60), y: y + sy * (45 + j * 50), r: 18, t, dmg: bdmg(), col: '#aef0ff', fx: 'bolt'});
       }
-      snd(90, 0.5, 'sawtooth', 0.05);
+      sfx('k_flap', e.x);
     },
     () => toast(_t('네 날개가 하늘을 넷으로 가른다. 비어 있는 쪽으로'), 'red')
   ),

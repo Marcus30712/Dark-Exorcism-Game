@@ -31,8 +31,9 @@
         P.length = 0;
       },
       frame1 = (dt = 1 / 60) => { AC.currentTime += dt; sfxTick(); },
-      fill = () => { for (let i = 0; i < 400 && (i < 20 || SX.q.length); i++) frame1(); }, // 든 무기의 소리를 모두 만들 때까지
-      names = () => SX.play.map(p => p.k);
+      fill = () => { for (let i = 0; i < 1500 && (i < 20 || SX.q.length); i++) frame1(); }, // 든 무기의 소리를 모두 만들 때까지
+      names = () => SX.play.map(p => p.k),
+      has2 = k => names().includes(k);
     const run = (cid, list, evo) => {
       meta.set.story = false;
       newGame(cid, null, 0, 'normal', 'normal', 7);
@@ -77,21 +78,35 @@
     const n1 = AC.made;
     fill();
     ok(AC.made === n1, '다 만든 뒤에 또 만듦');
+    // 1-1. v0.60 일꾼이 없는 브라우저: 무기와 맞는 소리는 장면마다 하나씩 서둘러 만들고, 백 가지쯤 되는 그 밖의 것은 여덟 장면에 하나씩(출정하고 몇 초 동안 화면이 멈칫거리지 않게)
+    {
+      reset();
+      const log = [];
+      let n = 0;
+      for (; n < 1500 && (n < 20 || SX.q.length); n++) { const a = AC.made, k = SX.q[0] && SX.q[0][0]; frame1(); if (AC.made > a && k) log.push([n, sfxRank(sfxBase(k))]); }
+      const fast = log.filter(q => q[1] < 2),
+        slow = log.filter(q => q[1] > 1),
+        gaps = slow.slice(1).map((q, i) => q[0] - slow[i][0]);
+      ok(fast.length >= 15 && slow.length >= 25 && Math.min(...gaps) >= 1 && gaps.filter(g => g >= 8).length > gaps.length * 0.6 && !SX.q.length, `일꾼 없이 만드는 박자: 무기 ${fast.length} · 그 밖 ${slow.length} · 틈 ${gaps.slice(0, 12)}`);
+    }
     // 1-2. 일꾼이 한꺼번에 여러 개를 보내도 한 장면에 하나씩만 푼다(소리 장치에 옮겨 담는 일이 화면을 멈추지 않게)
     {
       const w0 = SX.w,
         sent = [];
       reset();
       SX.w = {postMessage: q => sent.push(q)};
-      const book = sfxBook(sfxMaker());
+      const book = sfxWhole(sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes);
+      // v0.60 일꾼에게는 둘씩만 맡기고, 대답이 오면 다음 것을 맡긴다
+      const back = n => { for (const [k, id, i, evo, pair] of sent.slice(n)) { const r = book.make(id, i, evo, pair); sfxGot(k, r.b, r.l); } };
       frame1();
-      ok(sent.length > 10, '일꾼에게 맡기지 않음 ' + sent.length);
-      for (const [k, id, i, evo, pair] of sent) { const r = book.make(id, i, evo, pair); sfxGot(k, r.b, r.l); }
+      ok(sent.length === 2, '일꾼에게 맡긴 수 ' + sent.length);
+      back(0);
       const m0 = AC.made;
+      let n = sent.length;
       frame1();
       ok(AC.made - m0 === 1, `한 장면에 ${AC.made - m0}개를 풂`);
-      for (let i = 0; i < 40; i++) frame1();
-      ok(AC.made - m0 === sent.length && SX.buf.inkshot && SX.buf.inkshot.length === 3, `받은 ${sent.length}개를 다 풀지 못함 ${AC.made - m0}`);
+      for (let i = 0; i < 400 && (sent.length > n || SX.got.length || SX.q.length); i++) { const a = n; n = sent.length; back(a); frame1(); }
+      ok(sent.length > 40 && AC.made - m0 === sent.length && SX.buf.inkshot && SX.buf.inkshot.length === 3, `맡긴 ${sent.length}개를 다 풀지 못함 ${AC.made - m0}`);
       // 맡기는 차례: 든 무기 먼저, 저마다 한 벌씩 먼저(느린 휴대폰에서도 첫 발에 소리가 나게)
       const at = i => sent.map((q, j) => (q[2] === i ? j : -1)).filter(j => j >= 0);
       ok(sent[0][0] === 'inkshot' && sent[1][0] === 'watch' && Math.max(...at(1)) < Math.min(...at(2)) && Math.max(...at(2)) < Math.min(...at(3)), '맡기는 차례 ' + sent.map(q => q[0] + q[2]).join(' '));
@@ -101,7 +116,7 @@
       const slow = {postMessage: q => sent.push(q), terminate: () => end++};
       sent.length = 0;
       SX.w = slow;
-      for (let i = 0; i < 900; i++) { frame1(); if (i % 150 === 149 && sent.length) { const [k, id, n, evo, pair] = sent.shift(), r = book.make(id, n, evo, pair); sfxGot(k, r.b, r.l); } }
+      for (let i = 0; i < 900; i++) { frame1(); if (i % 100 === 99 && sent.length) { const [k, id, n, evo, pair] = sent.shift(), r = book.make(id, n, evo, pair); sfxGot(k, r.b, r.l); } }
       ok(SX.w === slow && !end, '느린 일꾼을 버림');
       for (let i = 0; i < 400; i++) frame1();
       ok(SX.w === null && end === 1, '대답 없는 일꾼을 붙들고 있음');
@@ -177,8 +192,8 @@
     ok(sfx('hit', G.P.x + 50), '좌우 장치가 없는 브라우저에서 소리가 안 남');
     AC.createStereoPanner = fake().createStereoPanner;
 
-    // 6. 한꺼번에 12개까지(절약 6개). 꽉 차면 무기 소리는 맞는 소리를 밀어내고, 맞는 소리는 물러난다
-    for (const [low, max] of [[false, 12], [true, 6]]) {
+    // 6. 한꺼번에 16개까지(절약 8개). 꽉 차면 무기 소리는 맞는 소리를 밀어내고, 맞는 소리는 물러난다
+    for (const [low, max] of [[false, 16], [true, 8]]) {
       LOW = low;
       frame1(5);
       SX.play = [];
@@ -189,6 +204,89 @@
       ok(sfx('inkshot') && SX.play.length === max && names().filter(k => k === 'hit').length === max - 1, '꽉 찼을 때 무기 소리가 맞는 소리를 밀어내지 못함');
     }
     LOW = false;
+    // 6-2. v0.60 자리를 양보하는 차례: 맞음 → 무기 → 기술 · 펫 · 탄 → 보스 · 경고 · 나. 높은 것은 낮은 것 때문에 끊기지 않는다
+    {
+      G.weapons.push({id: 'latin', lv: 5, t: 9}, {id: 'mark', lv: 5, t: 9});
+      SX.wait = 0;
+      fill();
+      const full = list => {
+          frame1(6);
+          SX.play = [];
+          SX.last = {};
+          for (const id of list) { SX.last = {}; sfx(id, G.P.x); }
+        },
+        one = id => { SX.last = {}; return sfx(id, G.P.x); },
+        has = id => names().filter(k => k === id).length,
+        R16 = (id, n) => Array.from({length: n}, () => id);
+      full([...R16('hit', 5), ...R16('inkshot', 11)]);
+      ok(names().length === 16 && has('inkshot') === 11, '시험의 앞뒤가 맞지 않음 ' + names());
+      ok(one('latin') && has('hit') === 4 && has('inkshot') === 11 && names().length === 16, '기술이 맞는 소리부터 밀어내지 않음 ' + names());
+      full(R16('inkshot', 16));
+      ok(one('latin') && has('inkshot') === 15 && has('latin') === 1, '기술이 무기 소리를 밀어내지 못함 ' + names());
+      ok(one('b_crack') && has('inkshot') === 14 && has('b_crack') === 1 && has('latin') === 1, '경고가 무기 소리를 밀어내지 못함 ' + names());
+      ok(!one('hit'), '꽉 찼는데 맞는 소리가 끼어듦');
+      // 보스 · 경고가 자리를 다 차지해도 무기나 기술이 끊지 못한다
+      SX.play.forEach(p => Object.assign(p, {rank: 3, id: 'x', boom: true, t: SX.t - 0.5, end: SX.t + 9}));
+      ok(!one('inkshot') && !one('latin') && SX.play.length === 16 && SX.play.every(p => p.rank === 3), '무기나 기술이 보스의 소리를 끊음');
+      ok(one('ouch') && has('ouch') === 1 && SX.play.length === 16, '내가 맞는 소리가 자리를 얻지 못함');
+      // 같은 경고 소리는 셋까지만 겹친다
+      full([]);
+      for (let i = 0; i < 9; i++) { frame1(0.17); sfx('b_fire', G.P.x); }
+      ok(has('b_fire') === 3 && P.filter(p => SX.buf.b_fire.some(b => b.a === p.buf)).length >= 9, `같은 경고 소리가 ${has('b_fire')}겹`);
+      G.weapons = G.weapons.filter(w => w.id === 'inkshot');
+      SX.wait = 0;
+      fill();
+      ok(!SX.buf.latin, '내려놓은 기술의 소리가 남음');
+    }
+    // 6-3. 높이: 보스가 모습을 바꾸면 낮아진다. 낮게 틀면 그만큼 길게 자리를 지킨다
+    {
+      frame1(5);
+      SX.play = [];
+      SX.last = {};
+      P.length = 0;
+      sfx('b_fire', G.P.x, false, false, 0.7);
+      const r = P[0].s.playbackRate.value,
+        q = SX.play[0];
+      ok(r >= 0.7 * 0.95 - 1e-9 && r <= 0.7 * 1.05 + 1e-9 && Math.abs(q.end - q.t - P[0].buf.length / SFX_SR / r) < 1e-9, `높이 0.7배인데 ${r.toFixed(2)}배`);
+    }
+    // 6-3-2. 보스 · 경고 · 내가 맞는 소리가 막 나면 무기와 맞는 소리는 한 걸음 물러났다가 0.4초 뒤 돌아온다. 내가 맞는 소리는 잇달아 나도 작아지지 않는다
+    {
+      const loud = id => { SX.last = {}; sfx(id, G.P.x); return SX.play[SX.play.length - 1].g.gain.value / SX.buf[id].find(b => b.a === P[P.length - 1].buf).g; };
+      const calm = () => { frame1(6); SX.play = []; SX.busy = 0; };
+      calm();
+      const w1 = loud('inkshot');
+      calm();
+      loud('b_crack');
+      frame1(0.2);
+      const w2 = loud('inkshot'),
+        h2 = loud('hit');
+      calm();
+      loud('b_crack');
+      frame1(0.5);
+      const w3 = loud('inkshot');
+      ok(Math.abs(w1 - 1) < 1e-9 && Math.abs(w2 - 0.75) < 0.02 && h2 < 0.62 && Math.abs(w3 - 1) < 1e-9, `경고가 터진 뒤 무기 ${w1.toFixed(2)} → ${w2.toFixed(2)} → ${w3.toFixed(2)} · 맞는 소리 ${h2.toFixed(2)}`);
+      calm();
+      sfx('ouch');
+      for (let i = 0; i < 4; i++) { frame1(0.42); loud('b_fire'); }
+      frame1(0.01);
+      ok(Math.abs(loud('ouch') - 1) < 1e-9, '내가 맞는 소리가 작아짐');
+    }
+    // 6-4. 보스의 목소리는 늦게 만들어져도 1초 안이면 낸다(무기는 0.2초)
+    {
+      frame1(5);
+      SX.play = [];
+      SX.last = {};
+      const v = 'v_' + STAGES[G.stage].mid,
+        B0 = SX.buf[v + '+'];
+      delete SX.buf[v + '+'];
+      SX.ask[v + '+'] = 0;
+      ok(!sfx(v, G.P.x, true), '시험의 앞뒤가 맞지 않음');
+      AC.currentTime += 0.7;
+      SX.wait = 0;
+      for (let i = 0; i < 12; i++) frame1();
+      ok(has2(v + '+'), '보스의 목소리가 조금 늦었다고 버려짐 ' + names());
+      SX.buf[v + '+'] = B0;
+    }
 
     // 7. 내지 않는 때: 음소거 · 크기 0 · 창 · 소리 장치가 멈춤 · 없음. 끈 동안에는 만들지도 않는다
     const quiet = (m, on, off) => {
@@ -352,7 +450,7 @@
       const p0 = pulseRing;
       let beats = 0;
       pulseRing = (...a) => (beats++, p0(...a));
-      for (const id in SFX_BEAT)
+      for (const id of W.filter(id => SFX_BEAT[id]))
         for (const evo of [false, true]) {
           beats = 0;
           sweep(job[id], [id], evo, 8);
@@ -394,7 +492,7 @@
       for (const k in N) ok(N[k][1] >= N[k][0] * (k.includes('_land') ? 0.5 : 0.85), `${tag}: ${k}의 소리가 ${N[k][0]}번 가운데 ${N[k][1]}번만 남`);
       ok(Object.keys(N).length >= 6 && V.length > 20, `${tag}: 시험의 앞뒤가 맞지 않음 ${Object.keys(N)} ${V.length}`);
       ok(mid >= 0.42 && mid <= 0.8, `${tag}: 맞는 소리가 제 크기의 ${(mid || 0).toFixed(2)}`);
-      ok(most <= (low ? 6 : 12), `${tag}: 한꺼번에 ${most}개`);
+      ok(most <= (low ? 8 : 16), `${tag}: 한꺼번에 ${most}개`);
     }
     // 12. 합공: 제 소리도 나고, 그 안의 두 무기도 계속 소리를 낸다
     for (const f of FUSE) {

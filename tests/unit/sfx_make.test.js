@@ -1,11 +1,11 @@
-// v0.58 효과음 만들기: 비거나 넘치거나 뚝 끊기지 않고, 휴대폰 스피커에서도 들리고, 무기마다 다르다
+// v0.58 효과음 만들기: 비거나 넘치거나 뚝 끊기지 않고, 휴대폰 스피커에서도 들리고, 무기마다 다르다. v0.60 기술 · 보스 · 경고 · 펫도
 {
   const fails = [],
     ok = (c, m) => c || fails.push(m);
   if (typeof sfxBook !== 'function') fails.push('소리 요리법(sfxBook)이 없음');
   else {
     const M = sfxMaker(),
-      B = sfxBook(M),
+      B = sfxWhole(() => M, sfxBook, sfxKit, sfxSkills, sfxFoes),
       SR = M.SR;
     // 24띠 × 16칸(첫 0.5초)의 무늬: 두 소리가 얼마나 비슷한지 잰다(1 = 같음)
     const N = 512,
@@ -82,11 +82,11 @@
         F[k] = feat(a);
         for (const s of [1, 2, 3]) {
           const b = s === 1 ? a : B.make(id, s, evo).b;
-          look(`${k}#${s}`, b, 2);
+          look(`${k}#${s}`, b, /^(v_|u_|morph|fall|ovation|revival)/.test(id) ? 2.8 : 2); // 보스의 긴 목소리 · 궁극 오의 · 환호는 길어도 된다
           if (s > 1) ok(b.length !== a.length || b.some((x, i) => x !== a[i]), `${k}: 세 벌이 똑같음`);
         }
       }
-      if (evos.length > 1) ok(like(F[id], F[id + '+']) < 0.96, `${id}: 진화해도 거의 같은 소리 ${like(F[id], F[id + '+']).toFixed(2)}`);
+      if (evos.length > 1 && WD[id]) ok(like(F[id], F[id + '+']) < 0.96, `${id}: 진화해도 거의 같은 소리 ${like(F[id], F[id + '+']).toFixed(2)}`);
     }
     for (const f of FUSE) {
       const b = B.make(f.id, 1, true, [f.a, f.b]).b;
@@ -104,6 +104,32 @@
           if (s > worst[0]) worst = [s, a, b];
           ok(s < 0.95, `${a} · ${b}: 거의 같은 소리 ${s.toFixed(2)}`);
         }
+    // v0.60 한 판에 함께 드는 같은 갈래의 기술끼리, 기술과 그 직업의 무기끼리, 보스끼리, 경고의 재질끼리도 가려져야 한다
+    const apart = (list, top, what) => {
+      let w = [0];
+      for (const a of list)
+        for (const b of list)
+          if (a < b) {
+            const s = like(F[a], F[b]);
+            if (s > w[0]) w = [s, a, b];
+            ok(s < top, `${what} ${a} · ${b}: 거의 같은 소리 ${s.toFixed(2)}`);
+          }
+      return w;
+    };
+    let near = [0];
+    for (const c in CHARS)
+      for (const br of CHARS[c].branches) {
+        const l = br.tiers.map(t => t.skill),
+          x = apart(l.concat(W.filter(k => WD[k].job === c)), 0.95, '기술');
+        if (x[0] > near[0]) near = x;
+      }
+    const V = Object.keys(B.R).filter(k => k.startsWith('v_')),
+      v1 = apart(V, 0.95, '보스'),
+      v2 = apart(V.map(k => k + '+'), 0.95, '보스(긴 것)'),
+      m1 = apart(Object.keys(B.R).filter(k => k.startsWith('b_')), 0.95, '경고');
+    for (const k of Object.keys(B.R).filter(k => /^[vb]_/.test(k) && F[k + '+'])) ok(like(F[k], F[k + '+']) < 0.99, `${k}: 보통 것과 큰 것이 같음 ${like(F[k], F[k + '+']).toFixed(2)}`);
+    const tell = x => `${x[1]}·${x[2]} ${x[0].toFixed(2)}`;
+    if (!fails.length) console.log(`   기술 ${tell(near)} · 보스 ${tell(v1)} · 긴 목소리 ${tell(v2)} · 경고 ${tell(m1)}`);
     if (!fails.length) console.log('PASS sfx_make (소리 ' + Object.keys(F).length + ' × 3 · 합공 14 · 가장 비슷한 짝 ' + worst[1] + '·' + worst[2] + ' ' + worst[0].toFixed(2) + ')');
   }
   if (fails.length) {

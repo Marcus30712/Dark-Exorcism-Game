@@ -95,27 +95,49 @@ const flPush = o => G.fx.push(Object.assign({max: o.life}, o));
 /* 04i의 기술이 부른다 */
 const FLK = {
   cage: (x, y, r, land) => flPush({t: 'cage', x, y, r, land, life: land + 0.5, sd: Math.abs(R(x * 3 + y)) % 97}),
-  spy: (e, hold) => flPush({t: 'spy', e, x: e.x, y: e.y, side: e.x < G.P.x ? -1 : 1, life: hold}),
-  strike: (x, y) => flPush({t: 'strike', x, y, life: 0.28}),
+  spy(e, hold) {
+    flPush({t: 'spy', e, x: e.x, y: e.y, side: e.x < G.P.x ? -1 : 1, life: hold});
+    sfx('informers', e.x); // v0.60 소리는 여기서: 기술 코드는 조선판과 견주므로 건드리지 않는다
+  },
+  strike(x, y) {
+    flPush({t: 'strike', x, y, life: 0.28});
+    sfxLand('informers', x);
+  },
   mist(r, T) {
     G.mist = {r, T, at: G.time};
     flPush({t: 'mist', r, life: 0.45});
   },
-  tube: (e, T) => flPush({t: 'tube', e, x: e.x, y: e.y, life: T}),
+  tube(e, T) {
+    flPush({t: 'tube', e, x: e.x, y: e.y, life: T});
+    sfx('arsenicmirror', e.x);
+  },
   shatter(x, y, r) {
     flPush({t: 'ring', x, y, r: 4, maxR: r, col: '#b8c8b8', life: 0.4, fat: 1});
     flPush({t: 'shatter', x, y, r, life: 0.45, sd: Math.abs(R(x * 5 + y * 3)) % 97});
+    sfxLand('arsenicmirror', x);
   },
-  coinshot: (x, y, r) => flPush({t: 'coinshot', x, y, r, face: G.P.face < 0 ? -1 : 1, life: 0.55}),
-  gallop: (x, y, a, d) => flPush({t: 'gallop', x, y, a, d, life: 0.5}),
-  watchman: (x, y, a, len) => flPush({t: 'watchman', x, y, a, len, life: 0.5}),
+  coinshot(x, y, r) {
+    flPush({t: 'coinshot', x, y, r, face: G.P.face < 0 ? -1 : 1, life: 0.55});
+    sfx('skycoin');
+  },
+  gallop(x, y, a, d) {
+    flPush({t: 'gallop', x, y, a, d, life: 0.5});
+    sfx('posse');
+  },
+  watchman(x, y, a, len) {
+    flPush({t: 'watchman', x, y, a, len, life: 0.5});
+    sfxLand('vigildogs', x);
+  },
   photo(k) {
     flPush({t: 'photo', k, life: 1.2});
     flPush({t: 'num', x: G.P.x, y: G.P.y - 30, v: k === 'sky' ? _t('하늘 사진') : k === 'under' ? _t('지하 사진') : _t('하늘과 지하'), life: 0.9, big: k === 'both'});
   },
   aim: (pts, r, lt) => pts.forEach(([x, y], i) => flPush({t: 'aim', x, y, r, T: lt(i), life: lt(i) + 0.42})),
   rope: (r, T) => flPush({t: 'rope', r, life: T}),
-  spray: (x, y, r) => flPush({t: 'spray', x, y, r, life: 0.5}),
+  spray(x, y, r) {
+    flPush({t: 'spray', x, y, r, life: 0.5});
+    sfx('tightrope');
+  },
   knives: (x, y, a, len, w) => flPush({t: 'knives', x, y, a, len, w, life: 0.44})
 };
 const flFill = (a, c) => {

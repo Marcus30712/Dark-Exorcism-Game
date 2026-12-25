@@ -14,7 +14,9 @@ if(C){
   ok(w.type!=='w'||w.job==='photographer','무기의 직업 표시 '+id);ok(w.type===a.type&&w.max===a.max&&!!w.lock===a.lock,id+' 종류·단계·잠김');ok((w.evo||null)===a.evo,id+' 진화 짝 '+w.evo+' / '+a.evo);
   ok((w.desc||[]).length===a.desc,id+' 설명 줄 수');{ // v0.58 flashpowder의 옛 전자음 한 줄은 제 소리로 바뀌었다. 그 한 줄만 빼고 견준다
    const old=id==='flashpowder'?"snd(700,0.15,'triangle',0.03);":'',mine=norm(w.upd);if(old)ok(a.upd.includes(old)&&!mine.includes(old),id+' 옛 전자음');
-   ok((old?mine.replace(/sfx\('flashpowder',undefined,!!w\.evo\);/,''):mine)===(old?a.upd.replace(old,''):a.upd),id+' 동작 코드가 조선판과 다름');}}
+   // v0.60 섬광 한 방 · 연속 섬광도
+   const [o2,n2]={flashbolt:["snd(90,0.12,'square',0.03);",''],flashburst:["if(vrand()<0.3)snd(80,0.1,'square',0.02);","if(tg)sfx('flashburst',tg.x);"]}[id]||['',''];if(o2)ok(a.upd.includes(o2),id+' 옛 전자음이 견본에 없음');
+   ok((old?mine.replace(/sfx\('flashpowder',undefined,!!w\.evo\);/,''):mine)===(old?a.upd.replace(old,''):o2?a.upd.replace(o2,n2):a.upd),id+' 동작 코드가 조선판과 다름');}}
  ok(n===14,'무기 4 + 기술 10 ('+n+')');ok(WD.plate&&WD.plate.evo==='tophat','유리 건판의 진화 짝은 실크해트');
  ok(['plate','lens','flashpowder','magiclantern'].map(k=>WD[k]&&WD[k].name).join()==='유리 건판,놋쇠 렌즈,섬광 가루,환등기','무기 이름');
  FX.tiers.forEach((br,i)=>br.forEach(([sk,ap],j)=>{const t=C.branches[i].tiers[j];ok(t&&t.skill===sk&&norm(t.apply)===ap,'전직 '+(i+1)+'-'+(j+1)+' 기술·보너스');}));

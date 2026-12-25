@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '글이 낱말 가운데서 잘리지 않습니다. 싸움 화면의 막 이름과 도움말, 도감, 선택 창이 읽기 쉬워졌습니다',
-  '언어를 바꾸면 새 판 알림과 저장 안내 글도 함께 바뀝니다',
-  '복사를 막아 둔 브라우저에서도 저장 코드와 오류 기록을 복사할 수 있습니다. 기록과 난이도는 그대로입니다'
+  '전직 기술 72가지와 궁극 오의가 저마다 제 소리를 냅니다. 호루라기, 말발굽, 종소리로 무엇이 나갔는지 들립니다',
+  '보스가 저마다의 목소리로 나타나 기술을 시작합니다. 달려들 때, 경고가 터질 때, 내가 맞을 때, 펫이 싸울 때도 소리가 납니다',
+  '아무 일도 하지 않던 사진사의 「혼이 찍힌 건판」을 고쳤습니다. 다른 것의 세기와 기록은 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'Words are no longer cut in two at the end of a line, so act names, help and the codex are easier to read',
-  'When you change the language, the new-version notice and the save messages change with it',
-  'You can copy the save code and the error log even where the browser blocks copying. Saves and difficulty are unchanged'
+  'All 72 calling skills and the ultimates now have sounds of their own: a police whistle, galloping hooves, a tolling bell',
+  'Every boss arrives and attacks with its own voice, and you can hear charges, warnings bursting, blows that land on you, and your pet fighting',
+  'Fixed the Photographer’s “The Soul on the Plate”, which used to do nothing. Nothing else about balance or your saves has changed'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

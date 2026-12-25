@@ -109,7 +109,8 @@ function slash(x, y, a, rng, dmg, half, delay, c) {
     da = Math.atan2(Math.sin(da), Math.cos(da));
     if (Math.abs(da) < half + 0.2) hurt(e, dmg, 40, x, y);
   }
-  if (!sfxLv(CUR_SRC)) snd(320, 0.05, 'triangle', 0.03); // v0.58 무기의 베기는 제 소리가 있다
+  if (SFX_CUE[CUR_SRC] === 'beat') sfx(CUR_SRC); // v0.60 사냥칼 · 세 바퀴는 벨 때마다
+  else if (!sfxLv(CUR_SRC)) snd(320, 0.05, 'triangle', 0.03); // v0.58 무기의 베기는 제 소리가 있다
 }
 function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   if (e.dead || e.inv) return;
@@ -304,19 +305,21 @@ function kill(e) {
     for (let i = 0; i < nb; i++)
       ebul(e.x, e.y, (i / nb) * TAU + rand(), 45, {dmg: e.dmg * (G.stage === 8 ? 0.5 : 0.7), col: '#c080ff'});
   }
-  if (G.jinogwi && rand() < G.jinogwi.ch)
+  if (G.soulplate && rand() < G.soulplate.ch) {
     G.spirits.push({
       own: 'temp',
-      src: 'jinogwi',
+      src: 'soulplate',
       look: 'soul',
       x: e.x,
       y: e.y,
       ph: 0,
       id: rand(),
-      dmg: G.jinogwi.dmg,
+      dmg: G.soulplate.dmg,
       sp: 130,
-      life: G.jinogwi.life
+      life: G.soulplate.life
     });
+    sfx('soulplate', e.x); // v0.60
+  }
   G.gems.push({x: e.x, y: e.y, v: e.xp, mag: false});
   if (G.mode === 'tale') {
     const tr = taleRule();
@@ -560,6 +563,7 @@ const BORROW = [
 const act2S = (k, s = G.stage) => Math.min(s, ACT1_END) * k + Math.max(0, s - ACT1_END) * k * 0.5; // v22.0 2부(11막~)는 막마다 오름폭 절반
 const bdmg = () => (14 + act2S(6)) * G.mods.eBul;
 function ebul(x, y, a, sp, extra) {
+  if (!extra || extra.dmg === undefined) sfx('b_shot', x); // v0.60 보스와 엘리트의 탄. 졸개의 탄은 제 피해(dmg)를 따로 적는다
   G.ebul.push(
     Object.assign(
       {
@@ -673,6 +677,7 @@ const BSK = {
       if (e.ph === 0 && e.k <= 0) {
         e.ph = 1;
         e.k = 0.5;
+        sfx('b_dash', e.x); // v0.60
       }
       if (e.ph === 1) {
         e.x += Math.cos(e.da) * 320 * dt;
@@ -714,6 +719,7 @@ const BSK = {
       } else if (e.ph === 1 && e.mt <= 0) {
         e.ph = 2;
         e.mt = 0.35;
+        sfx('b_dash', e.x);
       } else if (e.ph === 2) {
         e.x += Math.cos(e.da) * 300 * dt;
         e.y += Math.sin(e.da) * 300 * dt;
@@ -894,6 +900,7 @@ const BSK = {
     start(e) {
       summonRing(G.P, e.def.minion || 'songaksi', 10, 90);
       toast(_t('문이 열리고 넋이 쏟아진다'), 'red');
+      sfx('k_creak'); // v0.60
       e.k = 1;
     },
     tick(e, dt) {
@@ -1012,6 +1019,7 @@ const BSK = {
       if (e.ph === 0 && e.k <= 0) {
         e.ph = 1;
         e.k = 0.6;
+        sfx('b_dash', e.x);
       }
       if (e.ph === 1) {
         e.x += Math.cos(e.da) * 300 * dt;
@@ -1256,7 +1264,7 @@ function spawnBoss(id, isMid) {
   }
   if (isMid && G.mods.eliteWithMid) spawnElite();
   toast(`${isMid ? _t('중간 보스') : _t('막 보스')} · ${E.n}`, 'big red');
-  snd(80, 0.6, 'sawtooth', 0.06);
+  sfxBoss(e, 'in'); // v0.60
 }
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
@@ -1289,7 +1297,7 @@ function bossAI(e, dt) {
     BSK[sk].start(e);
     toastUlt(bnm(e), name);
     if (!G.flash) flash('120,0,0', 0.4);
-    snd(60, 0.8, 'sawtooth', 0.07);
+    sfxBoss(e, 'ult'); // v0.60
     return;
   }
   if (e.act) {
@@ -1313,6 +1321,7 @@ function bossAI(e, dt) {
       e.act = opts[(rand() * opts.length) | 0];
     }
     BSK[e.act].start(e);
+    sfxBoss(e, 'act'); // v0.60 기술을 시작하는 짧은 목소리
   }
 }
 function bossDown(e) {
@@ -1322,7 +1331,7 @@ function bossDown(e) {
   for (let i = 0; i < (e.mid ? 6 : 14); i++)
     G.gems.push({x: e.x + rnd(-20, 20), y: e.y + rnd(-20, 20), v: e.xp * 2 + 10, mag: !e.mid});
   particle(e.x, e.y, '#e0b048', 40, 120, 0.9);
-  snd(200, 0.8, 'triangle', 0.06);
+  sfxBoss(e, 'end'); // v0.60
   const k = 'boss_' + e.bossKind;
   G.rs[k] = (G.rs[k] || 0) + 1; // 설화 출정의 보스도 본편 보스 과업에 센다
   if (e.mid) {
@@ -1810,6 +1819,7 @@ function resolveWarn(w) {
     if (!sfxLand(w.src, w.x)) snd(90, 0.2, 'sawtooth', 0.04);
     return;
   }
+  sfxBurst(w); // v0.60
   let hit = false;
   if (w.kind === 'line')
     hit = segDist(P.x, P.y - 3, w.x, w.y, w.x + Math.cos(w.a) * w.len, w.y + Math.sin(w.a) * w.len) < w.w / 2 + P.r;
@@ -1981,6 +1991,7 @@ function updProjs(dt, P) {
         G._dg = 1;
         aoe(p.x, p.y, p.boom * G.P.area, p.dmg * 0.4, 10);
         G._dg = 0;
+        sfxLand(p.src, p.x); // v0.60 수배 전단
       }
       if (p.kind === 'pill' || p.kind === 'coin' || p.kind === 'shuttle') {
         if (p.boom) aoe(p.x, p.y, p.boom, p.dmg * 0.6, 20);
@@ -2572,7 +2583,7 @@ const PETSK = {
               half: 0.7,
               col: '#ffd08a'
             });
-            snd(400, 0.05, 'triangle', 0.03);
+            sfx('p_bite', e.x); // v0.60
           }
         });
       return true;
@@ -2585,7 +2596,7 @@ const PETSK = {
         hurt(e, pdmg(pt, 15), 30, pt.x, pt.y);
         if (!e.boss) e.frz = Math.max(e.frz, big ? 2.5 : 1.5);
       }
-      snd(110, 0.3, 'sawtooth', 0.05);
+      sfx('p_bark', pt.x);
       if (meta.set.shake) G.shake = Math.max(G.shake, 2);
       return true;
     },
@@ -2595,6 +2606,7 @@ const PETSK = {
         n = big ? 8 : 5;
       if (big) pt.white = n * 0.16 + 0.3;
       toast(big ? _t('마스티프 · 유령 사냥개') : _t('마스티프 · 사냥 개시'));
+      sfx('p_howl', pt.x);
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.16,
@@ -2613,7 +2625,7 @@ const PETSK = {
               life: 0.25,
               max: 0.25
             });
-            snd(160, 0.12, 'sawtooth', 0.04);
+            sfx('p_bite', e.x);
           }
         });
       return true;
@@ -2629,7 +2641,7 @@ const PETSK = {
       petJump(pt, (pt.x + tg.x) / 2, (pt.y + tg.y) / 2);
       aoe(pt.x, pt.y, R0, pdmg(pt, big ? 45 : 35), 90);
       G.fx.push({t: 'ring', x: pt.x, y: pt.y, r: 3, maxR: R0, col: '#b0702e', life: 0.25, max: 0.25});
-      snd(90, 0.12, 'square', 0.04);
+      sfx('p_claw', pt.x);
       return true;
     },
     h(pt) {
@@ -2650,7 +2662,7 @@ const PETSK = {
       }
       if (!any) return false;
       G.fx.push({t: 'ring', x: pt.x, y: pt.y, r: R0, maxR: 6, col: '#efe6d2', life: 0.4, max: 0.4});
-      snd(140, 0.3, 'triangle', 0.05);
+      sfx('p_hiss', pt.x);
       return true;
     },
     u(pt) {
@@ -2676,7 +2688,7 @@ const PETSK = {
               col: '#b0702e'
             });
             if (meta.set.shake) G.shake = Math.max(G.shake, 3);
-            snd(60, 0.25, 'sawtooth', 0.05);
+            sfx('p_yowl', pt.x);
           }
         });
       return true;
@@ -2696,7 +2708,7 @@ const PETSK = {
             petJump(pt, e.x, e.y - 8);
             aoe(e.x, e.y, prng(pt, 12), pdmg(pt, 45));
             particle(e.x, e.y, '#c8c4cc', 5, 40);
-            snd(900, 0.05, 'triangle', 0.03);
+            sfx('p_dive', e.x);
           }
         });
       return true;
@@ -2718,7 +2730,7 @@ const PETSK = {
         kind: 'gust'
       });
       petJump(pt, tg.x, tg.y - 14);
-      snd(500, 0.3, 'triangle', 0.03);
+      sfx('p_gale', tg.x);
       return true;
     },
     u(pt) {
@@ -2726,6 +2738,7 @@ const PETSK = {
       const big = pt.lv >= 8,
         n = big ? 14 : 8;
       toast(big ? _t('올빼미 · 달 없는 밤') : _t('올빼미 · 밤 사냥'));
+      sfx('p_hoot', pt.x);
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.1,
@@ -2856,7 +2869,7 @@ function damagePlayer(dmg) {
   P.iframe = 0.4 + P.iframeB;
   P.hitT = 0.18; // v22.4 맞으면 뒤로 젖혀짐
   if (meta.set.shake) G.shake = 2;
-  snd(160, 0.08, 'sawtooth', 0.04);
+  sfx('ouch'); // v0.60 퍽
   if (P.hp <= 0 && G.hid) {
     hidEnd(false); // v0.42 숨은 막에서는 쓰러져도 끝나지 않는다
     return;

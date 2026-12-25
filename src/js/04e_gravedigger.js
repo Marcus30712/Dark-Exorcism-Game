@@ -188,7 +188,6 @@ Object.assign(WD, {
           br: L5(w, [30, 30, 30, 38, 38]) * P.area
         });
       }
-      snd(70, 0.3, 'sawtooth', 0.05);
       w.t = 2.8 * P.cd;
     }
   },
@@ -220,7 +219,6 @@ Object.assign(WD, {
           kind: 'ship'
         });
       }
-      snd(60, 0.6, 'sawtooth', 0.06);
       w.t = L5(w, [14, 14, 14, 11, 11]) * P.cd;
     }
   },
@@ -262,7 +260,7 @@ Object.assign(WD, {
             col: '#e0b048'
           });
           G.shake = Math.max(G.shake, 3);
-          snd(60, 0.25, 'sawtooth', 0.05);
+          sfx('tremor'); // v0.60
         }
       }
       w.t -= dt;
@@ -330,7 +328,6 @@ Object.assign(WD, {
         wd = L5(w, [10, 10, 16, 16, 16]) * P.area;
       beam(P.x, P.y - 3, a, len, wd, dmg, '#ffe3a0');
       if (w.lv >= 5) beam(P.x, P.y - 3, a + Math.PI, len, wd, dmg, '#ffe3a0');
-      snd(1400, 0.2, 'square', 0.04);
       w.t = L5(w, [5, 5, 5, 4, 4]) * P.cd;
     }
   },
@@ -362,7 +359,7 @@ Object.assign(WD, {
               0.8,
               2
             );
-          snd(1100, 0.04, 'square', 0.02);
+          sfx('tripleshot'); // v0.60
         }
       }
       w.t -= dt;
@@ -535,7 +532,6 @@ function graveUlt(P, D) {
         kind: 'ship'
       });
     }
-    snd(60, 0.6, 'sawtooth', 0.06);
   }
 const GRAVE_FUSE = [
   {

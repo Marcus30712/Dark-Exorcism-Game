@@ -1,6 +1,6 @@
 /* ======================= v0.58 효과음 3/3 — 트는 장치 =======================
-   엔진이 부르는 것: sfxTick(장면마다 한 번) · sfxUse(이번에 나간 무기들) · sfxHit(맞음) · sfxKill(쓰러짐) · sfxLand(터짐) · sfx(이름표)
-   규칙을 읽기만 한다. 게임 난수(rand)를 쓰지 않고, 소리 장치(AC)가 없거나 꺼져 있으면 아무것도 하지 않는다.
+   엔진이 부르는 것: sfxTick(장면마다 한 번) · sfxUse(이번에 나간 무기와 기술) · sfxHit(맞음) · sfxKill(쓰러짐) · sfxLand(터짐) · sfx(이름표)
+   기술 · 보스 · 경고 · 펫의 크기와 때는 05i에 있다(v0.60). 규칙을 읽기만 한다. 게임 난수(rand)를 쓰지 않고, 소리 장치(AC)가 없거나 꺼져 있으면 아무것도 하지 않는다.
    든 무기의 소리만 미리 만들어 둔다. 만드는 일은 배경 일꾼(Worker)이 하고, 일꾼을 못 쓰면 한 장면에 하나씩 만든다 */
 /* 휴대폰 스피커에서 느끼는 크기의 목표(dB): [원래, 진화]. 드물고 큰 것은 크게, 잦은 것은 작게. 효과음 크기 70일 때 */
 const SFX_LV = {
@@ -59,7 +59,8 @@ const SFX_BEAT = {gunstock: 1, bassdrum: 1};
 const SFX_LAND = {skyrocket: 'skyrocket_land', congreve: 'congreve_land', oilcan: 'oilcan_land', f_volley: 'congreve_land', f_lidfire: 'oilcan_land'};
 /* 쓰러지는 소리: 남기는 것(12c의 TR_LEAVE)에 따라. 몸이 남으면 철퍽, 형체가 없으면 휘이, 단단하면 와르르, 아이 모습은 천 소리 */
 const SFX_KILL = {side: 'kill', flat: 'kill', sprawl: 'kill', stone: 'killhard', log: 'killhard', planks: 'killhard', doll: 'killdoll', tuft: 'killdoll'};
-const SFX_MAX = 12, // 한꺼번에 나는 소리(절약 모드는 절반)
+const SFX_MAX = 16, // 한꺼번에 나는 소리(절약 모드는 절반)
+  SFX_SAME = 3, // 기술 · 보스 · 경고는 같은 소리가 셋까지만 겹친다(긴 여운이 자리를 다 차지하지 않게)
   SFX_SR = 32000,
   SFX_POST = 0.535; // 눌러 주는 장치가 저절로 키우는 만큼(1.87배)을 되돌린다. sfx_play.py가 잰다
 const SX = {
@@ -67,11 +68,12 @@ const SX = {
   t: 0, // 소리 장치의 시계(장면마다 한 번 읽음)
   buf: {}, // 이름표 → [{a: 소리, g: 크기}] 만들어 둔 것
   ask: {}, // 이름표 → 만들어 달라고 한 수
-  q: [], // 일꾼이 없을 때 차례를 기다리는 것
+  q: [], // 만들 차례를 기다리는 것(급한 것이 앞)
+  slow: 0,
   got: [], // 일꾼이 다 만들어 보낸 것(한 장면에 하나씩 푼다)
   last: {}, // 이름표 → 마지막으로 난 때
   play: [], // 지금 나는 소리
-  late: {}, // 아직 못 만들어 놓친 소리: 0.2초 안에 다 되면 그때라도 낸다
+  late: {}, // 아직 못 만들어 놓친 소리: 0.2초(보스의 목소리는 1초) 안에 다 되면 그때라도 낸다
   busy: 0, // 요즘 1초 남짓 동안 난 맞는 소리의 수(차츰 잊음)
   busyT: 0,
   wait: 0,
@@ -107,7 +109,8 @@ function sfxTick() {
     sfxNeed();
   }
   if (SX.got.length) sfxOpen(...SX.got.shift());
-  else if (SX.q.length) sfxMakeOne();
+  else if (SX.q.length && SX.w === null && (sfxRank(sfxBase(SX.q[0][0])) < 2 || !(SX.slow = (SX.slow + 1) % 8))) sfxMakeOne(); // 일꾼이 없으면 무기 말고는 여덟 장면에 하나씩(멈칫거리지 않게)
+  if (SX.q.length && SX.w !== null) sfxFeed();
 }
 /* 나가는 길: 크기 → 넘치지 않게 눌러 주는 장치 → 스피커. 배경음은 따로 나간다 */
 function sfxOut(ctx, dest = ctx.destination) {
@@ -126,63 +129,81 @@ function sfxOut(ctx, dest = ctx.destination) {
   g.post = p;
   return g;
 }
-/* 지금 필요한 소리: 든 무기(합공은 그 안의 둘까지) · 맞음 · 쓰러짐. 아닌 것은 버린다.
+/* 지금 필요한 소리: 든 무기(합공은 그 안의 둘까지) · 맞음 · 쓰러짐 · 그 밖(05i의 sfxMore). 아닌 것은 버린다.
    적은 차례대로 만든다: 느린 휴대폰에서도 첫 발에 소리가 나게 무기부터, 저마다 한 벌씩 먼저 */
 function sfxNeed() {
   const n = LOW ? 1 : 3,
     want = {},
-    on = G && G.weapons;
+    on = G && G.weapons,
+    add = (k, m = n) => (want[k] = Math.max(want[k] || 0, Math.min(n, m)));
   if (on)
     for (const w of wAll()) {
-      if (!sfxLv(w.id)) continue;
+      if (SFX_CUE[w.id] || !sfxLv(w.id)) continue;
       const e = w.evo && !w.kids ? '+' : '';
-      want[w.id + e] = w.kids ? Math.min(n, 2) : n;
+      add(w.id + e, w.kids ? 2 : n);
       const L = SFX_LAND[w.id];
-      if (L) want[L + (w.evo ? '+' : '')] = Math.min(n, 2);
+      if (L) add(L + (w.evo ? '+' : ''), 2);
     }
-  want.hit = want.crit = n;
+  add('hit');
+  add('crit');
   if (on) {
-    want[trGore() ? 'kill' : 'killsoft'] = n;
-    want.killghost = want.killhard = Math.min(n, 2);
-    want.killdoll = 1;
+    add(trGore() ? 'kill' : 'killsoft');
+    add('killghost', 2);
+    add('killhard', 2);
+    add('killdoll', 1);
+    sfxMore(add); // v0.60
   }
-  if (SX.demo) want.inkshot = Math.max(1, want.inkshot || 0);
+  if (SX.demo) add('inkshot', 1);
   for (const k in SX.ask)
     if (!want[k]) {
       delete SX.ask[k];
       delete SX.buf[k];
-      SX.q = SX.q.filter(q => q[0] !== k);
       SX.got = SX.got.filter(q => q[0] !== k);
     }
   for (const k in SX.late) if (!want[k]) delete SX.late[k];
+  SX.q = [];
   for (let i = 1; i <= 3; i++)
     for (const k in want)
       if (i <= want[k] && !(SX.ask[k] >= i)) {
         const id = sfxBase(k),
-          f = WD[id] && WD[id].fuse;
-        SX.ask[k] = i;
-        sfxAsk([k, id, i, k !== id || !!f, f ? [f.a, f.b] : null]);
+          f = WD[id] && WD[id].fuse,
+          q = [k, id, i, k !== id || !!f, f ? [f.a, f.b] : null];
+        // 이미 한 번 놓친 소리(막 얻은 무기, 막 나온 보스)는 맨 앞으로
+        if (i === 1 && SX.late[k]) SX.q.unshift(q);
+        else SX.q.push(q);
       }
 }
-function sfxAsk(q) {
+/* 일꾼에게는 둘씩만 맡긴다: 만들 것이 백 가지쯤이라, 한꺼번에 맡기면 막 얻은 무기가 줄 끝에서 몇 초를 기다린다 */
+function sfxFeed() {
   if (SX.w === undefined) SX.w = sfxWorker();
-  if (!SX.w) return void SX.q.push(q);
-  if (!SX.open++) SX.heard = SX.t;
-  SX.w.postMessage(q);
+  while (SX.w && SX.q.length && SX.open < 2) {
+    const q = SX.q.shift();
+    SX.ask[q[0]] = q[2];
+    if (!SX.open++) SX.heard = SX.t;
+    SX.w.postMessage(q);
+  }
 }
 /* 일꾼을 못 쓰게 됨(막아 둔 브라우저, 대답이 없음): 받지 못한 것까지 처음부터 여기서 만든다 */
 function sfxLost() {
   try {
     SX.w.terminate();
   } catch (e) {}
-  Object.assign(SX, {w: null, open: 0, ask: {}, buf: {}, got: [], wait: 0});
+  Object.assign(SX, {w: null, open: 0, ask: {}, buf: {}, got: [], q: [], wait: 0});
 }
-/* 만드는 계산(05f·05g)을 글로 넘겨 일꾼을 세운다. 못 세우면 null → 한 장면에 하나씩 */
+/* 책들을 하나로 잇는다: 무기(05g) + 연장(05g1) → 기술(05g2) · 괴물과 펫(05g3). 이것도 글째로 넘어가므로 바깥의 이름을 쓰지 않는다 */
+function sfxWhole(maker, book, kit, skills, foes) {
+  const M = maker(),
+    B = book(M),
+    K = kit(M, B);
+  Object.assign(B.R, skills(M, B, K), foes(M, B, K));
+  return B;
+}
+/* 만드는 계산(05f·05g…)을 글로 넘겨 일꾼을 세운다. 못 세우면 null → 한 장면에 하나씩 */
 function sfxWorker() {
   try {
     if (typeof Worker !== 'function' || typeof Blob !== 'function') return null;
     const u = URL.createObjectURL(
-        new Blob([`const M=(${sfxMaker})(),B=(${sfxBook})(M);onmessage=e=>{const [k,id,s,evo,p]=e.data,r=B.make(id,s,evo,p);postMessage([k,r.b,r.l],[r.b.buffer])}`], {type: 'text/javascript'})
+        new Blob([`const B=(${sfxWhole})(${sfxMaker},${sfxBook},${sfxKit},${sfxSkills},${sfxFoes});onmessage=e=>{const [k,id,s,evo,p]=e.data,r=B.make(id,s,evo,p);postMessage([k,r.b,r.l],[r.b.buffer])}`], {type: 'text/javascript'})
       ),
       w = new Worker(u);
     w.onmessage = e => sfxGot(...e.data);
@@ -194,7 +215,8 @@ function sfxWorker() {
 }
 function sfxMakeOne() {
   const [k, id, s, evo, pair] = SX.q.shift();
-  if (!SX.book) SX.book = sfxBook(sfxMaker());
+  if (!SX.book) SX.book = sfxWhole(sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes);
+  SX.ask[k] = s;
   const r = SX.book.make(id, s, evo, pair);
   sfxOpen(k, r.b, r.l);
 }
@@ -216,11 +238,29 @@ function sfxOpen(k, b, l) {
   const p = SX.late[k];
   if (p) {
     delete SX.late[k];
-    if (AC.currentTime - p.t < 0.2) sfx(id, p.x, k !== id, p.demo);
+    if (AC.currentTime - p.t < (SFX_WAIT.test(id) ? 1 : 0.2)) sfx(id, p.x, k !== id, p.demo, p.rate);
   }
 }
-/* 소리 하나를 낸다. x는 싸움터의 가로 자리(왼쪽·오른쪽으로 조금 치우침), demo는 창이 떠 있어도 냄 */
-function sfx(id, x, evo, demo) {
+/* v0.60 자리를 양보하는 차례: 0 맞고 쓰러짐 → 1 무기 → 2 기술 · 펫 · 탄 → 3 보스 · 경고 · 궁극 오의 · 나.
+   자리가 차면 낮은 것부터 물러나고, 높은 것은 낮은 것 때문에 끊기지 않는다 */
+const SFX_WAIT = /^(v_|u_|morph|fall)/, // 길어서 조금 늦게 나도 되는 것
+  SFX_TOP = {morph: 1, fall: 1, ouch: 1, revival: 1},
+  SFX_RK = {};
+function sfxRank(id) {
+  if (SFX_RK[id] === undefined) SFX_RK[id] = SFX_SMALL[id] ? 0 : id === 'b_shot' || /^p_/.test(id) ? 2 : SFX_TOP[id] || /^[vbku]_/.test(id) ? 3 : SFX_CUE[id.replace(/_land$/, '')] ? 2 : 1;
+  return SFX_RK[id];
+}
+/* 나던 소리를 살며시 거둔다 */
+function sfxCut(p) {
+  SX.play.splice(SX.play.indexOf(p), 1);
+  try {
+    p.g.gain.setTargetAtTime(0, SX.t, 0.008);
+    p.s.stop(SX.t + 0.05);
+  } catch (e) {}
+}
+/* 소리 하나를 낸다. x는 싸움터의 가로 자리(왼쪽·오른쪽으로 조금 치우침), evo는 진화한 무기 · 보스의 긴 목소리 · 넓은 경고,
+   demo는 창이 떠 있어도 냄, rate는 높이와 빠르기(보스의 모습, 쓰러질 때) */
+function sfx(id, x, evo, demo, rate = 1) {
   if (!SX.live || (modal && !demo)) return false;
   const k = evo ? id + '+' : id,
     t = SX.t,
@@ -230,34 +270,36 @@ function sfx(id, x, evo, demo) {
   const B = SX.buf[k];
   if (!B || !B.length) {
     // 막 얻은 무기: 곧바로 만들게 하고, 다 되면 늦지 않은 때만 낸다(sfxOpen)
-    SX.late[k] = {t: AC.currentTime, x, demo};
+    SX.late[k] = {t: AC.currentTime, x, demo, rate};
     if (!SX.ask[k]) SX.wait = 0;
     return false;
   }
-  // 자리가 없으면 물러나는 차례: 맞는 소리·쓰러지는 소리 → 가장 오래된 여운(0.35초 지난 것) → 나가는 소리를 낼 때는 막 터진 소리도.
-  // 길고 잦은 폭발음이 자리를 다 차지해 다른 무기가 조용해지지 않게(절약 모드는 여섯 자리뿐)
-  const small = !!SFX_SMALL[id],
-    boom = id.endsWith('_land');
+  const rank = sfxRank(id),
+    boom = /_land$|^b_/.test(id);
   SX.play = SX.play.filter(p => p.end > t);
+  if (rank > 1) {
+    const same = SX.play.filter(p => p.id === id);
+    if (same.length >= SFX_SAME) sfxCut(same[0]);
+  }
+  // 자리가 없으면: 나보다 낮은 차례 가운데 가장 낮고 오래된 것 → 같은 차례의 여운(0.35초 지난 것) → 나가는 소리를 낼 때는 막 터진 소리도.
+  // 길고 잦은 폭발음이 자리를 다 차지해 다른 무기가 조용해지지 않게(절약 모드는 자리가 반)
   if (SX.play.length >= (LOW ? SFX_MAX / 2 : SFX_MAX)) {
-    let i = -1;
-    if (!small) i = SX.play.findIndex(p => p.small);
-    if (i < 0 && !small) i = SX.play.findIndex(p => t - p.t > 0.35);
-    if (i < 0 && !small && !boom) i = SX.play.findIndex(p => p.boom && t - p.t > 0.1);
-    if (i < 0) return false;
-    const q = SX.play.splice(i, 1)[0];
-    try {
-      q.g.gain.setTargetAtTime(0, t, 0.006);
-      q.s.stop(t + 0.04);
-    } catch (e) {}
+    let q = null;
+    for (const p of SX.play) if (p.rank < rank && (!q || p.rank < q.rank)) q = p;
+    if (!q && rank) q = SX.play.find(p => p.rank === rank && t - p.t > 0.35);
+    if (!q && rank && !boom) q = SX.play.find(p => p.rank === rank && p.boom && t - p.t > 0.1);
+    if (!q) return false;
+    sfxCut(q);
   }
   SX.last[id] = t;
   const o = B[(SX.r() * B.length) | 0],
-    rate = 0.95 + SX.r() * 0.1,
-    // 이어지면 조금씩 작게, 한꺼번에 몰리면 나눠 갖는다
-    near = SX.play.reduce((n, p) => n + (t - p.t < 0.12 ? 1 : 0), 0);
-  let v = Math.min(1, 0.62 + 0.38 * gap) / (1 + 0.2 * near);
-  if (small) {
+    spd = (0.95 + SX.r() * 0.1) * rate,
+    // 이어지면 조금씩 작게, 한꺼번에 몰리면 나눠 갖는다(기술과 보스는 저희끼리만 나눈다: 맞는 소리 때문에 작아지지 않게)
+    near = SX.play.reduce((n, p) => n + (t - p.t < 0.12 && (rank < 2 || p.rank > 1) ? 1 : 0), 0);
+  let v = id === 'ouch' ? 1 : Math.min(1, 0.62 + 0.38 * gap) / (1 + 0.2 * near);
+  // v0.60 보스 · 경고 · 내가 맞는 소리가 막 났으면 무기와 맞는 소리는 한 걸음 물러난다(위험한 순간이 가장 또렷하게, 소리가 늘어도 시끄럽지 않게)
+  if (rank < 2 && SX.play.some(p => p.rank === 3 && t - p.t < 0.4)) v *= rank ? 0.75 : 0.6;
+  if (!rank) {
     // 맞는 소리가 몇 초씩 쉼 없이 이어지면 반쯤까지 물러난다(그보다 작으면 배경음에 묻힌다). 잠깐 쉬면 돌아온다
     SX.busy = SX.busy * Math.exp((SX.busyT - t) / 1.2) + 1;
     SX.busyT = t;
@@ -267,7 +309,7 @@ function sfx(id, x, evo, demo) {
     const s = AC.createBufferSource(),
       g = AC.createGain();
     s.buffer = o.a;
-    s.playbackRate.value = rate;
+    s.playbackRate.value = spd;
     g.gain.value = o.g * v;
     s.connect(g);
     const pan = x === undefined || !G || !G.P ? 0 : Math.max(-0.55, Math.min(0.55, (x - G.P.x) / 220));
@@ -278,14 +320,14 @@ function sfx(id, x, evo, demo) {
       p.connect(SX.out);
     } else g.connect(SX.out);
     s.start(t);
-    SX.play.push({s, g, t, end: t + o.a.length / SFX_SR / rate, small, boom, k});
+    SX.play.push({s, g, t, end: t + o.a.length / SFX_SR / spd, id, k, rank, boom});
   } catch (e) {
     return false;
   }
   return true;
 }
 const SFX_SMALL = {hit: 1, crit: 1, kill: 1, killsoft: 1, killghost: 1, killhard: 1, killdoll: 1};
-/* 이번 장면에 나간 무기 */
+/* 이번 장면에 나간 무기와 기술 */
 function sfxUse(used) {
   if (!SX.live) return;
   for (const id of used) {
@@ -298,10 +340,11 @@ function sfxUse(used) {
 function sfxKid(k) {
   if (SX.live && SFX_LV[k.id] && !SFX_TOUCH[k.id] && !SFX_BEAT[k.id]) sfx(k.id, undefined, true);
 }
-/* burn = 뒤에 이어지는 불·독·장판의 피해: 닿은 것이 아니므로 맞는 소리만 */
+/* burn = 뒤에 이어지는 불·독·장판의 피해: 닿은 것이 아니므로 맞는 소리만(등불의 원처럼 장판이 곧 기술인 것은 제 소리도) */
 function sfxHit(e, crit, burn) {
   if (!SX.live) return;
-  const src = !burn && SFX_TOUCH[HSRC || CUR_SRC];
+  const by = SFX_TOUCH[HSRC || CUR_SRC],
+    src = burn && by !== 'lampring' ? null : by;
   if (src && SX.t - (SX.last[src] ?? -9) > (SFX_GAP[src] || 0.085)) {
     const w = wAll().find(w => w.id === src);
     if (w) sfx(src, e.x, !!w.evo);
@@ -317,10 +360,10 @@ function sfxKill(e) {
   if (SX.t - (SX.last._kill ?? -9) < SFX_GAP.kill) return;
   if (sfx(k, e.x)) SX.last._kill = SX.t;
 }
-/* 터지는 자리. 무기의 것이면 true(옛 전자음을 내지 않는다) */
+/* 터지는 자리. 제 소리가 있으면 true(옛 전자음을 내지 않는다). 궁극 오의는 직업마다 */
 function sfxLand(src, x) {
-  const L = SFX_LAND[src];
-  if (!L) return false;
+  const L = src === 'ult' ? `u_${G.cid}_land` : SFX_LAND[src];
+  if (!L || !SFX_LV[L]) return false;
   if (SX.live) {
     const w = G.weapons.find(w => w.id === src);
     sfx(L, x, !!(w && w.evo));

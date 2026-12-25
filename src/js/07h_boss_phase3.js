@@ -137,7 +137,7 @@ Object.assign(BSK, {
     ringB(e, 26, 74, 0, e.da + (i % 2 ? 0.7 : -0.35));
     G.fx.push({t: 'ring', x: e.x, y: e.y - 40, r: 6, maxR: 70, col: '#7ab0d8', life: 0.5, max: 0.5});
     if (i % 2) warn({x: G.P.x, y: G.P.y, r: 20, t: p2t(0.8), dmg: bdmg(), col: '#7ab0d8'});
-    snd(700 - i * 60, 0.35, 'sawtooth', 0.03);
+    sfx('k_scream', e.x, false, false, 1 - i * 0.05); // v0.60 고리마다 낮아진다
   }),
   fourLegRush: {
     label: '네 발 돌진',
@@ -279,7 +279,7 @@ Object.assign(BSK, {
         bkLine(x, g - 30, -Math.PI / 2, H, 32, t, bdmg(), '#8fe8ff');
         bkLine(x, g + 30, Math.PI / 2, H, 32, t, bdmg(), '#8fe8ff');
       }
-      snd(70, 1, 'sawtooth', 0.05);
+      sfx('k_rumble');
     },
     () => toast(_t('벼락의 벽이 다가온다. 벽의 틈에 서라'), 'red')
   ),

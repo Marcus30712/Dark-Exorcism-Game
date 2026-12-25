@@ -363,7 +363,7 @@ Object.assign(BSK, {
     const C = e.clk;
     if (i < 11) {
       for (const s of [0, 6]) bkLine(C.x, C.y, ((C.h + i + s) / 12) * TAU, 170, 24, p2t(0.75), bdmg(), '#c9a24a');
-      snd(300, 0.12, 'triangle', 0.04);
+      sfx('k_tick'); // v0.60
     } else {
       const g = (rand() * 12) | 0;
       for (let q = 0; q < 12; q++) if (q !== g && q !== (g + 1) % 12) bkLine(C.x, C.y, (q / 12) * TAU, 170, 30, p2t(1.2), bdmg(), '#ff5a50');

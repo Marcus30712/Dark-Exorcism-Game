@@ -47,6 +47,7 @@ function mkEncircle(e, dt, orbitT, sp) {
   } else if (e.ph === 1 && e.mt <= 0) {
     e.ph = 2;
     e.mt = 0.4;
+    sfx('b_dash', e.x); // v0.60
   } else if (e.ph === 2) {
     bkRun(e, e.da, 340, dt);
     if (e.mt <= 0) {
@@ -66,7 +67,7 @@ function mkScissor(e) {
     pa = a + Math.PI / 2;
   for (const d of [-1, 1])
     bkLine(P.x + Math.cos(pa) * 95 * d, P.y + Math.sin(pa) * 95 * d, pa + (d > 0 ? Math.PI : 0), 95, 18, 0.8, bdmg(), '#d06a4a');
-  snd(240, 0.15, 'square', 0.04);
+  sfx('k_snap', P.x); // v0.60
 }
 /* 자리를 맞바꾼다. 제 자리에는 함정을 깔아 둔다. */
 function mkSwap(e, dt, rest) {
@@ -86,7 +87,7 @@ function mkSwap(e, dt, rest) {
     P.y = e.y;
     e.x = x;
     e.y = y;
-    snd(520, 0.2, 'sine', 0.05);
+    sfx('k_blink', P.x);
     e.ph = 0;
     e.mt = rest;
     e.k--;
@@ -120,7 +121,7 @@ function mkChandelier(x, y) {
     }
   });
 }
-const mkGrind = () => snd(140, 0.3, 'sawtooth', 0.05); // 어릿광대: 이 가는 소리가 먼저
+const mkGrind = () => sfx('k_grind'); // 어릿광대: 이 가는 소리가 먼저
 
 Object.assign(BSK, {
   /* ── 제1막 스프링힐드 잭: 담장을 넘는 도약 · 푸르고 흰 불 · 쇠 같은 손톱 ── */
@@ -180,7 +181,7 @@ Object.assign(BSK, {
   howl: {
     label: '울부짖음',
     start(e) {
-      snd(200, 0.8, 'sawtooth', 0.05);
+      sfxBoss(e, 'cry'); // v0.60 긴 울부짖음
       warn({
         x: e.x,
         y: e.y,
@@ -331,7 +332,7 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
         ringB(e, 20, 58, 0, rand() * TAU);
-        snd(700, 0.25, 'triangle', 0.04);
+        sfx('k_wail', e.x);
         e.k--;
         e.kt = 0.6;
       }
@@ -404,7 +405,7 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
         ringB(e, 14, 58, rand());
-        snd(220, 0.5, 'sine', 0.05);
+        sfx('k_clock', e.x);
         e.k--;
         e.kt = 0.65;
       }
@@ -423,7 +424,7 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
         ringB(e, 10, 62, (e.k % 2) * 0.31);
-        snd(220, 0.5, 'sine', 0.05);
+        sfx('k_clock', e.x);
         e.k--;
         e.kt = 0.42;
       }

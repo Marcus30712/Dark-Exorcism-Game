@@ -3,7 +3,8 @@
   python3 tests/browser/sfx_play.py [녹음 둘 곳]
   1) 첫 터치 전에는 만들지도 내지도 않음 · 터치 뒤 배경 일꾼(Worker)이 만듦 · 일꾼을 막아도 소리가 남
   2) 처음(18초: 한 발씩이라 길게) / 가운데 / 막판(진화 무기 여섯, 괴물 70, 7초씩) 녹음: 넘침 없음(가장 큰 곳 0.95 이하), 처음에도 막판에도 묻히지 않고 배경음을 덮지도 않음
-  3) 눌러 주는 장치가 작은 소리를 키우거나 줄이지 않음 · 효과음 크기 0과 음소거에서 정말 조용함"""
+  3) 눌러 주는 장치가 작은 소리를 키우거나 줄이지 않음 · 효과음 크기 0과 음소거에서 정말 조용함
+  4) v0.60 보스 싸움(기술 여섯 · 무기 다섯 · 펫 · 막 보스의 등장과 변신): 만들어 둘 백 가지쯤이 일꾼에게서 다 돌아옴, 넘침 없음, 배경음이 묻히지 않음, 보스와 기술과 경고의 소리가 정말 남"""
 import sys, pathlib, threading, functools, http.server, socketserver, base64
 import numpy as np
 from playwright.sync_api import sync_playwright
@@ -55,7 +56,20 @@ with sync_playwright() as p:
     for name, t in T.items(): ok(t[6] > t[2] + 5, f'{name}: 무기 소리가 배경음에 묻힘 (난 순간 {t[6]:.1f} · 배경음 가운데 {t[2]:.1f})')
     # 처음에는 한 발씩이라 맞는 소리가 자리를 채운다: 온 시간의 위쪽 10분의 1이 배경음의 가운데보다 크다(여섯 번 재어 1.6~2.7, 맞는 소리를 없애면 −1.6~−2.5)
     t = T['처음']; ok(t[7] > t[2], f'처음: 맞는 소리가 들리지 않음 ({t[7]:.1f} · 배경음 가운데 {t[2]:.1f})')
-    t = T['막판']; ok(t[1] < t[3] + 6 and t[0] < t[2] + 7, f'막판: 효과음이 배경음을 덮음 (센 곳 {t[1]:.1f} · {t[3]:.1f}, 가운데 {t[0]:.1f} · {t[2]:.1f})'); ok(t[5] <= 12, f'한꺼번에 {t[5]}개')
+    t = T['막판']; ok(t[1] < t[3] + 6 and t[0] < t[2] + 7, f'막판: 효과음이 배경음을 덮음 (센 곳 {t[1]:.1f} · {t[3]:.1f}, 가운데 {t[0]:.1f} · {t[2]:.1f})'); ok(t[5] <= 16, f'한꺼번에 {t[5]}개')
+    # v0.60 보스 싸움. 난 소리를 이름으로 적는다
+    g.evaluate(SCENE, ['gravedigger', ['spade', 'lantern', 'cofflid', 'revolver', 'raven', 'upheave', 'tombstone', 'hearse', 'diggers', 'tremor', 'sinkhole'], 4, False, 30, 2])
+    g.evaluate("()=>{pickPet('tiger');G.pet.lv=6;G.ult={t:3};window.__n={};const s0=sfx;if(!window.__sp){window.__sp=1;sfx=(id,x,e,d,r)=>{const o=s0(id,x,e,d,r);if(o){const k=id+(e?'+':'');__n[k]=(__n[k]||0)+1}return o}}SX.wait=0}")
+    t0 = g.evaluate("performance.now()"); g.wait_for_function("SX.buf.tremor&&SX.buf['v_'+STAGES[2].boss]&&SX.buf.p_howl&&!SX.q.length&&!SX.got.length&&SX.open===0", timeout=60000); made = (g.evaluate("performance.now()") - t0) / 1000
+    k = g.evaluate("()=>[Object.keys(SX.buf).length,Object.values(SX.buf).reduce((s,b)=>s+b.reduce((q,o)=>q+o.a.length*4,0),0)/1e6]"); ok(k[0] >= 45, f'보스 싸움에 만들어 둔 소리 {k[0]}가지')
+    g.evaluate("()=>{spawnBoss(STAGES[2].boss,false);const e=G.boss;e.hp=e.maxHp=1e12;e.x=G.P.x+60;e.y=G.P.y-50;e.cd=1;setTimeout(()=>{if(G.boss)G.boss.hp=G.boss.maxHp*.69},7000)}"); sr, a, b = g.evaluate(REC, 14); a, b = (np.frombuffer(base64.b64decode(x), '<f4') for x in (a, b)); n = min(len(a), len(b)); a, b = a[:n], b[:n]; peak = float(np.abs(a + b).max()); fa, fb = feel(a, sr), feel(b, sr)
+    T['보스'] = (np.percentile(fa, 50), np.percentile(fa, 95), np.percentile(fb, 50), np.percentile(fb, 95), peak, g.evaluate("SX.play.length"), np.percentile(fa[fa > -60], 90), np.percentile(fa, 90)); t = T['보스']; N = g.evaluate("__n")
+    ok(peak <= 0.95, f'보스: 넘침 {peak:.2f}'); ok(t[1] < t[3] + 7.5 and t[0] < t[2] + 8, f'보스: 효과음이 배경음을 덮음 (센 곳 {t[1]:.1f} · {t[3]:.1f}, 가운데 {t[0]:.1f} · {t[2]:.1f})')
+    ok(N.get('v_gangcheol+', 0) >= 2 and N.get('v_gangcheol', 0) + N.get('v_gangcheol+', 0) >= 3 and N.get('morph') == 1, f'보스의 목소리 · 변신이 없음 {N}'); ok(all(N.get(q) for q in ('upheave', 'tombstone', 'tombstone_land', 'hearse', 'tremor', 'u_gravedigger', 'p_bite', 'hit')) and any(q.startswith('b_') for q in N), f'기술 · 궁극 오의 · 펫 · 경고 가운데 나지 않은 것 {sorted(N)}')
+    if out:
+        import wave
+        with wave.open(str(out / '보스.wav'), 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(int(sr)); f.writeframes((np.clip(a + b, -1, 1) * 32767).astype('<i2').tobytes())
+    print(f'보스 싸움: 소리 {k[0]}가지({k[1]:.1f}MB)를 {made:.1f}초에 다 만듦')
     for m, on, off in (('효과음 크기 0', 'meta.set.vol=0', 'meta.set.vol=70'), ('음소거', 'muted=true', 'muted=false')):
         g.evaluate(on); g.wait_for_timeout(1400); sr, a, _ = g.evaluate(REC, 1.5); a = np.frombuffer(base64.b64decode(a), '<f4'); ok(np.abs(a).max() < 1e-3, f'{m}인데 소리가 남 {np.abs(a).max():.4f}'); g.evaluate(off); g.wait_for_timeout(300)
     g.evaluate("()=>{clearInterval(window.K);openPause()}"); g.wait_for_timeout(1500); sr, a, _ = g.evaluate(REC, 1); a = np.frombuffer(base64.b64decode(a), '<f4'); ok(np.abs(a).max() < 1e-3, f'정지 창에서 소리가 남 {np.abs(a).max():.4f}')

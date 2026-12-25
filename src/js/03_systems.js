@@ -101,6 +101,7 @@ function runW(w, dt, P) {
           P.might = pm;
           w.t = keep;
         }
+        sfxUse([w.id]); // v0.60 두 번째로 나갈 때도 제 소리
         particle(P.x, P.y - 6, d.col || '#e0b048', 6, 40, 0.4);
       }
     });
@@ -119,7 +120,7 @@ function castUlt() {
   toastUlt(className(), u.n);
   heroMotion('ult', 'up', HM_ITEM[G.cid] || 'pen', 0.8); // v0.35
   flash('255,230,160', 0.25);
-  snd(220, 0.5, 'sawtooth', 0.05);
+  sfx('u_' + G.cid); // v0.60
   if (G.cid === 'professor') {
     for (let i = 0; i < (psBig() ? 14 : 9); i++) {
       const tg = randomEnemy();
@@ -1037,7 +1038,6 @@ const WD = {
           });
       }
       G.shake = Math.max(G.shake, 2);
-      snd(90, 0.3, 'sawtooth', 0.05);
       w.t = L5(w, [7, 7, 7, 6, 6]) * P.cd;
     }
   },
@@ -1060,7 +1060,6 @@ const WD = {
       if (w.t > 0) return;
       toast(_t('영장이오, 문 여시오!'), 'big');
       flash('255,230,160', 0.35);
-      snd(140, 0.4, 'sawtooth', 0.06);
       nuke(L5(w, [45, 60, 70, 85, 110]) * P.might, L5(w, [1.2, 1.4, 1.8, 1.8, 2.0]));
       w.t = L5(w, [14, 13, 12, 10.5, 9]) * P.cd;
     }
@@ -1160,7 +1159,6 @@ const WD = {
       toast(_t('왕실의 명이오!'), 'big');
       LOOK.decree();
       flash('255,210,120', 0.4);
-      snd(110, 0.5, 'sawtooth', 0.06);
       const pc = L5(w, [0.4, 0.45, 0.45, 0.5, 0.55]),
         pb = L5(w, [0.03, 0.035, 0.035, 0.04, 0.045]);
       for (const e of G.enemies.slice()) {
