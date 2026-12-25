@@ -5,7 +5,7 @@
   if (typeof sfxBook !== 'function') fails.push('소리 요리법(sfxBook)이 없음');
   else {
     const M = sfxMaker(),
-      B = sfxWhole(() => M, sfxBook, sfxKit, sfxSkills, sfxFoes),
+      B = sfxWhole(() => M, ...sfxBooks().slice(1)),
       SR = M.SR;
     // 24띠 × 16칸(첫 0.5초)의 무늬: 두 소리가 얼마나 비슷한지 잰다(1 = 같음)
     const N = 512,
@@ -60,12 +60,16 @@
       }
       const sec = b.length / SR;
       ok(!bad && top > 0.99, `${name}: 값이 깨지거나 비었음 (이상 ${bad}, 가장 큰 곳 ${top})`);
-      ok(sec >= 0.1 && sec <= long, `${name}: 길이 ${sec.toFixed(2)}초`);
+      ok(sec >= (/^w_(tap|on)/.test(name) ? 0.04 : 0.1) && sec <= long, `${name}: 길이 ${sec.toFixed(2)}초`);
       ok(Math.abs(b[b.length - 1]) < 1e-3, `${name}: 끝이 0이 아님 ${b[b.length - 1]}`);
       // 끝 0.02초의 크기는 가장 센 곳의 100분의 1쯤: 뚝 끊기는 느낌이 없게
       let tail = 0;
       for (let i = b.length - 640; i < b.length; i++) tail = Math.max(tail, Math.abs(b[i]));
       ok(tail < 0.06, `${name}: 끝이 뚝 끊김 ${tail.toFixed(3)}`);
+      // v0.61 들리지 않는 꼬리(가장 큰 곳보다 54dB 아래)를 들고 있지 않는다
+      let still = 0;
+      while (still < b.length && Math.abs(b[b.length - 1 - still]) < 0.002) still++;
+      ok(still / SR < 0.03, `${name}: 끝의 ${(still / SR).toFixed(2)}초가 들리지 않는 자리`);
       const phone = M.loud(b),
         ear = M.loud(b, false);
       ok(ear - phone <= 3, `${name}: 휴대폰 스피커에서 ${(ear - phone).toFixed(1)}dB를 잃음`);
@@ -82,7 +86,7 @@
         F[k] = feat(a);
         for (const s of [1, 2, 3]) {
           const b = s === 1 ? a : B.make(id, s, evo).b;
-          look(`${k}#${s}`, b, /^(v_|u_|morph|fall|ovation|revival)/.test(id) ? 2.8 : 2); // 보스의 긴 목소리 · 궁극 오의 · 환호는 길어도 된다
+          look(`${k}#${s}`, b, /^[wchsex]_/.test(id) ? 3.1 : /^(v_|u_|morph|fall|ovation|revival)/.test(id) ? 2.8 : 2); // 보스의 긴 목소리 · 궁극 오의 · 환호 · 드물게 나는 큰 순간은 길어도 된다
           if (s > 1) ok(b.length !== a.length || b.some((x, i) => x !== a[i]), `${k}: 세 벌이 똑같음`);
         }
       }

@@ -213,7 +213,6 @@ function switchLang(l) {
   langRunRefresh();
   if (modal === 'title') renderTitle();
   else if (modal === 'settings') openSettings(prevScreen);
-  snd(700, 0.08, 'triangle');
 }
 let langSwBound = false;
 function bindLangSw() {

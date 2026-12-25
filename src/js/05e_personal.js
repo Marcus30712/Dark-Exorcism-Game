@@ -175,7 +175,7 @@ function psAid() {
   heal((P.maxHp * v) / 100 / P.healM);
   toast(_t('응급 처치'), 'big');
   particle(P.x, P.y - 6, '#9af0b0', 18, 60, 0.6);
-  snd(660, 0.25, 'triangle', 0.05);
+  sfx('i_aid');
 }
 /* kill: 엘리트나 보스를 쓰러뜨린 순간, 사진사의 찰나의 섬광 */
 function psSnap() {
@@ -256,7 +256,7 @@ function renderPersonal(box) {
     d.querySelector('#psb-' + c.k).onclick = () => {
       if (!psBuy(psSel, c.k)) return;
       renderShop();
-      snd(c.k === 'c' ? 1200 : 1000, 0.1, 'triangle');
+      sfx('w_buy');
     };
     box.appendChild(d);
   }

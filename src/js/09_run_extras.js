@@ -166,8 +166,7 @@ function openTemper(cb) {
         G.rs.temper = (G.rs.temper || 0) + 1;
         refreshSlots();
         toast(_t('{g} 담금질 · {nm} — {n}', {g: T.g, nm: nm, n: T.n}));
-        snd(180, 0.2, 'square', 0.05);
-        setTimeout(() => snd(1200, 0.15, 'triangle', 0.04), 120);
+        sfx('w_temper');
         done();
       }
     });
@@ -328,7 +327,7 @@ function openDk() {
           show(null);
           toastBig(_t('요정의 짐'), `${DKC[G.dkC].n} · ${DKC[G.dkC].d}`);
           flash('90,240,208', 0.3);
-          snd(140, 0.4, 'sawtooth', 0.05);
+          sfx('w_fairy');
         }
       },
       {
@@ -447,7 +446,7 @@ function updQuest() {
     G.rs.quests = (G.rs.quests || 0) + 1;
     G.rs.mak = (G.rs.mak || 0) + 1;
     toastBig(_t('막 의뢰 완료'), _t('{n} · {c}실링 · 브랜디 한 병', {n: QUESTS[q.id].n, c: c}));
-    snd(990, 0.2, 'triangle', 0.05);
+    sfx('w_quest');
   }
 }
 
@@ -468,7 +467,7 @@ function cbKill() {
   const i = CB_TIERS.indexOf(c.n);
   if (i >= 0) {
     toast(_t('연격 {n} · 이동 +{p}% · 깨달음 +{p2}%', {n: c.n, p: (i + 1) * 5, p2: (i + 1) * 10}), '');
-    snd(700 + i * 150, 0.12, 'triangle', 0.04);
+    sfx('i_combo', undefined, false, false, 1 + i * 0.12);
   }
 }
 function updCombo(dt) {
@@ -776,7 +775,7 @@ function renderHub(msg) {
         h.ks = eq ? null : N.ks.id;
         saveMeta();
         renderHub();
-        snd(eq ? 400 : 800, 0.1, 'triangle');
+        sfx('w_on', undefined, false, false, eq ? 0.8 : 1.1);
       };
     box.appendChild(d);
   }
@@ -808,7 +807,7 @@ function npcTalk(id) {
   }
   saveMeta();
   renderHub({id, t});
-  snd(440, 0.08, 'triangle', 0.03);
+  sfx('w_talk');
 }
 function npcGift(id) {
   const h = meta.hub,
@@ -828,8 +827,7 @@ function npcGift(id) {
         ? _t('(브랜디를 받아 들고) …고마워요. 이거 받아 둬요. 「{n}」. {d}', {n: N.ks.n, d: N.ks.d})
         : _t('(브랜디를 받는다) 정이 한 칸 깊어졌다. ({p}/5)', {p: aff + 1})
   });
-  snd(660, 0.15, 'triangle', 0.05);
-  setTimeout(() => snd(990, 0.15, 'triangle', 0.04), 100);
+  sfx('w_gift');
 }
 function ksOnce() {
   const k = G.ks;

@@ -620,7 +620,7 @@ html[lang="en"] .tile{font-size:13.5px}
       </div>
     </div>
     <div class="oneline" id="fullBox" hidden><div class="ol"><span>완전판 · 제1막~제10막</span><em>코드가 확인되었습니다</em></div></div>
-    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag">v0.60</p></div>
+    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag">v0.61</p></div>
   </section>
 
   <section class="screen" id="prep" hidden>
@@ -4522,6 +4522,7 @@ function openAwk() {
     openLevel();
     return;
   }
+  sfx('w_awake');
   openPick(
     'AWAKENING · LV ' + P.lvl,
     _t('오의를 깨치다'),
@@ -4549,11 +4550,10 @@ function openAwk() {
       };
     })
   );
-  snd(520, 0.4, 'triangle', 0.05);
-  setTimeout(() => snd(1040, 0.4, 'triangle', 0.05), 150);
 }
 function openUlt() {
   const u = ULT[G.cid];
+  sfx('w_awake', undefined, true);
   openPick('ULTIMATE', _t('궁극 오의'), _t('다섯 기술을 깨친 끝에 {p}의 마지막 비기가 열립니다.', {p: className()}), [
     {
       ic: `<span class="seal" style="background:#7a2018">${u.g}</span>`,
@@ -4609,7 +4609,7 @@ function addCall(v) {
   G.call = Math.min(100, G.call + v * (G.callRate || 1));
   if (!was && G.call >= 100) {
     toast(_t('성좌의 부름 준비 · {n} (Space)', {n: CALL[callGod()].n}));
-    snd(880, 0.2, 'triangle', 0.04);
+    sfx('c_ready');
   }
 }
 function castCall() {
@@ -4625,8 +4625,8 @@ function castCall() {
   CUR_SRC = 'call';
   toastBig(_t('성좌의 부름'), c.n);
   flash('255,240,200', 0.35);
-  snd(330, 0.5, 'triangle', 0.06);
-  setTimeout(() => snd(660, 0.5, 'triangle', 0.05), 140);
+  sfx('c_call'); // v0.61 하늘이 열리는 앞소리에, 부른 별자리의 소리가 겹친다
+  sfx('c_' + k);
   const wave = (m, kb, col) =>
     G.fx.push({t: 'wave', x: P.x, y: P.y, r: 4, maxR: 150 * P.area, dmg: D * m, hit: new Set(), life: 9, col, kb});
   const vis = () => G.enemies.filter(e => !e.dead && !e.prop && inView(e));
@@ -4892,11 +4892,13 @@ function openPick(eye, title, lede, cards) {
     bt.className = 'card';
     bt.id = 'pick' + i;
     bt.innerHTML = `<span class="ic">${c.ic}</span><div class="cm"><span class="badge ${c.bc || ''}">${c.badge}</span><b>${c.name}</b><p>${c.desc}</p></div><kbd>${i + 1}</kbd>`;
-    bt.onclick = c.f;
-    pickFns.push(c.f);
+    const f = () => sfxPicked(c.f);
+    bt.onclick = f;
+    pickFns.push(f);
     box.appendChild(bt);
   });
   show('pick');
+  sfxPage(); // v0.61
 }
 
 function qpush(o) {
@@ -10103,7 +10105,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.60',
+const GAME_VER = 'v0.61',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -10957,7 +10959,7 @@ function psAid() {
   heal((P.maxHp * v) / 100 / P.healM);
   toast(_t('응급 처치'), 'big');
   particle(P.x, P.y - 6, '#9af0b0', 18, 60, 0.6);
-  snd(660, 0.25, 'triangle', 0.05);
+  sfx('i_aid');
 }
 /* kill: 엘리트나 보스를 쓰러뜨린 순간, 사진사의 찰나의 섬광 */
 function psSnap() {
@@ -11038,7 +11040,7 @@ function renderPersonal(box) {
     d.querySelector('#psb-' + c.k).onclick = () => {
       if (!psBuy(psSel, c.k)) return;
       renderShop();
-      snd(c.k === 'c' ? 1200 : 1000, 0.1, 'triangle');
+      sfx('w_buy');
     };
     box.appendChild(d);
   }
@@ -12744,6 +12746,710 @@ function sfxFoes(M, B, K) {
     }
   };
 }
+/* ======================= v0.61 효과음 — 줍기 · 부름 · 조력자 · 정령 · 사건 · 숨은 막 · 창과 단추 =======================
+   설계: docs/superpowers/specs/2026-12-25-remaining-sounds-design.md. 언제 나는지는 05j에 있다.
+   i_ 줍기와 몸 · c_ 성좌의 부름 · h_ 조력자 · s_ 정령 · e_ 한밤의 사건 · x_ 숨은 막 · w_ 창과 단추. 값은 (씨앗, 큰 것, 조) → 소리.
+   조: 음이 있는 소리는 라단조로 짓고, 지금 배경음의 조만큼(반음) 옮긴다. 빠르기는 그대로라 종이나 문 소리는 달라지지 않는다.
+   음 몇 개만 또렷이 울리면 전화벨이나 초인종으로 들린다 → 줄을 한꺼번에 훑거나 다른 물건의 소리를 섞는다.
+   글째로 배경 일꾼에게 넘어간다 → 바깥의 이름을 쓰지 않는다 */
+function sfxRest(M, B, K) {
+  'use strict';
+  const {env, hump, path, Sf} = M,
+    {flame, boom, bell} = B.kit,
+    {MEOW, BIGDOG, GROWL, flat, brass, organ, chime, pluck, harp, reed, box, cymbal, steam, mouth, moan, breath, laugh, hoot, creak, slam, gavel, clack, clang, shovel, swish, whoosh, glass, rubble, soil, shutter, patter, paper, flap, bubbles, splash, vent, thunder, rumble, gallop, wheels} = K;
+  /* 목청의 값. 소리 판별 모델(작업실에서만 씀)이 그 짐승으로 알아들을 때까지 맞춘 것이다. 손으로 고치지 않는다 */
+  const LION = {d: 1.181, f0: 160, r0: 0.766, rm: 1.139, r1: 0.812, br: 0.28, rough: 0.947, rf: 17.9, F1a: 373.1, F1b: 773.6, F1c: 413.2, F2a: 1514.3, F2b: 1283.6, F2c: 981.6, F3: 2896.4, hp: 123.9, tp: 0.263, jit: 0.03114, oq: 0.53, pw: 1.797, at: 0.149, hold: 0.647, rel: 0.225, m1: 0.265, m2: 0.523, Q1: 3.551, Q2: 7.068, A2: 1.018, Q3: 6.769, A3: 0.35, dry: 0.113, drv: 1.359, room: 0.133},
+    GOAT = {d: 0.839, f0: 412.1, r0: 1.069, rm: 1.131, r1: 0.941, br: 0.341, rough: 0.812, rf: 15.5, vib: 0.07871, vf: 10.7, F1a: 1050.9, F1b: 1053.8, F1c: 749.1, F2a: 1534.2, F2b: 1960.1, F2c: 2162.4, F3: 3163.7, hp: 407.6, tp: 0.479, jit: 0.00519, oq: 0.117, pw: 2.746, at: 0.03093, hold: 0.655, rel: 0.168, m1: 0.259, m2: 0.651, Q1: 4.464, Q2: 7.795, A2: 0.631, Q3: 3.829, A3: 0.412, dry: 0.217, drv: 1.126, room: 0.188},
+    SHEEP = {d: 0.846, f0: 212.6, r0: 0.85, rm: 1.03, r1: 0.84, br: 0.5, rough: 0.859, rf: 9.282, vib: 0.176, vf: 11.5, F1a: 485.3, F1b: 805.2, F1c: 792.2, F2a: 1502.8, F2b: 2300, F2c: 1630.5, F3: 3132.8, hp: 386.5, tp: 0.497, jit: 0.03593, oq: 0.232, pw: 1.818, at: 0.02946, hold: 0.861, rel: 0.09859, m1: 0.218, m2: 0.629, Q1: 7, Q2: 7.832, A2: 0.31, Q3: 7.361, A3: 0.9, dry: 0.134, drv: 1.166, room: 0.114},
+    BULL = {d: 1.25, f0: 126.8, r0: 0.753, rm: 1.073, r1: 0.87, br: 0.0771, rough: 0.04991, rf: 22.6, vib: 0.00851, vf: 5.998, F1a: 275.8, F1b: 327, F1c: 322.2, F2a: 1001.4, F2b: 885, F2c: 731.9, F3: 2727.4, hp: 122.6, tp: 0.168, jit: 0.02008, oq: 0.153, pw: 1.452, at: 0.22, hold: 0.757, rel: 0.25, m1: 0.37, m2: 0.67, Q1: 5.178, Q2: 6.994, A2: 1.063, Q3: 5.956, A3: 0.285, dry: 0.07705, drv: 1.886, room: 0.073},
+    MAN = {d: 0.479, f0: 180.8, r0: 0.907, rm: 0.993, r1: 0.566, br: 0.134, rough: 0.05363, rf: 32.3, F1a: 733.2, F1b: 720.5, F1c: 513.8, F2a: 1430.1, F2b: 1673, F2c: 1228.8, F3: 2598.2, hp: 151.2, tp: 0.265, jit: 0.01889, oq: 0.386, pw: 1.689, at: 0.01638, hold: 0.534, rel: 0.267, m1: 0.237, m2: 0.78, Q1: 4.731, Q2: 7.569, A2: 0.531, Q3: 6.261, A3: 0.734, dry: 0.07761, drv: 2.238, room: 0.157};
+  const of3 = s => [1, 0.96, 1.04][s % 3],
+    D = {D3: 146.83, A3: 220, C4: 261.63, D4: 293.66, F4: 349.23, G4: 392, A4: 440, As4: 466.16, C5: 523.25, D5: 587.33, E5: 659.26, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.5, F6: 1396.9, G6: 1568, A6: 1760, C7: 2093, D7: 2349.3},
+    /* 라단조의 음을 지금 조로 */
+    tune = key => {
+      const k = Math.pow(2, (key || 0) / 12),
+        N = {};
+      for (const n in D) N[n] = D[n] * k;
+      return N;
+    };
+  /* 동전 한 닢이 챙 · 여러 닢이 쏟아짐 */
+  const coin = (x, at, v, k = 1) => x.modes({at, L: [[3180 * k, 0.5, 0.05], [4270 * k, 0.8, 0.06], [5930 * k, 0.6, 0.045], [7900 * k, 0.4, 0.03], [10400 * k, 0.2, 0.015]], v: 0.5 * v}).noise({at, d: 0.012, e: env(0.0002, 0.0004, 0.0016), type: 'hp', f: 3500, q: 0.7, v: 0.5 * v}),
+    coins = (x, at, d, n, v) => x.grains(n, (r, i) => at + d * (i + (r * 0.8) / n), (t, r) => coin(x, t, v * (0.5 + r() * 0.5), 0.86 + r() * 0.34)),
+    /* 걸쇠가 찰칵 */
+    latch = (x, at, v, k = 1) => x.modes({at, L: [[1450 * k, 0.5, 0.014], [2300 * k, 0.8, 0.012], [3900 * k, 0.7, 0.009], [5600 * k, 0.4, 0.006]], v: 0.8 * v}).noise({at, d: 0.02, e: env(0.0003, 0.0006, 0.003), f: 2600, q: 0.8, v}),
+    /* 유리구슬 하나 */
+    bead = (x, at, f, v) => x.modes({at, L: [[f, 0.5, 0.04], [f * 1.51, 0.5, 0.03], [f * 2.32, 0.42, 0.02], [f * 3.13, 0.25, 0.012]], v, soft: 0.0005}).noise({at, d: 0.012, e: env(0.0002, 0.0003, 0.0014), type: 'hp', f: 3500, q: 0.7, v: 0.6 * v}),
+    /* 하프를 훑는다. fs = 음들, gap = 줄 사이의 초 */
+    strum = (x, at, fs, gap, v, tau) => (fs.forEach((f, i) => harp(x, at + i * gap, f, v, tau)), x),
+    /* 마개가 퐁 */
+    cork = (x, at, v, k = 1) => x.tone({at, d: 0.1, e: env(0.001, 0.003, 0.016), f: path([[0, 420 * k], [0.03, 980 * k]]), v: 0.9 * v}).noise({at, d: 0.03, e: env(0.0004, 0.001, 0.005), f: 1500, q: 0.8, v: 1.1 * v}),
+    /* 그릇이 달그락 */
+    dish = (x, at, v, k = 1) => x.modes({at, L: [[1180 * k, 0.6, 0.07], [2090 * k, 0.8, 0.055], [3370 * k, 0.6, 0.04], [5210 * k, 0.35, 0.02]], v: 0.55 * v}).noise({at, d: 0.015, e: env(0.0003, 0.0005, 0.0024), f: 2800, q: 0.7, v: 0.7 * v}),
+    /* 솟구치는 바람: d초 동안 차오르다 뚝 */
+    rise = (x, at, d, v, f0 = 500, f1 = 4200) => x.noise({at, d, e: t => (t < d - 0.02 ? (t / (d - 0.02)) ** 2.2 : Math.max(0, (d - t) / 0.02)), f: path([[0, f0], [d, f1]]), q: 1.1, v: 1.3 * v}),
+    /* 바람이 휘이: 세기가 제멋대로 흔들린다 */
+    wind = (x, at, d, v, k = 1) => {
+      let a = 0.5,
+        to = 0.5;
+      const e = flat(d, Math.min(0.26, d * 0.3), Math.min(0.6, d * 0.4)),
+        gust = () => (x.r() < 0.00112 && (to = x.r()), (a += (to - a) * 0.00197));
+      return x
+        .noise({at, d, e, type: 'lp', f: () => 580.6 * k * (0.6 + 0.8 * a), q: 1.311, v: 1.879 * v, src: () => (x.r() * 2 - 1) * (0.106 + 0.894 * gust())})
+        .noise({at, d, e, f: () => 386.8 * k * (0.75 + 0.5 * a), q: 3.511, v: 0.24 * v, src: () => (x.r() * 2 - 1) * (0.106 + 0.894 * a)})
+        .noise({at, d, e, f: () => 1180 * k * (0.7 + 0.5 * a), q: 5, v: 0.9 * v, src: () => (x.r() * 2 - 1) * a * a});
+    },
+    /* 열쇠 꾸러미가 짤랑: m번 */
+    keys = (x, at, v, m = 2, k = 1) => {
+      for (let i = 0; i < m; i++)
+        x.grains(16, r => at + i * 0.2 + 0.12 * r, (t, r) => {
+          const f = 3902 * k * (0.89 + 0.22 * r()),
+            a = 0.4 + r() * 0.6;
+          x.modes({at: t, L: [[f, 0.7, 0.034], [f * 1.8, 1, 0.027], [f * 2.47, 0.9, 0.019], [f * 3.66, 0.3, 0.012]], v: 0.4 * a * v}).noise({at: t, d: 0.012, e: env(0.0002, 0.0004, 0.00157), type: 'hp', f: 4146, q: 0.7, v: 0.88 * a * v});
+        });
+      return x;
+    },
+    /* 종이를 찌이익 찢는다 */
+    tear = (x, at, d, v) => {
+      let g = 1;
+      const e = flat(d, 0.02, 0.09),
+        src = (t, i) => (i % 169 || (g = x.r() < 0.363 ? 1 : 0.299), (x.r() * 2 - 1) * g);
+      return x.noise({at, d, e, f: path([[0, 2185], [d, 5500]]), q: 2.027, v: 1.4 * v, src}).noise({at, d, e, type: 'hp', f: 4437, q: 0.7, v: 0.374 * v, src: () => (x.r() * 2 - 1) * g});
+    },
+    /* 사람들이 웅성웅성: n사람 */
+    chat = (x, at, d, v, n = 4) => {
+      for (let k = 0; k < n; k++) {
+        const fk = 0.75 + x.r() * 0.7;
+        for (let t = x.r() * 0.12; t < d - 0.1; ) {
+          const w = 0.0864 * (0.6 + x.r() * 0.9),
+            i = Math.floor(x.r() * 4),
+            f1 = [320, 480, 640, 780][i] * fk,
+            f2 = [2000, 1700, 1200, 1050][i] * (0.85 + x.r() * 0.3),
+            f0 = 174.3 * fk * (0.85 + x.r() * 0.3),
+            e = hump(w, 0.7);
+          let ph = x.r();
+          const src = () => ((ph += f0 / 32000), (ph -= ph | 0), (ph < 0.4 ? Math.sin((Math.PI * ph) / 0.4) ** 1.6 : -0.24) * 0.805 + (x.r() * 2 - 1) * 0.195);
+          x.noise({at: at + t, d: w, e, f: f1, q: 7.3, v: 0.9 * v, src}).noise({at: at + t, d: w, e, f: f2, q: 8.7, v: 0.6 * v, src});
+          t += w * (0.944 + x.r() * 1.09);
+        }
+      }
+      return x;
+    },
+    /* 자갈과 마른 풀을 밟는 발 하나 */
+    step = (x, at, v, k = 1) =>
+      x.noise({at, d: 0.16, e: env(0.00856, 0.00333, 0.01995), type: 'lp', f: 1442 * k, q: 0.8, v: 1.187 * v}).grains(18, r => at + 0.15 * r, (t, r) => x.noise({at: t, d: 0.03, e: env(0.00103, 0.0006, 0.00242 * (0.5 + r())), f: 3279 * k * (0.6 + r() * 0.9), q: 1.835, v: 1.073 * v * (0.4 + r() * 0.8) * (1 - (0.6 * (t - at)) / 0.15)})),
+    /* 증기 기관이 칙 */
+    chuff = (x, at, v, d = 0.17) => x.noise({at, d, e: hump(d, 0.55), f: path([[0, 1100], [d * 0.3, 2100], [d, 900]]), q: 0.8, v: 1.3 * v}).noise({at, d, e: hump(d, 0.55), type: 'hp', f: 3000, q: 0.7, v: 0.4 * v}),
+    /* 모루에 망치 */
+    anvil = (x, at, v, k = 1) => clang(x, at, v, 1.18 * k, 0.11).noise({at, d: 0.05, e: env(0.0004, 0.002, 0.008), type: 'lp', f: 2600, q: 0.8, v: 0.9 * v});
+  return {
+    /* ── 줍기와 몸 ── */
+    /* 구슬: 유리구슬이 톡. 이어 주우면 높아진다(05j의 sfxGem) */
+    i_gem: (s, big, key) => bead(new Sf(0.2, s), 0, tune(key).A6, 0.9).room(0.05, 0.12).done(0.02),
+    /* 실링 */
+    i_coin: s => coin(coin(new Sf(0.3, s), 0, 1, of3(s)), 0.05, 0.6, 1.1 * of3(s)).room(0.08, 0.2).done(0.02),
+    /* 빵: 바삭, 그리고 따뜻해짐 */
+    i_bread: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(0.7, s);
+      x.grains(9, (r, i) => 0.004 + i * 0.024 + r * 0.018, (t, r) => x.noise({at: t, d: 0.04, e: env(0.0008, 0.002, 0.006 + r() * 0.007), f: 1300 + r() * 1700, q: 1.1, v: 1.5 * (1 - t * 2.4)}));
+      return strum(x, 0.14, [N.F4, N.A4, N.D5], 0.018, 0.38, 0.32).room(0.12, 0.35).done(0.04);
+    },
+    /* 행운 주머니: 동전이 쏟아지고 줄이 올라간다 */
+    i_pouch: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.3, s);
+      flap(x, 0, 0.5, 1.1);
+      coins(x, 0.03, 0.42, 10, 0.7);
+      return strum(x, 0.05, [N.D4, N.F4, N.A4, N.D5, N.F5, N.A5], 0.05, 0.46, 0.35).room(0.18, 0.5).done(0.08);
+    },
+    /* 나무통이 부서짐 */
+    i_cask: s => {
+      const x = new Sf(0.6, s);
+      slam(x, 0, 0.45, 1.5 * of3(s));
+      for (let i = 0; i < 6; i++) clack(x, 0.004 + i * 0.036 + x.r() * 0.02, 0.85 * (1 - i * 0.12), 0.62 + x.r() * 0.5);
+      return rubble(x, 0.03, 0.3, 0.8, 0.36).drive(1.4).room(0.1, 0.25).done(0.03);
+    },
+    /* 스침: 탄이 귓가를 핏 */
+    i_graze: s => swish(new Sf(0.16, s), 0, 0.7, 1.5 * of3(s), 0.1).done(0.02),
+    /* 방패가 막음: 텅 */
+    i_guard: s => {
+      const x = new Sf(0.6, s);
+      slam(x, 0, 0.35, 1.3);
+      return x.modes({L: [[612, 0.9, 0.07], [1130, 0.7, 0.05], [1870, 0.5, 0.034], [2960, 0.3, 0.02]], v: 0.7}).noise({d: 0.05, e: env(0.0004, 0.001, 0.007), f: 1700, q: 0.8, v: 1.1}).room(0.16, 0.45).done(0.04);
+    },
+    /* 응급 처치: 약병이 퐁, 숨이 돌아옴 */
+    i_aid: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.3, s);
+      cork(x, 0, 0.8);
+      bubbles(x, 0.07, 0.24, 5, 0.3);
+      breath(x, 0.16, 0.5, 0.4, true);
+      return strum(x, 0.3, [N.D4, N.A4, N.D5, N.F5], 0.026, 0.5, 0.5).room(0.18, 0.5).done(0.08);
+    },
+    /* 연격: 북이 잦아들며 칼끝이 챙. 단계마다 높게 튼다 */
+    i_combo: s => {
+      const x = new Sf(0.8, s);
+      for (let i = 0; i < 7; i++) slam(x, i * 0.034, 0.16 + i * 0.05, 1.7);
+      clang(x, 0.24, 0.8, 1.35, 0.13);
+      return whoosh(x, 0.12, 0.5, 1.1, 0.2).room(0.16, 0.5).done(0.05);
+    },
+    /* ── 성좌의 부름 ── */
+    /* 준비됨: 별빛이 차올라 챙 */
+    c_ready: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.7, s);
+      rise(x, 0, 0.46, 0.55, 900, 5200);
+      strum(x, 0.04, [N.D4, N.A4, N.D5, N.F5, N.A5, N.D6], 0.066, 0.42, 0.5);
+      cymbal(x, 0.45, 0.2, 0.4);
+      return strum(x, 0.45, [N.D4, N.A4, N.D5], 0.012, 0.5, 0.7).room(0.32, 1).done(0.14);
+    },
+    /* 부름의 앞소리: 하늘이 열린다 */
+    c_call: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.9, s);
+      organ(x, 0, [N.D4, N.A4, N.D5], 1.35, 0.16);
+      cymbal(x, 0.02, 0.22, 0.5);
+      return strum(x, 0.02, [N.D4, N.A4, N.D5, N.F5, N.A5, N.D6], 0.024, 0.36, 0.6).room(0.32, 1).done(0.14);
+    },
+    /* 퇴마의 외침 */
+    c_none: s => {
+      const x = new Sf(1.4, s);
+      x.noise({d: 0.14, e: hump(0.14, 0.6), f: 900, q: 1.3, v: 0.262}).noise({d: 0.14, e: hump(0.14, 0.6), f: 2901, q: 1.6, v: 0.18});
+      mouth(x, MAN, 0.06, 1, of3(s), s);
+      slam(x, 0.24, 0.18, 0.9);
+      return whoosh(x, 0.2, 0.7, 0.6, 0.7).room(0.3, 0.9, 0.35, 0.3).done(0.1);
+    },
+    /* 황소의 돌진 */
+    c_sansin: s => {
+      const x = new Sf(2, s);
+      mouth(x, BULL, 0, 1, of3(s), s);
+      gallop(x, 0.5, 1.4, 0.5, 0.62, 0.36);
+      return rumble(x, 0.5, 1.2, 0.12).room(0.2, 0.7).done(0.1);
+    },
+    /* 염소의 방벽: 우는 소리와 함께 돌벽이 솟는다 */
+    c_seonghwang: s => {
+      const x = new Sf(1.7, s);
+      mouth(x, GOAT, 0, 0.8, 0.9 * of3(s), s);
+      slam(x, 0.5, 0.8, 0.9);
+      return rubble(x, 0.52, 0.7, 0.8, 0.7).room(0.22, 0.7).done(0.1);
+    },
+    /* 천칭의 금화비 */
+    c_eopsin: s => {
+      const x = new Sf(1.8, s);
+      flap(x, 0, 0.5, 0.8);
+      /* 고르게 뿌리면 전화벨처럼 울린다 → 몇 줌씩 쏟아진다 */
+      for (const [at, n, v] of [[0.04, 9, 1], [0.34, 12, 0.9], [0.62, 8, 0.7], [0.95, 5, 0.5]]) x.grains(n, r => at + 0.2 * r * r, (t, r) => coin(x, t, v * (0.25 + r() * 0.5), 0.62 + r() * 0.7).noise({at: t, d: 0.03, e: env(0.0005, 0.001, 0.006), f: 1600 + r() * 1500, q: 1, v: 0.7 * v}));
+      return x.room(0.16, 0.5).done(0.08);
+    },
+    /* 처녀의 수확: 낫이 스르륵, 줄이 물결친다 */
+    c_samsin: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.8, s);
+      swish(x, 0, 0.8, 0.8, 0.26);
+      paper(x, 0.14, 0.34, 0.6, 1, 40);
+      const L = [N.D4, N.F4, N.A4, N.C5, N.D5, N.F5, N.A5, N.C6, N.D6];
+      strum(x, 0.12, L, 0.038, 0.42, 0.55);
+      return strum(x, 0.5, L.slice(2, 8).reverse(), 0.045, 0.3, 0.55).room(0.26, 0.9).done(0.12);
+    },
+    /* 물병의 한파: 쏟아진 물이 쩌저적 언다 */
+    c_yong: s => {
+      const x = new Sf(1.8, s);
+      wind(x, 0, 1.6, 0.8, 2);
+      for (let i = 0; i < 4; i++) glass(x, 0.3 + i * 0.15 + x.r() * 0.05, 0.5, 1.2 - i * 0.1, 1, 6, 0.4);
+      return x.room(0.24, 0.8).done(0.1);
+    },
+    /* 사자의 질주 */
+    c_baekho: s => {
+      const x = new Sf(1.8, s);
+      mouth(x, LION, 0, 1, of3(s), s);
+      return whoosh(x, 0.42, 0.5, 0.6, 0.5).room(0.2, 0.7).done(0.1);
+    },
+    /* 쌍둥이의 번개: 두 번 갈라진다 */
+    c_cheongryong: s => thunder(thunder(new Sf(2, s), 0, 0.9, 1.1), 0.26, 1, 1.5).drive(1.5).room(0.2, 0.8).done(0.12),
+    /* 양의 불비 */
+    c_jujak: s => {
+      const x = new Sf(1.7, s);
+      mouth(x, SHEEP, 0, 0.8, of3(s), s);
+      x.noise({at: 0.4, d: 1, e: flat(1, 0.25, 0.6), type: 'lp', f: path([[0, 900], [0.3, 2200], [1, 900]]), q: 0.8, v: 0.9});
+      return flame(x, 0.5, 0.95, 0.8).room(0.18, 0.6).done(0.1);
+    },
+    /* 불비 하나가 떨어짐 */
+    c_land: s => flame(boom(whoosh(new Sf(0.7, s), 0, 0.3, 1.1, 0.1), 0.02, 0.6, 1.1 * of3(s)), 0.05, 0.4, 0.5).room(0.1, 0.3).done(0.03),
+    /* 게의 철갑: 판이 차례로 닫힌다 */
+    c_hyeonmu: s => {
+      const x = new Sf(1.5, s);
+      [0, 0.13, 0.23, 0.31].forEach((t, i) => clang(x, t, 0.55 + i * 0.12, 0.72 + i * 0.07, 0.1));
+      slam(x, 0.42, 0.7, 1);
+      clang(x, 0.42, 1, 0.56, 0.2);
+      return latch(x, 0.5, 0.5, 0.8).room(0.22, 0.7).done(0.1);
+    },
+    /* 물고기의 잔칫상: 그릇이 달그락, 물이 찰박 */
+    c_jowang: s => {
+      const x = new Sf(1.6, s);
+      splash(x, 0, 0.5, 1.2, 0.36);
+      for (let i = 0; i < 8; i++) dish(x, 0.2 + i * 0.075 + x.r() * 0.04, 0.5 + x.r() * 0.4, 0.8 + x.r() * 0.5);
+      return cork(x, 0.92, 0.8, 0.9).room(0.18, 0.5).done(0.08);
+    },
+    /* 궁수의 별똥별: 시위를 놓고, 별이 줄줄이 떨어진다 */
+    c_chilseong: s => {
+      const x = new Sf(1.9, s);
+      pluck(x, 0, 196, 0.8, 0.12);
+      swish(x, 0.02, 0.7, 1.2, 0.16);
+      for (let i = 0; i < 6; i++) {
+        const at = 0.2 + i * 0.12,
+          f = 3400 - i * 130 + x.r() * 300;
+        x.tone({at, d: 0.34, e: hump(0.34, 0.6), f: path([[0, f], [0.34, f * 0.42]]), v: 0.16}).noise({at, d: 0.34, e: hump(0.34, 0.6), f: path([[0, f], [0.34, f * 0.42]]), q: 6, v: 1});
+        glass(x, at + 0.3, 0.22, 1.4, 1, 3, 0.2);
+      }
+      return x.room(0.26, 0.8).done(0.12);
+    },
+    /* 전갈의 수호: 껍질이 다라락, 낮은 울림이 감싼다 */
+    c_seongju: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.7, s);
+      patter(x, 0, 0.55, 46, 0.8, 1.5);
+      reed(x, 0.2, [N.D3, N.A3, N.D4], 1.2, 0.4);
+      return clang(x, 0.5, 0.6, 0.62, 0.18).room(0.24, 0.8).done(0.1);
+    },
+    /* ── 조력자: 타고 오는 것 ── */
+    /* 마술사의 유령마차 */
+    h_magician: s => {
+      const x = new Sf(2.1, s);
+      gallop(x, 0, 1.85, 1, 1.02, 0.42);
+      gallop(x, 0.08, 1.7, 0.55, 0.9, 0.43);
+      wheels(x, 0.05, 1.7, 0.12, 0.9);
+      return moan(x, 0.25, 0.3, 0.85, 1.3).room(0.2, 0.8, 0.35).done(0.12);
+    },
+    /* 안주인의 술통 수레: 당나귀가 울고 통이 구른다 */
+    h_jumo: s => {
+      const x = new Sf(2, s),
+        k = 1.04 * of3(s);
+      gallop(x, 0, 1.85, 1, k, 0.5);
+      gallop(x, 0.1, 1.6, 0.4, 0.9 * k, 0.52);
+      wheels(x, 0.05, 1.7, 0.2, 0.9);
+      for (const at of [0.3, 0.38, 1.12, 1.18]) dish(x, at, 0.22, 1.2 + x.r() * 0.3);
+      return x.room(0.2, 0.7).done(0.1);
+    },
+    /* 대장장이의 증기 수레: 칙칙폭폭, 짧은 기적 */
+    h_smith: s => {
+      const x = new Sf(2, s);
+      steam(x, 0, 466, 0.22, 0.6);
+      steam(x, 0.3, 466, 0.5, 0.8);
+      for (let i = 0, t = 0.72; t < 1.8; i++) {
+        chuff(x, t, (i % 2 ? 0.7 : 1) * (1 - i * 0.07));
+        t += 0.2 - i * 0.012 + x.r() * 0.02;
+      }
+      return x.room(0.2, 0.7).done(0.1);
+    },
+    /* 점술사의 포장마차: 바퀴가 삐걱, 방울이 짤랑 */
+    h_astro: s => {
+      const x = new Sf(2, s);
+      gallop(x, 0, 1.85, 1, 0.98, 0.46);
+      wheels(x, 0.05, 1.7, 0.15, 0.85);
+      for (const at of [0.1, 0.56, 1.02, 1.48]) x.grains(7, r => at + 0.2 * r, (t, r) => x.modes({at: t, L: [[3600 + r() * 900, 0.8, 0.05], [6100 + r() * 900, 0.4, 0.03]], v: 0.09}));
+      return x.room(0.2, 0.7).done(0.1);
+    },
+    /* 별지기의 열기구: 불길이 화르륵 두 번, 밧줄이 삐걱 */
+    h_star: s => {
+      const x = new Sf(2, s);
+      /* 버너의 불길: 천천히 열리고 닫혀야 총소리로 들리지 않는다 */
+      for (const [at, d] of [[0, 0.8], [0.95, 0.9]]) {
+        x.noise({at, d, e: flat(d, 0.2, 0.4), type: 'lp', f: path([[0, 500], [0.2, 1100], [d, 600]]), q: 0.8, v: 1.6});
+        whoosh(x, at, 0.8, 0.5, d);
+      }
+      return x.room(0.18, 0.6).done(0.1);
+    },
+    /* 레프러콘의 염소 수레 */
+    h_lep: s => {
+      const x = new Sf(2, s);
+      mouth(x, {...GOAT, d: 0.6}, 0, 0.8, 1.1 * of3(s), s);
+      mouth(x, {...GOAT, d: 0.5}, 0.78, 0.6, 1.24 * of3(s), s + 1);
+      wheels(x, 0.05, 1.6, 0.22, 1.15);
+      return coins(x, 0.35, 1.2, 9, 0.28).room(0.14, 0.45).done(0.1);
+    },
+    /* 떨어뜨리는 물건: 술통 · 모루 · 수정 구슬 · 금화 단지 */
+    h_barrel: s => {
+      const x = new Sf(0.8, s);
+      slam(x, 0, 0.6, 1.2 * of3(s));
+      for (let i = 0; i < 5; i++) clack(x, 0.004 + i * 0.03 + x.r() * 0.02, 0.9 - i * 0.12, 0.5 + x.r() * 0.3);
+      return splash(x, 0.05, 0.5, 0.9, 0.4).drive(1.3).room(0.12, 0.35).done(0.04);
+    },
+    h_anvil: s => anvil(slam(new Sf(0.9, s), 0, 0.7, of3(s)), 0.002, 1, 0.8 * of3(s)).room(0.16, 0.5).done(0.05),
+    h_orb: s => glass(slam(new Sf(0.8, s), 0, 0.3, 1.4), 0.002, 0.9, 1.05 * of3(s), 3, 8, 0.6).room(0.16, 0.5).done(0.04),
+    h_pot: s => coins(anvil(slam(new Sf(0.9, s), 0, 0.4, 1.2), 0, 0.4, 0.6 * of3(s)), 0.02, 0.5, 13, 0.6).room(0.14, 0.4).done(0.05),
+    /* ── 정령 ── */
+    /* 실프: 바람이 휘돌고 피리처럼 운다 */
+    s_pung: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(2, s);
+      wind(x, 0, 1.85, 1, 1.3);
+      wind(x, 0.15, 1.6, 0.6, 2.6);
+      for (const [f, at] of [[N.A5, 0.3], [N.D6, 0.62]]) x.noise({at, d: 0.9, e: hump(0.9, 0.8), f, q: 22, v: 1.5}).tone({at, d: 0.9, e: hump(0.9, 0.8), f, vib: 0.012, vf: 5, v: 0.07});
+      return x.room(0.3, 1).done(0.12);
+    },
+    /* 운디네: 물이 솟고 물방울이 구른다 */
+    s_usa: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(2, s);
+      x.noise({d: 1.8, e: flat(1.8, 0.25, 0.7), f: path([[0, 500], [0.6, 1100], [1.8, 600]]), q: 0.8, v: 1.2});
+      x.grains(190, r => 1.7 * r, (t, r) => {
+        const g = 500 + 1500 * r() * r();
+        x.tone({at: t, d: 0.07, e: env(0.002, 0, 0.012 + 0.012 * r()), f: path([[0, g], [0.05, g * 1.5]]), v: 0.3 * r() * Math.sin(Math.PI * Math.min(0.97, 0.05 + t / 1.8))});
+      });
+      return strum(x, 0.35, [N.D5, N.C5, N.A4, N.F4, N.D4], 0.08, 0.2, 0.5).room(0.2, 0.7).done(0.12);
+    },
+    /* 님부스: 먼 천둥과 부푸는 구름 */
+    s_unsa: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(2.2, s);
+      let a = 1,
+        to = 1;
+      x.noise({d: 2, e: flat(2, 0.3, 1.2), type: 'lp', f: path([[0, 500], [0.4, 1100], [2, 350]]), q: 0.7, v: 1.6, src: () => (x.r() < 0.0009 && (to = 0.15 + x.r()), (a += (to - a) * 0.0016), (x.r() * 2 - 1) * a)});
+      wind(x, 0, 2, 0.5, 1.1);
+      return organ(x, 0.3, [N.D4, N.F4, N.A4], 1.6, 0.05).room(0.32, 1).done(0.14);
+    },
+    /* 회오리가 밀어냄 · 뇌우가 내리침 */
+    s_gust: s => whoosh(whoosh(new Sf(0.7, s), 0, 0.9, 0.75 * of3(s), 0.4), 0.1, 0.6, 1.1, 0.34).room(0.14, 0.4).done(0.04),
+    s_bolt: s => thunder(new Sf(1.1, s), 0, 0.8, 0.95).drive(1.4).room(0.14, 0.5).done(0.06),
+    /* ── 한밤의 사건 ── */
+    /* 시작: 먼 탑의 종이 두 번, 밤바람 */
+    e_start: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(2.4, s);
+      bell(x, 0.004, N.D4, 1, 0.95);
+      bell(x, 0.78, N.D4, 0.8, 1);
+      return wind(x, 0, 2.2, 0.35, 1.1).room(0.3, 1.1).done(0.2);
+    },
+    /* 해결함. 큰 것은 숨은 막을 이겼을 때 */
+    e_win: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(big ? 2.4 : 1.9, s);
+      strum(x, 0, [N.D4, N.A4, N.D5], 0.02, 0.6, 0.5);
+      strum(x, 0.16, [N.F4, N.C5, N.F5, N.A5], 0.02, 0.6, 0.5);
+      strum(x, 0.34, [N.D4, N.A4, N.D5, N.F5, N.A5, N.D6], 0.022, 0.7, 0.8);
+      coins(x, 0.42, 0.3, 5, 0.25);
+      if (big) {
+        cymbal(x, 0.34, 0.3, 0.4);
+        for (const [f, v] of [[N.D4, 0.3], [N.A4, 0.28], [N.D5, 0.26]]) brass(x, 0.34, f, 1.1, v, {r: 0.5});
+      }
+      return x.room(0.26, 0.9).done(0.12);
+    },
+    /* 놓침: 줄이 처지고 바람만 남는다 */
+    e_lose: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.5, s);
+      strum(x, 0, [N.F4, N.D4], 0.02, 0.6, 0.35);
+      strum(x, 0.26, [N.As4 * 0.5, N.D4, N.F4], 0.02, 0.6, 0.6);
+      return wind(x, 0.1, 1.3, 0.7, 1).room(0.26, 0.8).done(0.1);
+    },
+    /* 현상수배가 튀어나옴 */
+    e_found: s => {
+      const x = new Sf(1.2, s);
+      mouth(x, GROWL, 0, 1.2, of3(s), s);
+      slam(x, 0, 0.3, 0.9);
+      return brass(brass(x, 0.03, 233, 0.42, 0.2, {r: 0.2}), 0.03, 311, 0.42, 0.17, {r: 0.2}).room(0.2, 0.7).done(0.08);
+    },
+    /* 원고 한 장을 낚아챔 */
+    e_pages: s => clack(paper(paper(new Sf(0.5, s), 0, 0.16, 1, 1.1 * of3(s), 30), 0.12, 0.18, 0.7, 0.9, 44), 0.13, 0.3, 1.2).room(0.1, 0.25).done(0.03),
+    /* 불 굴렁쇠를 지남: 화르륵. 지날수록 높게 튼다 */
+    e_hoops: s => flame(whoosh(new Sf(0.7, s), 0, 1, 0.9, 0.3), 0.03, 0.42, 0.8).room(0.12, 0.35).done(0.03),
+    /* 발자국을 찾음: 흙이 자박 */
+    e_track: s => step(step(new Sf(0.62, s), 0.005, 1, of3(s)), 0.23, 0.95, 1.06 * of3(s)).room(0.14, 0.25).done(0.03),
+    /* 가스등에 불이 붙음 */
+    e_lamp: s => {
+      const x = new Sf(0.85, s);
+      latch(x, 0, 0.45, 0.7);
+      vent(x, 0.03, 0.16, 0.3);
+      x.noise({at: 0.17, d: 0.2, e: env(0.004, 0.012, 0.045), type: 'lp', f: path([[0, 2600], [0.1, 700]]), q: 0.9, v: 1.5}).tone({at: 0.17, d: 0.16, e: env(0.002, 0.006, 0.035), f: path([[0, 420], [0.06, 210]]), v: 0.7});
+      return flame(x, 0.18, 0.55, 0.8).room(0.14, 0.4).done(0.04);
+    },
+    /* 숨이 돌아옴 */
+    e_sick: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.2, s);
+      breath(x, 0, 0.5, 1, true);
+      breath(x, 0.54, 0.45, 0.6);
+      return strum(x, 0.48, [N.D4, N.A4, N.D5], 0.03, 0.4, 0.45).room(0.2, 0.5).done(0.08);
+    },
+    /* 무덤을 덮음 */
+    e_grave: s => {
+      const x = new Sf(0.9, s);
+      shovel(x, 0, 0.7, of3(s));
+      soil(x, 0.1, 0.36, 1, 40);
+      return slam(x, 0.42, 0.35, 0.9).room(0.12, 0.35).done(0.04);
+    },
+    /* 유령을 찍음: 찰칵, 섬광, 넋이 스러짐 */
+    e_photo: s => {
+      const x = new Sf(1.2, s);
+      shutter(x, 0, 1);
+      x.noise({at: 0.05, d: 0.4, e: env(0.002, 0.02, 0.09), type: 'lp', f: path([[0, 5200], [0.2, 1200]]), q: 0.8, v: 1});
+      return moan(x, 0.2, 0.5, 1.15, 0.7).room(0.2, 0.7).done(0.08);
+    },
+    /* ── 숨은 막 ── */
+    /* 들어감: 무거운 문이 열린다 */
+    x_in: s => {
+      const x = new Sf(2.1, s);
+      latch(x, 0, 0.8, 0.6);
+      creak(x, 0.1, 0.95, 1.1, 0.9);
+      wind(x, 0.6, 1.4, 0.7, 1);
+      gavel(x, 1.12, 0.6, 0.6);
+      return slam(x, 1.12, 0.3, 0.8).room(0.32, 1.1).done(0.14);
+    },
+    /* 굴다리가 다가옴: 기적 */
+    x_whistle: s => steam(steam(new Sf(1.7, s), 0, 392, 0.3, 0.6), 0.42, 392, 0.85, 0.8).room(0.3, 1).done(0.12),
+    /* 가짜를 찾음: 가면이 쩍 갈라지고 웃음 */
+    x_yes: s => {
+      const x = new Sf(1.3, s);
+      clack(x, 0, 1, 1.1);
+      glass(x, 0.01, 0.6, 1.1, 2, 6, 0.4);
+      return laugh(x, 0.24, 0.6, 1.1, 5).room(0.24, 0.7).done(0.08);
+    },
+    /* 엉뚱한 손님: 다들 헉 */
+    x_no: s => {
+      const x = new Sf(1.4, s);
+      for (const f of [233.1, 246.9]) pluck(x, 0, f, 0.25, 0.3);
+      return chat(x, 0.05, 1.2, 1, 5).room(0.28, 0.8).done(0.08);
+    },
+    /* 열쇠: 짤랑, 찰칵. 모을수록 높게 튼다 */
+    x_key: s => {
+      const x = new Sf(0.95, s);
+      keys(x, 0.005, 0.9, 2, 0.9);
+      return latch(x, 0.5, 0.9, 0.8).room(0.16, 0.5).done(0.05);
+    },
+    /* 밀려남: 문이 쾅 닫힌다 */
+    x_out: s => {
+      const x = new Sf(1.3, s);
+      whoosh(x, 0, 0.8, 0.6, 0.3);
+      slam(x, 0.2, 1, 0.85);
+      gavel(x, 0.2, 0.6, 0.7);
+      return latch(x, 0.34, 0.5, 0.6).drive(1.3).room(0.3, 0.9).done(0.1);
+    },
+    /* ── 창과 단추 ── */
+    /* 단추: 나무를 톡 */
+    w_tap: s => clack(new Sf(0.09, s), 0, 0.7, 1.5 * of3(s)).done(0.01),
+    /* 켬과 끔: 찰칵(끌 때는 낮게 튼다) */
+    w_on: s => latch(new Sf(0.14, s), 0, 0.8, 0.9).room(0.05, 0.1).done(0.02),
+    /* 레벨업: 책장이 넘어가고 오르골 세 음 */
+    w_level: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.2, s);
+      paper(x, 0, 0.17, 0.8, 1.1, 26);
+      strum(x, 0.06, [N.D4, N.A4], 0.02, 0.28, 0.5);
+      box(x, 0.06, N.D5, 0.6);
+      box(x, 0.15, N.A5, 0.6);
+      return box(x, 0.24, N.D6, 0.6).room(0.22, 0.7).done(0.1);
+    },
+    /* 카드를 고름 */
+    w_pick: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(0.55, s);
+      paper(x, 0, 0.09, 0.6, 1.2, 30);
+      clack(x, 0.045, 0.6, 0.85);
+      return chime(chime(x, 0.05, N.D6, 0.4, 0.16), 0.05, N.A6, 0.22, 0.14).room(0.14, 0.35).done(0.04);
+    },
+    /* 카드 섞기: 차르르륵 */
+    w_shuffle: s => {
+      const x = new Sf(0.7, s);
+      let t = 0.005;
+      for (let i = 0; t < 0.36; i++) {
+        x.noise({at: t, d: 0.05, e: env(0.002, 0.0029, 0.0021 * (0.7 + x.r() * 0.6)), f: 1991 * (0.8 + x.r() * 0.4), q: 2.4, v: (0.5 + x.r() * 0.6) * (1 - (0.267 * t) / 0.36)}).noise({at: t, d: 0.03, e: env(0.002, 0.0015, 0.0013), type: 'hp', f: 3434, q: 0.7, v: 0.22 * (0.5 + x.r() * 0.5)});
+        t += 0.0186 * Math.pow(1.011, i) * (0.8 + x.r() * 0.4);
+      }
+      return clack(paper(x, 0.37, 0.16, 0.75, 1.1, 26), 0.49, 0.4, 1.1).room(0.14, 0.27).done(0.03);
+    },
+    /* 봉인: 종이를 찢고 도장을 쾅 */
+    w_ban: s => gavel(tear(new Sf(0.9, s), 0, 0.36, 1), 0.44, 0.55, 0.9).room(0.18, 0.45).done(0.04),
+    /* 전직 창: 장막이 오른다 */
+    w_adv: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.9, s);
+      organ(x, 0, [N.D3, N.A3, N.D4, N.F4], 1.4, 0.2);
+      brass(x, 0.05, N.D4, 1.1, 0.35, {a: 0.25, r: 0.5});
+      cymbal(x, 0.05, 0.14, 0.5);
+      return strum(x, 0.12, [N.D5, N.A5, N.D6], 0.05, 0.4, 0.5).room(0.3, 1).done(0.14);
+    },
+    /* 전직함: 옷자락이 펄럭, 나팔이 울린다. 큰 것은 마지막 전직 */
+    w_calling: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(big ? 3 : 2.4, s),
+        h = big ? 1.5 : 1.05;
+      whoosh(x, 0, 0.7, 0.7, 0.4);
+      flap(x, 0.1, 0.5, 0.8);
+      brass(x, 0.16, N.D4, 0.13, 0.5);
+      brass(x, 0.31, N.A4, 0.13, 0.5);
+      for (const [f, v] of [[N.D5, 0.6], [N.A4, 0.45], [N.D4, 0.45], [N.F5, 0.32]]) brass(x, 0.47, f, h, v, {r: 0.45});
+      cymbal(x, 0.47, 0.5, 0.45);
+      slam(x, 0.47, 0.5, 1);
+      bell(x, 0.48, N.D5, 0.3, 0.6);
+      if (big) {
+        organ(x, 0.47, [N.D3, N.A3, N.D4, N.A4], 1.8, 0.16);
+        bell(x, 1.1, N.A4, 0.3, 0.8);
+      }
+      return x.room(0.28, 1).done(0.16);
+    },
+    /* 오의를 깨침: 안에서 빛이 솟는다. 큰 것은 궁극 오의 */
+    w_awake: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(big ? 2.4 : 1.8, s);
+      rise(x, 0, 0.5, 0.8);
+      strum(x, 0.48, [N.D4, N.A4, N.D5, N.G5, N.A5, N.D6, N.E6], 0.02, 0.5, 0.7);
+      cymbal(x, 0.48, big ? 0.4 : 0.2, 0.4);
+      if (big) organ(x, 0.48, [N.D4, N.A4, N.D5], 1.5, 0.18), slam(x, 0.48, 0.6, 0.9);
+      return x.room(0.3, 1).done(0.14);
+    },
+    /* 별자리 축복: 별들이 하나씩 켜진다 */
+    w_bless: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.9, s),
+        L = [N.D6, N.A6, N.F6, N.C7, N.A6, N.D7];
+      organ(x, 0, [N.D4, N.A4], 1.5, 0.12);
+      L.forEach((f, i) => bead(x, 0.04 + i * 0.13 + x.r() * 0.03, f, 0.5));
+      return strum(x, 0.05, [N.D5, N.A5], 0.08, 0.36, 0.7).room(0.36, 1.1).done(0.14);
+    },
+    /* 펫: 발톱이 자박자박, 컹 · 야옹 · 부엉 */
+    w_pet: s => {
+      const x = new Sf(2, s);
+      for (let i = 0; i < 4; i++) clack(x, i * 0.075, 0.25, 1.9 + (i % 2) * 0.2);
+      mouth(x, BIGDOG, 0.34, 0.7, 1.5, s);
+      mouth(x, MEOW, 0.62, 0.6, 1.15, s);
+      return hoot(x, 1.28, 0.5, 0.3, 1.2).room(0.18, 0.6).done(0.1);
+    },
+    /* 보물상자: 걸쇠, 삐걱, 반짝 */
+    w_chest: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.9, s);
+      latch(x, 0, 0.8);
+      latch(x, 0.09, 0.6, 0.86);
+      creak(x, 0.16, 0.42, 0.55);
+      slam(x, 0.56, 0.32, 1.2);
+      coins(x, 0.6, 0.55, 11, 0.45);
+      return strum(x, 0.58, [N.D4, N.A4, N.D5, N.F5, N.A5, N.D6], 0.03, 0.5, 0.6).room(0.24, 0.8).done(0.12);
+    },
+    /* 진화: 솟구쳐 터진다 */
+    w_evolve: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(2.3, s);
+      latch(x, 0, 0.5);
+      rise(x, 0, 0.62, 1);
+      cymbal(x, 0.6, 0.5, 0.4);
+      for (const [f, v] of [[N.D4, 0.5], [N.A4, 0.45], [N.D5, 0.42], [N.F5, 0.3]]) brass(x, 0.6, f, 0.95, v, {r: 0.4});
+      slam(x, 0.6, 0.6, 1);
+      return strum(x, 0.62, [N.D4, N.A4, N.D5, N.F5, N.A5], 0.026, 0.4, 0.7).room(0.28, 1).done(0.16);
+    },
+    /* 합공: 두 음이 하나로 모여 쾅 */
+    w_fuse: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(2.5, s),
+        e = t => (t < 0.68 ? (t / 0.68) ** 1.5 : Math.max(0, (0.72 - t) / 0.04));
+      x.tone({d: 0.72, e, f: path([[0, N.D4], [0.7, N.A4]]), wave: 'tri', v: 0.4}).tone({d: 0.72, e, f: path([[0, N.F5], [0.7, N.A4]]), wave: 'tri', v: 0.4});
+      rise(x, 0, 0.72, 0.5, 700, 3000);
+      clang(x, 0.7, 0.9, 0.7, 0.2);
+      slam(x, 0.7, 0.9, 0.8);
+      thunder(x, 0.72, 0.4, 1.3);
+      for (const [f, v] of [[N.D4, 0.4], [N.A4, 0.4], [N.D5, 0.34]]) brass(x, 0.7, f, 1.1, v, {r: 0.5});
+      return x.drive(1.2).room(0.26, 0.9).done(0.16);
+    },
+    /* 인장을 새김: 달군 쇠가 치익 */
+    w_seal: s => vent(gavel(new Sf(1.1, s), 0, 0.6, 1.1 * of3(s)), 0.03, 0.85, 0.7, 0.8).room(0.14, 0.4).done(0.05),
+    /* 담금질: 망치 셋, 물에 치이익 */
+    w_temper: s => {
+      const x = new Sf(1.7, s);
+      anvil(x, 0, 0.9, 1.02);
+      anvil(x, 0.24, 0.8, 0.96);
+      anvil(x, 0.42, 1, 1.05);
+      return vent(x, 0.62, 0.95, 0.5, 0.8).room(0.2, 0.6).done(0.08);
+    },
+    /* 요정의 짐: 키득키득 */
+    w_fairy: s => laugh(new Sf(1.3, s), 0, 1, 1, 6, s).room(0.2, 0.6).done(0.1),
+    /* 이야기: 책장을 넘긴다 */
+    w_scene: s => {
+      const x = new Sf(0.7, s);
+      paper(x, 0, 0.3, 1, 0.85 * of3(s), 20);
+      return x.noise({at: 0.26, d: 0.1, e: env(0.002, 0.006, 0.016), type: 'lp', f: 1800, q: 0.8, v: 1}).room(0.12, 0.3).done(0.04);
+    },
+    /* 선술집: 문이 열리고 잔이 부딪히고 웅성거림 */
+    w_tavern: s => {
+      const x = new Sf(2, s);
+      creak(x, 0, 0.3, 0.4);
+      chat(x, 0.12, 1.6, 0.8, 5);
+      for (const [at, k] of [[0.34, 1.3], [0.38, 1.42], [0.96, 1.18]]) dish(x, at, 0.45, k);
+      return x.room(0.28, 1).done(0.1);
+    },
+    /* 삼: 동전을 나무 탁자에 */
+    w_buy: s => {
+      const x = new Sf(0.7, s);
+      clack(x, 0, 0.6, 0.8);
+      return coins(x, 0.01, 0.22, 6, 0.9).room(0.12, 0.35).done(0.04);
+    },
+    /* 바꿈: 내려놓고 집어 든다 */
+    w_swap: s => {
+      const x = new Sf(0.7, s);
+      clack(x, 0, 0.9, 0.7);
+      swish(x, 0.1, 0.5, 0.9, 0.18);
+      clang(x, 0.26, 0.6, 1.3, 0.08);
+      return latch(x, 0.27, 0.6).room(0.12, 0.35).done(0.04);
+    },
+    /* 말을 걺: 찻잔을 내려놓는다 */
+    w_talk: s => dish(dish(new Sf(0.4, s), 0, 0.7, 1.25 * of3(s)), 0.05, 0.4, 1.5 * of3(s)).room(0.12, 0.3).done(0.03),
+    /* 브랜디를 건넴: 마개가 퐁, 쪼르륵 */
+    w_gift: s => bubbles(cork(new Sf(1, s), 0, 0.9), 0.16, 0.6, 24, 0.5, 560).noise({at: 0.14, d: 0.64, e: hump(0.64, 0.8), f: 1300, q: 1.4, v: 0.35}).room(0.14, 0.4).done(0.05),
+    /* 과업을 이룸: 휘장을 단다 */
+    w_medal: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.1, s);
+      flap(x, 0, 0.5, 1.2);
+      latch(x, 0.05, 0.8, 1.1);
+      return strum(x, 0.07, [N.D4, N.A4, N.D5, N.F5, N.A5], 0.022, 0.46, 0.5).room(0.2, 0.6).done(0.08);
+    },
+    /* 막 의뢰 완료: 도장을 찍고 삯을 받는다 */
+    w_quest: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.5, s);
+      paper(x, 0, 0.12, 0.7, 1.1, 30);
+      gavel(x, 0.12, 0.8, 1);
+      coins(x, 0.3, 0.34, 8, 0.5);
+      return strum(x, 0.3, [N.D4, N.A4, N.D5, N.F5, N.A5], 0.024, 0.5, 0.6).room(0.2, 0.6).done(0.1);
+    },
+    /* 별점이 끝남: 수정 구슬이 웅 */
+    w_star: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.5, s);
+      for (const [f, v] of [[N.D4, 0.28], [N.D4 * 1.008, 0.24], [N.A4, 0.4], [N.A4 * 1.006, 0.32], [N.D5 * 1.003, 0.26]]) x.tone({d: 1.2, e: hump(1.2, 0.6), f, v});
+      x.noise({d: 1.2, e: hump(1.2, 0.6), f: N.A5, q: 9, v: 1.1});
+      return glass(x, 0.3, 0.2, 1.5, 1, 3, 0.3).room(0.34, 1).done(0.12);
+    },
+    /* 괴이를 밝힘: 유리잔이 스산하게 운다 */
+    w_anom: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(1.8, s);
+      paper(x, 0, 0.16, 0.6, 1, 30);
+      for (const [f, at] of [[N.As4, 0], [N.A4, 0.45]]) for (const [k, v] of [[1, 0.4], [1.013, 0.34], [2.02, 0.12]]) x.tone({at, d: 1.05, e: hump(1.05, 0.6), f: f * k, v});
+      return moan(x, 0.2, 0.5, 0.85, 1.2).room(0.36, 1.1).done(0.14);
+    },
+    /* 쓰러짐: 낮은 종, 마지막 숨, 무릎이 꺾인다 */
+    w_lose: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(2.8, s);
+      slam(x, 0.02, 0.5, 0.8);
+      flap(x, 0.05, 0.6, 0.6, 0.2);
+      bell(x, 0.3, N.D4, 0.9, 1.1);
+      breath(x, 0.34, 0.9, 0.5);
+      return strum(x, 0.34, [N.D4, N.F4, N.A4], 0.05, 0.4, 0.9).room(0.34, 1.2).done(0.2);
+    },
+    /* 이김: 새벽의 나팔과 풍금, 종 */
+    w_win: (s, big, key) => {
+      const N = tune(key),
+        x = new Sf(3, s);
+      for (const [f, at, d] of [[N.D4, 0, 0.16], [N.F4, 0.18, 0.16], [N.A4, 0.36, 0.16]]) brass(x, at, f, d, 0.5);
+      for (const [f, v] of [[N.D5, 0.55], [N.A4, 0.45], [N.F4, 0.4], [N.D4, 0.4]]) brass(x, 0.56, f, 1.6, v, {r: 0.6});
+      organ(x, 0.56, [N.D3, N.A3, N.D4, N.F4], 1.9, 0.18);
+      cymbal(x, 0.56, 0.5, 0.5);
+      bell(x, 0.57, N.D5, 0.35, 0.8);
+      bell(x, 1.2, N.A4, 0.3, 0.9);
+      return strum(x, 0.58, [N.D5, N.F5, N.A5, N.D6], 0.03, 0.4, 0.8).room(0.3, 1.1).done(0.2);
+    }
+  };
+}
 /* ======================= v0.58 효과음 2/3 — 요리법 =======================
    R[이름표] = (씨앗, 진화) → 소리. 무기 32 · 터짐 3 · 맞음 2 · 쓰러짐 5. 합공 14가지는 fuse()가 두 무기의 진화한 소리를 겹친다.
    05f처럼 일꾼에게 통째로 넘기므로 바깥의 이름을 쓰지 않는다(받는 것은 M = sfxMaker()뿐).
@@ -13254,10 +13960,20 @@ function sfxBook(M) {
     x.tone({d: 0.6, e: env(0.004, 0.03, 0.14), f: path([[0, 110], [0.1, 74], [0.5, 52]]), v: 0.6}).noise({d: 0.4, e: hump(0.4, 0.45), f: path([[0, 700], [0.4, 330]]), q: 0.8, v: 0.7});
     return x.drive(1.4).room(0.16, 0.55).done(0.05);
   }
-  /* 소리 하나. pair가 있으면 합공. l은 휴대폰 스피커에서 느끼는 크기(dB): 05h가 목표에 맞춰 줄이거나 키운다 */
-  function make(id, seed, evo, pair) {
-    const b = pair ? fuse(pair[0], pair[1], seed) : R[id](seed, !!evo);
-    return {b, l: M.loud(b)};
+  /* 소리 하나. pair가 있으면 합공, key는 배경음의 조(라단조에서 몇 반음, 05g4의 음이 있는 소리만 읽는다).
+     l은 휴대폰 스피커에서 느끼는 크기(dB): 05h가 목표에 맞춰 줄이거나 키운다 */
+  function make(id, seed, evo, pair, key = 0) {
+    const b = pair ? fuse(pair[0], pair[1], seed) : R[id](seed, !!evo, key);
+    return {b: trim(b), l: M.loud(b)};
+  }
+  /* 끝의 들리지 않는 꼬리(가장 큰 곳보다 54dB 아래)를 잘라 기억을 아낀다. 자른 자리는 0.01초에 걸쳐 0으로 */
+  function trim(b) {
+    let n = b.length;
+    while (n > 1 && Math.abs(b[n - 1]) < 0.002) n--;
+    const c = b.slice(0, n + 320),
+      m = c.length;
+    if (m < b.length) for (let i = 0; i < 320; i++) c[m - 1 - i] *= i / 320;
+    return c;
   }
   // v0.60 기술과 보스의 요리법(05g1~05g3)이 빌려 쓰는 연장
   const kit = {tick, flame, boom, bell, hits, strokes, blast, hiss, CROW, DOG, T: {DICE, PILL, CHAIN, CAN, HOOP, SHARD, RUBBLE, SAW, KNIFE, LENS, GHOST, GALE, FLASH, ROCKET, DRUM}};
@@ -13265,7 +13981,7 @@ function sfxBook(M) {
 }
 /* ======================= v0.58 효과음 3/3 — 트는 장치 =======================
    엔진이 부르는 것: sfxTick(장면마다 한 번) · sfxUse(이번에 나간 무기와 기술) · sfxHit(맞음) · sfxKill(쓰러짐) · sfxLand(터짐) · sfx(이름표)
-   기술 · 보스 · 경고 · 펫의 크기와 때는 05i에 있다(v0.60). 규칙을 읽기만 한다. 게임 난수(rand)를 쓰지 않고, 소리 장치(AC)가 없거나 꺼져 있으면 아무것도 하지 않는다.
+   기술 · 보스 · 경고 · 펫의 크기와 때는 05i(v0.60), 줍기 · 부름 · 사건 · 창과 단추는 05j에 있다(v0.61). 규칙을 읽기만 한다. 게임 난수(rand)를 쓰지 않고, 소리 장치(AC)가 없거나 꺼져 있으면 아무것도 하지 않는다.
    든 무기의 소리만 미리 만들어 둔다. 만드는 일은 배경 일꾼(Worker)이 하고, 일꾼을 못 쓰면 한 장면에 하나씩 만든다 */
 /* 휴대폰 스피커에서 느끼는 크기의 목표(dB): [원래, 진화]. 드물고 큰 것은 크게, 잦은 것은 작게. 효과음 크기 70일 때 */
 const SFX_LV = {
@@ -13338,7 +14054,11 @@ const SX = {
   got: [], // 일꾼이 다 만들어 보낸 것(한 장면에 하나씩 푼다)
   last: {}, // 이름표 → 마지막으로 난 때
   play: [], // 지금 나는 소리
-  late: {}, // 아직 못 만들어 놓친 소리: 0.2초(보스의 목소리는 1초) 안에 다 되면 그때라도 낸다
+  late: {}, // 아직 못 만들어 놓친 소리: 늦지 않은 때(sfxWait) 안에 다 되면 그때라도 낸다
+  key: 0, // 지금 배경음의 조(라단조에서 몇 반음). 음이 있는 소리(SFX_TUNED)는 이 높이로 만든다
+  tone: {}, // 이름표 → 만들어 달라고 한 조
+  near: {}, // 이름표 → 곧 날 것 같았던 마지막 때(05j)
+  then: null, // 큰 소리가 막 나서 잠깐 뒤로 미룬 창 소리
   busy: 0, // 요즘 1초 남짓 동안 난 맞는 소리의 수(차츰 잊음)
   busyT: 0,
   wait: 0,
@@ -13347,6 +14067,7 @@ const SX = {
   w: undefined, // 배경 일꾼(null이면 못 씀)
   open: 0, // 일꾼에게 맡기고 아직 받지 못한 수
   heard: 0, // 일꾼이 마지막으로 대답한 때
+  deaf: 0, // 대답이 늦은 채로 지난 장면의 수
   book: null,
   z: 7 + (Date.now() % 1e6), // 소리의 흔들림만 쓰는 난수(게임 난수와 따로)
   r: () => (SX.z = (SX.z * 16807) % 2147483647) / 2147483647
@@ -13363,12 +14084,15 @@ function sfxTick() {
   }
   if (!on) return;
   SX.t = AC.currentTime;
+  if (SX.then && SX.t >= SX.then.at) sfxThen();
   if (SX.vol !== meta.set.vol) {
     SX.vol = meta.set.vol;
     if (!SX.out) SX.out = sfxOut(AC);
     SX.out.gain.value = SX.vol / 70;
   }
-  if (SX.w && SX.open > 0 && SX.t - SX.heard > 4) sfxLost(); // 4초째 대답이 없는 일꾼은 죽은 것으로 본다
+  // 4초째 대답이 없는 일꾼은 죽은 것으로 본다. 게임이 통째로 멈췄다 돌아온 것이라면 줄 서 있던 대답이 스무 장면 안에 닿는다
+  if (SX.w && SX.open > 0 && SX.t - SX.heard > 4) ++SX.deaf > 20 && sfxLost();
+  else SX.deaf = 0;
   if (--SX.wait <= 0) {
     SX.wait = 15;
     sfxNeed();
@@ -13400,7 +14124,8 @@ function sfxNeed() {
   const n = LOW ? 1 : 3,
     want = {},
     on = G && G.weapons,
-    add = (k, m = n) => (want[k] = Math.max(want[k] || 0, Math.min(n, m)));
+    add = (k, m = n) => (want[k] = Math.max(want[k] || 0, Math.min(n, SFX_TUNED[sfxBase(k)] ? 1 : m)));
+  SX.key = sfxKey();
   if (on)
     for (const w of wAll()) {
       if (SFX_CUE[w.id] || !sfxLv(w.id)) continue;
@@ -13411,6 +14136,7 @@ function sfxNeed() {
     }
   add('hit');
   add('crit');
+  sfxRestNeed(add, true); // v0.61 구슬 · 레벨업 · 단추
   if (on) {
     add(trGore() ? 'kill' : 'killsoft');
     add('killghost', 2);
@@ -13418,21 +14144,25 @@ function sfxNeed() {
     add('killdoll', 1);
     sfxMore(add); // v0.60
   }
+  sfxRestNeed(add, false);
   if (SX.demo) add('inkshot', 1);
   for (const k in SX.ask)
     if (!want[k]) {
       delete SX.ask[k];
       delete SX.buf[k];
+      delete SX.tone[k];
       SX.got = SX.got.filter(q => q[0] !== k);
     }
   for (const k in SX.late) if (!want[k]) delete SX.late[k];
   SX.q = [];
   for (let i = 1; i <= 3; i++)
     for (const k in want)
-      if (i <= want[k] && !(SX.ask[k] >= i)) {
-        const id = sfxBase(k),
-          f = WD[id] && WD[id].fuse,
-          q = [k, id, i, k !== id || !!f, f ? [f.a, f.b] : null];
+      if (i <= want[k] && (!(SX.ask[k] >= i) || (SFX_TUNED[sfxBase(k)] && SX.tone[k] !== SX.key))) {
+        const id = sfxBase(k);
+        // v0.61 일꾼이 없으면 05j의 소리는 창이 떠 있는 동안이나 이미 놓쳤을 때만 만든다(싸움 중에 화면이 멈칫거리지 않게)
+        if (SX.w === null && G && !modal && SFX_REST.test(id) && !SX.late[k]) continue;
+        const f = WD[id] && WD[id].fuse,
+          q = [k, id, i, k !== id || !!f, f ? [f.a, f.b] : null, SX.key];
         // 이미 한 번 놓친 소리(막 얻은 무기, 막 나온 보스)는 맨 앞으로
         if (i === 1 && SX.late[k]) SX.q.unshift(q);
         else SX.q.push(q);
@@ -13443,32 +14173,37 @@ function sfxFeed() {
   if (SX.w === undefined) SX.w = sfxWorker();
   while (SX.w && SX.q.length && SX.open < 2) {
     const q = SX.q.shift();
-    SX.ask[q[0]] = q[2];
+    sfxAsked(q);
     if (!SX.open++) SX.heard = SX.t;
     SX.w.postMessage(q);
   }
+}
+function sfxAsked([k, id, i, , , key]) {
+  SX.ask[k] = i;
+  if (SFX_TUNED[id]) SX.tone[k] = key;
 }
 /* 일꾼을 못 쓰게 됨(막아 둔 브라우저, 대답이 없음): 받지 못한 것까지 처음부터 여기서 만든다 */
 function sfxLost() {
   try {
     SX.w.terminate();
   } catch (e) {}
-  Object.assign(SX, {w: null, open: 0, ask: {}, buf: {}, got: [], q: [], wait: 0});
+  Object.assign(SX, {w: null, open: 0, ask: {}, buf: {}, tone: {}, got: [], q: [], wait: 0});
 }
-/* 책들을 하나로 잇는다: 무기(05g) + 연장(05g1) → 기술(05g2) · 괴물과 펫(05g3). 이것도 글째로 넘어가므로 바깥의 이름을 쓰지 않는다 */
-function sfxWhole(maker, book, kit, skills, foes) {
+/* 책들을 하나로 잇는다: 만드는 도구(05f) · 무기(05g) · 연장(05g1) → 기술(05g2) · 괴물과 펫(05g3) · 나머지(05g4). 이것도 글째로 넘어가므로 바깥의 이름을 쓰지 않는다 */
+function sfxWhole(maker, book, kit, ...more) {
   const M = maker(),
     B = book(M),
     K = kit(M, B);
-  Object.assign(B.R, skills(M, B, K), foes(M, B, K));
+  for (const f of more) Object.assign(B.R, f(M, B, K));
   return B;
 }
+const sfxBooks = () => [sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes, sfxRest];
 /* 만드는 계산(05f·05g…)을 글로 넘겨 일꾼을 세운다. 못 세우면 null → 한 장면에 하나씩 */
 function sfxWorker() {
   try {
     if (typeof Worker !== 'function' || typeof Blob !== 'function') return null;
     const u = URL.createObjectURL(
-        new Blob([`const B=(${sfxWhole})(${sfxMaker},${sfxBook},${sfxKit},${sfxSkills},${sfxFoes});onmessage=e=>{const [k,id,s,evo,p]=e.data,r=B.make(id,s,evo,p);postMessage([k,r.b,r.l],[r.b.buffer])}`], {type: 'text/javascript'})
+        new Blob([`const B=(${sfxWhole})(${sfxBooks().join(',')});onmessage=e=>{const [k,id,s,evo,p,key]=e.data,r=B.make(id,s,evo,p,key);postMessage([k,r.b,r.l],[r.b.buffer])}`], {type: 'text/javascript'})
       ),
       w = new Worker(u);
     w.onmessage = e => sfxGot(...e.data);
@@ -13479,10 +14214,11 @@ function sfxWorker() {
   }
 }
 function sfxMakeOne() {
-  const [k, id, s, evo, pair] = SX.q.shift();
-  if (!SX.book) SX.book = sfxWhole(sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes);
-  SX.ask[k] = s;
-  const r = SX.book.make(id, s, evo, pair);
+  const q = SX.q.shift(),
+    [k, id, s, evo, pair, key] = q;
+  if (!SX.book) SX.book = sfxWhole(...sfxBooks());
+  sfxAsked(q);
+  const r = SX.book.make(id, s, evo, pair, key);
   sfxOpen(k, r.b, r.l);
 }
 function sfxGot(k, b, l) {
@@ -13499,34 +14235,36 @@ function sfxOpen(k, b, l) {
     id = sfxBase(k),
     lv = sfxLv(id);
   a.getChannelData(0).set(b);
+  if (SFX_TUNED[id]) SX.buf[k] = []; // 새 조의 것이 오면 앞의 것과 바꾼다
   (SX.buf[k] = SX.buf[k] || []).push({a, g: Math.pow(10, ((k !== id && lv.length > 1 ? lv[1] : lv[0]) - l) / 20)});
   const p = SX.late[k];
   if (p) {
     delete SX.late[k];
-    if (AC.currentTime - p.t < (SFX_WAIT.test(id) ? 1 : 0.2)) sfx(id, p.x, k !== id, p.demo, p.rate);
+    if (AC.currentTime - p.t < sfxWait(id)) sfx(id, p.x, k !== id, p.demo, p.rate);
   }
 }
 /* v0.60 자리를 양보하는 차례: 0 맞고 쓰러짐 → 1 무기 → 2 기술 · 펫 · 탄 → 3 보스 · 경고 · 궁극 오의 · 나.
    자리가 차면 낮은 것부터 물러나고, 높은 것은 낮은 것 때문에 끊기지 않는다 */
-const SFX_WAIT = /^(v_|u_|morph|fall)/, // 길어서 조금 늦게 나도 되는 것
+const sfxWait = id => (/^([vuhs]_|morph|fall)/.test(id) ? 1 : /^[cexw]_/.test(id) ? 0.5 : 0.2), // 길거나 드문 것은 조금 늦게 나도 된다(초)
   SFX_TOP = {morph: 1, fall: 1, ouch: 1, revival: 1},
   SFX_RK = {};
 function sfxRank(id) {
-  if (SFX_RK[id] === undefined) SFX_RK[id] = SFX_SMALL[id] ? 0 : id === 'b_shot' || /^p_/.test(id) ? 2 : SFX_TOP[id] || /^[vbku]_/.test(id) ? 3 : SFX_CUE[id.replace(/_land$/, '')] ? 2 : 1;
+  if (SFX_RK[id] === undefined) SFX_RK[id] = SFX_REST.test(id) ? sfxRestRank(id) : SFX_SMALL[id] ? 0 : id === 'b_shot' || /^p_/.test(id) ? 2 : SFX_TOP[id] || /^[vbku]_/.test(id) ? 3 : SFX_CUE[id.replace(/_land$/, '')] ? 2 : 1;
   return SFX_RK[id];
 }
-/* 나던 소리를 살며시 거둔다 */
-function sfxCut(p) {
+/* 나던 소리를 살며시 거둔다(slow = 잦아드는 빠르기) */
+function sfxCut(p, slow = 0.008) {
   SX.play.splice(SX.play.indexOf(p), 1);
   try {
-    p.g.gain.setTargetAtTime(0, SX.t, 0.008);
-    p.s.stop(SX.t + 0.05);
+    p.g.gain.setTargetAtTime(0, SX.t, slow);
+    p.s.stop(SX.t + slow * 6);
   } catch (e) {}
 }
-/* 소리 하나를 낸다. x는 싸움터의 가로 자리(왼쪽·오른쪽으로 조금 치우침), evo는 진화한 무기 · 보스의 긴 목소리 · 넓은 경고,
-   demo는 창이 떠 있어도 냄, rate는 높이와 빠르기(보스의 모습, 쓰러질 때) */
+/* 소리 하나를 낸다. x는 싸움터의 가로 자리(왼쪽·오른쪽으로 조금 치우침), evo는 진화한 무기 · 보스의 긴 목소리 · 넓은 경고 · 큰 순간,
+   demo는 창이 떠 있어도 냄(창과 단추의 소리 w_는 늘 그렇다), rate는 높이와 빠르기(보스의 모습, 쓰러질 때, 이어 주운 구슬) */
 function sfx(id, x, evo, demo, rate = 1) {
-  if (!SX.live || (modal && !demo)) return false;
+  if (SFX_SELF.test(id)) SX.ui = SX.t; // 이 단추는 제 소리가 있다(sfxTap)
+  if (!SX.live || (modal && !demo && !id.startsWith('w_'))) return false;
   const k = evo ? id + '+' : id,
     t = SX.t,
     was = SX.last[id],
@@ -13539,6 +14277,7 @@ function sfx(id, x, evo, demo, rate = 1) {
     if (!SX.ask[k]) SX.wait = 0;
     return false;
   }
+  if (SFX_WIN[id] && !sfxWindow(id, evo, rate)) return false;
   const rank = sfxRank(id),
     boom = /_land$|^b_/.test(id);
   SX.play = SX.play.filter(p => p.end > t);
@@ -13546,11 +14285,21 @@ function sfx(id, x, evo, demo, rate = 1) {
     const same = SX.play.filter(p => p.id === id);
     if (same.length >= SFX_SAME) sfxCut(same[0]);
   }
+  // v0.61 줍는 소리는 짧고 작아, 다른 소리와 다투지 않게 자리 셋을 따로 둔다. 셋이 다 차면 앞의 구슬이 비켜 주고, 구슬이 없으면 가장 오래된 것
+  const pick = !rank && id.startsWith('i_');
+  if (pick) {
+    const L = SX.play.filter(p => p.pick);
+    if (L.length >= 3) {
+      const g = L.find(p => p.id === 'i_gem') || (id !== 'i_gem' && L[0]);
+      if (!g) return false;
+      sfxCut(g);
+    }
+  }
   // 자리가 없으면: 나보다 낮은 차례 가운데 가장 낮고 오래된 것 → 같은 차례의 여운(0.35초 지난 것) → 나가는 소리를 낼 때는 막 터진 소리도.
   // 길고 잦은 폭발음이 자리를 다 차지해 다른 무기가 조용해지지 않게(절약 모드는 자리가 반)
-  if (SX.play.length >= (LOW ? SFX_MAX / 2 : SFX_MAX)) {
+  else if (SX.play.filter(p => !p.pick).length >= (LOW ? SFX_MAX / 2 : SFX_MAX)) {
     let q = null;
-    for (const p of SX.play) if (p.rank < rank && (!q || p.rank < q.rank)) q = p;
+    for (const p of SX.play) if (!p.pick && p.rank < rank && (!q || p.rank < q.rank)) q = p;
     if (!q && rank) q = SX.play.find(p => p.rank === rank && t - p.t > 0.35);
     if (!q && rank && !boom) q = SX.play.find(p => p.rank === rank && p.boom && t - p.t > 0.1);
     if (!q) return false;
@@ -13558,13 +14307,13 @@ function sfx(id, x, evo, demo, rate = 1) {
   }
   SX.last[id] = t;
   const o = B[(SX.r() * B.length) | 0],
-    spd = (0.95 + SX.r() * 0.1) * rate,
-    // 이어지면 조금씩 작게, 한꺼번에 몰리면 나눠 갖는다(기술과 보스는 저희끼리만 나눈다: 맞는 소리 때문에 작아지지 않게)
-    near = SX.play.reduce((n, p) => n + (t - p.t < 0.12 && (rank < 2 || p.rank > 1) ? 1 : 0), 0);
+    spd = (SFX_TUNED[id] ? 1 : 0.95 + SX.r() * 0.1) * rate, // 음이 있는 소리는 배경음과 어긋나지 않게 흔들지 않는다
+    // 이어지면 조금씩 작게, 한꺼번에 몰리면 나눠 갖는다(기술과 보스는 저희끼리만 나눈다: 맞는 소리 때문에 작아지지 않게. 줍는 소리는 남을 줄이지 않는다)
+    near = SX.play.reduce((n, p) => n + (t - p.t < 0.12 && (rank < 2 || p.rank > 1) && (pick || !p.pick) ? 1 : 0), 0);
   let v = id === 'ouch' ? 1 : Math.min(1, 0.62 + 0.38 * gap) / (1 + 0.2 * near);
   // v0.60 보스 · 경고 · 내가 맞는 소리가 막 났으면 무기와 맞는 소리는 한 걸음 물러난다(위험한 순간이 가장 또렷하게, 소리가 늘어도 시끄럽지 않게)
   if (rank < 2 && SX.play.some(p => p.rank === 3 && t - p.t < 0.4)) v *= rank ? 0.75 : 0.6;
-  if (!rank) {
+  if (SFX_SMALL[id]) {
     // 맞는 소리가 몇 초씩 쉼 없이 이어지면 반쯤까지 물러난다(그보다 작으면 배경음에 묻힌다). 잠깐 쉬면 돌아온다
     SX.busy = SX.busy * Math.exp((SX.busyT - t) / 1.2) + 1;
     SX.busyT = t;
@@ -13585,7 +14334,7 @@ function sfx(id, x, evo, demo, rate = 1) {
       p.connect(SX.out);
     } else g.connect(SX.out);
     s.start(t);
-    SX.play.push({s, g, t, end: t + o.a.length / SFX_SR / spd, id, k, rank, boom});
+    SX.play.push({s, g, t, end: t + o.a.length / SFX_SR / spd, id, k, rank, boom, pick});
   } catch (e) {
     return false;
   }
@@ -13625,15 +14374,12 @@ function sfxKill(e) {
   if (SX.t - (SX.last._kill ?? -9) < SFX_GAP.kill) return;
   if (sfx(k, e.x)) SX.last._kill = SX.t;
 }
-/* 터지는 자리. 제 소리가 있으면 true(옛 전자음을 내지 않는다). 궁극 오의는 직업마다 */
+/* 터지는 자리. 궁극 오의는 직업마다, 성좌의 부름(양의 불비)은 05g4의 것 */
 function sfxLand(src, x) {
-  const L = src === 'ult' ? `u_${G.cid}_land` : SFX_LAND[src];
-  if (!L || !SFX_LV[L]) return false;
-  if (SX.live) {
-    const w = G.weapons.find(w => w.id === src);
-    sfx(L, x, !!(w && w.evo));
-  }
-  return true;
+  const L = src === 'ult' ? `u_${G.cid}_land` : src === 'call' ? 'c_land' : SFX_LAND[src];
+  if (!SX.live || !SFX_LV[L]) return;
+  const w = G.weapons.find(w => w.id === src);
+  sfx(L, x, !!(w && w.evo));
 }
 /* 앱을 바꿔 화면이 가려질 때: 나던 소리를 거둔다(돌아왔을 때 정지 창 위로 남은 여운이 나지 않게) */
 function sfxHush() {
@@ -13926,6 +14672,229 @@ function sfxBoss(e, how) {
   sfx(v, e.x, true, false, end ? Math.max(0.66, r * 0.74) : r);
   if (end) sfx('fall', e.x);
 }
+/* ======================= v0.61 효과음 — 줍기 · 부름 · 조력자 · 정령 · 사건 · 숨은 막 · 창과 단추를 언제, 얼마나 크게 =======================
+   설계: docs/superpowers/specs/2026-12-25-remaining-sounds-design.md. 요리법은 05g4, 트는 장치는 05h.
+   이름표의 앞 글자: i_ 줍기와 몸 · c_ 성좌의 부름 · h_ 조력자 · s_ 정령 · e_ 한밤의 사건 · x_ 숨은 막 · w_ 창과 단추(창이 떠 있어도 난다).
+   규칙을 읽기만 하고 게임 난수(rand)를 쓰지 않는다 */
+/* 배경음의 조: 라단조에서 몇 반음(tools/bgm/songs.py의 첫 화음과 같아야 한다. 보스 곡은 그 막의 곡과 같다) */
+const SFX_KEY = {title: 0, h01: 0, h02: -5, h03: 0};
+[5, -5, 0, 2, 2, 3, -3, 4, -4, -2].forEach((v, i) => {
+  for (const c of 'sb') SFX_KEY[c + String(i + 1).padStart(2, '0')] = v;
+});
+const sfxKey = (id = bgmWanted({G, modal, vol: 1, muted: false}).id) => SFX_KEY[id] || 0;
+/* 크기(dB): [보통, 큰 것] */
+Object.assign(SFX_LV, {
+  i_gem: [-34],
+  i_coin: [-31],
+  i_bread: [-30],
+  i_pouch: [-27],
+  i_cask: [-29],
+  i_graze: [-33.5],
+  i_guard: [-27],
+  i_aid: [-27],
+  i_combo: [-27.5],
+  c_ready: [-28],
+  c_call: [-25],
+  c_none: [-23.5],
+  c_sansin: [-23],
+  c_seonghwang: [-24],
+  c_eopsin: [-25],
+  c_samsin: [-24.5],
+  c_yong: [-24],
+  c_baekho: [-22.5],
+  c_cheongryong: [-23],
+  c_jujak: [-24],
+  c_hyeonmu: [-24],
+  c_jowang: [-25],
+  c_chilseong: [-24.5],
+  c_seongju: [-24.5],
+  c_land: [-26],
+  h_magician: [-25],
+  h_jumo: [-25],
+  h_smith: [-25],
+  h_astro: [-25.5],
+  h_star: [-25.5],
+  h_lep: [-25.5],
+  h_barrel: [-28],
+  h_anvil: [-28.5],
+  h_orb: [-29],
+  h_pot: [-28.5],
+  s_pung: [-25.5],
+  s_usa: [-25.5],
+  s_unsa: [-25],
+  s_gust: [-29],
+  s_bolt: [-27.5],
+  e_start: [-25.5],
+  e_win: [-26, -24.5],
+  e_lose: [-27],
+  e_found: [-24.5],
+  e_pages: [-28],
+  e_hoops: [-27],
+  e_track: [-28],
+  e_lamp: [-27],
+  e_sick: [-27.5],
+  e_grave: [-27],
+  e_photo: [-26.5],
+  x_in: [-25],
+  x_whistle: [-25],
+  x_yes: [-26],
+  x_no: [-26.5],
+  x_key: [-27],
+  x_out: [-25.5],
+  w_tap: [-33],
+  w_on: [-31],
+  w_level: [-26.5],
+  w_pick: [-28],
+  w_shuffle: [-29],
+  w_ban: [-27.5],
+  w_adv: [-26.5],
+  w_calling: [-24, -23],
+  w_awake: [-25.5, -24],
+  w_bless: [-26.5],
+  w_pet: [-27],
+  w_chest: [-26],
+  w_evolve: [-24],
+  w_fuse: [-23.5],
+  w_seal: [-27.5],
+  w_temper: [-26],
+  w_fairy: [-27],
+  w_scene: [-29.5],
+  w_tavern: [-28],
+  w_buy: [-27],
+  w_swap: [-27.5],
+  w_talk: [-31],
+  w_gift: [-28],
+  w_medal: [-28],
+  w_quest: [-26.5],
+  w_star: [-28],
+  w_anom: [-27],
+  w_lose: [-25],
+  w_win: [-23.5]
+});
+/* 같은 소리가 다시 나기까지(초) */
+Object.assign(SFX_GAP, {i_gem: 0.055, i_coin: 0.07, i_graze: 0.12, i_cask: 0.09, h_barrel: 0.3, h_anvil: 0.3, h_orb: 0.3, h_pot: 0.3, s_bolt: 0.3, c_land: 0.09, w_medal: 0.5, w_tap: 0.12});
+const SFX_REST = /^[ichsexw]_/, // 이 파일의 소리
+  SFX_SELF = /^[cw]_(?!tap)/; // 단추를 눌러 나는 제 소리
+/* 음이 있어 배경음의 조를 따르는 것: 곡이 바뀌면 새 조로 다시 만들고, 높이를 흔들지 않는다 */
+const SFX_TUNED = {};
+for (const k of 'i_gem i_bread i_pouch i_aid c_ready c_call c_samsin c_seongju s_pung s_usa s_unsa e_start e_win e_lose e_sick w_level w_pick w_adv w_calling w_awake w_bless w_chest w_evolve w_fuse w_medal w_quest w_star w_anom w_lose w_win'.split(' ')) SFX_TUNED[k] = 1;
+/* 자리를 양보하는 차례(05h의 sfxRank): 자주 줍는 것은 맞는 소리와 같은 맨 뒤 */
+const sfxRestRank = id => ({i_guard: 2, i_combo: 2, i_aid: 3, c_land: 2})[id] ?? {i: 0, h: 2, s: 2}[id[0]] ?? 3;
+/* 창의 큰 소리는 하나씩: 새것이 나면 앞의 것을 거둔다. 숫자가 큰 것이 막 났으면(1초) 작은 것은 내지 않고, 그 뒤에도 끊지는 않는다(과업 여럿과 전직이 겹칠 때) */
+const SFX_WIN = {w_medal: 1, w_level: 2, w_adv: 2, w_bless: 2, w_pet: 2, w_chest: 2, w_tavern: 2, w_anom: 2, w_quest: 2, w_fairy: 2, w_temper: 2, w_awake: 3, w_calling: 3, w_evolve: 3, w_fuse: 3, w_lose: 3, w_win: 3},
+  SFX_AFTER = {w_pet: 1.3}; // 전직하자마자 열리는 펫 창: 전직의 나팔이 잦아든 뒤에 짐승들이 운다
+function sfxWindow(id, evo, rate) {
+  for (const p of SX.play.filter(p => SFX_WIN[p.id] && p.end > SX.t)) {
+    if (SFX_WIN[p.id] <= SFX_WIN[id]) sfxCut(p, 0.06);
+    else if (SX.t - p.t < 1) {
+      if (SFX_AFTER[id]) SX.then = {id, evo, rate, at: p.t + SFX_AFTER[id], modal};
+      return false;
+    }
+  }
+  return true;
+}
+function sfxThen() {
+  const q = SX.then;
+  SX.then = null;
+  if (modal === q.modal) sfx(q.id, undefined, q.evo, false, q.rate);
+}
+/* sfxNeed가 부른다. first = 언제든 나는 것(무기 다음에 만든다), 그다음은 가까워진 것만. 놓친 것과 방금 쓴 것은 한동안 둔다.
+   여기에 없는 때에 나는 것은 그때 만들어, 늦지 않으면(sfxWait) 낸다 */
+const SFX_HID = {train: ['x_whistle'], ball: ['x_yes', 'x_no'], house: ['x_key']};
+function sfxRestNeed(add, first) {
+  const near = (c, ...L) => {
+    if (c) for (const k of L) add(k, 1), (SX.near[k] = SX.t);
+  };
+  if (first) {
+    add('w_tap', 2);
+    near(!G, 'w_buy', 'w_on', 'w_talk', 'w_gift');
+    near(G, 'i_gem', 'w_level', 'w_pick');
+    return;
+  }
+  for (const k in SX.late) if (SFX_REST.test(k)) add(k, 1);
+  // 창을 여닫거나 체력이 오르내릴 때마다 다시 만들지 않게: 가까웠거나 난 뒤로 짧은 것은 90초, 긴 것은 40초
+  for (const k in SX.buf)
+    if (SFX_REST.test(k)) {
+      const L = SX.buf[k];
+      if (SX.t - Math.max(SX.last[sfxBase(k)] ?? -99, SX.near[k] ?? -99) < (L[0] && L[0].a.length > 1.2 * SFX_SR ? 40 : 90)) add(k, L.length);
+    }
+  if (!G || G.over) return;
+  const P = G.P,
+    q = G.queue,
+    ev = G.ev,
+    lv = P.lvl,
+    fin = P.tier === 5;
+  for (const k of ['i_coin', 'i_cask', 'i_graze']) add(k, 2);
+  near(true, 'i_bread', 'i_pouch', 'i_combo', 'w_chest', 'w_scene', 'w_medal');
+  if (P.shieldCd) add('i_guard', 2);
+  near(G.ps && G.cid === 'doctor' && psV('b'), 'i_aid');
+  near(P.revive > 0, 'revival');
+  // 성좌의 부름이 반쯤 찼으면 / 조력자가 와 있으면 / 정령이 올 때가 되면
+  if (G.call > 45) {
+    const god = callGod();
+    near(true, 'c_ready', 'c_call', 'c_' + god);
+    if (god === 'jujak') add('c_land', 2);
+  } else if (G.warns.some(w => w.src === 'call')) add('c_land', 2);
+  near(!G.helpN || G.weapons.some(w => w.id === 'posse'), 'h_magician'); // 첫 도움과 「포섭」은 늘 마술사
+  if (G.helper) near(true, 'h_' + G.helper.who), add(HELP_DROP[G.helper.who] || 's_bolt', 2);
+  near(G.skyAt !== undefined && G.skyAt - G.st < 8, 's_pung', 's_usa', 's_unsa');
+  if (skyOn('storm')) add('s_gust', 2);
+  if (skyOn('downpour')) add('s_bolt', 2);
+  // 한밤의 사건 · 숨은 막
+  near(!ev && G.evAt !== undefined && G.evAt - G.st < 8, 'e_start');
+  if (ev && !ev.done) {
+    near(true, 'e_win', 'e_lose');
+    if (SFX_LV['e_' + ev.k]) add('e_' + ev.k, 2);
+    near(ev.k === 'track', 'e_found');
+  }
+  if (G.hid) near(!G.hid.done, 'e_win+', 'x_out', ...SFX_HID[G.hid.k]);
+  else near(G.bossDone && Object.values(HID).some(h => h.at === G.stage), 'x_in');
+  // 창: 전직 · 각성 · 축복 · 상자 · 레벨업 창의 단추 · 선술집 · 막의 일
+  near((P.tier < 5 && lv % 10 > 7) || (fin && lv >= FINAL_LV - 2) || q.includes('adv') || modal === 'adv', 'w_adv', fin ? 'w_calling+' : 'w_calling', ...(P.tier ? [] : ['w_pet']));
+  near((P.tier > 4 && AWK_LV.includes(lv + 1)) || q.includes('awk'), 'w_awake');
+  near(lv + 1 === ULT_LV || q.includes('ult'), 'w_awake+');
+  near(G.shrine || q.includes('bless'), 'w_star', 'w_bless');
+  near(G.weapons.some(w => !w.evo && WD[w.id].type === 'w' && w.lv >= WD[w.id].max && G.passives[WD[w.id].evo] > 0), 'w_evolve');
+  near(findFusion(), 'w_fuse');
+  near(modal === 'levelup' && G.rr, 'w_shuffle');
+  near(modal === 'levelup' && G.bn, 'w_ban');
+  near((modal === 'levelup' && G.sk) || modal === 'tavern', 'w_buy');
+  near(q.includes('seal'), 'w_seal');
+  near(q.includes('temper'), 'w_temper');
+  near(G.boss || G.bossDone, 'w_tavern');
+  near(G.q && !G.q.done && questProg() >= Math.min(G.q.need * 0.6, G.q.need - 1), 'w_quest'); // 하나둘만 하면 되는 의뢰도 끝나기 전에
+  near(G.anom, 'w_anom');
+  near(G.dk, 'w_fairy');
+  near(P.hp < P.maxHp * 0.4, 'w_lose');
+  near((trialStop() || G.stage >= stageEnd()) && !G.boss && (G.bossDone || modal === 'pick'), 'w_win');
+}
+/* 구슬: 0.55초 안에 이어 주우면 라단조의 음을 하나씩 올라가고, 꼭대기에서는 위의 세 음을 오르내린다. 쉬면 처음부터 */
+const SFX_GEMS = [0, 3, 5, 8, 10, 12];
+function sfxGem() {
+  if (!SX.live) return;
+  const g = SX.gem || (SX.gem = {n: 0, t: -9}),
+    top = SFX_GEMS.length - 1;
+  if (SX.t - g.t > 0.55) g.n = 0;
+  g.t = SX.t;
+  const i = g.n <= top ? g.n : top - [1, 2, 1, 0][(g.n - top - 1) % 4];
+  if (sfx('i_gem', undefined, false, false, 2 ** (SFX_GEMS[i] / 12))) g.n++;
+}
+/* 고르기 창(03의 openPick): 열릴 때는 책장, 고르면 제 소리(인장 · 담금질 · 바꿈 …)가 없을 때만 「고름」 */
+function sfxPage() {
+  if (SX.ui !== SX.t) sfx('w_scene');
+}
+function sfxPicked(f) {
+  SX.ui = -1;
+  f();
+  if (SX.ui < 0) sfx('w_pick');
+}
+/* 단추를 누르면 톡. 그 단추가 제 소리를 냈으면(삼, 카드 고름, 부름) 내지 않는다. 크기 막대도(놓을 때 잉크 탄환으로 들려준다). 문서 전체에서 한 번만 듣는다 */
+function sfxTap(e) {
+  const o = e.target,
+    b = o && o.type !== 'range' && o.closest && o.closest('button,summary,select,label,a');
+  if (SX.live && b && !b.disabled && SX.ui !== SX.t) sfx('w_tap');
+}
+document.addEventListener('click', sfxTap);
 /* ======================= run state ======================= */
 /* v19.3 타로 카드는 세 장까지: 글자 한 장(옛 기록·옛 호출)이나 배열을 받아 없는 패·같은 패를 거르고 세 장으로 자름 */
 const CARD_MAX = 3;
@@ -14625,6 +15594,7 @@ function openSeal() {
           (w.seals = w.seals || []).push(k);
           G.rs.seals = (G.rs.seals || 0) + 1;
           refreshSlots();
+          sfx('w_seal');
           toast(_t('{g} 인장 · {p}', {g: S.g, p: wName(w)}));
           done();
         }
@@ -14641,7 +15611,7 @@ function graze(q) {
   addCall(1.2);
   particle((q.x + P.x) / 2, (q.y + P.y - 3) / 2, '#ffffff', 3, 30, 0.25);
   if (G.fx.length < CAP.n) G.fx.push({t: 'num', x: P.x + vrnd(-4, 4), y: P.y - 20, v: _t('스침'), life: 0.4, max: 0.4});
-  snd(1700, 0.03, 'triangle', 0.012);
+  sfx('i_graze', q.x);
 }
 
 /* ---- 끝없는 밤 ---- */
@@ -15189,8 +16159,7 @@ function investigate(a) {
   toastBig(_t('괴이 조사{p}', {p: first ? _t(' · 새로 기록') : ''}), `${A.n} — ${rw}`);
   flash('192,128,255', 0.25);
   particle(a.x, a.y - 8, '#c080ff', 20, 60, 0.7);
-  snd(330, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(220, 0.4, 'triangle', 0.04), 150);
+  sfx('w_anom');
   const after = anomFound();
   for (const n of STORY_AT)
     if (before < n && after >= n) setTimeout(() => toast(_t('퇴마 수첩 · 이야기 조각이 열렸다')), 1600);
@@ -15915,8 +16884,7 @@ function slash(x, y, a, rng, dmg, half, delay, c) {
     da = Math.atan2(Math.sin(da), Math.cos(da));
     if (Math.abs(da) < half + 0.2) hurt(e, dmg, 40, x, y);
   }
-  if (SFX_CUE[CUR_SRC] === 'beat') sfx(CUR_SRC); // v0.60 사냥칼 · 세 바퀴는 벨 때마다
-  else if (!sfxLv(CUR_SRC)) snd(320, 0.05, 'triangle', 0.03); // v0.58 무기의 베기는 제 소리가 있다
+  if (SFX_CUE[CUR_SRC] === 'beat') sfx(CUR_SRC); // v0.60 사냥칼 · 세 바퀴는 벨 때마다. 다른 베기는 나가는 순간에 난다(05h)
 }
 function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   if (e.dead || e.inv) return;
@@ -16043,7 +17011,7 @@ function kill(e) {
   if (e.prop) {
     G.rs.pots++;
     particle(e.x, e.y, '#b0702e', 8, 50, 0.4);
-    snd(300, 0.08, 'square', 0.03);
+    sfx('i_cask', e.x);
     const r = rand();
     if (r < 0.35 && !G.mods.noTteok) dropItem('tteok', e.x, e.y);
     else if (r < 0.595) {
@@ -16142,7 +17110,7 @@ function explode(p) {
   G.fx.push({t: 'ring', x: p.x, y: p.y, r: 3, maxR: p.br, col: '#ff9a4a', life: 0.25, max: 0.25});
   particle(p.x, p.y, '#ffb04a', 8, 70, 0.4);
   G.shake = Math.max(G.shake, 1);
-  if (!sfxLand(p.src, p.x)) snd(110, 0.12, 'sawtooth', 0.03);
+  sfxLand(p.src, p.x);
 }
 function warn(o) {
   G.warns.push(Object.assign({max: o.t, col: '#ff3a2a', src: CUR_SRC}, o));
@@ -17375,7 +18343,7 @@ function update(dt) {
         G.shrine = null;
         G.rs.shrines++;
         G.queue.push('bless');
-        snd(880, 0.4, 'triangle', 0.05);
+        sfx('w_star');
       }
     } else s.prog = Math.max(0, s.prog - dt * 0.5);
   }
@@ -17512,6 +18480,7 @@ function update(dt) {
     }
     if (d < 6) {
       gainXp(g.v);
+      sfxGem(); // v0.61 이어 주우면 한 음씩 올라간다
       g.dead = true;
     }
   }
@@ -17535,7 +18504,7 @@ function update(dt) {
         const c = (1 + P.coinPlus) * G.mods.coin + (G.coinF || 0) + 1e-9; // v0.38 소수점은 다음 실링으로 넘겨 설명의 %와 맞춘다
         G.coins += Math.floor(c);
         G.coinF = c - Math.floor(c);
-        snd(1200, 0.06, 'triangle', 0.03);
+        sfx('i_coin');
         if (duoOn('bokrok')) {
           const r = rand();
           if (r < 0.04) dropItem('tteok', it.x + rnd(-12, 12), it.y + rnd(-10, 10));
@@ -17546,10 +18515,10 @@ function update(dt) {
         heal(30 * P.tteokM);
         G.rs.tteok++;
         particle(P.x, P.y, '#7fe0a0', 8, 40);
-        snd(660, 0.1, 'triangle');
+        sfx('i_bread');
       } else if (it.k === 'pouch') {
         for (const g of G.gems) g.mag = true;
-        snd(880, 0.2, 'triangle');
+        sfx('i_pouch');
         toast(_t('행운 주머니: 구슬을 모두 끌어온다'));
       } else if (it.k === 'chest') {
         openChest(1);
@@ -17622,7 +18591,7 @@ function resolveWarn(w) {
     G.fx.push({t: 'ring', x: w.x, y: w.y, r: 4, maxR: w.r, col: w.col, life: 0.3, max: 0.3});
     particle(w.x, w.y, w.col, 12, 80, 0.5);
     G.shake = Math.max(G.shake, 2);
-    if (!sfxLand(w.src, w.x)) snd(90, 0.2, 'sawtooth', 0.04);
+    sfxLand(w.src, w.x);
     return;
   }
   sfxBurst(w); // v0.60
@@ -18108,9 +19077,7 @@ function skyArrive() {
   skyToast(god, f);
   flash(god.rgb, 0.3);
   particle(P.x, P.y - 8, god.col, 20, 60, 0.8);
-  snd(523, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(784, 0.3, 'triangle', 0.05), 120);
-  setTimeout(() => snd(1046, 0.4, 'triangle', 0.05), 240);
+  sfx('s_' + k);
 }
 function updSky(dt) {
   const P = G.P;
@@ -18158,7 +19125,7 @@ function updSky(dt) {
       col: '#bfe8ff'
     });
     particle(P.x, P.y, '#bfe8ff', 10, 70, 0.5);
-    snd(300, 0.15, 'triangle', 0.03);
+    sfx('s_gust');
   }
   if (k.fx === 'downpour' && k.tk <= 0) {
     k.tk = 2.5;
@@ -18172,7 +19139,7 @@ function updSky(dt) {
           }
         });
     }
-    snd(200, 0.2, 'sawtooth', 0.03);
+    sfx('s_bolt');
   }
   if (k.fx === 'rain' && rand() < 0.4)
     particle(P.x + rnd(-W / 2, W / 2), P.y + rnd(-H / 2, H / 2), '#7fb0ff', 1, 6, 0.4);
@@ -18278,13 +19245,14 @@ function openScene(pages, done) {
   sceneDone = done || null;
   renderScene();
   show('scene');
-  snd(520, 0.2, 'triangle', 0.04);
+  sfx('w_scene');
 }
 function sceneNext() {
   if (modal !== 'scene' || !scenePages || !armed()) return;
   if (sceneI < scenePages.length - 1) {
     sceneI++;
     renderScene();
+    sfx('w_scene');
     armUntil = performance.now() + 250;
     return;
   }
@@ -18638,7 +19606,7 @@ function damagePlayer(dmg) {
     P.shieldT = P.shieldCd;
     P.iframe = 0.5;
     particle(P.x, P.y - 6, '#8fd3ff', 10, 40);
-    snd(500, 0.1, 'triangle', 0.04);
+    sfx('i_guard');
     if (duoOn('suhwa')) {
       G._dg = 1;
       aoe(P.x, P.y, 50 * P.area, (30 + 20 * G.stage) * P.might, 140);
@@ -18706,6 +19674,7 @@ function damagePlayer(dmg) {
     }
     if (P.revive > 0) {
       P.revive--;
+      sfx('revival');
       P.hp = P.maxHp * 0.5;
       P.iframe = 2;
       toast(_t('은 로켓 목걸이가 타오른다 · 부활'), 'big');
@@ -18725,7 +19694,6 @@ function damagePlayer(dmg) {
 function gainXp(v) {
   const P = G.P;
   P.xp += v * P.xpGain * (1 + 0.1 * cbTier());
-  snd(900 + vrand() * 300, 0.03, 'triangle', 0.012);
   while (P.xp >= P.next) {
     P.xp -= P.next;
     P.lvl++;
@@ -21217,8 +22185,7 @@ function summonJW(mode, who) {
     toastBig(n, HELPERS[h.who].ride, 1.5);
     flash('230,240,255', 0.25);
   }
-  snd(660, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(990, 0.3, 'triangle', 0.05), 120);
+  sfx('h_' + h.who, h.x);
 }
 /* 유령마차에 부딪힌 괴물: 일정 확률로 밀려난다. 피해는 없다 */
 function helperRam(h) {
@@ -21287,6 +22254,7 @@ function updHelper(dt) {
     const tg = randomEnemy();
     if (tg) {
       const D = HELP_DROP[h.who];
+      sfx(D || 's_bolt', tg.x); // v0.61 떨어뜨리는 물건(마술사와 별지기는 벼락)
       if (!D) bolt(tg.x, tg.y, 16, 40 + 40 * s);
       else {
         aoe(tg.x, tg.y, 16, 40 + 40 * s, 10);
@@ -26325,8 +27293,7 @@ function openTemper(cb) {
         G.rs.temper = (G.rs.temper || 0) + 1;
         refreshSlots();
         toast(_t('{g} 담금질 · {nm} — {n}', {g: T.g, nm: nm, n: T.n}));
-        snd(180, 0.2, 'square', 0.05);
-        setTimeout(() => snd(1200, 0.15, 'triangle', 0.04), 120);
+        sfx('w_temper');
         done();
       }
     });
@@ -26487,7 +27454,7 @@ function openDk() {
           show(null);
           toastBig(_t('요정의 짐'), `${DKC[G.dkC].n} · ${DKC[G.dkC].d}`);
           flash('90,240,208', 0.3);
-          snd(140, 0.4, 'sawtooth', 0.05);
+          sfx('w_fairy');
         }
       },
       {
@@ -26606,7 +27573,7 @@ function updQuest() {
     G.rs.quests = (G.rs.quests || 0) + 1;
     G.rs.mak = (G.rs.mak || 0) + 1;
     toastBig(_t('막 의뢰 완료'), _t('{n} · {c}실링 · 브랜디 한 병', {n: QUESTS[q.id].n, c: c}));
-    snd(990, 0.2, 'triangle', 0.05);
+    sfx('w_quest');
   }
 }
 
@@ -26627,7 +27594,7 @@ function cbKill() {
   const i = CB_TIERS.indexOf(c.n);
   if (i >= 0) {
     toast(_t('연격 {n} · 이동 +{p}% · 깨달음 +{p2}%', {n: c.n, p: (i + 1) * 5, p2: (i + 1) * 10}), '');
-    snd(700 + i * 150, 0.12, 'triangle', 0.04);
+    sfx('i_combo', undefined, false, false, 1 + i * 0.12);
   }
 }
 function updCombo(dt) {
@@ -26935,7 +27902,7 @@ function renderHub(msg) {
         h.ks = eq ? null : N.ks.id;
         saveMeta();
         renderHub();
-        snd(eq ? 400 : 800, 0.1, 'triangle');
+        sfx('w_on', undefined, false, false, eq ? 0.8 : 1.1);
       };
     box.appendChild(d);
   }
@@ -26967,7 +27934,7 @@ function npcTalk(id) {
   }
   saveMeta();
   renderHub({id, t});
-  snd(440, 0.08, 'triangle', 0.03);
+  sfx('w_talk');
 }
 function npcGift(id) {
   const h = meta.hub,
@@ -26987,8 +27954,7 @@ function npcGift(id) {
         ? _t('(브랜디를 받아 들고) …고마워요. 이거 받아 둬요. 「{n}」. {d}', {n: N.ks.n, d: N.ks.d})
         : _t('(브랜디를 받는다) 정이 한 칸 깊어졌다. ({p}/5)', {p: aff + 1})
   });
-  snd(660, 0.15, 'triangle', 0.05);
-  setTimeout(() => snd(990, 0.15, 'triangle', 0.04), 100);
+  sfx('w_gift');
 }
 function ksOnce() {
   const k = G.ks;
@@ -27750,6 +28716,7 @@ function openStory(kind, cb) {
     setSceneBg($('#story'), 'n' + G.loop);
     $('#toast').innerHTML = '';
     show('story');
+    sfx('w_scene'); // v0.61
     $('#overlay').scrollTop = 0;
     return;
   }
@@ -27769,6 +28736,7 @@ function openStory(kind, cb) {
   $('#storyOk').textContent = kind === 'start' ? _t('출정|단추') : _t('계속');
   $('#toast').innerHTML = ''; // 막 이름 큰 알림이 팝업 제목 뒤에 겹쳐 보이지 않게
   show('story');
+  sfx('w_scene'); // v0.61
   $('#overlay').scrollTop = 0;
 }
 $('#storyOk').onclick = () => {
@@ -28521,7 +29489,7 @@ function evStart(k) {
   }
   evSay();
   toastBig(_t('한밤의 사건 · {d}', {d: EVT[k].d}), EVT[k].n, 3);
-  snd(660, 0.25, 'triangle', 0.05);
+  sfx('e_start');
 }
 function evSay() {
   const L = EVT[G.ev.k].say;
@@ -28540,6 +29508,7 @@ function evEnd(win) {
       particle(ev.e.x, ev.e.y, EN[ev.e.kind].A, 10, 40);
     }
     toast(E.lose);
+    sfx('e_lose');
     return;
   }
   G.rs.events = (G.rs.events || 0) + 1;
@@ -28553,7 +29522,7 @@ function evEnd(win) {
   G.coins += 5;
   particle(o.x, o.y - 8, '#ffe070', 18, 70, 0.7);
   toastBig(E.win, _t('체력 25% · 5실링'), 2);
-  snd(990, 0.3, 'triangle', 0.05);
+  sfx('e_win');
 }
 function updEvent(dt) {
   const P = G.P;
@@ -28592,7 +29561,7 @@ function updEvent(dt) {
         L.on = true;
         ev.prog++;
         particle(L.x, L.y - 6, '#f0e6c8', 8, 40, 0.4);
-        snd(620 + ev.prog * 90, 0.12, 'triangle', 0.05);
+        sfx('e_pages', L.x);
       } else if (gust && Math.hypot(P.x - L.x, P.y - L.y) < 170) {
         const w = ev.wind + Math.sin(ev.t * 1.3 + L.x) * 0.8;
         L.x += Math.cos(w) * 28 * dt;
@@ -28607,7 +29576,7 @@ function updEvent(dt) {
       L.on = true;
       ev.prog++;
       particle(L.x, L.y - 16, '#ffb040', 12, 60, 0.5);
-      snd(520 + ev.prog * 90, 0.14, 'triangle', 0.05);
+      sfx('e_hoops', L.x, false, false, 0.95 + ev.prog * 0.05);
       if (ev.prog >= E.need) return evEnd(true);
     }
   } else if (ev.k === 'track') {
@@ -28616,14 +29585,14 @@ function updEvent(dt) {
       if (Math.hypot(P.x - L.x, P.y - L.y) < 20) {
         L.on = true;
         ev.prog++;
-        snd(200 + ev.prog * 40, 0.12, 'triangle', 0.05);
+        sfx('e_track', L.x);
         if (ev.prog >= E.need) {
           const o = {x: L.x + Math.cos(L.a) * 62, y: L.y + Math.sin(L.a) * 46};
           for (let i = 0; i < 4; i++) pushOut(o, 14);
           ev.e = evFoe('bounty', o.x, o.y, 7);
           particle(o.x, o.y, '#ff9a5a', 14, 60, 0.5);
           toast(_t('찾았다. {n}!', {n: EN.bounty.n}), 'red');
-          snd(90, 0.4, 'sawtooth', 0.05);
+          sfx('e_found', o.x);
         }
       }
     } else if (ev.e.dead) return evEnd(true);
@@ -28648,7 +29617,7 @@ function updEvent(dt) {
           ev.prog++;
           particle(L.x, L.y - (ev.k === 'lamp' ? 30 : 10), E.col, 12, 50, 0.5);
           if (ev.k === 'photo') flash('220,240,255', 0.35);
-          snd(700 + ev.prog * 120, 0.2, 'triangle', 0.05);
+          sfx('e_' + ev.k, L.x);
         }
         continue;
       }
@@ -28897,6 +29866,7 @@ function hidStart(k, next) {
   show(null);
   $('#stageName').textContent = HID[k].n;
   toastBig(_t('숨은 막'), HID[k].n, 3);
+  sfx('x_in');
 }
 function hidClear() {
   G.enemies.length = 0;
@@ -28924,10 +29894,10 @@ function hidEnd(win) {
     G.rs.hid = (G.rs.hid || 0) + 1;
     G.rs['hid_' + h.k] = (G.rs['hid_' + h.k] || 0) + 1;
     toastBig(HID[h.k].win, _t('별자리의 가호 · 체력 회복'), 2.2);
-    snd(990, 0.4, 'triangle', 0.05);
+    sfx('e_win', undefined, true);
   } else {
     toastBig(HID[h.k].n, _t('문밖으로 밀려났다'), 2.2);
-    snd(200, 0.4, 'triangle', 0.05);
+    sfx('x_out');
   }
 }
 /* 방을 나선다: 원래 자리와 물건을 돌려놓고, 이겼으면 가호를 고른 뒤 가던 길로 */
@@ -28957,7 +29927,7 @@ function hidHurt(f) {
   P.iframe = 0.9;
   P.hitT = 0.18;
   if (meta.set.shake) G.shake = 4;
-  snd(130, 0.15, 'sawtooth', 0.05);
+  sfx('ouch');
   if (P.hp <= 0) hidEnd(false);
 }
 function hidMob(x, y) {
@@ -28997,8 +29967,7 @@ function hidTrain(h, dt) {
   if (h.bt <= 0 && h.t < HID_T - 3) {
     h.bt = 7.4 - h.t * 0.035;
     h.bridges.push({y: P.y - Math.max(H / 2, 250) - 40, gap: rnd(-78, 78), v: 135 + h.t * 1.3, past: false});
-    snd(440, 0.5, 'triangle', 0.045);
-    snd(554, 0.5, 'triangle', 0.035);
+    sfx('x_whistle');
   }
   for (const w of h.bridges) {
     const y0 = w.y;
@@ -29063,14 +30032,14 @@ function hidBall(h, dt) {
   if (t.fake) {
     h.found++;
     particle(t.x, t.y - 14, '#b080e0', 24, 80, 0.8);
-    snd(700 + h.found * 130, 0.3, 'triangle', 0.05);
+    sfx('x_yes', t.x);
     if (h.found >= 3) return hidEnd(true);
     toastBig(_t('찾았다 · {p} / 3', {p: h.found}), _t('다음 가짜를 찾아라'), 1.6);
     h.C = [];
     h.wait = 0.9;
   } else {
     t.bad = true;
-    snd(150, 0.3, 'sawtooth', 0.04);
+    sfx('x_no', t.x);
     toast(_t('엉뚱한 손님이었다'), 'red');
     for (let i = 0; i < 8; i++) hidMob(t.x + Math.cos((i / 8) * TAU) * 70, t.y + Math.sin((i / 8) * TAU) * 60);
   }
@@ -29121,7 +30090,7 @@ function hidHouse(h, dt) {
       h.found++;
       h.lost = 0;
       particle(k.x, k.y - 8, '#ffe070', 16, 60, 0.6);
-      snd(700 + h.found * 130, 0.25, 'triangle', 0.05);
+      sfx('x_key', k.x, false, false, 0.88 + h.found * 0.12);
       if (h.found === 3) toastBig(_t('열쇠 셋을 모았다'), _t('문을 찾아 나가라'), 1.8);
     }
   if (h.found === 3 && Math.hypot(P.x - h.door.x, P.y - h.door.y) < 22) hidEnd(true);
@@ -29730,8 +30699,7 @@ function taskToast(t) {
   box.appendChild(d);
   while (box.children && box.children.length > 4) box.firstChild.remove();
   setTimeout(() => d.remove(), 2500);
-  snd(880, 0.12, 'triangle', 0.04);
-  setTimeout(() => snd(1320, 0.18, 'triangle', 0.035), 110);
+  sfx('w_medal');
 }
 /* 출정이 끝날 때 받는 실링. 불길한 카드는 줍는 실링(G.mods.coin)과 함께 막·처치·평정 보너스에도 장마다 ×HYUNG_COIN(v21.2 검토) */
 function runEarned(cleared) {
@@ -30154,10 +31122,7 @@ function openLevel(regen = true) {
   banMode = false;
   renderLevel();
   show('levelup');
-  if (regen) {
-    snd(660, 0.15, 'triangle', 0.05);
-    setTimeout(() => snd(990, 0.2, 'triangle', 0.05), 90);
-  }
+  if (regen) sfx('w_level');
 }
 function renderLevel() {
   const box = $('#luCards');
@@ -30191,7 +31156,7 @@ function pickOpt(i) {
     G.bn--;
     const isAp = /^ap/.test(o.k); // v22.1 견습 카드는 견습 카드로 바꿔 둘을 지킴 · 봉인 id는 'ap:'를 붙여 퇴마사 것과 따로
     G.banned.add(isAp ? 'ap:' + o.id : o.id);
-    snd(200, 0.2, 'sawtooth', 0.04);
+    sfx('w_ban');
     const fresh = (isAp ? [] : genOptions().filter(x => !/^ap/.test(x.k))).filter(
       x => !curOpts.some(c => c.id === x.id && c.k === x.k)
     );
@@ -30202,6 +31167,7 @@ function pickOpt(i) {
     return;
   }
   applyOpt(o);
+  sfx('w_pick');
   show(null);
 }
 function reroll() {
@@ -30210,12 +31176,13 @@ function reroll() {
   curOpts = genOptions();
   banMode = false;
   renderLevel();
-  snd(500, 0.15, 'square', 0.03);
+  sfx('w_shuffle');
 }
 function skipLevel() {
   if (G.sk <= 0) return;
   G.sk--;
   G.coins += 5;
+  sfx('w_buy');
   show(null);
 }
 let advPick = [];
@@ -30235,6 +31202,7 @@ function grantTier(bi, bonus) {
   toast(_t('{p} 전직 · {name}', {p: TIER_NAME[P.tier], name: t.name}), 'big');
   flash('255,230,160', 0.3);
   particle(P.x, P.y - 6, '#e0b048', 24, 70, 0.7);
+  sfx('w_calling', undefined, P.tier === 6);
   if (P.tier === 1 && !G.pet && G.mode !== 'tale') openPet();
 }
 function openAdv() {
@@ -30331,7 +31299,7 @@ function openAdv() {
     };
   }
   show('adv');
-  snd(440, 0.4, 'triangle', 0.06);
+  sfx('w_adv');
 }
 let blessPick = [];
 function openBless(title) {
@@ -30362,6 +31330,7 @@ function openBless(title) {
       {p: duoG(id), n: BLESS[u.a].n, n2: BLESS[u.b].n, n3: u.n, d: u.d, p2: ids.length + 1}
     );
     const f = () => {
+      sfx('w_pick');
       G.duo[id] = 1;
       G.rs.duo = (G.rs.duo || 0) + 1;
       recompute();
@@ -30388,6 +31357,7 @@ function openBless(title) {
     bt.className = 'card';
     bt.innerHTML = `<span class="ic">${iconHTML(id)}</span><div class="cm"><span class="badge god">${l ? _t('{l} → {p}단계', {l: l, p: l + 1}) : _t('첫 축복')}</span><b>${g.n}</b><p>${g.d}</p></div><kbd>${i + 1}</kbd>`;
     const f = () => {
+      sfx('w_pick');
       if (!l) G.blessOrder.push(id);
       G.bless[id] = l + 1;
       recompute();
@@ -30400,7 +31370,7 @@ function openBless(title) {
     box.appendChild(bt);
   });
   show('bless');
-  snd(780, 0.4, 'triangle', 0.05);
+  sfx('w_bless');
 }
 let petPick = [];
 function openPet() {
@@ -30419,23 +31389,25 @@ function openPet() {
         p2: p.sk[k].map(s => `Lv ${s.lv} ${qt(s.n)} ${s.d}`).join(' → ')
       });
     bt.innerHTML = `<span class="badge" style="background:${p.col}">${p.kind}</span><div class="top"><img src="${big(PSPR[id].n, 5)}" alt=""><b>${p.n}</b></div><p>${p.d}</p>${row('a', _t('일반 공격'))}${row('h', _t('홀딩 기술'))}${row('u', _t('궁극기'))}`;
-    const f = () => pickPet(id);
+    const f = () => (sfx('w_pick'), pickPet(id));
     bt.onclick = f;
     petPick.push(f);
     box.appendChild(bt);
   });
   show('petpick');
-  snd(520, 0.4, 'triangle', 0.05);
+  sfx('w_pet');
 }
 let chestCb = null;
 function openChest(n, cb) {
   chestCb = cb || null;
+  let sound = 'w_chest';
   const list = $('#lootList');
   list.innerHTML = '';
   const ev = G.weapons.find(
     w => !w.evo && WD[w.id].type === 'w' && w.lv >= WD[w.id].max && (G.passives[WD[w.id].evo] || 0) > 0
   );
   if (ev) {
+    sound = 'w_evolve';
     ev.evo = true;
     if (!(ev.ev2 > 0)) {
       ev.ev2 = 1; // v20.6 진화 순간 진화 Lv 1
@@ -30448,6 +31420,7 @@ function openChest(n, cb) {
   } else {
     const fu = findFusion();
     if (fu) {
+      sound = 'w_fuse';
       doFusion(fu);
       list.innerHTML += _t(
         '<div><img src="{p}" alt=""><div><span class="ev">합공 · {evoName} + {evoName2} → {n}</span><br>{d}</div></div>',
@@ -30487,8 +31460,7 @@ function openChest(n, cb) {
   refreshSlots();
   if ($('#chestPic')) $('#chestPic').src = ICON.chest;
   show('chest');
-  snd(520, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(780, 0.3, 'triangle', 0.05), 120);
+  sfx(sound);
 }
 
 /* --- 선술집 between stages --- */
@@ -30717,7 +31689,7 @@ function openSwap(it, back) {
             f: () => {
               if (!tavBuy(it)) return back();
               isW ? doSwapW(drop, id) : doSwapP(drop, id);
-              snd(700, 0.12, 'square');
+              sfx('w_swap');
               toast(_t('{a} → {b}', {a: isW ? wName(drop) : PD[drop].name, b: nm}));
               back();
             }
@@ -30782,6 +31754,7 @@ function openTavern() {
   showTavHost();
   renderTavern();
   show('tavern');
+  sfx('w_tavern');
   $('#overlay').scrollTop = 0; // 앞 창에서 내려 둔 자리가 이어져 안주인이 잘리던 것
 }
 function renderTavern() {
@@ -30833,7 +31806,7 @@ function renderTavern() {
         }); // v22.6 고른 뒤에 값을 냄
       }
       if (!tavBuy(it)) return;
-      snd(1000, 0.1, 'triangle');
+      sfx('w_buy');
       if (G.tavBless) {
         G.tavBless = false;
         G.afterBless = () => {
@@ -30970,6 +31943,7 @@ function endGame(win) {
   if (G.over) return;
   G.over = true;
   G.P.iframe = 0;
+  sfx(win || G.trialEnd ? 'w_win' : 'w_lose'); // v0.61
   if (win && G.mode === 'normal') recordClear();
   if (win && G.mode === 'rush') meta.stats.rushBest = Math.max(meta.stats.rushBest || 0, ACT1_END + 1);
   const cleared = win || G.loop > 0 || !!G.north; // v22.0 북으로 간 판은 10막 평정이 이미 인정됨(검토 지적)
@@ -31579,13 +32553,13 @@ function renderShop() {
       meta.upB[u.id] = false;
       saveMeta();
       renderShop();
-      snd(600, 0.08, 'triangle');
+      sfx('w_on', undefined, false, false, 0.92);
     };
     d.querySelector('#upb-' + u.id).onclick = () => {
       meta.upB[u.id] = true;
       saveMeta();
       renderShop();
-      snd(700, 0.08, 'triangle');
+      sfx('w_on', undefined, false, false, 1.08);
     };
     d.querySelector('#buy-' + u.id).onclick = () => {
       if (meta.coins < c || mx) return;
@@ -31593,7 +32567,7 @@ function renderShop() {
       meta.up[u.id] = l + 1;
       saveMeta();
       renderShop();
-      snd(1000, 0.1, 'triangle');
+      sfx('w_buy');
     };
     box.appendChild(d);
   }
@@ -32714,7 +33688,7 @@ $('#prepBack').onclick = () => {
 $('#paeRand').onclick = () => {
   prepCardRand();
   renderPrep();
-  snd(500, 0.15, 'square', 0.03);
+  sfx('w_shuffle');
 };
 $('#codexBtn').onclick = () => openCodex('title');
 $('#helpBtn').onclick = () => openHelp('title');
@@ -32832,6 +33806,7 @@ $('#tabLog').onclick = () => {
 $('#pauseBtn').onclick = openPause;
 $('#statBtn').onclick = e => {
   e.stopPropagation();
+  sfxTap(e);
   openStatus();
 };
 $('#pauseStat').onclick = openStatus;
@@ -32855,6 +33830,7 @@ $('#tabStA').onclick = () => {
 $('#callBtn').onclick = e => {
   e.stopPropagation();
   castCall();
+  sfxTap(e); // v0.61 부름이 나가면 부름의 소리만, 아직 덜 찼으면 톡
 };
 $('#muteBtn').onclick = () => {
   muted = !muted;
@@ -33263,14 +34239,14 @@ function showTavHost() {
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '전직 기술 72가지와 궁극 오의가 저마다 제 소리를 냅니다. 호루라기, 말발굽, 종소리로 무엇이 나갔는지 들립니다',
-  '보스가 저마다의 목소리로 나타나 기술을 시작합니다. 달려들 때, 경고가 터질 때, 내가 맞을 때, 펫이 싸울 때도 소리가 납니다',
-  '아무 일도 하지 않던 사진사의 「혼이 찍힌 건판」을 고쳤습니다. 다른 것의 세기와 기록은 그대로입니다'
+  '구슬과 실링 줍기, 레벨업, 상자, 선술집, 단추까지 남은 소리를 모두 새로 만들었습니다. 이어 주운 구슬은 한 음씩 올라가고, 지금 흐르는 곡의 음에 맞춰 울립니다',
+  '성좌의 부름 열셋, 조력자 여섯, 정령 셋이 저마다 제 소리를 냅니다. 한밤의 사건과 숨은 막도 시작하고, 해내고, 놓치는 순간이 들립니다',
+  '조용하던 전직, 각성, 진화, 합공, 출정의 끝에도 소리가 납니다. 난이도와 기록은 그대로이고, 크기는 설정의 「효과음 크기」로 함께 조절합니다'
 ];
 const WHATS_NEW_EN = [
-  'All 72 calling skills and the ultimates now have sounds of their own: a police whistle, galloping hooves, a tolling bell',
-  'Every boss arrives and attacks with its own voice, and you can hear charges, warnings bursting, blows that land on you, and your pet fighting',
-  'Fixed the Photographer’s “The Soul on the Plate”, which used to do nothing. Nothing else about balance or your saves has changed'
+  'The last old beeps are gone: gems, shillings, level-ups, chests, the tavern and every button now have proper sounds. Gems picked up in a row climb note by note, in tune with the music',
+  'All thirteen Star Calls, the six allies and the three spirits are heard in their own voices, and you can hear a Midnight Affair or a Hidden Act begin, succeed or slip away',
+  'Callings, awakenings, evolutions, fusions and the end of a run no longer pass in silence. Balance and saves are unchanged, and “Sound effects” in Settings turns it all up or down'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
@@ -33776,7 +34752,6 @@ function switchLang(l) {
   langRunRefresh();
   if (modal === 'title') renderTitle();
   else if (modal === 'settings') openSettings(prevScreen);
-  snd(700, 0.08, 'triangle');
 }
 let langSwBound = false;
 function bindLangSw() {

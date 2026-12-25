@@ -508,10 +508,20 @@ function sfxBook(M) {
     x.tone({d: 0.6, e: env(0.004, 0.03, 0.14), f: path([[0, 110], [0.1, 74], [0.5, 52]]), v: 0.6}).noise({d: 0.4, e: hump(0.4, 0.45), f: path([[0, 700], [0.4, 330]]), q: 0.8, v: 0.7});
     return x.drive(1.4).room(0.16, 0.55).done(0.05);
   }
-  /* 소리 하나. pair가 있으면 합공. l은 휴대폰 스피커에서 느끼는 크기(dB): 05h가 목표에 맞춰 줄이거나 키운다 */
-  function make(id, seed, evo, pair) {
-    const b = pair ? fuse(pair[0], pair[1], seed) : R[id](seed, !!evo);
-    return {b, l: M.loud(b)};
+  /* 소리 하나. pair가 있으면 합공, key는 배경음의 조(라단조에서 몇 반음, 05g4의 음이 있는 소리만 읽는다).
+     l은 휴대폰 스피커에서 느끼는 크기(dB): 05h가 목표에 맞춰 줄이거나 키운다 */
+  function make(id, seed, evo, pair, key = 0) {
+    const b = pair ? fuse(pair[0], pair[1], seed) : R[id](seed, !!evo, key);
+    return {b: trim(b), l: M.loud(b)};
+  }
+  /* 끝의 들리지 않는 꼬리(가장 큰 곳보다 54dB 아래)를 잘라 기억을 아낀다. 자른 자리는 0.01초에 걸쳐 0으로 */
+  function trim(b) {
+    let n = b.length;
+    while (n > 1 && Math.abs(b[n - 1]) < 0.002) n--;
+    const c = b.slice(0, n + 320),
+      m = c.length;
+    if (m < b.length) for (let i = 0; i < 320; i++) c[m - 1 - i] *= i / 320;
+    return c;
   }
   // v0.60 기술과 보스의 요리법(05g1~05g3)이 빌려 쓰는 연장
   const kit = {tick, flame, boom, bell, hits, strokes, blast, hiss, CROW, DOG, T: {DICE, PILL, CHAIN, CAN, HOOP, SHARD, RUBBLE, SAW, KNIFE, LENS, GHOST, GALE, FLASH, ROCKET, DRUM}};

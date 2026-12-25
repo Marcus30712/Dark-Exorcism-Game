@@ -4,7 +4,7 @@
     ok = (c, m) => c || fails.push(m);
   if (typeof sfxBook !== 'function') fails.push('소리 요리법(sfxBook)이 없음');
   else {
-    const B = sfxWhole(sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes),
+    const B = sfxWhole(...sfxBooks()),
       R = B.R,
       W = Object.keys(WD).filter(k => WD[k].type === 'w'),
       base = W.filter(k => !WD[k].fuse);
@@ -21,7 +21,8 @@
     for (const id in R) ok(SFX_LV[id], id + ': 요리법만 있고 크기가 없음');
     for (const id in SFX_GAP) ok(R[sfxBase(id)], id + ': 틈만 있고 소리가 없음');
     // 크기: 어느 소리도 들리지 않을 만큼 작거나 귀가 아플 만큼 크지 않다. 진화해도 갑자기 커지거나 작아지지 않는다
-    for (const id in SFX_LV) for (const v of SFX_LV[id]) ok(v >= -33.5 && v <= -22, `${id}: 크기 ${v}dB`);
+    // v0.61 구슬 · 스침 · 단추는 쉴 새 없이 나므로 더 작아도 된다
+    for (const id in SFX_LV) for (const v of SFX_LV[id]) ok(v >= (/^(i_gem|i_graze|w_tap)$/.test(id) ? -35 : -33.5) && v <= -22, `${id}: 크기 ${v}dB`);
     for (const id of base) ok(Math.abs(SFX_LV[id][0] - SFX_LV[id][1]) <= 4, `${id}: 진화하면 크기가 ${SFX_LV[id]}`);
     ok(SFX_FUSE_LV >= -28 && SFX_FUSE_LV <= -22, '합공의 크기 ' + SFX_FUSE_LV);
     // 크기: 무기 소리가 맞는 소리보다 작지 않고, 가장 큰 것은 총 · 포
@@ -41,7 +42,7 @@
     for (const s in TR_LEAVE_SPR) ok(SFX_KILL[TR_LEAVE_SPR[s][0]], s + ': 쓰러지는 소리가 없음');
     // v0.60 배경 일꾼에게는 글만 넘어간다: 게임의 이름이 하나도 없는 곳에서도 모든 소리가 똑같이 만들어진다
     {
-      const only = require('vm').runInNewContext(`(${sfxWhole})(${sfxMaker},${sfxBook},${sfxKit},${sfxSkills},${sfxFoes})`, {});
+      const only = require('vm').runInNewContext(`(${sfxWhole})(${sfxBooks().join(',')})`, {});
       ok(Object.keys(only.R).length === Object.keys(R).length && Object.keys(R).length >= 188, `일꾼이 아는 소리 ${Object.keys(only.R).length} · 여기 ${Object.keys(R).length}`);
       for (const id in R)
         for (const evo of R[id].length > 1 ? [false, true] : [false]) {
@@ -68,13 +69,16 @@
       const got = [],
         box = {postMessage: m => got.push(m)};
       require('vm').runInNewContext(text, box);
-      for (const q of [['tremor', 'tremor', 2, false, null], ['v_jangsan+', 'v_jangsan', 1, true, null], ['f_volley', 'f_volley', 1, true, ['skyrocket', 'congreve']]]) box.onmessage({data: q});
-      ok(w && got.length === 3 && got.every(m => m[1].length > 3000 && isFinite(m[2])) && got[0][0] === 'tremor' && got[1][0] === 'v_jangsan+', '일꾼에게 넘긴 글이 일을 하지 않음 ' + got.map(m => m[0]));
+      for (const q of [['tremor', 'tremor', 2, false, null], ['v_jangsan+', 'v_jangsan', 1, true, null], ['f_volley', 'f_volley', 1, true, ['skyrocket', 'congreve']], ['w_level', 'w_level', 1, false, null, 5]]) box.onmessage({data: q});
+      // v0.61 배경음의 조까지 넘어간다
+      const at = k => B.make('w_level', 1, false, null, k).b;
+      ok(got[3] && at(5).every((x, i) => x === got[3][1][i]) && at(0).some((x, i) => x !== got[3][1][i]), '일꾼이 배경음의 조를 모름');
+      ok(w && got.length === 4 && got.every(m => m[1].length > 3000 && isFinite(m[2])) && got[0][0] === 'tremor' && got[1][0] === 'v_jangsan+', '일꾼에게 넘긴 글이 일을 하지 않음 ' + got.map(m => m[0]));
     }
     ok(N.kill > 20 && N.killghost > 5 && N.killhard >= 3 && N.killdoll >= 1, '쓰러지는 소리의 나뉨 ' + JSON.stringify(N));
   }
   if (fails.length) {
     console.log('FAIL sfx_table (' + fails.length + ')\n  ' + [...new Set(fails)].join('\n  '));
     process.exitCode = 1;
-  } else console.log('PASS sfx_table (무기 46 · 소리 ' + Object.keys(sfxWhole(sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes).R).length + ' · 괴물 ' + Object.keys(EN).length + ')');
+  } else console.log('PASS sfx_table (무기 46 · 소리 ' + Object.keys(sfxWhole(...sfxBooks()).R).length + ' · 괴물 ' + Object.keys(EN).length + ')');
 }

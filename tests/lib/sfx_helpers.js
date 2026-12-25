@@ -17,17 +17,18 @@ function earAC() {
     createBufferSource: () => Object.assign(earNode(), {playbackRate: {value: 1}, start(t) { const p = {t, s: this}; EAR.P.push(p); }, stop(t) { this.stopped = t; }})
   };
 }
-/* 소리 장치를 처음부터. 만든 소리는 EAR.memo에 남겨 다시 쓴다 */
-function earReset() {
-  for (const k of ['buf', 'ask', 'last', 'late']) SX[k] = {};
-  Object.assign(SX, {q: [], got: [], play: [], open: 0, heard: 0, out: null, vol: -1, wait: 0, live: false, demo: false, w: null, busy: 0});
+/* 소리 장치를 처음부터. 만든 소리는 EAR.memo에 남겨 다시 쓴다. 배경 일꾼은 맡기자마자 대답하는 가짜(alone = 일꾼을 못 쓰는 브라우저) */
+function earReset(alone) {
+  for (const k of ['buf', 'ask', 'last', 'late', 'tone', 'near']) SX[k] = {};
+  Object.assign(SX, {q: [], got: [], play: [], open: 0, heard: 0, out: null, vol: -1, wait: 0, live: false, demo: false, w: null, busy: 0, key: 0, ui: -1, gem: null, then: null});
   if (!EAR.memo) {
-    const B = typeof sfxWhole === 'function' ? sfxWhole(sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes) : sfxBook(sfxMaker()),
+    const B = sfxWhole(...sfxBooks()),
       M = {};
     EAR.R = B.R;
-    EAR.memo = {R: B.R, make: (id, s, evo, pair) => { const k = [id, s, !!evo, pair || ''].join('|'); return M[k] || (M[k] = B.make(id, s, evo, pair)); }};
+    EAR.memo = {R: B.R, make: (id, s, evo, pair, key) => { const k = [id, s, !!evo, pair || '', key || 0].join('|'); return M[k] || (M[k] = B.make(id, s, evo, pair, key)); }};
   }
   SX.book = EAR.memo;
+  if (!alone) SX.w = {postMessage([k, id, i, evo, pair, key]) { const r = EAR.memo.make(id, i, evo, pair, key); sfxGot(k, r.b, r.l); }, terminate() {}};
   AC = earAC();
   muted = false;
   EAR.P.length = 0;
@@ -39,7 +40,7 @@ function earTick(dt = 1 / 60) {
 /* 지금 필요한 소리를 모두 만들 때까지 */
 function earFill() {
   SX.wait = 0;
-  for (let i = 0; i < 1200 && (i < 20 || SX.q.length); i++) earTick();
+  for (let i = 0; i < 1200 && (i < 20 || SX.q.length || SX.got.length); i++) earTick();
 }
 /* 무엇이 났나: sfx를 감싸 이름표를 적는다. [이름표(큰 것은 +), 높이] */
 function earSpy() {
@@ -52,14 +53,13 @@ function earSpy() {
   };
   return {log, on: k => log.filter(o => o.r && (o.k === k || o.id === k)), off: () => (sfx = s0)};
 }
-/* 옛 전자음을 적는다. 구슬 줍는 소리와 그대로 두기로 한 것은 뺀다 */
-const EAR_KEEP = new Set(['660/0.25', '880/0.12', '1320/0.18', '523/0.3', '784/0.3', '1046/0.4', '660/0.3', '990/0.3', '710/0.12', '300/0.15', '200/0.2', '660/0.1', '880/0.2', '1200/0.06', '300/0.08', '500/0.1', '440/0.4', '780/0.4', '520/0.4', '520/0.3', '780/0.3', '520/0.2', '880/0.4', '990/0.4', '200/0.4', '1000/0.1', '800/0.1', '400/0.1', '440/0.08', '700/0.12', '850/0.12', '1000/0.12', '180/0.2', '1200/0.15']);
+/* 옛 전자음을 적는다. v0.61부터는 설화 조각(392) 하나 말고는 남은 것이 없다 */
 function earBeep() {
   const s0 = snd,
     log = {};
-  snd = (f, d = 0.06, t = 'square', v = 0.035) => {
+  snd = (f, d = 0.06) => {
     const k = Math.round(f) + '/' + d;
-    if (v !== 0.012 && !EAR_KEEP.has(k)) log[k] = (log[k] || 0) + 1;
+    if (k !== '392/0.3') log[k] = (log[k] || 0) + 1;
   };
   return {log, off: () => (snd = s0)};
 }

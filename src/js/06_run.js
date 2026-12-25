@@ -697,6 +697,7 @@ function openSeal() {
           (w.seals = w.seals || []).push(k);
           G.rs.seals = (G.rs.seals || 0) + 1;
           refreshSlots();
+          sfx('w_seal');
           toast(_t('{g} 인장 · {p}', {g: S.g, p: wName(w)}));
           done();
         }
@@ -713,7 +714,7 @@ function graze(q) {
   addCall(1.2);
   particle((q.x + P.x) / 2, (q.y + P.y - 3) / 2, '#ffffff', 3, 30, 0.25);
   if (G.fx.length < CAP.n) G.fx.push({t: 'num', x: P.x + vrnd(-4, 4), y: P.y - 20, v: _t('스침'), life: 0.4, max: 0.4});
-  snd(1700, 0.03, 'triangle', 0.012);
+  sfx('i_graze', q.x);
 }
 
 /* ---- 끝없는 밤 ---- */
@@ -1261,8 +1262,7 @@ function investigate(a) {
   toastBig(_t('괴이 조사{p}', {p: first ? _t(' · 새로 기록') : ''}), `${A.n} — ${rw}`);
   flash('192,128,255', 0.25);
   particle(a.x, a.y - 8, '#c080ff', 20, 60, 0.7);
-  snd(330, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(220, 0.4, 'triangle', 0.04), 150);
+  sfx('w_anom');
   const after = anomFound();
   for (const n of STORY_AT)
     if (before < n && after >= n) setTimeout(() => toast(_t('퇴마 수첩 · 이야기 조각이 열렸다')), 1600);
