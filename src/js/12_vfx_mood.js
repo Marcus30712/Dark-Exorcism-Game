@@ -559,11 +559,13 @@ function vfxDebris(e) {
   const cap = (LOW ? 60 : 260) * (lv === 'soft' ? 0.5 : 1),
     D = VFXS.debris;
   const E = EN[e.kind] || {},
-    cols = e.prop ? ['#8a5a2e', '#b0702e', '#5a3a1e'] : [E.A || '#6a5a50', E.B || '#3a3030', '#2a2220'],
-    n = e.prop ? 9 : LOW ? 2 : 4;
+    bl = !e.prop && !e.clone && !LOW && trGore() && blOf(e), // v0.55 피를 흘리는 괴물은 핏방울이 퇴마사의 반대쪽으로 튄다
+    a0 = bl ? Math.atan2(e.y - G.P.y, e.x - G.P.x) : 0,
+    cols = bl ? [blHue(bl).w, blHue(bl).f, blHue(bl).f] : e.prop ? ['#8a5a2e', '#b0702e', '#5a3a1e'] : [E.A || '#6a5a50', E.B || '#3a3030', '#2a2220'],
+    n = bl ? 9 : e.prop ? 9 : LOW ? 2 : 4;
   for (let i = 0; i < n; i++) {
-    const a = vfxRnd() * TAU,
-      s = 20 + vfxRnd() * 50;
+    const a = bl ? a0 + (vfxRnd() - 0.5) * 2.2 : vfxRnd() * TAU,
+      s = bl ? 40 + vfxRnd() * 90 : 20 + vfxRnd() * 50;
     D.push({
       x: e.x,
       y: e.y,
@@ -573,7 +575,7 @@ function vfxDebris(e) {
       vz: 40 + vfxRnd() * 60,
       c: cols[i % 3],
       s: e.prop && i % 3 === 0 ? 2 : 1,
-      life: e.prop ? 9 : 5
+      life: bl ? 0.8 : e.prop ? 9 : 5
     });
   }
   if (D.length > cap) D.splice(0, D.length - cap);

@@ -64,14 +64,17 @@ with sync_playwright() as p:
     pg.wait_for_timeout(600)
     L = pg.evaluate(JS)
     n = 0
+    for h in ('professor', 'doctor'):  # 기술이 없는 두 판은 똑같아야 한다. 다르면 아래의 점 수를 믿을 수 없다
+        r = pg.evaluate("h=>__cmp(h,[],{})", h)
+        if r['mx'] >= 12: bad.append(f"기술 없이 견준 {h}의 화면이 {r['mx']}점 다름")
     for h, k, name, lv, ev, fb, ds in L:
         if lv > 1 and not ev and fb < 0:
             continue  # 1레벨과 진화만(마지막 전직의 기술은 늘 5단계)
         r = pg.evaluate("([h,k,lv,ev,fb])=>k==='ULT'?__cmp(h,[],{ult:1,sec:6}):__cmp(h,[{id:k,lv,evo:ev}],fb<0?{}:{tier:6,br:fb})", [h, k, lv, ev, fb])
         n += 1
-        noise = 790 if h == 'professor' else 0  # 교수의 등불이 흔들려 늘 생기는 차이
+        # v0.54까지 교수에게만 790점을 빼 주었다. 첫 판만 땅을 굽는 중이고 다음 판은 구워 둔 땅을 쓰던 차이였다(이제 새 판마다 새로 구워 0이다)
         blind = r['hitBlind'] / r['hitN'] if r['hitN'] else 0
-        if r['mx'] - noise < (25 if noise else MIN) or blind > 0.2:
+        if r['mx'] < MIN or blind > 0.2:
             bad.append(f"{name}{'(진화)' if ev else ''} 최대 {r['mx']} · 안 보인 타격 {r['hitBlind']}/{r['hitN']}")
         if OUT:
             open(os.path.join(OUT, f'look-{h}-{k}-{lv}-{ev}.png'), 'wb').write(base64.b64decode(r['img'].split(',')[1]))

@@ -12,7 +12,7 @@
     G.stage = st;
     G.enemies.length = 0;
     LOW = false;
-    meta.set.gore = true;
+    meta.set.gore = 'on';
     meta.set.vfx = 'on';
   };
   const put = (k, dx, dy, o = {}) => Object.assign(spawnEnemy(k, G.P.x + dx, G.P.y + dy, {novr: 1}), {elite: false}, o);
@@ -121,7 +121,7 @@
     ok(G.fallen.length === 0, '새 판에서 비움');
     // 6. 설정을 끄면 남기지 않고, 이미 남은 것도 그리지 않는다
     kill(put('dokkaebi', 60, 0));
-    meta.set.gore = false;
+    meta.set.gore = 'off';
     let drew = 0;
     const dI = b.drawImage;
     b.drawImage = () => drew++;
@@ -130,7 +130,7 @@
     ok(drew === 0, '끄면 그리지 않음');
     kill(put('dokkaebi', 90, 0));
     ok(G.fallen.length === 1, '끄면 새로 남기지 않음');
-    meta.set.gore = true;
+    meta.set.gore = 'on';
     meta.set.vfx = 'off';
     kill(put('dokkaebi', 120, 0));
     ok(G.fallen.length === 1, '분위기 효과를 끄면 남기지 않음');
@@ -148,8 +148,9 @@
       b.drawImage = (...a) => rec.push(a);
       drawFallen(R(G.P.x - W / 2), R(G.P.y - H / 2));
       b.drawImage = dI;
-      const im = trFallImg(G.fallen[0]);
-      ok(rec.length === 1 && Math.abs(rec[0][3] - im.width * esc) < 1.01, `크기 ${ent}배 설정에서 시체 배율 ${rec[0] && rec[0][3] / im.width} (산 괴물 ${esc})`);
+      const im = trFallImg(G.fallen[0]),
+        mine = rec.filter(a => a[0] === im); // v0.55 웅덩이와 튄 피도 함께 그린다
+      ok(mine.length === 1 && Math.abs(mine[0][3] - im.width * esc) < 1.01, `크기 ${ent}배 설정에서 시체 배율 ${mine[0] && mine[0][3] / im.width} (산 괴물 ${esc})`);
     }
     meta.set.ent = 1;
     resize();
@@ -181,11 +182,13 @@
       keys.ArrowRight = keys.ArrowLeft = 0;
       return JSON.stringify([n, G.kills, Math.round(G.P.x * 1000), G.enemies.length, Math.round(G.P.xp * 1000), G.gems.length]);
     };
-    const A = digest(true),
-      B = digest(false);
-    ok(A === B, `켜고 끈 판이 다르게 흐름: ${A} / ${B}`);
+    const A = digest('on');
+    for (const lv of ['off', 'max']) {
+      const B = digest(lv);
+      ok(A === B, `보통과 ${lv === 'off' ? '끔' : '진하게'}이 다르게 흐름: ${A} / ${B}`);
+    }
     ok(JSON.parse(A)[1] > 20, '견줄 만큼 쓰러뜨렸나: ' + A);
-    meta.set.gore = true;
+    meta.set.gore = 'on';
   }
   if (fails.length) {
     console.log('FAIL fallen\n  ' + fails.slice(0, 30).join('\n  '));

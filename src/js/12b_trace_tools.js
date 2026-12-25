@@ -3,11 +3,13 @@
    한도(설계 docs/superpowers/specs/2026-12-24-battle-traces-design.md): 쓰러진 모습과 핏자국, 짐승의 갈비뼈까지.
    잘린 몸·속이 드러난 모습·아이의 시체·목을 맨 모습·십자가는 그리지 않는다.
    땅의 피는 어두운 밤색(밝기 40 이하)만. 붉은 경고(#ff3a2a)와 헷갈리지 않게 한다. */
-const TRB = '#3c0f14', // 피
-  TRB2 = '#27090d', // 고인 피
+const TRB = '#4c0d14', // 피(v0.55 밝힘: 땅보다 어두워 그림자처럼 보였다)
+  TRB2 = '#380a0f', // 고인 피
   TRB3 = '#2c0c10', // 드러난 갈비 사이
   TRB4 = '#5e2a28', // 천에 밴 얼룩
-  TR_BLOOD = new Set([TRB, TRB2, TRB3, TRB4]);
+  TRB5 = '#5a0c14', // v0.55 마르는 피
+  TRB6 = '#7e0f18', // v0.55 밝은 피
+  TR_BLOOD = new Set([TRB, TRB2, TRB3, TRB4, TRB5, TRB6]);
 const trDk = (c, t = 0.36) => pxMix(c, '#0a0812', t),
   trLt = (c, t = 0.18) => pxMix(c, '#fff0d8', t);
 /* 사람의 자세. 색표: H 머리 S 살 s 살 그늘 C 옷 D 옷 그늘 L 옷 빛 W 속옷 A 앞치마 T 바지 U 바지 그늘 B 신 */
@@ -213,6 +215,20 @@ class TrG {
   rib(x, y, rx, ry) {
     this.e(x, y, rx, ry, TRB3);
     for (let i = 0; i < 4; i++) this.l(x - rx + 1 + i * (rx * 0.5), y - ry + 1 + (i % 3 ? 0 : 1), x - rx + 2 + i * (rx * 0.46), y + ry - 1 - (i % 3 ? 0 : 1), '#9a8f78', 1);
+    return this;
+  }
+  /* v0.55 뜯긴 옆구리: 벌어진 자리와 갈비. 짐승의 사체에만 쓴다 */
+  gash(x, y, rx, ry) {
+    if (this.bare) return this;
+    this.blot(x + 1, y + ry + 2, rx * 1.9, ry * 1.5, TRB, Math.round(x + y), TRB5).dots(x, y + ry, 18, rx * 2.4, TRB5, Math.round(x));
+    this.e(x, y, rx, ry, TRB5).e(x, y + 0.6, rx - 1.6, ry - 1, TRB6);
+    const n = Math.max(3, Math.round(rx * 0.7));
+    for (let i = 0; i < n; i++) {
+      const X = x - rx + 2 + i * ((2 * rx - 4) / (n - 1)),
+        h = ry * Math.sqrt(Math.max(0.1, 1 - ((X - x) / rx) ** 2));
+      this.l(X, y - h + 0.4, X + 1, y + h * 0.35, i % 2 ? '#a89c82' : '#bcb092', 1);
+    }
+    for (let i = 0; i < rx; i++) if (hash(i, Math.round(x)) < 0.6) this.d(x - rx + i * 2, y + ry + (i % 2), TRB6);
     return this;
   }
   horse(x, y, c, mane, gear = true) {
