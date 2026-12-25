@@ -2290,15 +2290,17 @@ function drawTitleGround(c, w, h, t, moonX) {
   c.fillStyle = Math.sin(t * 7) > -0.9 ? '#f4c66a' : '#c89a48';
   c.fillRect(lx - 1, h - 39, 3, 5);
 }
-/* v0.15 시작 화면을 내리면 달이 단추 뒤로 비치지 않게 옅어진다: 화면 높이의 4%까지는 그대로, 16%에서 사라짐 */
-function titleMoonAlpha(scroll, viewH) {
+/* v0.15 시작 화면을 내리면 달이 단추 뒤로 비치지 않게 옅어진다: 화면 높이의 4%까지는 그대로, 16%에서 사라짐.
+   v0.58 설정에서는 숨긴다(위에 붙은 머리 밑으로 달 조각만 비침) */
+function titleMoonAlpha(scroll, viewH, id) {
+  if (id === 'settings') return 0;
   if (!(viewH > 0)) return 1;
   return clamp(1 - (scroll / viewH - 0.04) / 0.12, 0, 1);
 }
 function drawTitleBg() {
   titleT += 0.016;
   const ov = $('#overlay');
-  drawTitleScene(b, W, H, titleT, titleMoonAlpha(ov.scrollTop || 0, ov.clientHeight || 0), (titleTop * W) / innerWidth);
+  drawTitleScene(b, W, H, titleT, titleMoonAlpha(ov.scrollTop || 0, ov.clientHeight || 0, modal), (titleTop * W) / innerWidth);
 }
 function blit() {
   if (!buf.width || !buf.height || !cvs.width || !cvs.height) return;
@@ -2482,6 +2484,7 @@ function frame(now) {
   const dt = Math.min(FRAME_MAX, raw / 1000);
   last = now;
   try {
+    sfxTick(); // v0.58 효과음(소리가 꺼져 있으면 바로 끝난다)
     stepAcc += dt;
     for (let k = 0; k < 16 && stepAcc + 1e-9 >= STEP && G && !G.over && !modal; k++) {
       stepAcc -= STEP;
@@ -2535,7 +2538,10 @@ function onVisibility() {
   pm.slow = 0;
   if (document.hidden && G && !G.over && !modal) openPause();
   if (!document.hidden) resumeAudio();
-  else if (AC && AC.state === 'running' && AC.suspend) AC.suspend().catch(() => {}); // v21.0 가려지면 소리(배경음)도 멈춤
+  else if (AC && AC.state === 'running' && AC.suspend) {
+    sfxHush(); // v0.58
+    AC.suspend().catch(() => {}); // v21.0 가려지면 소리(배경음)도 멈춤
+  }
 }
 document.addEventListener('visibilitychange', onVisibility);
 addEventListener('focus', () => {

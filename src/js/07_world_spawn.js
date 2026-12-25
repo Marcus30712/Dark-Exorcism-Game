@@ -109,7 +109,7 @@ function slash(x, y, a, rng, dmg, half, delay, c) {
     da = Math.atan2(Math.sin(da), Math.cos(da));
     if (Math.abs(da) < half + 0.2) hurt(e, dmg, 40, x, y);
   }
-  snd(320, 0.05, 'triangle', 0.03);
+  if (!sfxLv(CUR_SRC)) snd(320, 0.05, 'triangle', 0.03); // v0.58 무기의 베기는 제 소리가 있다
 }
 function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   if (e.dead || e.inv) return;
@@ -189,11 +189,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
       big: crit || dmg >= 80,
       crit
     });
-  const now = performance.now();
-  if (now - lastHit > 45) {
-    lastHit = now;
-    snd(520 + vrand() * 200, 0.03, 'square', 0.015);
-  }
+  sfxHit(e, crit, noCrit); // v0.58 퍽 · 쩍
   if (!noCrit && !G._dg && duoOn('yongho') && rand() < 0.08) {
     G._dg = 1;
     bolt(e.x, e.y, 14, (20 + 15 * G.stage) * P.might);
@@ -254,6 +250,7 @@ function kill(e) {
     warn({x: e.x, y: e.y, r: 22, t: 0.8, dmg: 6 + (G.stage + 1) * 2, col: '#9a7cff', sangmun: true}); // v21.2 상문살
   G.kills++;
   G.rs.kills++;
+  sfxKill(e); // v0.58
   cbKill();
   if (!EN[e.kind].tale && !EN[e.kind].helper) {
     const sn = G.rs.seen[e.kind] || (G.rs.seen[e.kind] = {s: 1, k: 0});
@@ -336,7 +333,7 @@ function explode(p) {
   G.fx.push({t: 'ring', x: p.x, y: p.y, r: 3, maxR: p.br, col: '#ff9a4a', life: 0.25, max: 0.25});
   particle(p.x, p.y, '#ffb04a', 8, 70, 0.4);
   G.shake = Math.max(G.shake, 1);
-  snd(110, 0.12, 'sawtooth', 0.03);
+  if (!sfxLand(p.src, p.x)) snd(110, 0.12, 'sawtooth', 0.03);
 }
 function warn(o) {
   G.warns.push(Object.assign({max: o.t, col: '#ff3a2a', src: CUR_SRC}, o));
@@ -1589,6 +1586,7 @@ function update(dt) {
       else if (w.id === 'cofflid' && !G.hm && hmLid(w)) used.push(w.id);
     }
     hmPick(used, soon.length && hmFoe() ? soon : []);
+    sfxUse(used); // v0.58 무기 소리
     CUR_SRC = null;
   } finally {
     P.might = tmM;
@@ -1809,7 +1807,7 @@ function resolveWarn(w) {
     G.fx.push({t: 'ring', x: w.x, y: w.y, r: 4, maxR: w.r, col: w.col, life: 0.3, max: 0.3});
     particle(w.x, w.y, w.col, 12, 80, 0.5);
     G.shake = Math.max(G.shake, 2);
-    snd(90, 0.2, 'sawtooth', 0.04);
+    if (!sfxLand(w.src, w.x)) snd(90, 0.2, 'sawtooth', 0.04);
     return;
   }
   let hit = false;

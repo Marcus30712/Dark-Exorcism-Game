@@ -28,8 +28,8 @@ with sync_playwright() as p:
           for(const id of ['hound','trap','gunstock'])addWeapon(id);for(const w of G.weapons)w.lv=3;for(const id of ['huntlog','purse','scale','bait'])G.passives[id]=2;recompute();refreshSlots();
           for(let i=0;i<26;i++){const a=i*0.6,e=spawnEnemy(STAGES[0].early[i%2],P.x+Math.cos(a)*(60+i*3),P.y+Math.sin(a)*(50+i*2));e.hp=e.maxHp=400;}
           document.querySelector('#toast').innerHTML='';}""")
-        pg.wait_for_timeout(1600); pg.screenshot(path=str(out / f"hunter_{name}_3_fight.png"))
-        ok(pg.evaluate("G.projs.length") > 0, name + ': 탄이 나감')
+        pg.wait_for_timeout(1200); ok(pg.evaluate("G.projs.length") > 0, name + ': 탄이 나감')   # 산탄은 싸움이 시작된 뒤 0.2~1.85초에만 떠 있다: 그림을 찍기 전에 본다(찍는 데 걸리는 시간만큼 늦게 보면 바쁜 컴퓨터에서 놓침)
+        pg.wait_for_timeout(400); pg.screenshot(path=str(out / f"hunter_{name}_3_fight.png"))
         # 4) 궁극기
         pg.evaluate("()=>{G.P.hp=5;hunterUlt(G.P,10)}"); pg.wait_for_timeout(120); pg.screenshot(path=str(out / f"hunter_{name}_4_ult.png"))
         # 5) 전직 창

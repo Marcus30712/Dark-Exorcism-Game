@@ -2,8 +2,8 @@
 // opt: {none:true(기술 없이 같은 장면 — 비교용), cid, seed, w:{awk,lb}(무기 칸에 덧붙일 값), setup:()=>{}(괴물을 직접 놓을 때), tale:true(설화 「회복 없음」)}
 function skillCid(id){for(const c in CHARS)for(const b of CHARS[c].branches)if(b.tiers.some(t=>t.skill===id))return c;return 'professor';}
 function skillRun(id,lv,sec,opt={}){let s=opt.seed||5;const r0=Math.random;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};
- /* v19.2 검토 지적: 맞는 소리는 실제 시간 45ms마다 Math.random을 써서 기기 빠르기가 씨앗 순서를 흔듦 → 도는 동안 시계를 1초씩 가게 해 늘 같은 순서 */
- const pn0=performance.now;let clk=0;performance.now=()=>(clk+=1000);lastHit=-1e12;
+ /* v19.2 검토 지적: 실제 시간을 보는 코드가 난수를 쓰면 기기 빠르기가 씨앗 순서를 흔듦 → 도는 동안 시계를 1초씩 가게 해 늘 같은 순서(그때의 맞는 소리는 v0.58에 난수를 쓰지 않게 바뀜) */
+ const pn0=performance.now;let clk=0;performance.now=()=>(clk+=1000);
  let err=null,dmg=0;try{
   newGame(opt.cid||skillCid(id),'gilil',0,'normal');G.queue.length=0;show(null);const P=G.P;P.hp=P.maxHp=1e9;
   G.weapons=opt.none?[]:[Object.assign({id,lv,evo:false,t:0.2,on:false,pos:[]},opt.w||{})];G.passives={};recompute();G.enemies.length=0;
