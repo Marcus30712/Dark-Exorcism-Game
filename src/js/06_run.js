@@ -447,7 +447,11 @@ for (const f of FUSE) {
       const m = P.might;
       P.might *= 1.2 * (f.dm || 1);
       try {
-        for (const k of w.kids || []) WD[k.id].upd(k, dt, P);
+        for (const k of w.kids || []) {
+          const t0 = k.t || 0;
+          WD[k.id].upd(k, dt, P);
+          if (k.t > t0 + 0.05) sfxKid(k); // v0.58
+        }
       } finally {
         P.might = m;
       }

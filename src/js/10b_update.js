@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '시작 화면이 한 장에 들어옵니다. 얼굴을 누르면 그 퇴마사의 카드가 나오고, 잠긴 얼굴을 누르면 여는 방법이 보입니다',
-  '설정을 기본·화면·저장·앱 네 묶음으로 나눴습니다. 「돌아가기」는 늘 위에 있습니다',
-  '완전판 코드는 시작 화면 맨 아래 「완전판 코드 넣기」를 눌러 넣습니다. 기록과 난이도는 그대로입니다'
+  '무기 32가지와 합공 14가지에 저마다의 소리가 생겼습니다. 총은 탕, 까마귀는 까악, 플라스크는 쨍그랑. 진화하면 소리도 달라집니다',
+  '괴물이 맞고 쓰러지는 소리도 들립니다. 유령은 휘이, 돌은 와르르, 「시체와 핏자국」을 끈 사람에게는 둔한 소리로',
+  '크기는 설정 → 「기본」의 「효과음 크기」로 바꿉니다. 소리 파일을 따로 내려받지 않고, 난이도와 기록은 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'The title screen now fits on one page. Tap a face to see that exorcist’s card, or a locked one to see how to unlock it',
-  'Settings are sorted into four tabs: General, Display, Saves and App. “Go Back” always stays at the top',
-  'To enter the full-version code, tap “Enter the code” at the foot of the title screen. Saves and difficulty are unchanged'
+  'All 32 weapons and 14 fusions now have voices of their own: the revolver cracks, the raven caws, the flask shatters. Evolved weapons sound different, too',
+  'You can hear monsters struck and slain, too. Ghosts sigh away and stone crumbles; with “Corpses and bloodstains” off, the sound is a dull thud',
+  'Set the loudness with “Sound effects” in Settings → “General”. There are no sound files to download, and difficulty and saves are unchanged'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

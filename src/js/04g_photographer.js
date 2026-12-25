@@ -156,7 +156,6 @@ Object.assign(WD, {
           col: '#e0b048',
           kb: 60
         });
-      snd(700, 0.15, 'triangle', 0.03);
       w.t = (w.evo ? 2.0 : L5(w, [2.6, 2.5, 2.4, 2.4, 2.2])) * P.cd;
     }
   },

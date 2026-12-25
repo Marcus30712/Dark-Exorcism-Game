@@ -200,7 +200,7 @@ Object.assign(WD, {
           f: () => {
             pulseRing(P.x, P.y, R0, dmg, '#e0b048', 20);
             for (const e of near(P.x, P.y, R0, TMP2)) if (!e.boss) e.frz = Math.max(e.frz, w.evo ? 0.6 : 0.4);
-            snd(180, 0.08, 'square', 0.04);
+            sfx('bassdrum', undefined, !!w.evo); // v0.58
           }
         });
       w.t = (w.evo ? 1.0 : L5(w, [2.0, 1.9, 1.8, 1.6, 1.4])) * P.cd;

@@ -2264,7 +2264,7 @@ function bindSettings() {
   };
   $('#setVol').onchange = () => {
     initAudio();
-    snd(660, 0.1, 'triangle');
+    sfxDemo(); // v0.58 잉크 탄환 소리로 크기를 들려준다
   };
   $('#setBgm').oninput = e => {
     s.bgm = +e.target.value; // v21.0 배경음 크기(0이면 끔 · 받지도 않음)

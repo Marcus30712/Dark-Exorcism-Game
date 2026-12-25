@@ -10,7 +10,9 @@ if(C){
  ok(C.branches[1].tiers.slice(0,5).map(t=>t.name).join()==='추적자,덫사냥꾼,맹수 사냥꾼,괴물 사냥꾼,전설의 사냥꾼','현상금의 길 직함 '+C.branches[1].tiers.map(t=>t.name));
  let n=0;for(const id in FX.wd){const a=FX.wd[id],w=WD[id];ok(!!w,'없는 무기·기술 '+id);if(!w)continue;n++;
   ok(w.type!=='w'||w.job==='hunter','무기의 직업 표시 '+id);ok(w.type===a.type&&w.max===a.max&&!!w.lock===a.lock,id+' 종류·단계·잠김');ok((w.evo||null)===a.evo,id+' 진화 짝 '+w.evo+' / '+a.evo);
-  ok((w.desc||[]).length===a.desc,id+' 설명 줄 수');ok(norm(w.upd)===a.upd,id+' 동작 코드가 조선판과 다름');}
+  ok((w.desc||[]).length===a.desc,id+' 설명 줄 수');{ // v0.58 gunstock의 옛 전자음 한 줄은 제 소리로 바뀌었다. 그 한 줄만 빼고 견준다
+   const old=id==='gunstock'?"snd(90,0.12,'square',0.05);":'',mine=norm(w.upd);if(old)ok(a.upd.includes(old)&&!mine.includes(old),id+' 옛 전자음');
+   ok((old?mine.replace(/sfx\('gunstock',undefined,!!w\.evo\);/,''):mine)===(old?a.upd.replace(old,''):a.upd),id+' 동작 코드가 조선판과 다름');}}
  ok(n===14,'무기 4 + 기술 10 ('+n+')');
  FX.tiers.forEach((br,i)=>br.forEach(([sk,ap],j)=>{const t=C.branches[i].tiers[j];ok(t&&t.skill===sk&&norm(t.apply)===ap,'전직 '+(i+1)+'-'+(j+1)+' 기술·보너스');}));
  ok(C.branches.every(b=>b.tiers.length===6),'전직은 다섯과 마지막 하나(v0.52, final_calling 시험)');

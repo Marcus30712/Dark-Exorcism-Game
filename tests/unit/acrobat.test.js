@@ -12,7 +12,9 @@ if(C){
  // 규칙: 무기·기술 14개의 동작 코드, 단계 수, 진화 짝, 잠김
  let n=0;for(const id in FX.wd){const a=FX.wd[id],w=WD[id];ok(!!w,'없는 무기·기술 '+id);if(!w)continue;n++;
   ok(w.type!=='w'||w.job==='acrobat','무기의 직업 표시 '+id);ok(w.type===a.type&&w.max===a.max&&!!w.lock===a.lock,id+' 종류·단계·잠김');ok((w.evo||null)===a.evo,id+' 진화 짝 '+w.evo+' / '+a.evo);
-  ok((w.desc||[]).length===a.desc,id+' 설명 줄 수');ok(norm(w.upd)===a.upd,id+' 동작 코드가 조선판과 다름');}
+  ok((w.desc||[]).length===a.desc,id+' 설명 줄 수');{ // v0.58 bassdrum의 옛 전자음 한 줄은 제 소리로 바뀌었다. 그 한 줄만 빼고 견준다
+   const old=id==='bassdrum'?"snd(180,0.08,'square',0.04);":'',mine=norm(w.upd);if(old)ok(a.upd.includes(old)&&!mine.includes(old),id+' 옛 전자음');
+   ok((old?mine.replace(/sfx\('bassdrum',undefined,!!w\.evo\);/,''):mine)===(old?a.upd.replace(old,''):a.upd),id+' 동작 코드가 조선판과 다름');}}
  ok(n===14,'무기 4 + 기술 10 ('+n+')');ok(WD.hoop&&WD.hoop.evo==='hipflask','굴렁쇠의 진화 짝은 휴대용 술병');
  ok(['hoop','juggle','confetti','bassdrum'].map(k=>WD[k]&&WD[k].name).join()==='굴렁쇠,저글링 칼,색종이,큰북','무기 이름');
  FX.tiers.forEach((br,i)=>br.forEach(([sk,ap],j)=>{const t=C.branches[i].tiers[j];ok(t&&t.skill===sk&&norm(t.apply)===ap,'전직 '+(i+1)+'-'+(j+1)+' 기술·보너스');}));

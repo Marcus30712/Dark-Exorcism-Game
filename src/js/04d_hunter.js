@@ -138,7 +138,7 @@ Object.assign(WD, {
             LOOK.quake(P.x, P.y, R0);
             G.shake = Math.max(G.shake, meta.set.shake ? 2 : 0);
             particle(P.x, P.y, '#c9a06a', 10, 60, 0.35);
-            snd(90, 0.12, 'square', 0.05);
+            sfx('gunstock', undefined, !!w.evo); // v0.58
           }
         });
       w.t = (w.evo ? 2.2 : L5(w, [3, 3, 3, 2.6, 2.5])) * P.cd;

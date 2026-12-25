@@ -28,7 +28,7 @@ if(typeof drawTitleScene==='function'){
   ok(ops.filter(o=>o.k==='r'&&o.y<h*0.3&&o.w>=w*0.9).length>=4,'하늘이 한 가지 색이 아니라 띠로 물듦');}
 }else ok(false,'drawTitleScene(그릴 곳, 가로, 세로, 시간)');
 // v0.15 화면을 내리면 달이 옅어져 단추 뒤로 비치지 않는다
-ok(titleMoonAlpha(0,800)===1&&titleMoonAlpha(20,800)===1,'맨 위에서는 달이 그대로');ok(titleMoonAlpha(80,800)>0&&titleMoonAlpha(80,800)<1,'내리는 동안 옅어짐');ok(titleMoonAlpha(130,800)===0&&titleMoonAlpha(600,800)===0,'화면의 16%를 내리면 사라짐');ok(titleMoonAlpha(0,0)===1,'높이를 모르면 그대로');
+ok(titleMoonAlpha(0,800)===1&&titleMoonAlpha(20,800)===1,'맨 위에서는 달이 그대로');ok(titleMoonAlpha(0,800,'settings')===0&&titleMoonAlpha(0,800,'title')===1,'v0.58 설정에서는 붙은 머리 밑으로 달 조각이 비치지 않게 숨김');ok(titleMoonAlpha(80,800)>0&&titleMoonAlpha(80,800)<1,'내리는 동안 옅어짐');ok(titleMoonAlpha(130,800)===0&&titleMoonAlpha(600,800)===0,'화면의 16%를 내리면 사라짐');ok(titleMoonAlpha(0,0)===1,'높이를 모르면 그대로');
 {const al=[];const r={fillStyle:'',globalAlpha:1,fillRect(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},arc(x,y,rr){this._a=[x,y,rr];},fill(){if(this._a){al.push([this.globalAlpha,...this._a]);this._a=null;}},save(){},restore(){}};
  drawTitleScene(r,195,422,1,0);const m=titleMoon(195,422);const on=al.filter(o=>Math.abs(o[1]-m.x)<2&&Math.abs(o[2]-m.y)<2);ok(on.length>=4&&on.every(o=>o[0]===0),'옅기 0이면 달과 달무리를 안 그림');ok(r.globalAlpha===1,'다른 그림에는 옅기가 남지 않음');}
 const sh=fsT.readFileSync('src/shell.html','utf8');
