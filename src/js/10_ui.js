@@ -1706,6 +1706,8 @@ function renderTitle() {
       rn = $('#rescueNone');
     if (rb) rb.hidden = saveRescue !== 'bak';
     if (rn) rn.hidden = saveRescue !== 'none';
+    const gn = $('#goreNote');
+    if (gn) gn.hidden = meta.set.gore === 'off' || meta.set.vfx === 'off'; // v0.56 시체와 피를 끈 사람에게는 맞지 않는 안내
   }
   const box = $('#chars');
   box.innerHTML = '';
