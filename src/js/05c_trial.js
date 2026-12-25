@@ -122,7 +122,7 @@ $('#codeOpen').onclick = () => {
 };
 $('#codeGo').onclick = () => {
   const good = tryCode($('#codeIn').value);
-  $('#codeMsg').textContent = good ? '' : CODE_BAD();
+  l10nSay($('#codeMsg'), good ? () => '' : CODE_BAD);
   if (!good) codeSeen();
   if (good) {
     $('#codeIn').value = '';

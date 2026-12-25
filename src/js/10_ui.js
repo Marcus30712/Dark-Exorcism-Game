@@ -3475,26 +3475,14 @@ if (
 /* v19.8 저장 코드: 복사는 지금 진행을 글상자에 채워 클립보드로(안 되면 글상자를 골라 둠), 불러오기는 글상자의 코드를 확인한 뒤 다시 시작 */
 $('#saveCodeCopy').onclick = () => {
   const a = $('#saveCodeText'),
-    n = $('#saveCodeN'),
-    code = saveCode();
-  a.value = code;
-  const pick = () => {
-    try {
-      a.focus();
-      a.select();
-      a.setSelectionRange(0, code.length);
-    } catch (e) {}
-    n.textContent = _t('글상자를 길게 눌러 복사하세요');
-  };
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(() => {
-        n.textContent = _t('복사했습니다. 메모 앱 같은 곳에 붙여 두세요');
-      }, pick);
-      return;
-    }
-  } catch (e) {}
-  pick();
+    n = $('#saveCodeN');
+  a.value = saveCode();
+  copyText(
+    a,
+    a.value,
+    () => l10nSay(n, () => _t('복사했습니다. 메모 앱 같은 곳에 붙여 두세요')),
+    () => l10nSay(n, () => _t('글상자를 길게 눌러 복사하세요'))
+  );
 };
 /* v20.7 불러오기 흐름 하나(저장 코드 글상자·저장 파일이 함께 씀): 'bad' 맞지 않음 · 'cancel' 아니요 · 'ok' 바꿈(부른 쪽이 다시 시작) · 'fail' */
 function saveLoadFlow(code) {
@@ -3520,9 +3508,9 @@ $('#saveCodeLoad').onclick = () => {
   const n = $('#saveCodeN'),
     r = saveLoadFlow($('#saveCodeText').value);
   if (r === 'ok') location.reload();
-  else if (r === 'bad') n.textContent = _t('저장 코드가 맞지 않습니다 (DEX1: 로 시작하는 글 전체를 붙여넣으세요)');
-  else if (r === 'foreign') n.textContent = _t('이 게임의 저장 코드가 아닙니다');
-  else if (r === 'fail') n.textContent = _t('불러오지 못했습니다');
+  else if (r === 'bad') l10nSay(n, () => _t('저장 코드가 맞지 않습니다 (DEX1: 로 시작하는 글 전체를 붙여넣으세요)'));
+  else if (r === 'foreign') l10nSay(n, () => _t('이 게임의 저장 코드가 아닙니다'));
+  else if (r === 'fail') l10nSay(n, () => _t('불러오지 못했습니다'));
 };
 /* v20.7 저장 파일 내보내기·가져오기 */
 $('#saveFileOut').onclick = () => {
@@ -3537,9 +3525,9 @@ $('#saveFileOut').onclick = () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    n.textContent = _t('내보냈습니다: {name} · 다른 기기에서는 「저장 가져오기」로 이 파일을 고르세요', {name});
+    l10nSay(n, () => _t('내보냈습니다: {name} · 다른 기기에서는 「저장 가져오기」로 이 파일을 고르세요', {name}));
   } catch (e) {
-    n.textContent = _t('파일로 내보내지 못했습니다. 아래 「저장 코드」를 쓰세요');
+    l10nSay(n, () => _t('파일로 내보내지 못했습니다. 아래 「저장 코드」를 쓰세요'));
   }
 };
 $('#saveFileIn').onclick = () => {
@@ -3549,18 +3537,19 @@ $('#saveFileIn').onclick = () => {
 };
 $('#saveFilePick').onchange = e => {
   const f = e.target.files && e.target.files[0],
-    n = $('#saveFileN');
+    n = $('#saveFileN'),
+    notOurs = () => l10nSay(n, () => _t('어둠 퇴마록 저장 파일이 아닙니다'));
   if (!f) return;
   const go = t => {
     const r = saveLoadFlow(saveFileCode(t) || '');
     if (r === 'ok') location.reload();
-    else if (r === 'bad') n.textContent = _t('어둠 퇴마록 저장 파일이 아닙니다');
-    else if (r === 'fail') n.textContent = _t('불러오지 못했습니다');
+    else if (r === 'bad') notOurs();
+    else if (r === 'fail') l10nSay(n, () => _t('불러오지 못했습니다'));
   };
-  if (f.size > 2e6) return void (n.textContent = _t('어둠 퇴마록 저장 파일이 아닙니다'));
+  if (f.size > 2e6) return notOurs();
   const rd = new FileReader();
   rd.onload = () => go(String(rd.result || ''));
-  rd.onerror = () => (n.textContent = _t('파일을 읽지 못했습니다'));
+  rd.onerror = () => l10nSay(n, () => _t('파일을 읽지 못했습니다'));
   rd.readAsText(f);
 };
 /* v20.7 오프라인 표시 · 홈 화면에 추가 */
@@ -3643,7 +3632,7 @@ function saveUndoShow() {
 $('#saveCodeUndo').onclick = () => {
   if (!confirm(_t('저장 코드를 불러오기 전의 진행으로 되돌리고 다시 시작합니다. 되돌릴까요?'))) return;
   if (saveImportUndo()) location.reload();
-  else $('#saveCodeN').textContent = _t('되돌릴 진행이 없습니다');
+  else l10nSay($('#saveCodeN'), () => _t('되돌릴 진행이 없습니다'));
 };
 $('#resetBtn').onclick = () => {
   if (

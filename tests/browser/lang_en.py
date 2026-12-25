@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""영어 화면 검사(v0.45): 모든 창을 영어로 열어 (1) 한글이 남았는지 (2) 글이 칸·화면 밖으로 넘치는지 잰다.
+"""영어 화면 검사(v0.45): 모든 창을 영어로 열어 (1) 한글이 남았는지 (2) 글이 칸·화면 밖으로 넘치는지 (3) 낱말 가운데서 줄이 바뀌는지(v0.59) 잰다.
   python3 tests/browser/lang_en.py <그림 둘 곳> [글꼴 도우미가 있는 곳]"""
 import sys, pathlib
 from playwright.sync_api import sync_playwright
@@ -32,13 +32,16 @@ STEPS += [('adv2', RUN % 'professor' + 'G.P.lv=20;G.P.tier=1;G.P.branch=0;openAd
   ('temper', RUN % 'professor' + 'openTemper(()=>{})'), ('fairy', RUN % 'professor' + 'openDk()'), ('hidden', RUN % 'professor' + 'G.stage=2;hidGate(()=>{})'), ('status', RUN % 'professor' + LV + 'openStatus()'), ('pause', RUN % 'professor' + 'openPause()'),
   ('trialend', RUN % 'professor' + 'G.stage=2;openTrialEnd(()=>{})'), ('code', RUN % 'professor' + 'openCode(()=>{})'), ('over', RUN % 'professor' + 'G.P.hp=0;endGame(false)'), ('win', RUN % 'professor' + 'G.stage=9;endGame(true)'), ('ending', RUN % 'professor' + 'openEnding(()=>{})')]
 STEPS += [(f'story{i}{k[0]}', RUN % 'professor' + f"G.stage={i};meta.set.story=true;openStory('{k}')") for i in range(10) for k in ('start', 'end')]
+# v0.59 낱말 가운데서 줄이 바뀐 글: 글자마다 자리를 재어, 띄어쓰기도 문장 부호도 없는 곳에서 아래로 내려간 것을 모은다
+CUT = r"""root=>{const o=new Set(),L=/[가-힣0-9A-Za-z]/,w=document.createTreeWalker(root,4);let n;while(n=w.nextNode()){const s=n.nodeValue,e=n.parentElement;if(!e||!L.test(s)||e.closest('script,style,option,textarea,select')||!e.checkVisibility()||getComputedStyle(e).visibility==='hidden')continue;
+  const r=document.createRange();r.selectNodeContents(n);if(r.getClientRects().length<2)continue;let y=null;for(let i=0;i<s.length;i++){r.setStart(n,i);r.setEnd(n,i+1);const b=r.getClientRects()[0];if(!b||!b.width)continue;if(y!==null&&b.top>y+6&&L.test(s[i])&&L.test(s[i-1]))o.add('낱말이 잘림: '+s.slice(Math.max(0,i-8),i).trim()+'/'+s.slice(i,i+8).trim());y=b.top}}return [...o]}"""
 CHECK = r"""()=>{const H=/[가-힣「」『』]/,vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};const ko=new Set(),over=new Set();
  const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||/SCRIPT|STYLE/.test(p.tagName)||!n.nodeValue.trim())continue;if(!vis(p))continue;const t=n.nodeValue.trim();
   if(H.test(t)&&!/^한국어$|언어 · Language/.test(t))ko.add(t.slice(0,60));
   const r=document.createRange();r.selectNodeContents(n);const b=r.getBoundingClientRect();if(b.right>innerWidth+1||b.left<-1)over.add('화면 밖: '+t.slice(0,50));
   const bt=p.closest('button,.card,.sheet,.hcard,.it,.charcard,.setbox,.oneline,.danger,.npc');if(bt&&vis(bt)){const q=bt.getBoundingClientRect();if(b.right>q.right+1||b.left<q.left-1||(bt.tagName==='BUTTON'&&(b.bottom>q.bottom+2||b.top<q.top-2)))over.add('칸 밖: '+t.slice(0,50));}}
  for(const e of document.querySelectorAll('[title],[aria-label],[placeholder],img[alt]'))if(vis(e))for(const a of['title','aria-label','placeholder','alt']){const v=e.getAttribute(a);if(v&&H.test(v)&&!/언어 · Language/.test(v))ko.add('@'+a+' '+v.slice(0,50))}
- return {ko:[...ko],over:[...over],modal}}"""
+ return {ko:[...ko],over:[...over],cut:CUT(document.body),modal}}""".replace('()=>{', '()=>{const CUT=' + CUT + ';', 1)
 fails = []; errs = []
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -55,10 +58,19 @@ with sync_playwright() as p:
             g.wait_for_timeout(1500 if name in ('over', 'win') else 120); r = g.evaluate(CHECK)
             if name in ('over', 'win') and r['modal'] != 'over': fails.append(f'{name}: 결과 화면이 열리지 않음 {r["modal"]}')
             for k in ([] if KO else r['ko']): fails.append(f'{w} {name} 한글: {k}')
-            for k in r['over']: fails.append(f'{w} {name} {k}')
+            for k in r['over'] + r['cut']: fails.append(f'{w} {name} {k}')
             if w == 390: g.screenshot(path=str(out / f'{name}.png'))
             if w == 1280 and KO: g.screenshot(path=str(out / f'pc_{name}.png'))
         c.close()
+    # v0.59 싸움 화면 위의 막 이름: 무기 여섯과 유물 여섯을 든 좁은 자리에서, 막 열 · 둘째 바퀴 · 숨은 막 셋
+    for w in (320, 360, 375, 390, 412, 430):
+        c = b.new_context(viewport={'width': w, 'height': 740}, locale='ko-KR' if KO else 'en-US', service_workers='block', is_mobile=True, has_touch=True)
+        if real: real(c)
+        g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.goto(game.as_uri()); g.wait_for_timeout(500)
+        r = g.evaluate("()=>{const CUT=" + CUT + ";window.requestAnimationFrame=()=>0;fullOn=()=>true;" + RUN % 'professor' + """for(const id of ['watch','umbrella','raven','dice','revolver'])addWeapon(id);for(const k of Object.keys(PD).slice(0,6))G.passives[k]=1;recompute();refreshSlots();G.kills=2140;G.coins=86;hud();
+          const el=$('#stageName'),bad=[];let n=0;for(const t of [...STAGES.map(actT),...STAGES.map(s=>actT(s)+_t(' · {p}바퀴',{p:2})),...Object.values(HID).map(h=>h.n)]){el.textContent=t;n++;for(const k of CUT($('#hud')))bad.push(k);const q=el.getBoundingClientRect();if(q.left<$('#slots').getBoundingClientRect().right-1||q.right>$('#stats').getBoundingClientRect().left+1)bad.push('막 이름이 옆 칸과 겹침: '+t)}return [n,bad]}""")
+        if r[0] != 23: fails.append(f'{w} 막 이름 수 {r[0]}')
+        fails += [f'{w} 싸움 화면 {k}' for k in r[1]]; c.close()
     if KO: fails = list(dict.fromkeys(fails)) + ['오류 ' + e for e in dict.fromkeys(errs)]; print(('FAIL' if fails else 'PASS'), 'lang_ko', len(STEPS), '화면 × 3'); print('\n'.join(fails[:150])); sys.exit(bool(fails))
     # 언어 정하기와 바꾸기: 예전 사용자는 한국어 그대로 → 단추로 영어 → 새로 고쳐도 영어 → 처음부터 다시 해도 영어 → 한국어로 되돌리면 원문 그대로
     c = b.new_context(viewport={'width': 390, 'height': 780}, locale='en-US', service_workers='block'); g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.on('dialog', lambda d: d.accept())
