@@ -1,6 +1,7 @@
 # 어둠 퇴마록 (Dark Exorcism) — 작업 메모
 
 - 시험: `bash tests/run_unit.sh` (전부 통과해야 「통과」). 화면 확인: `python3 tests/browser/shots.py`.
+- 아이폰 사파리와 같은 엔진(WebKit)으로도 볼 수 있다(v0.63, `tests/browser/wk.py`, 까는 법은 파일 머리). 화면 모양을 고치면 크롬 시험 뒤에 이것으로도 본다. 늘어나는 칸(flex) 안의 그림 높이를 `%`로 적으면 사파리는 읽지 못한다 → `position:absolute;inset:0`으로 붙인다.
 - 빌드: `src/`를 고친 뒤 `python3 build.py`. **`index.html`을 직접 고치지 않는다.** 판 번호는 `src/js/05_meta_save.js`의 `GAME_VER` 한 곳. 빌드가 `sw.js` 캐시 이름과 `version.json`(앱의 업데이트 확인이 읽음)을 맞춘다.
 - 화면 글을 고친 뒤에는 `NODE_PATH=<@babel/parser가 깔린 곳>/node_modules python3 tools/i18n_keys.py`로 원문 목록(`docs/i18n/원문.json`)을 다시 뽑아야 `no_joseon` 시험이 새 글을 본다.
 - 코드 속 괴물·별자리·타로 이름표(id)는 조선퇴마록 것 그대로다(예: `gumiho` = 흡혈 귀부인). 화면 이름은 표의 `n`·`name`. 짝은 `docs/sources.md`와 `tools/reskin_*.py`에 있다.
@@ -34,6 +35,10 @@
   - 설정을 더할 때는 탭 넷(`#pane-base`·`view`·`save`·`app`) 가운데 맞는 묶음에 `.srow` 한 줄로 넣는다. 켬/끔은 체크 칸, 고르기는 `<select>`로 두면 `segDraw`가 스위치나 나란한 단추를 입힌다. 값은 늘 그 `<select>`와 체크 칸이 들고 있다. 설명은 이름 아래 `<small>` 한 줄. `settings_tabs`와 `tidy.py`의 설정 목록에도 더한다.
   - 다른 글에서 설정의 자리를 말할 때는 「설정 → 「저장」의 …」처럼 탭 이름까지 적는다(시작 화면의 잔인한 그림 안내 한 줄만 예외: 사용자가 정한 글).
   - 고치면 `python3 tests/browser/tidy.py <그림 폴더> <글꼴 도우미 폴더>`(열다섯 크기와 눕힌 휴대폰 × 두 언어, 4분쯤. 글꼴 도우미가 없으면 24점까지 봐준다).
+- 선술집(v0.63, 설계 `docs/superpowers/specs/2026-12-26-tavern-one-screen-design.md`)은 **한 화면**이다. 틀은 `src/shell.html`의 `#tavern`, 모양은 모양 규칙 끝의 「v0.63」 묶음, 글은 `10_ui.js`의 `openTavern()`.
+  - 휴대폰(세움): 그림(`.tavhost`)이 남는 높이만큼만 차지한다(`flex:1`, 78~200점). 줄을 더하면 그림이 그만큼 줄어든다. 「길 떠나기」(`.tavgo`)는 넘칠 때도 아래에 붙어 있다. 720점부터는 그림 · 제목 · 「길 떠나기」가 왼쪽, 물건이 오른쪽. 높이 520점 이하(눕힌 휴대폰)는 물건을 두 줄로 세우고, 너비 800점이 안 되면 그림을 뺀다.
+  - 안내는 쓰이는 자리에 둔다: 다음 막과 회복은 단추 안(`#tavNext`), 남은 실링은 가진 실링 옆. 떠날 때의 회복량을 바꾸면 이 글도 바꾼다(`tavern_text` 시험이 견준다).
+  - 고치면 `python3 tests/browser/tavern_fit.py <그림 폴더> <글꼴 도우미 폴더>`(스물일곱 크기 × 두 언어 × 물건 셋, 2분쯤. 넘어도 되는 작은 화면과 그 값은 `CAP`)와 사파리 엔진의 `xvfb-run -a python3.12 tests/browser/tavern_wk.py <그림 폴더> <@fontsource 폴더>`.
 - 효과음(v0.58, 설계 `docs/superpowers/specs/2026-12-25-weapon-sounds-design.md`)은 소리 파일 없이 숫자로 만든다. `src/js/05f_sfx_make.js`(층을 겹치는 도구 `Sf`) → `05g_sfx_book.js`(요리법 `R[이름표] = (씨앗, 진화)`, 합공은 `fuse`) → `05h_sfx_play.js`(크기 `SFX_LV`·틈 `SFX_GAP`·언제 내는지, `sfx(이름표, 가로 자리, 진화)`).
   - 05f·05g는 함수 하나로 감싸 **글째로 배경 일꾼(Worker)에게 넘긴다** → 그 안에서 바깥의 이름을 쓰면 안 된다. 일꾼이 없거나 4초째 대답이 없으면(`sfxLost`) 한 장면에 하나씩 직접 만든다. 든 무기의 소리만 만들고, 바뀌면 버린다.
   - 무기를 넣으면 `R`(진화한 소리까지)과 `SFX_LV`에 넣는다. 나가는 순간은 `used`(엔진이 `w.t`로 앎)가 부른다. 그 순간이 없는 것은 `SFX_TOUCH`(닿을 때), 제 박자로 치는 것은 `SFX_BEAT`(제 자리에서 `sfx()`), 터지는 것은 `SFX_LAND`. 새 괴물은 `TR_LEAVE`에 따라 쓰러지는 소리가 정해진다(`SFX_KILL`). 이름이 `_land`로 끝나는 것은 자리가 차면 나가는 소리에 자리를 내준다.

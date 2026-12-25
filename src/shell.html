@@ -556,6 +556,74 @@ html[lang="en"] #title h1{font-size:clamp(28px,9.4vw,54px)}
 html[lang="en"] .settabs button,html[lang="en"] .tlink{font-size:15.5px}
 @media (max-width:340px){html[lang="en"] .srow .seg button{padding:0 6px}}/* v0.59 320점에서 Performance가 잘리지 않게 */
 html[lang="en"] .tile{font-size:13.5px}
+/* ── v0.63 선술집 한 화면 ──
+   휴대폰: 그림은 남는 높이만큼만(긴 화면에서는 크게, 짧은 화면에서는 띠). 「길 떠나기」는 늘 화면 아래에 붙어 있다
+   넓은 화면: 왼쪽에 그림 · 제목 · 「길 떠나기」, 오른쪽에 물건. 낮은 화면(눕힌 휴대폰)에서는 물건을 두 줄로 세운다 */
+#overlay:has(#tavern:not([hidden])){background:rgba(10,8,14,.9);padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+#tavern{gap:8px;padding-block:0;min-height:100%;margin-block:0;justify-content:center}
+#tavern .tavhost{flex:1 1 78px;min-height:78px;max-height:min(49vw,200px);overflow:hidden;container-type:size}
+#tavern .tavhost img{display:block;position:absolute;inset:0;height:100%;object-fit:cover;object-position:0 27%}/* 늘어난 칸의 높이를 %로 읽지 못하는 사파리에서도 칸에 꼭 맞게(그냥 두면 얼굴 아래가 잘린다) */
+#tavern .tavhost p{right:8px;top:8px;width:56%;padding:7px 10px;font-size:14px;line-height:1.4}
+@container (max-height:104px){#tavern .tavhost p{right:6px;top:6px;width:59%;padding:5px 9px;font-size:13px;line-height:1.35}}
+@container (max-width:300px) and (max-height:104px){#tavern .tavhost p{width:63%;padding:4px 8px;font-size:12px;line-height:1.3}}
+.tavhead{display:flex;flex-direction:column;gap:2px}
+#tavern h2{font-size:25px;line-height:1.2}
+#tavern .coinline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;margin-bottom:5px}
+#tavern .coinline small{font:12px var(--f-body);color:var(--dim)}
+#tavern .shop{gap:5px}
+#tavern .it{gap:9px;padding:5px 8px}
+#tavern .it b{display:block;font-size:17px;line-height:1.25}
+#tavern .it p{line-height:1.35}
+#tavern .it button{min-width:66px;padding:9px 5px}
+.tavgo{position:sticky;bottom:0;z-index:1;padding-top:4px;background:linear-gradient(transparent,#0d0a12 8px)}
+.tavgo::after{content:"";position:absolute;inset:100% -16px auto;height:max(10px,env(safe-area-inset-bottom,0px));background:#0d0a12}/* 넘칠 때 단추 밑의 틈(창의 안쪽 여백. 붙박이 자리는 여백을 빼고 잡힌다)으로 목록이 비치지 않게 */
+#tavGo{width:100%;padding-block:7px 8px}
+#tavGo small{display:block;margin-top:1px;font:12.5px var(--f-body);letter-spacing:0;opacity:.9}
+@media (min-width:720px){
+#tavern{display:grid;grid-template:"host shop" auto "head shop" auto "go shop" 1fr/1fr 1fr;gap:14px 24px;align-items:start;max-width:1010px;min-height:0;margin-block:auto}
+#tavern .tavhost{grid-area:host;max-height:none;container-type:normal}
+#tavern .tavhost img{position:static;height:auto;object-fit:fill}
+#tavern .tavhost p{font-size:15px}
+.tavhead{grid-area:head;gap:6px}
+#tavern h2{font-size:34px}
+.tavshop{grid-area:shop}
+#tavern .coinline{margin-bottom:8px;font-size:15px}
+#tavern .coinline small{font-size:13px}
+#tavern .shop{gap:8px}
+#tavern .it{gap:12px;padding:9px 12px}
+#tavern .it b{font-size:18px}
+#tavern .it p{font-size:13px}
+#tavern .it button{min-width:84px}
+.tavgo{grid-area:go;position:static;align-self:end;padding:0;background:none}
+.tavgo::after{content:none}
+#tavGo{padding-block:10px 11px}
+#tavGo small{font-size:14px}
+}
+@media (min-width:560px) and (max-height:520px){
+#tavern{display:grid;grid-template:"head go" auto "shop shop" auto/3fr 2fr;gap:8px 16px;align-items:center;max-width:1010px;min-height:0;margin-block:auto}
+#tavern .tavhost{display:none}
+.tavhead{grid-area:head;gap:2px}
+#tavern h2{font-size:22px}
+.tavshop{grid-area:shop}
+#tavern .coinline{margin-bottom:5px;font-size:14px}
+#tavern .coinline small{font-size:12px}
+#tavern .shop{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tavern .it{gap:9px;padding:5px 9px}
+#tavern .it b{font-size:17px}
+#tavern .it p{font-size:12px;line-height:1.3}
+#tavern .it button{min-width:66px}
+.tavgo{grid-area:go;position:static;align-self:center;padding:0;background:none}
+.tavgo::after{content:none}
+#tavern .eyebrow{font-size:12px;letter-spacing:.08em}
+#tavGo{padding-block:6px 7px}
+#tavGo small{font-size:12.5px}
+}
+@media (min-width:800px) and (max-height:520px){
+#tavern{grid-template:"host shop" auto "head shop" auto "go shop" 1fr/3fr 7fr;align-items:start}
+#tavern .tavhost{display:block}
+#tavern .tavhost p{right:4px;top:4px;width:60%;padding:4px 7px;font-size:12px;line-height:1.35}
+.tavgo{align-self:start}
+}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -754,12 +822,12 @@ html[lang="en"] .tile{font-size:13.5px}
 
   <section class="screen" id="tavern" hidden>
     <div class="tavhost"><img id="tavHost" alt="선술집 안주인 마사"><p id="tavSay"></p></div>
-    <div class="eyebrow" id="tavEye">STAGE CLEAR</div>
-    <h2 id="tavTitle"></h2>
-    <p class="lede" id="tavLede"></p>
-    <p class="coinline" id="tavCoins"></p>
-    <div class="shop" id="tavList"></div>
-    <div class="row"><button class="btn" id="tavGo">길 떠나기</button></div>
+    <div class="tavhead"><div class="eyebrow" id="tavEye">STAGE CLEAR</div><h2 id="tavTitle"></h2></div>
+    <div class="tavshop">
+      <p class="coinline"><span id="tavCoins"></span><small>남으면 출정 뒤 수련장에서 쓴다</small></p>
+      <div class="shop" id="tavList"></div>
+    </div>
+    <div class="row tavgo"><button class="btn" id="tavGo">길 떠나기<small id="tavNext"></small></button></div>
   </section>
 
   <section class="screen" id="status" hidden>

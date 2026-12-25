@@ -1368,13 +1368,11 @@ function openTavern() {
   G.tavBuy = {};
   G.stageMight = 0;
   recompute();
-  $('#tavEye').textContent = `${s.sub} CLEAR`;
-  $('#tavTitle').textContent = _t('{name} 평정 · 선술집', {name: s.name});
+  // v0.63 한 화면에 들어가게: 세 줄짜리 안내 글 대신, 다음 막과 회복은 「길 떠나기」 안에 · 남은 실링 이야기는 가진 실링 옆(화면 틀)에
   const n = STAGES[G.stage + 1];
-  $('#tavLede').textContent = _t(
-    '처치 {kills}. 선술집에서 실링을 쓰고 {sub} {name:으로} 떠난다. 떠나면 체력을 30% 회복하고, 남은 실링은 출정이 끝난 뒤 수련장에서 쓰는 실링이 된다.',
-    {kills: G.kills, sub: n.sub, name: n.name}
-  );
+  $('#tavEye').textContent = _t('{sub} CLEAR · 선술집', {sub: s.sub});
+  $('#tavTitle').textContent = _t('{name} 평정', {name: s.name});
+  $('#tavNext').textContent = _t('{sub} {name} · 체력 30% 회복', {sub: n.sub, name: n.name});
   G.tavStock = tavStock(); // v0.20 한 번에 다섯 가지만
   showTavHost();
   renderTavern();
