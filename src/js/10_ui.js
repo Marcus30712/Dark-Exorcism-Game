@@ -2207,7 +2207,7 @@ function openSettings(from) {
   $('#setFxA').value = String(s.fxA);
   $('#setScale').value = s.scale;
   $('#setVfx').value = s.vfx;
-  $('#setGore').checked = s.gore;
+  $('#setGore').value = s.gore;
   {
     const r = $('#setRefine');
     if (r) r.value = s.refine;
@@ -2306,7 +2306,12 @@ function bindSettings() {
     save();
   };
   $('#setGore').onchange = e => {
-    s.gore = e.target.checked;
+    const v = e.target.value;
+    if (v === 'max' && s.gore !== 'max' && !confirm(_t('「진하게」에서는 괴물의 몸이 부서지고 뼈가 드러납니다. 어른에게만 권합니다. 켤까요?'))) {
+      e.target.value = s.gore;
+      return;
+    }
+    s.gore = ['off', 'on', 'max'].includes(v) ? v : 'on';
     trReset(); // v0.54 이미 구운 땅에서도 지운다
     save();
   };

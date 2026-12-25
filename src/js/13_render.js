@@ -87,9 +87,15 @@ function drawObstacles(cx, cy) {
     for (let tx = tx0; tx <= tx1; tx++) {
       const o = obstAt(tx, ty);
       if (!o) continue;
-      const s = trRuinAt(si, tx, ty, o); // v0.54 부서진 건물 토막(부딪히는 자리와 크기는 그대로)
-      if (s) drawRuin(s, o, hash(tx, ty + 3) < 0.5);
-      else drawOb(k, R(o.x), R(o.y), o.r);
+      const s = trRuinAt(si, tx, ty, o), // v0.54 부서진 건물 토막(부딪히는 자리와 크기는 그대로)
+        sp = blSplat(tx + ':' + ty), // v0.55 튄 피
+        lv = sp ? sp.n : 0,
+        bl = sp ? sp.bl : TRB;
+      if (s) drawRuin(s, o, hash(tx, ty + 3) < 0.5, lv, trHandAt(s, tx, ty), bl);
+      else {
+        drawOb(k, R(o.x), R(o.y), o.r);
+        if (lv) blObDots(k, R(o.x), R(o.y), o.r, lv, tx * 7 + ty, bl);
+      }
     }
 }
 function drawOb(k, x, y, r) {
@@ -128,18 +134,12 @@ function drawOb(k, x, y, r) {
       for (let i = -3; i <= 3; i += 2) b.fillRect(x + i * 2, y - 4, 1, 1);
       break;
     }
-    case 'rock':
-      // 고갯길 바위: 각진 바위 둘과 이끼
-      b.fillStyle = '#4a4a54';
-      b.fillRect(x - rr, y - R(rr * 0.9), R(rr * 1.3), R(rr * 0.9));
-      b.fillStyle = '#5e5e6a';
-      b.fillRect(x - R(rr * 0.2), y - R(rr * 1.4), rr, R(rr * 1.4));
-      b.fillStyle = '#7a7a88';
-      b.fillRect(x - R(rr * 0.2), y - R(rr * 1.4), rr, 1);
-      b.fillRect(x - rr, y - R(rr * 0.9), R(rr * 0.8), 1);
-      b.fillStyle = '#4a6a4a';
-      b.fillRect(x - rr + 1, y - 2, 3, 1);
+    case 'rock': {
+      // 고갯길 바위: 모난 바위(두 가지 모양, 그림은 12c의 rockArt)
+      const im = rockImg(clamp(rr, 5, 13), hash(x, y) < 0.5 ? 0 : 1, hash(x + 3, y) < 0.5);
+      b.drawImage(im, x - (im.width >> 1), y - im.height + 4);
       break;
+    }
     case 'reef':
       // 북해 절벽: 뾰족한 검은 바위와 흰 물거품
       b.fillStyle = '#20282e';
@@ -589,7 +589,7 @@ function drawHeroBody() {
     dy += Math.min(0, Math.round(q.by)) * k;
   }
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, false);
-  drawSpr(s, P.x + dx, P.y + dy, (M ? M.s : P.face) < 0, P.iframe > 0.3, k);
+  drawSpr(blHero(s), P.x + dx, P.y + dy, (M ? M.s : P.face) < 0, P.iframe > 0.3, k); // v0.55 옷에 묻은 피
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, true);
 }
 function drawHpBar() {

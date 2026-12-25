@@ -30,6 +30,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
   const cards = cardList(card),
     hyung = hyungList(card);
   VFXS.debris.length = 0;
+  trReset(); // v0.55 지난 판의 피가 밴 땅 조각을 버린다(같은 막에서 다시 시작하면 그대로 쓰던 것)
   diagSeen.clear();
   diagStuck = 0;
   diagNoScr = 0;
@@ -104,8 +105,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
     fx: [],
     zones: [],
     ezones: [],
-    fallen: [], // v0.54 쓰러진 괴물의 시체(보이기만)
-    crows: {},
+    ...trState(), // v0.54 싸움터의 흔적(보이기만)
     spirits: [],
     warns: [],
     movers: [],

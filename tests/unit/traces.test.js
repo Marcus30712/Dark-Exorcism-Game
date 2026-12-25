@@ -175,22 +175,77 @@
     RNG = g0;
     ok(calls === 0, '배치·그리기가 게임 난수를 ' + calls + '번 씀');
     // 6. 설정: 기본 켬, 옛 저장도 켬, 끄면 이미 구운 땅을 버림. 분위기 효과를 끄거나 숨은 막이면 흔적이 없음
-    ok(metaSetDefaults({}).gore === true && metaSetDefaults({gore: false}).gore === false, '기본은 켬, 끈 저장은 끔');
-    meta.set.gore = 'x';
-    normSet();
-    ok(meta.set.gore === true, '이상한 값은 켬으로');
-    VFXS.chunks.set('t', 1);
-    const box = $('#setGore');
+    // v0.55 세 단계: 끔 · 보통 · 진하게. 옛 저장의 켬은 보통, 끔은 끔
+    ok(metaSetDefaults({}).gore === 'on', '기본은 보통');
+    for (const [v, w] of [[true, 'on'], [false, 'off'], ['on', 'on'], ['off', 'off'], ['max', 'max'], ['x', 'on'], [null, 'on'], [1, 'on']]) {
+      meta.set.gore = v;
+      normSet();
+      ok(meta.set.gore === w, `저장의 ${v} → ${meta.set.gore} (바라던 것 ${w})`);
+    }
+    const box = $('#setGore'),
+      ask = globalThis.confirm;
     ok(typeof box.onchange === 'function', '설정 칸 #setGore');
     if (box.onchange) {
-      box.onchange({target: {checked: false}});
-      ok(meta.set.gore === false && VFXS.chunkSi === -1, '끄면 구운 땅을 버림');
-      ok(trOn() && !trGore(), '시체를 꺼도 폐허는 남음');
-      box.onchange({target: {checked: true}});
-      ok(meta.set.gore === true && trGore(), '다시 켬');
+      let asked = 0,
+        yes = false;
+      globalThis.confirm = () => (asked++, yes);
+      const pick = v => {
+        const t = {value: v};
+        VFXS.chunkSi = 3;
+        box.onchange({target: t});
+        return t.value;
+      };
+      meta.set.gore = 'on';
+      ok(pick('off') === 'off' && meta.set.gore === 'off' && VFXS.chunkSi === -1, '끄면 구운 땅을 버림');
+      ok(trOn() && !trGore() && !trMax(), '시체를 꺼도 폐허는 남음');
+      ok(pick('on') === 'on' && meta.set.gore === 'on' && trGore() && !trMax() && asked === 0, '보통으로는 묻지 않음');
+      ok(pick('max') === 'on' && meta.set.gore === 'on' && asked === 1, '「진하게」는 묻고, 아니라고 하면 고르기 전으로');
+      yes = true;
+      ok(pick('max') === 'max' && meta.set.gore === 'max' && trGore() && trMax() && asked === 2, '「진하게」 켬');
+      ok(VFXS.chunkSi === -1, '바꾸면 땅을 다시 굽는다');
+      ok(pick('on') === 'on' && meta.set.gore === 'on' && asked === 2, '내릴 때는 묻지 않음');
+      globalThis.confirm = ask;
+    }
+    // 7. 제3막 바위(v0.55): 네모가 아니라 모난 바위. 그림만 바뀌고 부딪히는 자리와 크기는 v0.54 그대로
+    let obN = 0,
+      obSum = 0;
+    for (let y = -30; y <= 30; y++)
+      for (let x = -30; x <= 30; x++) {
+        const o = obstAt(x, y);
+        if (o) obN++, (obSum += o.x * 3 + o.y * 5 + o.r * 7);
+      }
+    ok(obN === 517 && obSum.toFixed(3) === '250230.901', `장애물의 자리가 달라짐: ${obN} · ${obSum.toFixed(3)}`);
+    if (typeof rockArt !== 'function') fails.push('모난 바위 rockArt가 없음');
+    else {
+      for (let r = 6; r <= 12; r++)
+        for (const v of [0, 1]) {
+          const g = rockArt(r, v),
+            rows = [];
+          for (let y = 0; y < g.h; y++) {
+            const L = [];
+            for (let x = 0; x < g.w; x++) if (g.o.m[y * g.w + x]) L.push(x);
+            if (L.length) rows.push([L[0], L[L.length - 1]]);
+          }
+          const w = Math.max(...rows.map(q => q[1])) - Math.min(...rows.map(q => q[0])) + 1;
+          ok(w <= r * 2 + 10 && w >= r * 1.6, `바위 r${r} v${v}: 너비 ${w}`);
+          ok(rows.length >= r * 1.2 && rows.length <= r * 2.2, `바위 r${r} v${v}: 높이 ${rows.length}`);
+          ok(new Set(rows.map(q => q[1] - q[0])).size >= 5, `바위 r${r} v${v}: 옆선이 반듯해 네모로 보임`);
+          ok(new Set(g.o.m.filter(Boolean)).size >= 4, `바위 r${r} v${v}: 면의 밝기가 모자람`);
+          ok(!g.u.m.concat(g.o.m, g.v.m).some(c => TR_BLOOD.has(c)), '바위에 피가 그려져 있음');
+        }
+      const dI = b.drawImage;
+      for (const lv of ['off', 'on']) {
+        let n = 0;
+        meta.set.gore = lv;
+        b.drawImage = () => n++;
+        drawOb('rock', 40, 40, 9);
+        b.drawImage = dI;
+        ok(n === 1, `설정 ${lv}: 바위가 새 그림이 아님`);
+      }
+      meta.set.gore = 'on';
     }
     meta.set.vfx = 'off';
-    ok(!trOn() && !trGore() && !trRuinAt(0, 5, 5, {x: 0, y: 0, r: 12}), '분위기 효과를 끄면 흔적 없음');
+    ok(!trOn() && !trGore() && !trMax() && !trRuinAt(0, 5, 5, {x: 0, y: 0, r: 12}), '분위기 효과를 끄면 흔적 없음');
     meta.set.vfx = 'on';
   }
   if (fails.length) {

@@ -11,17 +11,33 @@ const TR_CELL = 190, // 장면 칸
   TR_CAP = 90,
   TR_GAP = 9;
 const trOn = () => vfxLevel() !== 'off' && !(G && G.hid),
-  trGore = () => trOn() && meta.set.gore;
+  trGore = () => trOn() && meta.set.gore !== 'off',
+  trMax = () => trOn() && meta.set.gore === 'max'; // v0.55 「진하게」
 TR_RUIN.forEach(L => L.sort((a, c) => a.w - c.w)); // 너비 차례: 좁은 자리에는 앞의 것만 쓴다
 
 /* ---------- 그림 한 장(처음 쓸 때 만든다) ---------- */
+/* 한 막 동안 쌓이는 것. 새 판(newGame)·다음 막·숨은 막에서 새로 만든다 */
+const trState = () => ({
+  fallen: [], // 쓰러진 괴물의 시체
+  crows: {}, // 날아간 새
+  fled: {}, // v0.55 달아난 짐승
+  fresh: [], // v0.55 젖은 피
+  due: [], // 새길 차례를 기다리는 자국
+  blood: new Map(), // 땅에 새긴 피
+  splat: {}, // 물건에 묻은 피
+  gory: 0, // 옷에 묻은 피
+  wet: 0, // 남은 젖은 걸음
+  wetC: TRB,
+  step: null
+});
 const TR_IMG = new Map();
-function trImg(s, flip) {
-  const key = s.id + (flip ? '<' : '') + (trGore() ? '' : '-');
+function trImg(s, flip, fed) {
+  fed = fed && trGore() ? TR_FEED[s.id].gash : null; // v0.55 뜯긴 사체
+  const key = s.id + (flip ? '<' : '') + (trGore() ? '' : '-') + (fed ? '+' : '');
   let c = TR_IMG.get(key);
   if (c) return c;
   if (flip) {
-    const a = trImg(s, false);
+    const a = trImg(s, false, !!fed);
     c = vfxCanvas(s.w, s.h, x => {
       x.translate(s.w, 0);
       x.scale(-1, 1);
@@ -30,8 +46,36 @@ function trImg(s, flip) {
   } else {
     const g = new TrG(s.w, s.h, !trGore());
     s.f(g);
+    if (fed) for (const w of fed) g.gash(...w);
     c = g.canvas();
   }
+  TR_IMG.set(key, c);
+  return c;
+}
+
+/* v0.55 피가 튄 토막. hand면 벽에 손자국 */
+const trHandAt = (s, tx, ty) => trGore() && !!TR_HAND[s.id] && hash(tx * 3 + 2, ty * 13 + 1) < 0.4;
+function trSoaked(s, flip, lv, hand, bl = TRB) {
+  const key = s.id + (flip ? '<' : '') + '*' + (lv ? lv + bl : '') + (hand ? 'h' : '');
+  let c = TR_IMG.get(key);
+  if (c) return c;
+  c = trImg(s, flip);
+  if (hand) {
+    const a = c,
+      [hx, hy] = TR_HAND[s.id];
+    c = vfxCanvas(s.w, s.h, x => {
+      x.drawImage(a, 0, 0);
+      x.globalCompositeOperation = 'source-atop'; // 벽 밖으로 나가지 않게
+      TR_HANDS.forEach((r, j) => {
+        for (let i = 0; i < r.length; i++)
+          if (r[i] !== '.') {
+            x.fillStyle = r[i] === 'f' ? TRB6 : TRB5;
+            x.fillRect(flip ? s.w - 1 - hx - i : hx + i, hy + j, 1, 1);
+          }
+      });
+    });
+  }
+  if (lv) c = blSoak(c, lv, s.id.length + s.w, 0.25, false, bl);
   TR_IMG.set(key, c);
   return c;
 }
@@ -58,7 +102,7 @@ function trSceneAt(si, gx, gy) {
           const o = obstAt(i, j);
           if (o && o.x > x - 4 && o.x < x + s.w + 4 && o.y > y + 3 && o.y < y + s.h + 14) free = false; // 아래쪽 14칸: 서 있는 물건의 키에 가리지 않게
         }
-      if (free) q = {s, x, y, flip: hash(gx + 7, gy + 5) < 0.5};
+      if (free) q = {s, x, y, flip: hash(gx + 7, gy + 5) < 0.5, fed: !!TR_FEED[s.id] && hash(gx * 17 + 3, gy * 5 + 9) < 0.6}; // v0.55 fed 뜯는 짐승이 있음
     }
   }
   if (TR_AT.size > 900) TR_AT.clear();
@@ -69,6 +113,10 @@ function trSceneAt(si, gx, gy) {
 function trBake(g, si, ox, oy) {
   if (!trOn()) return;
   const E = VFX_CH;
+  trBakeScenes(g, si, ox, oy, E);
+  blBake(g, si, ox / E, oy / E); // v0.55 마른 피
+}
+function trBakeScenes(g, si, ox, oy, E) {
   for (let gy = Math.floor(oy / TR_BITC) - 1; gy <= Math.floor((oy + E) / TR_BITC); gy++)
     for (let gx = Math.floor(ox / TR_BITC) - 1; gx <= Math.floor((ox + E) / TR_BITC); gx++) {
       if (hash(gx * 13 + 5, gy * 3 + 8) > 0.3) continue;
@@ -80,7 +128,7 @@ function trBake(g, si, ox, oy) {
   for (let gy = Math.floor(oy / TR_CELL); gy <= Math.floor((oy + E) / TR_CELL); gy++)
     for (let gx = Math.floor(ox / TR_CELL); gx <= Math.floor((ox + E) / TR_CELL); gx++) {
       const q = trSceneAt(si, gx, gy);
-      if (q && q.x < ox + E && q.y < oy + E && q.x + q.s.w > ox && q.y + q.s.h > oy) g.drawImage(trImg(q.s, q.flip), q.x - ox, q.y - oy);
+      if (q && q.x < ox + E && q.y < oy + E && q.x + q.s.w > ox && q.y + q.s.h > oy) g.drawImage(trImg(q.s, q.flip, q.fed), q.x - ox, q.y - oy);
     }
 }
 /* 길을 막는 물건 대신 설 폐허 토막. 그림이 부딪히는 너비보다 양쪽 5칸 넘게 넓으면 쓰지 않는다 */
@@ -91,11 +139,11 @@ function trRuinAt(si, tx, ty, o) {
   while (L && n < L.length && L[n].w <= 2 * (o.r + 5)) n++;
   return n ? L[(((tx + ty * 2 + (hash(tx >> 1, ty) < 0.5 ? 0 : 1)) % n) + n) % n] : null;
 }
-function drawRuin(s, o, flip) {
+function drawRuin(s, o, flip, lv, hand, bl) {
   const x = R(o.x - s.w / 2);
   b.fillStyle = 'rgba(0,0,0,0.35)';
   b.fillRect(x + 2, R(o.y) + 1, s.w - 4, 3);
-  b.drawImage(trImg(s, flip), x, R(o.y) - s.h + 5);
+  b.drawImage(lv || hand ? trSoaked(s, flip, lv, hand, bl) : trImg(s, flip), x, R(o.y) - s.h + 5);
 }
 
 /* ---------- 괴물이 남기는 것 ---------- [남기는 법, 바닥에 밴 색, 덧붙임]
@@ -130,7 +178,7 @@ function trFallSrc(e) {
   return ESPR2[e.spr2 || e.kind] ? ESPR2[e.spr2 || e.kind][0] : ESPR[e.spr] || ESPR[e.kind];
 }
 /* 몸 말고 남는 것(핏자국·옷자락·재…)을 그린 판. 몸은 trFallImg가 위에 얹는다 */
-function trFallArt(id, src, spr) {
+function trFallArt(id, src, spr, dry, burn) {
   const s = src || ESPR[id],
     [how, bl, add] = trLeaveOf(id, spr),
     m = Math.max(s.w, s.hgt),
@@ -141,7 +189,9 @@ function trFallArt(id, src, spr) {
     sd = id.length + s.w,
     A = EN[id].A || '#6a5a50',
     body = how === 'side' || how === 'flat' || how === 'sprawl' || how === 'stone';
-  if (body) g.blot(cx, cy + 1, g.w * 0.4, g.h * 0.3, bl, sd, trDk(bl, 0.35)).dots(cx, cy, big ? 22 : 9, g.w * 0.44, bl, sd);
+  if (body && burn) g.blot(cx, cy + 1, g.w * 0.34, g.h * 0.24, '#141014', sd, '#0a080a');
+  else if (body && dry) ;
+  else if (body) g.blot(cx, cy + 1, g.w * 0.4, g.h * 0.3, bl, sd, trDk(bl, 0.35)).dots(cx, cy, big ? 22 : 9, g.w * 0.44, bl, sd);
   else if (how === 'scorch' || how === 'ash') g.blot(cx, cy, s.w * 0.6 + 2, s.w * 0.34 + 1, bl, sd, trDk(bl, 0.5)).dots(cx, cy, 10, s.w * 0.7, bl, sd);
   else if (how === 'wax') g.blot(cx, cy, 6, 3, bl, sd, trLt(bl, 0.12));
   else if (how === 'cloth' || how === 'tuft') {
@@ -180,10 +230,12 @@ const TR_FIMG = new Map();
 function trFallImg(q) {
   const e = q.e,
     src = trFallSrc(e),
-    key = e.kind + ':' + (e.spr2 || e.spr) + (e.boss ? e.p2 || 0 : '') + (q.flip ? '<' : ''); // 같은 종류라도 그림이 다르면 따로(산의 왕의 트롤)
+    dry = !LOW && !!blOf(e), // v0.55 피는 12e가 따로 그린다
+    tn = tnKind(e), // v0.55 「진하게」에서 부서지는 것(12g)
+    key = e.kind + ':' + (e.spr2 || e.spr) + (e.boss ? e.p2 || 0 : '') + (q.flip ? '<' : '') + (dry ? '' : '~') + (e.burn ? 'b' : '') + (tn ? '!' : ''); // 같은 종류라도 그림이 다르면 따로(산의 왕의 트롤)
   let c = TR_FIMG.get(key);
   if (c) return c;
-  const g = trFallArt(e.kind, src, e.spr),
+  const g = trFallArt(e.kind, src, e.spr, dry, e.burn),
     how = g.how;
   c = g.canvas(0.82);
   if (how === 'side' || how === 'flat' || how === 'sprawl' || how === 'stone') {
@@ -193,10 +245,13 @@ function trFallImg(q) {
       t = vfxCanvas(w, h, x => {
         x.drawImage(s, 0, 0);
         x.globalCompositeOperation = 'source-atop';
-        x.fillStyle = how === 'stone' ? 'rgba(46,48,58,0.8)' : 'rgba(14,8,16,0.5)';
+        x.fillStyle = e.burn ? 'rgba(10,8,10,0.85)' : how === 'stone' ? 'rgba(46,48,58,0.8)' : 'rgba(14,8,16,0.54)';
         x.fillRect(0, 0, w, h);
+        if (e.burn) for (let i = 0; i < w; i += 2) (x.fillStyle = i % 3 ? '#3a3236' : '#6a2c18'), x.fillRect(i, Math.floor(hash(i, w) * h), 1, 1); // 갈라진 숯
       }),
-      x = c.getContext('2d');
+      c0 = c;
+    if (tn) c = vfxCanvas(g.w, g.h, () => {}); // 몸만 따로 그린 뒤 자른다
+    const x = c.getContext('2d');
     x.imageSmoothingEnabled = false;
     x.save();
     x.translate(Math.round(g.w / 2), Math.round(g.h / 2 + 1));
@@ -218,6 +273,7 @@ function trFallImg(q) {
       }
     }
     x.restore();
+    if (tn) c = tnImg(c0, c, how === 'side' || how === 'stone' ? h : how === 'flat' ? w : Math.round(w * 1.3), tn, Math.max(w, h) > 26, blOf(e), e.kind.length + w);
   }
   TR_FIMG.set(key, c);
   return c;
@@ -227,23 +283,30 @@ function trFall(e) {
   if (!e || e.prop || e.clone || !EN[e.kind] || !trGore()) return;
   const D = G.fallen;
   for (let i = D.length - 1; i >= 0; i--) if (!D[i].e.boss && Math.abs(D[i].x - e.x) < TR_GAP && Math.abs(D[i].y - e.y) < TR_GAP) D.splice(i, 1); // 같은 자리에 겹치지 않게
-  D.push({
+  const q = {
     x: e.x,
     y: e.y,
     t: G.time,
     life: e.boss ? 1e9 : LOW ? 8 : e.elite ? TR_LIFE_EL : TR_LIFE,
     flip: e.vx < 0,
     e: {kind: e.kind, spr: e.spr, spr2: e.spr2, boss: !!e.boss, big: e.big, p2: e.p2 || 0, sc: e.sc || 1}
-  });
+  };
+  if (!LOW && blBurns(HSRC || CUR_SRC) && blOf(e)) q.e.burn = true; // v0.55 불과 번개로 죽으면 숯
+  D.push(q);
+  blKill(e, q);
   const cap = LOW ? 14 : TR_CAP;
   while (D.length > cap) D.splice(Math.max(0, D.findIndex(q => !q.e.boss)), 1);
 }
 function drawFallen(cx, cy) {
   const D = G.fallen;
   for (let i = D.length - 1; i >= 0; i--) if (G.time - D[i].t > D[i].life || G.time < D[i].t) D.splice(i, 1);
-  if (!D.length || !trGore()) return;
+  if (!trGore()) return;
+  blTick();
+  blDraw(cx, cy);
+  const lv = meta.set.gore;
   for (const q of D) {
-    const im = trFallImg(q),
+    if (!q.im || q.lv !== lv || q.low !== LOW) (q.im = trFallImg(q)), (q.lv = lv), (q.low = LOW); // 이름표를 장면마다 다시 짓지 않게 적어 둔다
+    const im = q.im,
       k = BIGEL.has(q.e.kind) ? 1 : q.e.boss && (B4_KIND.has(q.e.kind) || BIG[q.e.kind]) ? 1 : q.e.sc * entK(q.e),
       w = im.width * k,
       h = im.height * k,
@@ -254,6 +317,9 @@ function drawFallen(cx, cy) {
     b.drawImage(im, x, y, w, h);
   }
   b.globalAlpha = 1;
+  blEmbers(cx, cy);
+  feFlies(cx, cy);
+  feDraw(cx, cy);
 }
 
 /* ---------- 까마귀와 갈매기 ---------- */
@@ -275,38 +341,52 @@ const TR_FLEE = 46,
 function trCrows(si, gx, gy) {
   const q = trSceneAt(si, gx, gy);
   if (!q) return [];
-  return q.s.crow.map(([x, y], i) => ({key: si + ':' + gx + ':' + gy + ':' + i, x: q.x + (q.flip ? q.s.w - x : x), y: q.y + y + 5, sea: si === 3 || si === 7, ph: hash(gx + i * 5, gy) * 9}));
+  const L = q.fed && TR_FEED[q.s.id].crow ? [...q.s.crow, ...TR_FEED[q.s.id].crow] : q.s.crow; // v0.55 뜯는 새 떼
+  return L.map(([x, y], i) => ({key: si + ':' + gx + ':' + gy + ':' + i, x: q.x + (q.flip ? q.s.w - x : x), y: q.y + y + 5, sea: si === 3 || si === 7, ph: hash(gx + i * 5, gy) * 9}));
+}
+/* 화면에 걸친 칸의 새와 뜯는 짐승. 칸이나 막이 바뀔 때만 다시 찾는다 */
+const TR_NEAR = {si: -1, x0: 0, x1: 0, y0: 0, y1: 0, crows: [], beasts: []};
+function trNear(cx, cy) {
+  const N = TR_NEAR,
+    M = 30,
+    si = vfxSi(),
+    x0 = Math.floor((cx - M) / TR_CELL),
+    x1 = Math.floor((cx + W + M) / TR_CELL),
+    y0 = Math.floor((cy - M) / TR_CELL),
+    y1 = Math.floor((cy + H + M) / TR_CELL);
+  if (N.si === si && N.x0 === x0 && N.x1 === x1 && N.y0 === y0 && N.y1 === y1) return N;
+  Object.assign(N, {si, x0, x1, y0, y1, crows: [], beasts: []});
+  for (let gy = y0; gy <= y1; gy++)
+    for (let gx = x0; gx <= x1; gx++) {
+      N.crows.push(...trCrows(si, gx, gy));
+      N.beasts.push(...feAt(si, gx, gy));
+    }
+  return N;
 }
 function drawCrows(cx, cy) {
   if (LOW || !trGore()) return;
-  const si = vfxSi(),
-    P = G.P,
-    M = 24;
-  for (let gy = Math.floor((cy - M) / TR_CELL); gy <= Math.floor((cy + H + M) / TR_CELL); gy++)
-    for (let gx = Math.floor((cx - M) / TR_CELL); gx <= Math.floor((cx + W + M) / TR_CELL); gx++)
-      for (const c of trCrows(si, gx, gy)) {
-        let t0 = G.crows[c.key];
-        if (!t0) {
-          if (Math.hypot(P.x - c.x, P.y - c.y) < TR_FLEE) t0 = G.crows[c.key] = G.time || 0.01;
-          else {
-            const f = (G.time + c.ph) % 3.4 > 2.3 && Math.floor((G.time + c.ph) * 5) % 2 ? 'peck' : 'sit';
-            b.drawImage(trBirdImg(f, c.sea, c.ph > 4.5), R(c.x - 6 - cx), R(c.y - 7 - cy));
-            continue;
-          }
-        }
-        const t = G.time - t0;
-        if (t < 0 || t > TR_FLY) continue;
-        const d = c.ph > 4.5 ? 1 : -1;
-        b.globalAlpha = Math.min(1, (TR_FLY - t) * 2);
-        b.drawImage(trBirdImg('f' + [0, 1, 2, 1][Math.floor(t * 14) % 4], c.sea, d < 0), R(c.x - 6 + d * (18 * t + 34 * t * t) - cx), R(c.y - 7 - 26 * t - 26 * t * t - cy));
-        b.globalAlpha = 1;
+  const P = G.P;
+  for (const c of trNear(cx, cy).crows) {
+    let t0 = G.crows[c.key];
+    if (!t0) {
+      if (Math.hypot(P.x - c.x, P.y - c.y) < TR_FLEE) t0 = G.crows[c.key] = G.time || 0.01;
+      else {
+        const f = (G.time + c.ph) % 3.4 > 2.3 && Math.floor((G.time + c.ph) * 5) % 2 ? 'peck' : 'sit';
+        b.drawImage(trBirdImg(f, c.sea, c.ph > 4.5), R(c.x - 6 - cx), R(c.y - 7 - cy));
+        continue;
       }
+    }
+    const t = G.time - t0;
+    if (t < 0 || t > TR_FLY) continue;
+    const d = c.ph > 4.5 ? 1 : -1;
+    b.globalAlpha = Math.min(1, (TR_FLY - t) * 2);
+    b.drawImage(trBirdImg('f' + [0, 1, 2, 1][Math.floor(t * 14) % 4], c.sea, d < 0), R(c.x - 6 + d * (18 * t + 34 * t * t) - cx), R(c.y - 7 - 26 * t - 26 * t * t - cy));
+    b.globalAlpha = 1;
+  }
 }
 /* 새 판·다음 막·숨은 막에서 비운다 */
-function trClear() {
-  G.fallen = [];
-  G.crows = {};
-}
+/* 다음 막·숨은 막: 쌓인 것을 비우고, 피가 밴 땅 조각도 버린다(새 판은 newGame이 같은 일을 한다) */
+const trClear = () => (Object.assign(G, trState()), trReset());
 /* 설정을 바꾸면 이미 구운 땅을 버리고 다시 굽는다 */
 function trReset() {
   VFXS.chunkSi = -1;

@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '쓰러뜨린 괴물의 시체가 한동안 바닥에 남습니다. 유령은 빈 옷자락, 불은 재만 남깁니다',
-  '열 막의 길마다 먼저 당한 주민과 짐승, 무너진 집과 부서진 마차가 보입니다. 난이도는 그대로입니다',
-  '보기 힘들면 설정에서 「시체와 핏자국」을 끄세요. 무너진 건물만 남습니다'
+  '괴물이 쓰러지면 피가 튀고 번졌다가 검게 마릅니다. 벽과 옷에도 묻고, 밟으면 발자국이 남습니다',
+  '짐승이 사체를 뜯다가 다가가면 달아납니다. 기어가다 쓰러진 사람과 벽의 손자국도 보입니다',
+  '설정의 「시체와 핏자국」이 끔·보통·진하게 세 단계가 되었습니다. 난이도는 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'Slain monsters now lie where they fell for a while. Ghosts leave only an empty robe, and fire only ash',
-  'Along the roads of all ten acts lie the townsfolk and beasts who met the night before you, among ruined houses and broken carriages. The game is no harder than before',
-  'If this is too grim for you, turn off “Corpses and bloodstains” in Settings. Only the ruins will remain'
+  'Blood now sprays, spreads and dries dark where monsters fall. It stains the walls and your coat, and you leave footprints if you tread in it',
+  'Beasts gnaw at the dead and flee as you draw near. You will also find people who fell while crawling away, and handprints on the walls',
+  '“Corpses and bloodstains” in Settings now has three steps: Off, Normal and Full. The game is no harder than before'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
