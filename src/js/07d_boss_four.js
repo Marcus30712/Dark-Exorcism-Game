@@ -500,6 +500,7 @@ Object.assign(BSK, {
         q.spd = 0;
         q.hp = q.maxHp = Math.max(q.maxHp * 5, playerDps() * 0.7);
         e.boxes.push(q);
+        sfx('b_crack', q.x, true); // v0.60 쿵
       }
       e.k = 5;
       toast(_t('흙 상자를 부숴라. 그대로 두면 백작이 기운을 되찾는다'), 'red');

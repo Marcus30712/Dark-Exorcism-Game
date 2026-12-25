@@ -372,6 +372,7 @@ ELITE_AI.pounce = (e, dt, P, vx, vy) => {
       e.eact = null;
       particle(e.x, e.y, '#d9822b', 8, 60, 0.4);
       G.shake = Math.max(G.shake, 2);
+      sfx('b_crack', e.x, true); // v0.60 이 예고도 피해가 0이고, 내려앉는 몸이 다치게 한다
       if ((P.x - e.tx) ** 2 + (P.y - e.ty) ** 2 < (40 + P.r) ** 2 && P.iframe <= 0) damageFrom(e.kind, e.dmg * 1.5);
       G.fx.push({t: 'ring', x: e.tx, y: e.ty, r: 3, maxR: 40, col: '#ff8a3a', life: 0.25, max: 0.25});
     }

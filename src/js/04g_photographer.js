@@ -306,7 +306,6 @@ Object.assign(WD, {
         if (!tg) break;
         bolt(tg.x, tg.y, 12 * P.area, dmg);
       }
-      snd(90, 0.12, 'square', 0.03);
       w.t = L5(w, [2.0, 1.8, 1.7, 1.45, 1.25]) * P.cd;
     }
   },
@@ -405,7 +404,7 @@ Object.assign(WD, {
           w.bt = 0.12;
           const tg = randomEnemy();
           if (tg) bolt(tg.x, tg.y, 14 * P.area, L5(w, [40, 46, 46, 52, 66]) * P.might);
-          if (vrand() < 0.3) snd(80, 0.1, 'square', 0.02);
+          if (tg) sfx('flashburst', tg.x); // v0.60
         }
         return;
       }

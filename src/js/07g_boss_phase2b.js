@@ -269,7 +269,7 @@ Object.assign(BSK, {
       if (q === 4) return; // 한 차례 쉼
       p2Circle(e.x, e.y, [34, 70, 106, 142][i >= 5 && i < 10 ? 3 - q : q], 17, p2t(0.9), '#ff7a2a');
       G.shake = Math.max(G.shake, 3);
-      snd(120, 0.6, 'sawtooth', 0.05);
+      sfx('k_rumble', e.x); // v0.60
     },
     () => toast(_t('화로가 터진다. 불이 지나간 자리로 들어서라'), 'red')
   ),
@@ -320,7 +320,7 @@ Object.assign(BSK, {
         if (q % 2 === 0) bkRunner('bk_rock', x, P.y - H / 2 - 10, Math.PI / 2, H + 20, t, 0.5, 1);
       }
       G.shake = Math.max(G.shake, 4);
-      snd(60, 0.9, 'sawtooth', 0.06);
+      sfx('k_rumble');
     },
     () => toast(_t('산이 무너진다. 눈이 덮이지 않는 한 줄로'), 'red')
   ),
@@ -380,7 +380,7 @@ Object.assign(BSK, {
           if (Math.abs(x - G.P.x) > W / 2 + 30 || Math.abs(y - G.P.y) > H / 2 + 30) continue;
           warn({x, y, r: 23, t: p2t(1.0), dmg: bdmg(), col: '#7ac8ff', fx: vrand() < 0.35 ? 'bolt' : undefined});
         }
-      snd(80, 0.5, 'sawtooth', 0.05);
+      sfx('k_rumble');
     },
     () => toast(_t('하늘이 갈라진다. 벼락이 친 칸으로 옮겨 가라'), 'red')
   ),
@@ -481,7 +481,7 @@ Object.assign(BSK, {
       bkLine(e.x, e.y - 14, a + (j + (i % 2 ? 0.5 : 0)) * 0.36, 230, 15, p2t(0.8), bdmg(), '#e06a8a');
     }
     G.fx.push({t: 'ring', x: e.x, y: e.y - 14, r: 6, maxR: 90, col: '#e06a8a', life: 0.5, max: 0.5});
-    snd(520, 0.3, 'sawtooth', 0.03);
+    sfx('k_scream', e.x);
   }),
   endlessNight: p2Rep(
     '끝나지 않는 밤',

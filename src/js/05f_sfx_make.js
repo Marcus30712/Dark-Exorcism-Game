@@ -155,7 +155,8 @@ function sfxMaker() {
         n = Math.ceil(p.d * SR),
         s = new Float32Array(n),
         r = rng(seed * 101 + 7),
-        F = path([[0, p.f0 * p.r0], [p.d * p.tp, p.f0], [p.d * 0.62, p.f0 * p.rm], [p.d, p.f0 * p.r1]]);
+        F = path([[0, p.f0 * p.r0], [p.d * p.tp, p.f0], [p.d * 0.62, p.f0 * p.rm], [p.d, p.f0 * p.r1]]),
+        vib = p.vib || 0; // v0.60 말의 울음처럼 빠르게 떨리는 목
       let ph = 0,
         j = 0,
         a = 0,
@@ -166,7 +167,7 @@ function sfxMaker() {
           j += ((r() - 0.5) * p.jit - j) * 0.5;
           a += (r() - a) * 0.35;
         }
-        ph += (F(t) * (1 + j)) / SR;
+        ph += (F(t) * (1 + j + (vib ? vib * Math.sin(TAU * p.vf * t) : 0))) / SR;
         if (ph >= 1) ph -= 1;
         const open = ph < p.oq,
           pulse = open ? Math.sin((Math.PI * ph) / p.oq) ** p.pw : -p.oq * 0.6,

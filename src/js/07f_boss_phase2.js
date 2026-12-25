@@ -275,7 +275,7 @@ function phase2Start(e) {
   $('#toast').appendChild(d);
   bossTalk(e, e.p2 ? 'p3' : 'p2'); // v0.33
   flash('255,240,220', 0.35);
-  snd(70, 1.2, 'sawtooth', 0.07);
+  sfxBoss(e, 'morph'); // v0.60 빨려 들다 터지고(0.95초), 새 모습이 운다
 }
 /* 변신하는 동안 update가 부른다. 다른 것은 모두 멈춘다 */
 function morphTick(dt) {
@@ -298,7 +298,7 @@ function morphTick(dt) {
   if (half && M.t <= MORPH_T * 0.4) {
     e.p2 = M.n;
     particle(e.x, e.y - 24, M.to.col, 34, 130, 0.8);
-    snd(140, 0.7, 'square', 0.06);
+    sfxBoss(e, 'cry');
   }
   if (M.t > 1e-6) return;
   const D = M.to,
@@ -676,7 +676,7 @@ Object.assign(BSK, {
       const r = 20 + e.k * 4.6,
         a = e.da + e.k * 0.34;
       for (const s of [0, Math.PI])
-        warn({x: e.x + Math.cos(a + s) * r, y: e.y + Math.sin(a + s) * r, r: 11, t: p2t(0.55), dmg: 0, col: '#c05aff', on2: w => G.ezones.push({x: w.x, y: w.y, r: 11, life: 2.2, max: 2.2, dmg: bkZoneDmg(), col: '#a04ae0'})});
+        warn({x: e.x + Math.cos(a + s) * r, y: e.y + Math.sin(a + s) * r, r: 11, t: p2t(0.55), dmg: 0, col: '#c05aff', on2: w => (G.ezones.push({x: w.x, y: w.y, r: 11, life: 2.2, max: 2.2, dmg: bkZoneDmg(), col: '#a04ae0'}), sfx('b_fire', w.x))}); // v0.60 불이 옮겨붙는 소리
       e.k++;
       e.kt = e.k >= 34 ? 0.8 : 0.075;
       return false;

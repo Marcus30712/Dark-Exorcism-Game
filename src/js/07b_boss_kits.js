@@ -23,6 +23,7 @@ function bkPasses(e, dt, o) {
     e.ph = 2;
     e.mt = o.runT;
     e.dropT = 0;
+    sfx('b_dash', e.x); // v0.60 예고선은 피해가 0이고 몸이 다치게 한다 → 달려드는 순간에 소리를 낸다
   } else if (e.ph === 2) {
     bkRun(e, e.da, o.sp, dt);
     if (vrand() < 0.4) particle(e.x, e.y, o.dust || '#5a5560', 1, 20);
@@ -180,6 +181,7 @@ Object.assign(BSK, {
       } else if (e.ph === 1 && e.mt <= 0) {
         e.ph = 2;
         e.mt = 0.45;
+        sfx('b_dash', e.x);
       } else if (e.ph === 2) {
         bkRun(e, e.da, 340, dt);
         if (e.mt <= 0) {
@@ -282,7 +284,7 @@ Object.assign(BSK, {
     start(e) {
       e.k = 2;
       e.kt = 0;
-      snd(110, 0.7, 'sawtooth', 0.05);
+      sfxBoss(e, 'cry'); // v0.60 제 목소리가 곧 나팔
       toast(_t('사냥 나팔이 울린다. 길 한가운데로!'), 'red');
     },
     tick(e, dt) {
@@ -334,7 +336,7 @@ Object.assign(BSK, {
       e.k = 3;
       e.kt = 0;
       e.da = rand() * TAU;
-      snd(90, 1.0, 'sawtooth', 0.06);
+      sfxBoss(e, 'cry');
     },
     tick(e, dt) {
       e.kt -= dt;
@@ -478,7 +480,7 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
         const a = angTo(e, G.P);
-        snd(880, 0.35, 'square', 0.04);
+        sfx('k_whistle', e.x); // v0.60
         for (let i = -1; i <= 1; i++) {
           bkLine(e.x, e.y, a + i * 0.38, 130, 22, 0.7, bdmg(), '#e8e8f0');
           // 김(그림)
@@ -510,6 +512,7 @@ Object.assign(BSK, {
       if (e.kt <= 0) {
         e.kt = 0.24;
         G.ezones.push({x: e.x, y: e.y, r: 9, life: 0.8, max: 0.8, dmg: bkZoneDmg(), col: '#e8e8f0'});
+        sfx('b_steam', e.x); // v0.60 칙칙폭폭
       }
       return e.k <= 0;
     },
@@ -527,7 +530,7 @@ Object.assign(BSK, {
       if (e.ph === 0 && e.k <= 1.5) {
         e.ph = 1;
         ringB(e, 10, 60, rand());
-        snd(300, 0.5, 'sawtooth', 0.04);
+        sfx('k_vent', e.x);
       }
       return e.k <= 0; // 김을 뺀 뒤 1.5초는 멈춰 있다(반격할 틈)
     },
@@ -572,6 +575,7 @@ Object.assign(BSK, {
         );
       }
       toast(_t('사방에서 트롤 떼가 달려든다'), 'red');
+      sfx('k_rumble'); // v0.60
       e.k = 0.9;
     },
     tick(e, dt) {
@@ -694,7 +698,7 @@ Object.assign(BSK, {
       if (e.kt <= 0 && e.k > 0) {
         const P = G.P,
           a = rand() < 0.5 ? 0 : Math.PI;
-        snd(170, 0.6, 'sawtooth', 0.04); // 삐걱 소리가 먼저
+        sfx('k_creak'); // 삐걱 소리가 먼저
         bkLine(P.x - Math.cos(a) * 230, P.y, a, 460, 26, 1.1, bdmg(), '#8a7a5a');
         bkRunner('bk_cart', P.x - Math.cos(a) * 230, P.y, a, 460, 1.1, 0.6, 3);
         e.k--;
@@ -761,6 +765,7 @@ Object.assign(BSK, {
     start(e) {
       summonRing(G.P, 'sikingyeon', 8, 95);
       toast(_t('멀리서 늑대들이 운다'), 'red');
+      sfx('v_jangsan', G.P.x, true, false, 1.12); // v0.60 늑대인간의 울음을 조금 높게
       e.k = 1;
     },
     tick(e, dt) {

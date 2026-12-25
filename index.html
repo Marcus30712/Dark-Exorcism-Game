@@ -620,7 +620,7 @@ html[lang="en"] .tile{font-size:13.5px}
       </div>
     </div>
     <div class="oneline" id="fullBox" hidden><div class="ol"><span>완전판 · 제1막~제10막</span><em>코드가 확인되었습니다</em></div></div>
-    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag">v0.59</p></div>
+    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag">v0.60</p></div>
   </section>
 
   <section class="screen" id="prep" hidden>
@@ -4451,6 +4451,7 @@ function runW(w, dt, P) {
           P.might = pm;
           w.t = keep;
         }
+        sfxUse([w.id]); // v0.60 두 번째로 나갈 때도 제 소리
         particle(P.x, P.y - 6, d.col || '#e0b048', 6, 40, 0.4);
       }
     });
@@ -4469,7 +4470,7 @@ function castUlt() {
   toastUlt(className(), u.n);
   heroMotion('ult', 'up', HM_ITEM[G.cid] || 'pen', 0.8); // v0.35
   flash('255,230,160', 0.25);
-  snd(220, 0.5, 'sawtooth', 0.05);
+  sfx('u_' + G.cid); // v0.60
   if (G.cid === 'professor') {
     for (let i = 0; i < (psBig() ? 14 : 9); i++) {
       const tg = randomEnemy();
@@ -5387,7 +5388,6 @@ const WD = {
           });
       }
       G.shake = Math.max(G.shake, 2);
-      snd(90, 0.3, 'sawtooth', 0.05);
       w.t = L5(w, [7, 7, 7, 6, 6]) * P.cd;
     }
   },
@@ -5410,7 +5410,6 @@ const WD = {
       if (w.t > 0) return;
       toast(_t('영장이오, 문 여시오!'), 'big');
       flash('255,230,160', 0.35);
-      snd(140, 0.4, 'sawtooth', 0.06);
       nuke(L5(w, [45, 60, 70, 85, 110]) * P.might, L5(w, [1.2, 1.4, 1.8, 1.8, 2.0]));
       w.t = L5(w, [14, 13, 12, 10.5, 9]) * P.cd;
     }
@@ -5510,7 +5509,6 @@ const WD = {
       toast(_t('왕실의 명이오!'), 'big');
       LOOK.decree();
       flash('255,210,120', 0.4);
-      snd(110, 0.5, 'sawtooth', 0.06);
       const pc = L5(w, [0.4, 0.45, 0.45, 0.5, 0.55]),
         pb = L5(w, [0.03, 0.035, 0.035, 0.04, 0.045]);
       for (const e of G.enemies.slice()) {
@@ -6866,7 +6864,6 @@ Object.assign(WD, {
           br: L5(w, [30, 30, 30, 38, 38]) * P.area
         });
       }
-      snd(70, 0.3, 'sawtooth', 0.05);
       w.t = 2.8 * P.cd;
     }
   },
@@ -6898,7 +6895,6 @@ Object.assign(WD, {
           kind: 'ship'
         });
       }
-      snd(60, 0.6, 'sawtooth', 0.06);
       w.t = L5(w, [14, 14, 14, 11, 11]) * P.cd;
     }
   },
@@ -6940,7 +6936,7 @@ Object.assign(WD, {
             col: '#e0b048'
           });
           G.shake = Math.max(G.shake, 3);
-          snd(60, 0.25, 'sawtooth', 0.05);
+          sfx('tremor'); // v0.60
         }
       }
       w.t -= dt;
@@ -7008,7 +7004,6 @@ Object.assign(WD, {
         wd = L5(w, [10, 10, 16, 16, 16]) * P.area;
       beam(P.x, P.y - 3, a, len, wd, dmg, '#ffe3a0');
       if (w.lv >= 5) beam(P.x, P.y - 3, a + Math.PI, len, wd, dmg, '#ffe3a0');
-      snd(1400, 0.2, 'square', 0.04);
       w.t = L5(w, [5, 5, 5, 4, 4]) * P.cd;
     }
   },
@@ -7040,7 +7035,7 @@ Object.assign(WD, {
               0.8,
               2
             );
-          snd(1100, 0.04, 'square', 0.02);
+          sfx('tripleshot'); // v0.60
         }
       }
       w.t -= dt;
@@ -7213,7 +7208,6 @@ function graveUlt(P, D) {
         kind: 'ship'
       });
     }
-    snd(60, 0.6, 'sawtooth', 0.06);
   }
 const GRAVE_FUSE = [
   {
@@ -7852,7 +7846,6 @@ Object.assign(WD, {
         if (!tg) break;
         bolt(tg.x, tg.y, 12 * P.area, dmg);
       }
-      snd(90, 0.12, 'square', 0.03);
       w.t = L5(w, [2.0, 1.8, 1.7, 1.45, 1.25]) * P.cd;
     }
   },
@@ -7951,7 +7944,7 @@ Object.assign(WD, {
           w.bt = 0.12;
           const tg = randomEnemy();
           if (tg) bolt(tg.x, tg.y, 14 * P.area, L5(w, [40, 46, 46, 52, 66]) * P.might);
-          if (vrand() < 0.3) snd(80, 0.1, 'square', 0.02);
+          if (tg) sfx('flashburst', tg.x); // v0.60
         }
         return;
       }
@@ -10110,7 +10103,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.59',
+const GAME_VER = 'v0.60',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -11226,7 +11219,8 @@ function sfxMaker() {
         n = Math.ceil(p.d * SR),
         s = new Float32Array(n),
         r = rng(seed * 101 + 7),
-        F = path([[0, p.f0 * p.r0], [p.d * p.tp, p.f0], [p.d * 0.62, p.f0 * p.rm], [p.d, p.f0 * p.r1]]);
+        F = path([[0, p.f0 * p.r0], [p.d * p.tp, p.f0], [p.d * 0.62, p.f0 * p.rm], [p.d, p.f0 * p.r1]]),
+        vib = p.vib || 0; // v0.60 말의 울음처럼 빠르게 떨리는 목
       let ph = 0,
         j = 0,
         a = 0,
@@ -11237,7 +11231,7 @@ function sfxMaker() {
           j += ((r() - 0.5) * p.jit - j) * 0.5;
           a += (r() - a) * 0.35;
         }
-        ph += (F(t) * (1 + j)) / SR;
+        ph += (F(t) * (1 + j + (vib ? vib * Math.sin(TAU * p.vf * t) : 0))) / SR;
         if (ph >= 1) ph -= 1;
         const open = ph < p.oq,
           pulse = open ? Math.sin((Math.PI * ph) / p.oq) ** p.pw : -p.oq * 0.6,
@@ -11359,6 +11353,1396 @@ function sfxMaker() {
     return 10 * Math.log10((top / w) * 1.585 + 1e-12);
   }
   return {SR, TAU, rng, env, hump, path, Sf, loud};
+}
+/* ======================= v0.60 효과음 — 함께 쓰는 연장 =======================
+   설계: docs/superpowers/specs/2026-12-25-skill-boss-sounds-design.md
+   기술(05g2)과 괴물(05g3)의 요리법이 나눠 쓰는 악기와 물건. 05f·05g처럼 글째로 배경 일꾼에게 넘어간다 → 바깥의 이름을 쓰지 않는다.
+   받는 것: M = sfxMaker(), B = sfxBook(M). 연장은 모두 (판 x, 때 at, …, 크기 v)로 부르고 x를 돌려준다 */
+function sfxKit(M, B) {
+  'use strict';
+  const {SR, TAU, env, hump, path, Sf} = M,
+    {hits, strokes, bell, T} = B.kit;
+  /* a초에 오르고 r초에 내리는 평평한 크기 */
+  const flat = (d, a, r) => t => (t <= 0 || t >= d ? 0 : Math.min(1, t / a, (d - t) / r));
+  /* 아래 표의 값은 소리 판별 모델(작업실에서만 씀)이 그 물건으로 알아들을 때까지 맞춘 것이다. 손으로 고치지 않는다 */
+  const HORN = {det: 0.00146, a: 0.04567, r: 0.278, ba: 1.205, cut: 7.094, br: 0.771, q: 1.486, pw: 0.225, jit: 0.00234, vib: 0.00841, from: 0.908, ff: 744.7, fq: 1.218, fv: 0.57},
+    HOOF = {beat: 0.468, hg: 0.02062, hv: 0.317, o2: 0.271, o3: 0.481, v2: 0.822, k2: 1.066, k3: 0.933, sw: 0.02188, f: 1008.3, gl: 0.952, cl: 0.845, r2: 1.589, a2: 0.21, r3: 3.482, a3: 0.8, tau: 0.00421, nf: 1440.2, nq: 1.085, nv: 1.21, nt: 0.00821, h: 0.0015},
+    PEA = {f: 2665.9, dev: 0.04602, rate: 31, am: 0.95, ph: 3.003, k2: 2.022, v2: 0.15, q: 10.9, nz: 0.19, hi: 0.463, a: 0.02684, r: 0.07895},
+    GAVEL = {f: 336.6, r2: 2.215, a2: 0.833, r3: 2.9, a3: 0.27, r4: 4.989, a4: 0.179, tau: 0.019, nf: 1918.5, h: 0.00073, nt: 0.00608, nv: 0.822, lt: 0.00878, lf: 185.2, lo: 0.614},
+    MOAN = {d: 0.626, f0: 535.7, f1: 602.4, f2: 353.1, pk: 0.334, vib: 0.03465, vf: 5.886, de: 1.116, tv: 0.14, nq: 6.978, nv: 2.178, n2: 2.231, nv2: 0.554, hi: 0.15, am: 11.7, ad: 0.361, hk: 0.904},
+    MEOW = {d: 0.696, f0: 766.5, r0: 0.885, rm: 0.943, r1: 0.792, br: 0.144, rough: 0, rf: 52.8, F1a: 800, F1b: 838.4, F1c: 694.1, F2a: 2685.5, F2b: 1698.8, F2c: 1131.2, F3: 3257.5, hp: 301.8, tp: 0.152, jit: 0.01743, oq: 0.306, pw: 2.096, at: 0.08824, hold: 0.478, rel: 0.132, m1: 0.45, m2: 0.601, Q1: 5.094, Q2: 6.34, A2: 1.015, Q3: 5.413, A3: 0.195, dry: 0.142, drv: 1.08, room: 0.138},
+    BIGDOG = {d: 0.227, f0: 297.4, r0: 0.603, rm: 0.87, r1: 0.417, br: 0.181, rough: 0.901, rf: 75.2, F1a: 679.5, F1b: 925.5, F1c: 677.6, F2a: 1688.3, F2b: 1461.5, F2c: 1247.9, F3: 3566.9, hp: 317.1, tp: 0.353, jit: 0.00886, oq: 0.392, pw: 1.206, at: 0.02464, hold: 0.286, rel: 0.218, m1: 0.284, m2: 0.658, Q1: 5.559, Q2: 7.822, A2: 1.032, Q3: 7.463, A3: 0.9, dry: 0.08218, drv: 1.12, room: 0.216},
+    GROWL = {d: 0.586, f0: 147.4, r0: 0.788, rm: 1.136, r1: 0.745, br: 0.137, rough: 0.895, rf: 22.4, F1a: 571.7, F1b: 791.6, F1c: 412.3, F2a: 1251.1, F2b: 1259.1, F2c: 1128.6, F3: 3304.7, hp: 167.3, tp: 0.2, jit: 0.03145, oq: 0.512, pw: 1.966, at: 0.108, hold: 0.682, rel: 0.205, m1: 0.281, m2: 0.51, Q1: 3.366, Q2: 6.943, A2: 1.039, Q3: 7.62, A3: 0.531, dry: 0.243, drv: 1.356, room: 0.115},
+    HOWL = {d: 1.435, f0: 778.4, r0: 0.773, rm: 0.928, r1: 0.762, br: 0.03106, rough: 0.229, rf: 34.6, vib: 0.01133, vf: 5.081, F1a: 453.9, F1b: 802, F1c: 493.2, F2a: 1259.7, F2b: 1042.3, F2c: 1161.1, F3: 2477.4, hp: 327, tp: 0.204, jit: 0.00875, oq: 0.499, pw: 2.11, at: 0.08833, hold: 0.575, rel: 0.123, m1: 0.292, m2: 0.551, Q1: 3.813, Q2: 7.106, A2: 1.098, Q3: 5.696, A3: 0.261, dry: 0.144, drv: 1.048, room: 0.18},
+    WHINNY = {d: 1.078, f0: 1634.9, r0: 0.956, rm: 0.666, r1: 0.576, br: 0.211, rough: 0.452, rf: 31.7, vib: 0.06672, vf: 8.201, F1a: 1162.4, F1b: 849.5, F1c: 660.6, F2a: 3774.4, F2b: 2719.7, F2c: 2058.3, F3: 3568, hp: 533.2, tp: 0.336, jit: 0.02474, oq: 0.341, pw: 1.788, at: 0.04176, hold: 0.768, rel: 0.185, m1: 0.276, m2: 0.51, Q1: 4.572, Q2: 4.535, A2: 1.078, Q3: 4.324, A3: 0.228, dry: 0.07058, drv: 1.626, room: 0.07318},
+    SQUAWK = {d: 0.71, f0: 624.2, r0: 0.928, rm: 0.946, r1: 0.54, br: 0.591, rough: 0.239, rf: 67.7, vib: 0.01959, vf: 8.541, F1a: 1528.9, F1b: 1659.8, F1c: 1963.1, F2a: 3549.5, F2b: 3438.4, F2c: 1986.8, F3: 4555.2, hp: 1050.9, tp: 0.374, jit: 0.03575, oq: 0.351, pw: 1.187, at: 0.02173, hold: 0.541, rel: 0.117, m1: 0.244, m2: 0.511, Q1: 4.462, Q2: 6.666, A2: 0.513, Q3: 7.198, A3: 0.505, dry: 0.163, drv: 1.282, room: 0.117},
+    SCREAM = {d: 0.771, f0: 1308.1, r0: 0.926, rm: 0.959, r1: 0.602, br: 0.178, rough: 0.956, rf: 63.7, vib: 0.01524, vf: 15.7, F1a: 1957.2, F1b: 2162.4, F1c: 2372.7, F2a: 4510.5, F2b: 3113.2, F2c: 3606.1, F3: 5066.1, hp: 1136.1, tp: 0.251, jit: 0.00701, oq: 0.402, pw: 1.48, at: 0.03345, hold: 0.781, rel: 0.256, m1: 0.226, m2: 0.607, Q1: 6.16, Q2: 5.458, A2: 0.677, Q3: 5.455, A3: 0.223, dry: 0.09199, drv: 1.135, room: 0.102},
+    CRY = {d: 0.797, f0: 382.6, r0: 1.013, rm: 1.301, r1: 0.816, br: 0.15, rough: 0.283, rf: 36.3, vib: 0.02698, vf: 6.755, F1a: 908, F1b: 1052.6, F1c: 1334.6, F2a: 1934.2, F2b: 2282.9, F2c: 2632.2, F3: 4957.4, hp: 565.7, tp: 0.385, jit: 0.00761, oq: 0.13, pw: 1.788, at: 0.142, hold: 0.724, rel: 0.264, m1: 0.316, m2: 0.606, Q1: 7.963, Q2: 5.758, A2: 0.731, Q3: 7.333, A3: 0.614, dry: 0.06048, drv: 1.063, room: 0.08002},
+    GROAN = {d: 1.081, f0: 95.1, r0: 0.873, rm: 0.881, r1: 0.579, br: 0.162, rough: 0.08118, rf: 24.2, vib: 0.03, vf: 4.36, F1a: 467.1, F1b: 459.2, F1c: 415.9, F2a: 1092.9, F2b: 1227.5, F2c: 1032.5, F3: 2750.7, hp: 206.1, tp: 0.201, jit: 0.01914, oq: 0.5, pw: 1.704, at: 0.166, hold: 0.656, rel: 0.256, m1: 0.237, m2: 0.524, Q1: 5.028, Q2: 7.232, A2: 1.023, Q3: 7.793, A3: 0.316, dry: 0.05288, drv: 1.323, room: 0.0904},
+    BOAR = {d: 0.221, f0: 116.5, r0: 0.759, rm: 1.2, r1: 0.868, br: 0.443, rough: 0.989, rf: 56.8, F1a: 380, F1b: 441, F1c: 339, F2a: 1398, F2b: 1341, F2c: 1137.5, F3: 3340.6, hp: 169.4, tp: 0.446, jit: 0.01176, oq: 0.545, pw: 1.426, at: 0.0294, hold: 0.615, rel: 0.167, m1: 0.304, m2: 0.558, Q1: 3.887, Q2: 5.65, A2: 1.03, Q3: 5.674, A3: 0.658, dry: 0.0473, drv: 1.304, room: 0.138},
+    SQUEAL = {d: 0.671, f0: 1152.2, r0: 0.839, rm: 1.126, r1: 0.61, br: 0.419, rough: 0.849, rf: 53.9, vib: 0.02151, vf: 21.7, F1a: 1437.2, F1b: 1004, F1c: 1012.3, F2a: 3044.6, F2b: 2650.4, F2c: 2727.3, F3: 4029.9, hp: 513.5, tp: 0.351, jit: 0.02842, oq: 0.409, pw: 1.079, at: 0.03925, hold: 0.44, rel: 0.267, m1: 0.286, m2: 0.708, Q1: 3.209, Q2: 6.011, A2: 0.469, Q3: 7.37, A3: 0.734, dry: 0.111, drv: 1.829, room: 0.06983},
+    LAUGH = {gap: 0.143, gg: 0.05418, d: 0.155, kd: 0.936, vd: 0.839, f0: 420, r0: 1.119, rm: 0.983, r1: 0.686, br: 0.145, rough: 0.163, rf: 58.3, h1: 1201, hv: 1.247, F1: 754.9, F2: 1839.9, F3: 3428, hp: 300, jit: 0.01191, oq: 0.394, pw: 1.282, at: 0.02048, hold: 0.708, rel: 0.227, Q1: 3.298, Q2: 7.103, A2: 0.563, Q3: 7.628, A3: 0.511, dry: 0.0567, drv: 1.416},
+    LOWLAUGH = {gap: 0.218, gg: 0.01661, d: 0.121, kd: 0.911, vd: 0.854, f0: 163.9, r0: 1.096, rm: 0.964, r1: 0.654, br: 0.332, rough: 0.403, rf: 52.2, h1: 615.9, hv: 0.35, F1: 700.5, F2: 1221.7, F3: 2725.9, hp: 220, jit: 0.04032, oq: 0.358, pw: 1.021, at: 0.07623, hold: 0.8, rel: 0.236, Q1: 4.083, Q2: 4.967, A2: 0.584, Q3: 6.37, A3: 0.626, dry: 0.04151, drv: 1.658},
+    LADY = {d: 1.434, f0: 331.9, r0: 0.897, rm: 1.031, r1: 0.812, br: 0.07258, rough: 0.02268, rf: 29.1, vib: 0.02725, vf: 5.596, F1a: 401.9, F1b: 489.4, F1c: 388.1, F2a: 1500, F2b: 900, F2c: 1319.3, F3: 3189.7, hp: 180, tp: 0.425, jit: 0.00374, oq: 0.569, pw: 1.24, at: 0.192, hold: 0.745, rel: 0.172, m1: 0.243, m2: 0.523, Q1: 4.31, Q2: 6.756, A2: 0.653, Q3: 7.947, A3: 0.428, dry: 0.113, drv: 1.113, room: 0.198},
+    TICK = {f: 1403.8, r2: 2.092, a2: 0.726, r3: 2.795, a3: 0.765, r4: 5.058, a4: 0.156, tau: 0.00205, nf: 1618.2, nq: 0.925, nv: 0.243, nt: 0.00261},
+    CAMERA = {gap: 0.07323, k2: 1.121, v2: 1.013, f: 1476.2, r2: 1.809, a2: 0.906, r3: 2.407, a3: 0.757, tau: 0.00443, nf: 3033.9, nq: 0.742, nv: 0.955, nt: 0.00575, hi: 0.06332, sf: 1621.3, sv: 0.55},
+    GUN = {cf: 1376.9, cv: 1.055, t1: 0.01371, f1: 5043.8, f2: 700, t2: 0.01, mf: 1231.9, mv: 2.082, t3: 0.01159, hf: 3457.8, hv: 1.4, lt: 0.01871, tt: 0.134, tf: 1225.4, tv: 0.629},
+    KNOCK = {f: 430.6, r2: 1.949, a2: 0.614, r3: 2.784, a3: 0.381, r4: 5.229, a4: 0.101, tau: 0.00574, nf: 1388.1, nq: 1.792, nv: 0.314, nt: 0.005, lt: 0.00672, lf: 164.8, lo: 1.176},
+    SHOVEL = {f: 708.5, r2: 1.722, r3: 2.395, a3: 0.811, r4: 3.669, a4: 0.485, r5: 7, a5: 0.127, tau: 0.06843, nt: 0.00767, nf: 2392.4, nv: 1.322},
+    WHOOSH = {d: 0.296, hk: 1.324, pk: 0.357, f0: 694.4, f1: 3800, f2: 1425.8, q: 0.887, hf: 3943.1, hi: 0.103, bf: 476.5, bo: 0.603},
+    CLAP = {f: 1465.3, a: 0.00147, nt: 0.01065, q: 2.482, bf: 1189.6, bg: 0.275},
+    PATTER = {f: 1990.1, a: 0.002, nt: 0.00703, q: 1.565, mp: 0.616, mf: 0.585, mt: 0.00619, mv: 0.616},
+    SPRAY = {a: 0.03483, h: 0.591, t: 0.262, f0: 4401.8, f1: 5608.5, q: 1.34, v1: 1.098, m0: 2014.7, m1: 2903.2, mq: 2.955, v2: 0.962},
+    CATHISS = {a: 0.16, h: 0.276, t: 0.104, f0: 4348.8, f1: 5414.2, q: 1.561, v1: 0.354, m0: 4305.2, m1: 4028.2, mq: 5, v2: 1.481},
+    HOOT = {f: 330, g0: 0.816, g1: 0.8, a: 0.01876, h2: 0.169, h3: 0.03274, nz: 0.24, q: 9.589, vib: 0.00283, vf: 7.481};
+  /* ── 악기 ── */
+  /* 놋쇠 나팔: 살짝 어긋난 두 관, 세게 불수록 밝아진다 */
+  const brass = (x, at, f, d, v, o) => {
+      const p = {...HORN, ...o},
+        e = flat(d, p.a, Math.min(p.r, d * 0.45)),
+        y = new Sf(d + 0.02, 1 + Math.floor(x.r() * 1e6));
+      for (const k of [1 - p.det, 1 + p.det]) {
+        let ph = x.r(),
+          j = 0;
+        const F = path([[0, f * p.from], [p.a * p.ba, f], [d, f]]);
+        y.noise({
+          d,
+          e,
+          type: 'lp',
+          f: t => f * (1.2 + p.cut * Math.pow(e(t), p.br)),
+          q: p.q,
+          v: 0.5,
+          src: (t, i) => {
+            if (!(i & 63)) j += ((x.r() - 0.5) * p.jit - j) * 0.3;
+            ph += (F(t) * k * (1 + j + p.vib * Math.sin(TAU * 5.3 * t) * Math.min(1, t * 3))) / SR;
+            ph -= ph | 0;
+            return ph < p.pw ? Math.sin((Math.PI * ph) / p.pw) * 2 - p.pw * 1.27 : -p.pw * 1.27;
+          }
+        });
+      }
+      const z = y.b.slice();
+      y.noise({d, e: () => 1, f: p.ff, q: p.fq, v: p.fv, src: (t, i) => z[i]});
+      return x.add(y.b, {at, v});
+    },
+    /* 풍금 · 합창처럼 겹친 음 */
+    organ = (x, at, fs, d, v) => {
+      for (const f of fs) for (const [k, a] of [[1, 1], [2, 0.6], [3, 0.35], [4, 0.28], [6, 0.12], [8, 0.1]]) x.tone({at, d, e: flat(d, 0.05, d * 0.35), f: f * k * (1 + (x.r() - 0.5) * 0.003), v: v * a});
+      return x;
+    },
+    /* 맑은 종 · 유리종 */
+    chime = (x, at, f, v, tau = 0.25) => x.modes({at, L: [[f * 0.998, 0.6, tau], [f * 1.0024, 0.45, tau * 0.9], [f * 2, 0.12, tau * 0.5], [f * 2.996, 0.36, tau * 0.45], [f * 4.72, 0.16, tau * 0.22]], v, soft: 0.0016}),
+    /* 튕긴 줄 */
+    pluck = (x, at, f, v, tau = 0.3) => x.modes({at, L: [[f, 1, tau], [f * 2.003, 0.55, tau * 0.6], [f * 3.01, 0.34, tau * 0.42], [f * 4.03, 0.2, tau * 0.3], [f * 5.06, 0.12, tau * 0.2]], v, soft: 0.0012}).noise({at, d: 0.02, e: env(0.0004, 0.0006, 0.003), f: f * 3, q: 0.8, v: v * 0.4}),
+    /* 하프: 손끝으로 훑는 줄 */
+    harp = (x, at, f, v, tau = 0.5) => x.modes({at, L: [[f, 1, tau], [f * 2.002, 0.65, tau * 0.9], [f * 3.006, 0.03, tau * 0.38], [f * 4.012, 0.31, tau * 0.26], [f * 5.02, 0.19, tau * 0.19]], v: v * 0.6, soft: 0.0047}).noise({at, d: 0.03, e: env(0.0005, 0.001, 0.0049), f: f * 2.49, q: 1, v: v * 0.2}),
+    /* 손풍금: 살짝 어긋난 떨림판 */
+    reed = (x, at, fs, d, v) => {
+      const y = new Sf(d + 0.02, 5 + Math.floor(x.r() * 1e6)),
+        e = flat(d, 0.02, d * 0.4);
+      for (const f of fs) for (const k of [0.994, 1, 1.006]) y.tone({d, e, f: f * k, wave: 'saw', v: 0.3});
+      const z = y.b.slice();
+      y.b.fill(0);
+      y.noise({d, e: () => 1, type: 'lp', f: 2600, q: 0.8, v: 1, src: (t, i) => z[i]}).noise({d, e: () => 1, f: 1100, q: 1.3, v: 0.5, src: (t, i) => z[i]});
+      return x.add(y.b, {at, v});
+    },
+    /* 오르골 */
+    box = (x, at, f, v) => x.modes({at, L: [[f, 1, 0.34], [f * 2.76, 0.32, 0.12], [f * 5.4, 0.22, 0.05], [f * 8.9, 0.1, 0.02]], v, soft: 0.001}).noise({at, d: 0.012, e: env(0.0003, 0.0004, 0.0016), type: 'hp', f: 3000, q: 0.7, v: v * 0.3}),
+    /* 심벌즈 */
+    cymbal = (x, at, v, tau = 0.35) => {
+      for (let i = 0; i < 14; i++) x.modes({at, L: [[(2100 + i * 640) * (0.96 + x.r() * 0.08), 1, tau * (0.5 + x.r() * 0.7)]], v: v * 0.07});
+      return x.noise({at, d: tau * 5, e: env(0.001, 0.01, tau * 0.8), type: 'hp', f: 3400, q: 0.7, v: v * 0.6}).noise({at, d: 0.05, e: env(0.0004, 0.002, 0.012), f: 2600, q: 0.7, v: v * 0.9});
+    },
+    /* 증기 기적: 세 관이 함께 운다 */
+    steam = (x, at, f, d, v) => {
+      const e = flat(d, 0.04, 0.12);
+      for (const [k, a] of [[1, 1], [1.26, 0.8], [1.5, 0.7], [2.01, 0.3]]) x.tone({at, d, e, f: path([[0, f * k * 0.88], [0.07, f * k], [d * 0.8, f * k], [d, f * k * 0.9]]), vib: 0.004, vf: 9, v: v * a * 0.5, wave: 'tri'});
+      return x.noise({at, d, e, type: 'hp', f: 2400, q: 0.7, v: v * 0.45}).noise({at, d, e, f: f * 1.3, q: 3, v: v * 1.1});
+    },
+    /* 호루라기: 안의 구슬이 떨어 삐리리릭 */
+    peep = (x, at, d, v) => {
+      const p = PEA,
+        e = flat(d, p.a, p.r),
+        F = t => p.f * (1 + p.dev * Math.sin(TAU * p.rate * t)),
+        A = t => 1 - p.am + p.am * (0.5 + 0.5 * Math.sin(TAU * p.rate * t + p.ph));
+      return x
+        .tone({at, d, e, f: F, v, am: A})
+        .tone({at, d, e, f: t => p.k2 * F(t), v: v * p.v2, am: A})
+        .noise({at, d, e, f: p.f, q: p.q, v: v * p.nz, src: t => (x.r() * 2 - 1) * A(t)})
+        .noise({at, d, e, type: 'hp', f: 3000, q: 0.7, v: v * p.hi});
+    };
+  /* ── 목청 ── */
+  /* 움직이는 입 모양으로 내는 목청. p는 위의 표 */
+  const mouth = (x, p, at, v, k = 1, seed = 1) => {
+      const d = p.d,
+        P = (a, b, c) => path([[0, a], [d * p.m1, b], [d * p.m2, b * 0.5 + c * 0.5], [d, c]]);
+      return x.voice({...p, f0: p.f0 * k, F1: P(p.F1a, p.F1b, p.F1c), F2: P(p.F2a, p.F2b, p.F2c)}, {at, v, seed});
+    },
+    /* 넋의 울음: 바람 속에서 두 목소리가 어긋나 운다 */
+    moan = (x, at, v, k = 1, d = MOAN.d) => {
+      const p = MOAN,
+        e = hump(d, p.hk),
+        F = path([[0, p.f0 * k], [d * p.pk, p.f1 * k], [d, p.f2 * k]]),
+        A = t => 1 - p.ad + p.ad * (0.5 + 0.5 * Math.sin(TAU * p.am * t));
+      return x
+        .tone({at, d, e, f: F, vib: p.vib, vf: p.vf, v: p.tv * v, am: A})
+        .tone({at, d, e, f: t => F(t) * p.de, vib: p.vib * 1.2, vf: p.vf * 0.87, v: p.tv * 0.7 * v, am: A})
+        .noise({at, d, e, f: F, q: p.nq, v: p.nv * v, src: t => (x.r() * 2 - 1) * A(t)})
+        .noise({at, d, e, f: t => F(t) * p.n2, q: p.nq * 0.8, v: p.nv2 * v})
+        .noise({at, d, e, type: 'hp', f: 3200, q: 0.7, v: p.hi * v});
+    },
+    /* 숨: in이면 들이쉼(점점 밝고 세게), 아니면 내쉼 */
+    breath = (x, at, d, v, inn) => {
+      const e = inn ? t => (t <= 0 || t >= d ? 0 : Math.min((t / (d * 0.82)) ** 1.4, (d - t) / (d * 0.18))) : hump(d, 0.55),
+        F = inn ? path([[0, 800], [d, 1900]]) : path([[0, 1500], [d, 700]]);
+      return x.noise({at, d, e, f: F, q: 2.2, v: 1.5 * v}).noise({at, d, e, f: t => F(t) * 2.3, q: 3, v: 0.9 * v}).noise({at, d, e, type: 'hp', f: 3600, q: 0.7, v: 0.22 * v});
+    },
+    /* 웃음: n음절이 이어지며 낮아진다. p를 LOWLAUGH로 바꾸면 굵은 웃음 */
+    laugh = (x, at, v, k = 1, n = 5, seed = 1, gap = 0, p = LAUGH) => {
+      gap = gap || p.gap;
+      let t = at,
+        q = 1,
+        a = v;
+      for (let i = 0; i < n; i++) {
+        const d = p.d * (0.9 + x.r() * 0.2) * Math.min(1.5, gap / p.gap);
+        x.noise({at: t, d: d * 0.45, e: hump(d * 0.45, 0.7), f: p.h1, q: 1.6, v: p.hv * 0.6 * a}).noise({at: t, d: d * 0.45, e: hump(d * 0.45, 0.7), f: p.h1 * 2.2, q: 2, v: p.hv * 0.42 * a});
+        x.voice({...p, f0: p.f0 * q * k, tp: 0.3, d, room: 0.05}, {at: t + d * 0.12, v: a, seed: seed * 7 + i});
+        t += gap * (1 + i * p.gg);
+        q *= p.kd;
+        a *= p.vd;
+      }
+      return x;
+    },
+    /* 부엉 */
+    hoot = (x, at, d, v, k = 1) => {
+      const p = HOOT,
+        e = flat(d, p.a, d * 0.45),
+        F = path([[0, p.f * p.g0 * k], [d * 0.3, p.f * k], [d, p.f * p.g1 * k]]);
+      return x
+        .tone({at, d, e, f: F, vib: p.vib, vf: p.vf, v})
+        .tone({at, d, e, f: t => 2 * F(t), v: v * p.h2})
+        .tone({at, d, e, f: t => 3 * F(t), v: v * p.h3})
+        .noise({at, d, e, f: F, q: p.q, v: v * p.nz * 3});
+    },
+    /* 박쥐가 찍찍 */
+    squeaks = (x, at, d, n, v) =>
+      x.grains(n, r => at + r * d, (t, r) => {
+        const f = 4054 * (0.8 + r() * 0.5),
+          w = 0.023 * (0.7 + r() * 1.1);
+        x.tone({at: t, d: w, e: hump(w, 0.7), f: path([[0, f * 0.78], [w * 0.4, f], [w, f * 0.83]]), wave: 'tri', v: v * (0.5 + r() * 0.5)}).noise({at: t, d: w, e: hump(w, 0.7), f, q: 6, v: v * 0.25});
+      }),
+    /* 나무가 삐걱: 걸렸다 미끄러지며 운다 */
+    creak = (x, at, d, v, k = 1) => {
+      const F = path([[0, 520 * k], [d * 0.35, 790 * k], [d * 0.7, 700 * k], [d, 930 * k]]),
+        A = t => 0.35 + 0.65 * Math.max(0, Math.sin(TAU * (31 + 26 * (t / d)) * t)) ** 1.5,
+        e = flat(d, d * 0.16, d * 0.3),
+        y = new Sf(d + 0.02, 3 + Math.floor(x.r() * 1e6));
+      let ph = 0,
+        j = 0;
+      const saw = (t, i) => (i & 31 || (j += ((x.r() - 0.5) * 0.09 - j) * 0.4), (ph += (F(t) * (1 + j)) / SR), (ph -= ph | 0), (2 * ph - 1) * A(t));
+      for (const [f, q, g] of [[1050, 6, 1], [1850, 7, 0.9], [3100, 6, 0.55]]) y.noise({d, e, f: f * k, q, v: g, src: saw});
+      return x.add(y.b, {at, v: v * 0.8}).noise({at, d, e, f: 1500 * k, q: 1.5, v: 0.25 * v, src: t => (x.r() * 2 - 1) * A(t)});
+    },
+    /* 용수철이 보잉 */
+    boing = (x, at, v, k = 1, d = 0.6) => {
+      const F = t => 330 * k * (1 + 0.42 * Math.exp(-t / 0.16) * Math.sin(TAU * 15 * t)) * (1 + 0.5 * Math.min(1, t / d)),
+        e = env(0.002, 0.02, d * 0.26);
+      for (const [q, a] of [[1, 1], [2, 0.55], [3.02, 0.5], [4.98, 0.3], [7.1, 0.16]]) x.tone({at, d, e, f: t => F(t) * q, v: v * a * 0.6});
+      return x.noise({at, d: 0.03, e: env(0.0004, 0.001, 0.005), f: 2300 * k, q: 0.7, v: 0.8 * v});
+    };
+  /* ── 부딪히고 터지는 것 ── */
+  /* 땅을 크게 치는 것 */
+  const slam = (x, at, v, k = 1) =>
+      x
+        .tone({at, d: 0.5, e: env(0.0018, 0.012, 0.09), f: path([[0, 150 * k], [0.05, 80 * k], [0.3, 44]]), v: 1.1 * v})
+        .noise({at, d: 0.3, e: env(0.0008, 0.008, 0.045), type: 'lp', f: path([[0, 3000], [0.09, 620]]), q: 0.8, v: 1.5 * v})
+        .noise({at, d: 0.12, e: env(0.0005, 0.002, 0.016), f: 1250, q: 0.8, v: 1.2 * v})
+        .modes({at, L: [[262 * k, 0.9, 0.04], [438 * k, 0.9, 0.03], [615 * k, 0.8, 0.022], [1040 * k, 0.6, 0.014]], v: 0.5 * v}),
+    /* 총 한 발. t는 여운의 길이. 끝에 drive(2~4)로 눌러야 총다워진다 */
+    gun = (x, at, v, k = 1, t = 1) => {
+      const p = GUN;
+      return x
+        .noise({at, d: 0.008, e: env(0.0002, 0.0008, 0.0014), type: 'hp', f: p.cf * k, q: 0.7, v: p.cv * v})
+        .noise({at, d: 0.3 * t, e: env(0.0004, 0.005, p.t1 * t), type: 'lp', f: path([[0, 9500], [0.03, p.f1 * k], [0.12, p.f2 * k]]), q: 0.75, v: 1.5 * v})
+        .noise({at, d: 0.2 * t, e: env(0.0004, 0.004, p.t2 * t), f: p.mf * k, q: 0.7, v: p.mv * v})
+        .noise({at, d: 0.12, e: env(0.0004, 0.002, p.t3), f: p.hf * k, q: 0.9, v: p.hv * v})
+        .tone({at, d: 0.22 * t, e: env(0.0008, 0.005, p.lt * t), f: path([[0, 230 * k], [0.03, 118 * k], [0.12, 58 * k]]), v: 0.6 * v})
+        .noise({at: at + 0.015, d: 0.5 * t, e: env(0.008, 0, p.tt * t), type: 'lp', f: p.tf, q: 0.7, v: p.tv * v});
+    },
+    /* 나무 망치 */
+    gavel = (x, at, v, k = 1) => {
+      const p = GAVEL;
+      return x
+        .modes({at, L: [[p.f * k, 1, p.tau], [p.f * p.r2 * k, p.a2, p.tau * 0.75], [p.f * p.r3 * k, p.a3, p.tau * 0.5], [p.f * p.r4 * k, p.a4, p.tau * 0.3]], v: 0.8 * v})
+        .noise({at, d: 0.04, e: env(0.0004, p.h, p.nt), type: 'lp', f: p.nf, q: 0.8, v: p.nv * v})
+        .tone({at, d: 0.1, e: env(0.001, 0.003, p.lt), f: path([[0, p.lf * 1.7], [0.04, p.lf]]), v: p.lo * v});
+    },
+    /* 나무를 딱 */
+    clack = (x, at, v, k = 1) => {
+      const p = KNOCK;
+      return x
+        .modes({at, L: [[p.f * k, 1, p.tau], [p.f * p.r2 * k, p.a2, p.tau * 0.75], [p.f * p.r3 * k, p.a3, p.tau * 0.5], [p.f * p.r4 * k, p.a4, p.tau * 0.35]], v: 0.7 * v})
+        .noise({at, d: 0.04, e: env(0.0004, 0.001, p.nt), f: p.nf * k, q: p.nq, v: p.nv * 2 * v})
+        .tone({at, d: 0.1, e: env(0.001, 0.002, p.lt), f: path([[0, p.lf * 1.7 * k], [0.03, p.lf * k]]), v: p.lo * v});
+    },
+    /* 시계 바늘이 째깍 */
+    ticktock = (x, at, v, k = 1) => {
+      const p = TICK;
+      return x.modes({at, L: [[p.f * k, 1, p.tau], [p.f * p.r2 * k, p.a2, p.tau * 0.75], [p.f * p.r3 * k, p.a3, p.tau * 0.5], [p.f * p.r4 * k, p.a4, p.tau * 0.35]], v: 0.7 * v}).noise({at, d: 0.04, e: env(0.0004, 0.001, p.nt), f: p.nf * k, q: p.nq, v: p.nv * v});
+    },
+    /* 삽이 챙강 */
+    shovel = (x, at, v, k = 1) => {
+      const p = SHOVEL;
+      return x
+        .modes({at, L: [[p.f * k, 0.7, p.tau], [p.f * p.r2 * k, 1, p.tau * 0.9], [p.f * p.r3 * k, p.a3, p.tau * 0.7], [p.f * p.r4 * k, p.a4, p.tau * 0.5], [p.f * p.r5 * k, p.a5, p.tau * 0.3]], v: 0.5 * v})
+        .noise({at, d: 0.05, e: env(0.0004, 0.001, p.nt), f: p.nf * k, q: 0.7, v: p.nv * v});
+    },
+    /* 쇠끼리 챙: 낮은 k는 굵은 쇠 */
+    clang = (x, at, v, k = 1, tau = 0.09) => x.modes({at, L: [[612 * k, 0.6, tau * 0.7], [1130 * k, 0.8, tau], [1694 * k, 0.8, tau * 0.85], [2480 * k, 0.65, tau * 0.6], [3560 * k, 0.45, tau * 0.4], [5120 * k, 0.3, tau * 0.22]], v: 0.5 * v}).noise({at, d: 0.03, e: env(0.0004, 0.001, 0.005), f: 2300 * k, q: 0.7, v: 0.9 * v}),
+    /* 얇은 날이 스릉 */
+    blade = (x, at, v, k = 1, tau = 0.07) => x.modes({at, L: [[2140 * k, 0.6, tau], [3390 * k, 0.8, tau * 1.2], [3425 * k, 0.55, tau * 1.1], [5210 * k, 0.5, tau * 0.75], [7480 * k, 0.3, tau * 0.4]], v: 0.4 * v, soft: 0.004}),
+    /* 바람을 가르는 날 */
+    swish = (x, at, v, k = 1, d = 0.2) => strokes(x, {...T.KNIFE, n: 1, d}, at, v, k),
+    /* 휙 크게 휘두름 */
+    whoosh = (x, at, v, k = 1, d = WHOOSH.d) => {
+      const p = WHOOSH,
+        e = hump(d, p.hk);
+      return x
+        .noise({at, d, e, f: path([[0, p.f0 * k], [d * p.pk, p.f1 * k], [d, p.f2 * k]]), q: p.q, v: 1.6 * v})
+        .noise({at, d, e, type: 'hp', f: p.hf, q: 0.7, v: p.hi * v})
+        .noise({at, d, e, f: p.bf * k, q: 1, v: p.bo * v});
+    },
+    /* 유리가 깨진다 */
+    glass = (x, at, v, k = 1, m = 2, n = 8, d = 0.55) => hits(x, {...T.SHARD, m, n, d}, at, v, k),
+    /* 쇠사슬 */
+    chain = (x, at, v, k = 1, n = 12, d = 0.5) => hits(x, {...T.CHAIN, n, d}, at, v, k),
+    /* 돌 부스러기 */
+    rubble = (x, at, v, k = 1, d = 0.6) => hits(x, {...T.RUBBLE, d}, at, v, k),
+    /* 흙이 쏟아진다 */
+    soil = (x, at, d, v, n = 34) => x.grains(n, r => at + r * d, (t, r) => x.noise({at: t, d: 0.016, e: env(0.0008, 0, 0.0034), f: 800 + r() * 2000, q: 1.3, v: v * (0.3 + r() * 0.6) * (1 - (0.8 * (t - at)) / d)})),
+    /* 셔터가 찰칵 */
+    shutter = (x, at, v, k = 1) => {
+      const p = CAMERA;
+      for (const [o, q, a] of [[0, 1, 1], [p.gap, p.k2, p.v2]])
+        x.modes({at: at + o, L: [[p.f * q * k, 1, p.tau], [p.f * p.r2 * q * k, p.a2, p.tau * 0.7], [p.f * p.r3 * q * k, p.a3, p.tau * 0.5]], v: 0.6 * a * v})
+          .noise({at: at + o, d: 0.04, e: env(0.0003, 0.0008, p.nt), f: p.nf * q * k, q: p.nq, v: p.nv * a * v})
+          .noise({at: at + o, d: 0.03, e: env(0.0003, 0.0006, p.nt * 0.6), type: 'hp', f: 3800, q: 0.7, v: p.hi * a * v});
+      return x.noise({at: at + 0.01, d: p.gap, e: hump(p.gap, 0.9), f: path([[0, p.sf * k], [p.gap, p.sf * 1.6 * k]]), q: 1.6, v: p.sv * v});
+    },
+    /* 박수: d초 동안 1초에 n번 */
+    claps = (x, at, d, n, v, e = () => 1) => {
+      const p = CLAP;
+      return x
+        .grains(Math.round(n * d), r => at + r * d, (t, r) => x.noise({at: t, d: 0.04, e: env(p.a, 0.001, p.nt * (0.4 + r() * 1.1)), f: p.f * (0.6 + r() * 0.9), q: p.q * (0.7 + r() * 0.6), v: v * (0.25 + r() * r() * 0.9) * e((t - at) / d)}))
+        .noise({at, d, e: t => e(t / d), f: p.bf, q: 0.6, v: p.bg * v});
+    },
+    /* 후두둑: d초 동안 1초에 n알 */
+    patter = (x, at, d, n, v, k = 1) => {
+      const p = PATTER;
+      return x.grains(Math.round(n * d), r => at + r * d, (t, r) => {
+        const f = p.f * (0.5 + r() * 1.3) * k;
+        x.noise({at: t, d: 0.03, e: env(p.a, 0.0004, p.nt * (0.4 + r())), f, q: p.q, v: v * (0.4 + r() * 0.8)});
+        if (r() < p.mp) x.modes({at: t, L: [[f * p.mf, 0.8, p.mt], [f * p.mf * 1.7, 0.4, p.mt * 0.6]], v: v * p.mv});
+      });
+    };
+  /* ── 바람 · 물 · 불 · 전기 ── */
+  /* 종이 · 천이 파르르 */
+  const paper = (x, at, d, v, k = 1, w = 30) => x.noise({at, d, e: t => hump(d, 0.6)(t) * (0.3 + 0.7 * Math.max(0, Math.sin(TAU * (w + w * 2 * t) * t)) ** 2), f: path([[0, 1900 * k], [d * 0.4, 3600 * k], [d, 2400 * k]]), q: 0.9, v: 1.5 * v}),
+    /* 날갯짓 · 천이 펄럭 */
+    flap = (x, at, v, k = 1, d = 0.11) => x.noise({at, d, e: hump(d, 0.9), f: path([[0, 480 * k], [d * 0.5, 1250 * k], [d, 520 * k]]), q: 0.9, v: 1.7 * v}).noise({at: at + d * 0.1, d: d * 0.7, e: hump(d * 0.7, 0.8), type: 'hp', f: 2300, q: 0.7, v: 0.2 * v}),
+    /* 거품 n개 */
+    bubbles = (x, at, d, n, v, f = 420) =>
+      x.grains(n, r => at + r * d, (t, r) => {
+        const g = f * (0.75 + r() * 0.8);
+        x.tone({at: t, d: 0.08, e: env(0.003, 0, 0.017), f: path([[0, g], [0.055, g * 2.2]]), v: v * (0.5 + r() * 0.6)});
+      }),
+    /* 물이 철썩, 방울이 흩어진다 */
+    splash = (x, at, v, k = 1, d = 0.6) => {
+      const e = env(0.008, d * 0.07, d * 0.34);
+      x.noise({at, d, e, type: 'lp', f: path([[0, 3815 * k], [d * 0.25, 3457 * k], [d, 1716 * k]]), q: 0.8, v: 1.1 * v}).noise({at, d, e, f: path([[0, 1500 * k], [d * 0.2, 2600 * k], [d, 1500 * k]]), q: 0.7, v: v});
+      return x
+        .grains(Math.round(d * 210), r => at + 0.02 + d * 0.86 * r, (t, r) => {
+          const g = 886 * (0.6 + r() * 1.2) * k;
+          x.tone({at: t, d: 0.06, e: env(0.001, 0, 0.0122 * (0.5 + r())), f: path([[0, g], [0.03, g * 1.43]]), v: v * 0.5 * (0.3 + r() * 0.8) * (1 - ((t - at) / d) * 0.7)});
+        })
+        .grains(Math.round(d * 240), r => at + 0.01 + d * 0.86 * r, (t, r) => x.noise({at: t, d: 0.03, e: env(0.001, 0, 0.0099 * (0.5 + r())), f: 1400 + r() * 3000, q: 1.2, v: v * 0.4 * (0.3 + r() * 0.8) * (1 - ((t - at) / d) * 0.8)}));
+    },
+    /* 지글지글 · 치익 */
+    sizzle = (x, at, d, v, f = 3000, e = env(0.02, d * 0.3, d * 0.22)) => {
+      let z = 0;
+      return x.noise({at, d, e, type: 'hp', f, q: 0.7, v, src: () => ((z = z * 0.9 + (x.r() < 0.05 ? x.r() * 2 : 0)), (x.r() * 2 - 1) * (0.4 + Math.min(1.5, z)))});
+    },
+    /* 칙 뿜는다: 분무기 · 새는 김. p를 바꾸면 고양이의 하악(CATHISS) */
+    vent = (x, at, d, v, k = 1, p = SPRAY) => {
+      const e0 = env(Math.min(p.a, d * 0.2), d * p.h, d * p.t),
+        e = t => e0(t) * Math.min(1, ((d - t) / (d * 0.3)) ** 1.5 || 0); // 끝을 잠그듯 뚝 끊지 않고 잦아들게
+      return x.noise({at, d, e, type: 'hp', f: path([[0, p.f0 * k], [d, p.f1 * k]]), q: p.q, v: p.v1 * v}).noise({at, d, e, f: path([[0, p.m0 * k], [d, p.m1 * k]]), q: p.mq, v: p.v2 * v});
+    },
+    /* 전기가 튄다: 지지직 */
+    arc = (x, at, d, v) => {
+      let g = 1,
+        ph = x.r();
+      return x.noise({at, d, e: flat(d, 0.002, d * 0.6), type: 'hp', f: 1500, q: 0.8, v, src: (t, i) => (i % 90 || (g = x.r() < 0.35 ? 0.05 : 0.5 + x.r()), (ph += (118 + 40 * Math.sin(t * 60)) / SR), (ph -= ph | 0), (x.r() * 2 - 1) * g * (1 - ph) ** 2 * 2)});
+    },
+    /* 천둥: 쩍 갈라지고 우르릉 */
+    thunder = (x, at, v, d = 1.4) => {
+      x.grains(10, r => at + 0.075 * r * r, (t, r) => x.noise({at: t, d: 0.035, e: env(0.0004, 0.002, 0.004 + r() * 0.007), type: 'hp', f: 800 + r() * 900, q: 0.7, v: v * (0.5 + r() * 0.7)}));
+      let a = 1,
+        to = 1;
+      const wob = () => (x.r() < 0.0009 && (to = 0.2 + x.r()), (a += (to - a) * 0.0016));
+      x.noise({at: at + 0.02, d, e: env(0.012, 0.08, d * 0.24), type: 'lp', f: path([[0, 3600], [0.12, 1500], [d, 420]]), q: 0.7, v: v * 1.6, src: () => (x.r() * 2 - 1) * wob()});
+      return x.noise({at: at + 0.02, d, e: env(0.02, 0.1, d * 0.2), f: 620, q: 0.6, v: v * 1.1, src: () => (x.r() * 2 - 1) * a});
+    },
+    /* 땅이 우르르 */
+    rumble = (x, at, d, v, k = 1) => {
+      let a = 0.6,
+        to = 0.6;
+      const w = () => (x.r() < 0.0016 && (to = 0.25 + x.r() * 0.9), (a += (to - a) * 0.003));
+      return x.noise({at, d, e: flat(d, d * 0.12, d * 0.55), type: 'lp', f: 900 * k, q: 0.8, v: 2 * v, src: () => (x.r() * 2 - 1) * w()}).noise({at, d, e: flat(d, d * 0.12, d * 0.5), f: 560 * k, q: 0.7, v: 1.4 * v, src: () => (x.r() * 2 - 1) * a});
+    };
+  /* ── 말과 마차 ── */
+  /* 말굽 한 번: 발끝과 뒤꿈치가 잇달아 닿는다 */
+  const hoof = (x, at, v, k = 1) => {
+      const p = HOOF;
+      for (const [o, a] of [[0, 1], [p.hg, p.hv]]) {
+        const t = at + o;
+        x.noise({at: t, d: 0.05, e: env(0.0006, p.h, p.nt), f: p.nf * k, q: p.nq, v: p.nv * v * a})
+          .modes({at: t, L: [[p.f * k, 1, p.tau], [p.f * p.r2 * k, p.a2, p.tau * 0.8], [p.f * p.r3 * k, p.a3, p.tau * 0.5]], v: 0.6 * v * a})
+          .tone({at: t, d: 0.05, e: env(0.001, 0.002, p.tau), f: path([[0, p.f * k * p.gl], [0.02, p.f * k * 0.92]]), v: p.cl * v * a});
+      }
+      return x;
+    },
+    /* 다그닥 다그닥: 다가왔다가 멀어진다 */
+    gallop = (x, at, d, v, k = 1, beat = HOOF.beat) => {
+      const p = HOOF,
+        K = [1, p.k2, p.k3, p.k2 * p.k3];
+      let i = 0;
+      for (let t = 0.01; t < d - 0.1; t += beat)
+        for (const [o, a] of [[0, 0.8], [p.o2, p.v2], [p.o3, 1], [p.o3 + p.o2, p.v2]]) {
+          const u = t + o * beat + (x.r() - 0.5) * p.sw;
+          if (u > 0 && u < d - 0.08) hoof(x, at + u, v * a * (0.8 + x.r() * 0.4) * (0.4 + 0.6 * Math.sin(Math.PI * Math.min(0.88, Math.max(0.12, u / d)))), k * K[i++ % 4] * (0.96 + x.r() * 0.08));
+        }
+      return x;
+    },
+    /* 돌길을 구르는 바퀴 */
+    wheels = (x, at, d, v, k = 1) => {
+      for (let t = 0; t < d - 0.2; t += 0.5) hits(x, {...T.HOOP, wh: 0.3, d: 0.6}, at + t, v * Math.sin(Math.PI * Math.min(0.85, Math.max(0.2, (t + 0.3) / d))), k);
+      return x;
+    };
+  return {
+    // 목청의 값
+    MEOW, BIGDOG, GROWL, HOWL, WHINNY, SQUAWK, SCREAM, CRY, GROAN, BOAR, SQUEAL, CATHISS, LOWLAUGH, LADY,
+    // 악기
+    flat, brass, organ, chime, pluck, harp, reed, box, cymbal, steam, peep, bell,
+    // 목청
+    mouth, moan, breath, laugh, hoot, squeaks, creak, boing,
+    // 물건
+    slam, gun, gavel, clack, ticktock, clang, shovel, blade, swish, whoosh, glass, chain, rubble, soil, shutter, claps, patter,
+    // 바람 · 물 · 불 · 전기
+    paper, flap, bubbles, splash, sizzle, vent, arc, thunder, rumble,
+    // 말
+    hoof, gallop, wheels
+  };
+}
+/* ======================= v0.60 효과음 — 전직 기술 72 · 궁극 오의 6 =======================
+   이름표 = 기술 이름표(WD), 뒤에 `_land`가 붙은 것은 떨어지거나 터질 때, `u_직업`은 궁극 오의. 값은 (씨앗) → 소리.
+   언제 나는지는 05i의 표(SFX_CUE)에 있다. 글째로 배경 일꾼에게 넘어간다 → 바깥의 이름을 쓰지 않는다 */
+function sfxSkills(M, B, K) {
+  'use strict';
+  const {TAU, env, hump, path, Sf} = M,
+    {tick, flame, boom, bell, hits, strokes, blast, hiss, DOG, T} = B.kit,
+    {flat, brass, organ, chime, pluck, harp, reed, cymbal, peep, moan, breath, laugh, slam, gun, gavel, clack, clang, shovel, blade, swish, whoosh, glass, chain, rubble, soil, shutter, claps, patter, paper, flap, bubbles, splash, sizzle, vent, arc, rumble, gallop, wheels} = K;
+  const of3 = s => [1, 0.95, 1.05][s % 3]; // 벌마다 높이를 조금 다르게
+  return {
+    /* ── 교수 · 학회의 길 ── */
+    /* 라틴어 구절: 활자가 떨어져 탁탁탁(0.33초 뒤부터 0.058초마다 박힌다) */
+    latin: s => {
+      const x = whoosh(new Sf(0.75, s), 0.04, 0.3, 0.8, 0.3);
+      for (let i = 0; i < 4; i++) {
+        const k = [1, 0.84, 1.12, 0.93][(i + s) % 4],
+          at = 0.33 + i * 0.058;
+        clack(x, at, 1, 1.55 * k).modes({at, L: [[1870 * k, 0.6, 0.016], [2950 * k, 0.5, 0.01], [4400 * k, 0.3, 0.006]], v: 0.5});
+      }
+      return x.room(0.13, 0.35).done(0.02);
+    },
+    /* 등불의 원: 불빛이 웅 하고 일렁인다 */
+    lampring: s => {
+      const k = of3(s),
+        A = t => 0.72 + 0.28 * Math.sin(TAU * 4.5 * t),
+        x = reed(new Sf(1.25, s), 0, [196 * k, 294 * k, 392 * k], 1.15, 0.5);
+      for (let i = 0; i < x.n; i++) x.b[i] *= hump(1.2, 0.7)(i / 32000) * A(i / 32000);
+      return flame(x, 0.05, 1.05, 0.22).room(0.25, 0.8).done(0.08);
+    },
+    /* 알파벳 스물여섯 자: 타자기처럼 타다다닥, 끝에 종이 딩(0.4초 뒤부터 0.025초마다) */
+    alphabet: s => {
+      const x = new Sf(1.6, s);
+      for (let i = 0; i < 27; i++) {
+        const at = 0.36 + i * 0.027 + x.r() * 0.014,
+          k = 0.8 + x.r() * 0.45,
+          v = 0.55 + x.r() * 0.45;
+        clack(x, at, 0.6 * v, 1.9 * k).noise({at, d: 0.03, e: env(0.0003, 0.0006, 0.0045), f: 2400 * k, q: 0.75, v: 1.1 * v}).noise({at, d: 0.02, e: env(0.0003, 0.0004, 0.0018), type: 'hp', f: 3800, q: 0.7, v: 0.5 * v});
+      }
+      slam(x, 0.42, 0.3, 1.2);
+      return chime(x, 1.13, 2093, 0.06, 0.12).room(0.12, 0.3).done(0.05);
+    },
+    /* 백과사전 낱장: 종이가 사락 벤다 */
+    folio: s => {
+      const x = new Sf(0.36, s),
+        k = of3(s);
+      x.grains(46, r => 0.26 * r, (t, r) => x.noise({at: t, d: 0.03, e: env(0.003, 0.0006, 0.004 + r() * 0.004), f: (2600 + r() * 3200) * k, q: 1.2, v: (0.4 + r() * 0.7) * Math.sin(Math.PI * Math.min(1, t / 0.27 + 0.06))}));
+      return whoosh(x, 0, 0.55, 1.35 * k, 0.27).room(0.08, 0.2).done(0.02);
+    },
+    /* 거대한 깃펜: 사각 하고 크게 긋는다 */
+    quill: s => {
+      const x = new Sf(0.72, s);
+      let a = 1,
+        to = 1;
+      const w = () => (x.r() < 0.005 && (to = 0.25 + x.r() * 0.75), (a += (to - a) * 0.012));
+      x.noise({d: 0.5, e: flat(0.5, 0.05, 0.16), f: path([[0, 1700], [0.24, 3500 * of3(s)], [0.5, 2100]]), q: 1.3, v: 1.6, src: () => (x.r() * 2 - 1) * w()})
+        .noise({d: 0.5, e: flat(0.5, 0.05, 0.16), type: 'hp', f: 4200, q: 0.7, v: 0.35, src: () => (x.r() * 2 - 1) * a})
+        .noise({d: 0.5, e: flat(0.5, 0.05, 0.16), f: 820, q: 1, v: 0.7, src: () => (x.r() * 2 - 1) * a});
+      return whoosh(x, 0, 0.5, 0.62, 0.55).room(0.12, 0.35).done(0.03);
+    },
+    /* 번개 새장: 지지직 모인다 */
+    stormcage: s => {
+      const x = new Sf(0.72, s);
+      arc(x, 0, 0.3, 0.45);
+      arc(x, 0.2, 0.42, 0.9);
+      return x.tone({d: 0.62, e: t => (t < 0.58 ? (t / 0.58) ** 1.6 : Math.max(0, (0.62 - t) / 0.04)), f: path([[0, 420], [0.62, 1250]]), wave: 'saw', v: 0.1}).room(0.12, 0.35).done(0.02);
+    },
+    /* 새장이 떨어진다: 쇠창살이 철컹 */
+    stormcage_land: s => {
+      const x = new Sf(0.8, s);
+      slam(x, 0, 0.6, 1.1);
+      clang(x, 0, 1, 0.62 * of3(s), 0.16);
+      clang(x, 0.045, 0.6, 0.86, 0.12);
+      arc(x, 0.03, 0.28, 0.7);
+      return x.drive(1.3).room(0.15, 0.5).done(0.04);
+    },
+    /* ── 교수 · 탐정의 길 ── */
+    /* 수색 영장: 종이를 촥 펴고 도장을 쾅 */
+    warrant: s => {
+      const x = new Sf(0.72, s);
+      paper(x, 0, 0.15, 1, 1.15, 34);
+      slam(x, 0.16, 0.8, 1.35).drive(1.7);
+      gavel(x, 0.16, 0.5, 1.1);
+      return x.room(0.2, 0.5).done(0.03);
+    },
+    /* 순경 호출: 호루라기 */
+    constable: s => {
+      const x = new Sf(0.8, s);
+      peep(x, 0, 0.2, 0.7);
+      peep(x, 0.27, 0.42, 0.8);
+      return x.room(0.22, 0.6, 0.35, 0.2).done(0.05);
+    },
+    /* 쇠사슬 수갑: 촤르륵 찰칵 */
+    shackle: s => {
+      const x = new Sf(0.62, s);
+      chain(x, 0, 0.9, 1.1 * of3(s));
+      x.modes({at: 0.34, L: [[2300, 0.8, 0.012], [3900, 0.7, 0.009], [5600, 0.4, 0.006], [1450, 0.5, 0.014]], v: 0.8}).modes({at: 0.4, L: [[1750, 0.8, 0.02], [3100, 0.7, 0.014], [4700, 0.4, 0.01]], v: 0.8});
+      return x.room(0.1, 0.3).done(0.02);
+    },
+    /* 기소장: 판사의 망치 탕탕 */
+    indict: s => {
+      const x = new Sf(0.7, s);
+      gavel(x, 0, 1, of3(s));
+      gavel(x, 0.21, 0.9, 1.02 * of3(s));
+      return x.room(0.24, 0.6).done(0.03);
+    },
+    /* 왕실 칙령: 나팔 두 마디와 쿵 */
+    decree: s => {
+      const x = new Sf(1.25, s);
+      brass(x, 0, 466, 0.13, 0.6);
+      brass(x, 0.15, 466, 0.1, 0.5);
+      brass(x, 0.27, 622, 0.55, 0.75, {r: 0.2});
+      brass(x, 0.27, 466, 0.55, 0.45, {r: 0.2});
+      return slam(x, 0.27, 0.6, 1).room(0.25, 0.8).done(0.1);
+    },
+    /* 밀정: 귓속말 스스슥 */
+    informers: s => {
+      const x = new Sf(0.95, s),
+        F = [[1, 0.6], [1.35, 1], [0.8, 0.75], [1.15, 1.1], [0.92, 0.7]];
+      let t = 0;
+      for (let i = 0; i < 4; i++) {
+        const [k, h] = F[(i + s) % 5],
+          d = [0.17, 0.12, 0.2, 0.15][(i + s) % 4],
+          e = flat(d, d * 0.35, d * 0.5);
+        x.noise({at: t, d, e, f: 1074 * k, q: 4.3, v: 1.4}).noise({at: t, d, e, f: 3026 * k * h, q: 5.6, v: 1.4}).noise({at: t, d, e, f: 4746, q: 7, v: 0.65});
+        if (i % 2) x.noise({at: t - 0.03, d: d * 0.6, e: hump(d * 0.6), type: 'hp', f: 6000, q: 0.7, v: 0.4});
+        t += d * 1.12;
+      }
+      return x.room(0.2, 0.45).done(0.03);
+    },
+    /* 풀려나며 퍽 */
+    informers_land: s =>
+      swish(new Sf(0.32, s), 0, 0.5, 0.9, 0.1)
+        .tone({at: 0.05, d: 0.18, e: env(0.001, 0.005, 0.03), f: path([[0, 320 * of3(s)], [0.05, 120]]), v: 0.9})
+        .noise({at: 0.05, d: 0.12, e: env(0.0006, 0.003, 0.016), type: 'lp', f: 3600, q: 0.8, v: 1.1})
+        .noise({at: 0.05, d: 0.1, e: env(0.0006, 0.003, 0.014), f: 980, q: 0.9, v: 1.4})
+        .drive(2)
+        .room(0.1, 0.25)
+        .done(0.02),
+    /* ── 의사 · 병원의 길 ── */
+    /* 구급상자: 걸쇠가 딸깍, 약병이 짤그랑 */
+    firstaid: s => {
+      const x = new Sf(0.62, s),
+        k = of3(s);
+      tick(x, 0, [[1450 * k, 0.8, 0.01], [2600 * k, 0.6, 0.006], [820 * k, 0.5, 0.014]], 0.6);
+      tick(x, 0.07, [[1180 * k, 0.8, 0.012], [2150 * k, 0.6, 0.007], [690 * k, 0.5, 0.016]], 0.6);
+      for (const [at, f, v] of [[0.14, 2480, 0.3], [0.19, 3120, 0.24], [0.28, 2790, 0.16]]) x.modes({at, L: [[f * k, 0.8, 0.06], [f * 2.3 * k, 0.5, 0.03], [f * 3.6 * k, 0.25, 0.015]], v});
+      return x.room(0.12, 0.35).done(0.03);
+    },
+    /* 달군 인두: 지지직 지진다 */
+    cautery: s => {
+      const x = vent(new Sf(0.85, s), 0, 0.2, 0.5, 0.75 * of3(s));
+      let z = 0;
+      return x
+        .noise({at: 0.01, d: 0.8, e: env(0.015, 0.24, 0.16), type: 'hp', f: 4000, q: 0.7, v: 0.9, src: () => ((z = z * 0.97 + (x.r() < 0.0142 ? x.r() * 2 : 0)), (x.r() * 2 - 1) * (0.12 + Math.min(1.5, z)))})
+        .grains(44, r => 0.02 + 0.7 * r, (t, r) => x.noise({at: t, d: 0.02, e: env(0.0003, 0, 0.0032 * (0.5 + r())), f: 1500 * (0.6 + r()), q: 0.7, v: (0.3 + r() * 0.9) * (1 - t * 0.9)}))
+        .room(0.12, 0.25)
+        .done(0.04);
+    },
+    /* 의학 전서: 책장이 넘어가고 맑은 화음이 오른다 */
+    medbook: s => {
+      const x = new Sf(1.5, s);
+      paper(x, 0, 0.24, 0.9, 1, 24);
+      [[440, 0.12], [554, 0.19], [659, 0.26], [880, 0.33], [1109, 0.4]].forEach(([f, at]) => harp(x, at, f * (s % 2 ? 1 : 1.122), 0.7));
+      return x.room(0.24, 0.8, 0.35).done(0.12);
+    },
+    /* 약초원: 잎이 사르르, 물방울 */
+    physic: s => {
+      const x = new Sf(0.95, s);
+      x.grains(120, r => 0.72 * r, (t, r) => x.noise({at: t, d: 0.034, e: env(0.004, 0.001, 0.005 + r() * 0.006), f: 2000 + r() * 2800, q: 1.1, v: (0.35 + r() * 0.6) * Math.sin(Math.PI * Math.min(1, t / 0.72 + 0.12))}));
+      x.noise({d: 0.8, e: hump(0.8, 0.7), f: 3200, q: 0.7, v: 0.35});
+      return bubbles(x, 0.35, 0.4, 4, 0.12, 700).room(0.14, 0.4).done(0.04);
+    },
+    /* 소생술: 심장이 다시 뛰고, 숨을 크게 들이쉰다 */
+    revival: s => {
+      const x = new Sf(2.1, s);
+      for (const [at, v] of [[0, 0.8], [0.17, 0.6], [0.5, 1], [0.67, 0.75]]) x.tone({at, d: 0.16, e: env(0.004, 0.012, 0.03), f: path([[0, 210], [0.06, 120]]), wave: 'tri', v}).noise({at, d: 0.12, e: env(0.003, 0.008, 0.02), type: 'lp', f: 760, q: 1, v: 1.5 * v});
+      breath(x, 0.85, 0.5, 1, true);
+      [[440, 1.2], [554, 1.27], [659, 1.34], [880, 1.41], [1319, 1.5]].forEach(([f, at]) => harp(x, at, f, 0.6));
+      return x.room(0.25, 0.8, 0.35).done(0.15);
+    },
+    /* 석탄산 분무: 분무기를 치익(1초마다라 짧고 작게) */
+    carbolic: s => {
+      const k = of3(s);
+      return vent(tick(new Sf(0.42, s), 0, [[1500 * k, 0.6, 0.006], [2700 * k, 0.4, 0.004]], 0.3), 0.012, 0.36, 1, k).room(0.08, 0.25).done(0.03);
+    },
+    /* ── 의사 · 독물의 길 ── */
+    /* 비소 연기: 스으윽 타오르는 연기 */
+    arsenic: s => {
+      const x = vent(new Sf(1.05, s), 0, 0.95, 0.7, 0.5 * of3(s));
+      x.noise({d: 0.98, e: hump(0.98, 0.6), f: path([[0, 700], [0.3, 1500], [0.98, 800]]), q: 1.1, v: 0.9});
+      return x.grains(12, r => 0.04 + 0.6 * r, (t, r) => x.noise({at: t, d: 0.014, e: env(0.0006, 0, 0.002 + r() * 0.002), f: 1800 + r() * 2200, q: 0.9, v: 0.2 + r() * 0.25})).room(0.13, 0.4).done(0.05);
+    },
+    /* 독 주사: 바늘이 픽픽픽 */
+    syringe: s => {
+      const x = new Sf(0.34, s);
+      for (let i = 0; i < 5; i++) {
+        const at = i * 0.034,
+          k = (0.9 + x.r() * 0.25) * of3(s);
+        x.noise({at, d: 0.05, e: env(0.0006, 0.001, 0.009), f: path([[0, 5200 * k], [0.03, 2600 * k]]), q: 1.6, v: 1}).tone({at, d: 0.05, e: env(0.0006, 0, 0.01), f: path([[0, 2300 * k], [0.03, 1100 * k]]), v: 0.3});
+      }
+      return x.room(0.09, 0.22).done(0.02);
+    },
+    /* 만 가지 독: 병이 깨지고 부글부글 끓는다 */
+    toxins: s => {
+      const x = new Sf(1.35, s);
+      glass(x, 0, 0.8, 0.9, 2, 7, 0.5);
+      bubbles(x, 0.12, 0.95, 30, 0.5, 380);
+      return sizzle(x, 0.15, 1.05, 0.28, 3400).noise({at: 0.1, d: 1, e: hump(1, 0.5), f: 620, q: 0.9, v: 0.6}).room(0.15, 0.5).done(0.06);
+    },
+    /* 독벌레 병: 벌레 떼가 위잉 */
+    vermin: s => {
+      const x = new Sf(0.7, s);
+      for (const [f, v, w] of [[228, 0.5, 7], [287, 0.42, 9.5], [196, 0.4, 5.5], [341, 0.26, 12]]) {
+        let ph = x.r();
+        const p0 = x.r() * 6;
+        x.noise({d: 0.66, e: hump(0.66, 0.85), type: 'hp', f: 620, q: 0.9, v, src: t => ((ph += (f * of3(s) * (1 + 0.07 * Math.sin(TAU * w * t + p0)) * (1 + (x.r() - 0.5) * 0.05)) / 32000), (ph -= ph | 0), (2 * ph - 1) * (0.75 + 0.25 * Math.sin(TAU * (w * 3) * t)))});
+      }
+      return x.room(0.07, 0.2).done(0.04);
+    },
+    /* 독물 웅덩이: 꿀렁 */
+    toxpool: s => {
+      const x = new Sf(1.05, s);
+      for (const [at, k, v] of [[0, 1, 1], [0.24, 0.82, 0.8], [0.52, 1.12, 0.65]])
+        x.tone({at, d: 0.26, e: hump(0.26, 0.7), f: path([[0, 300 * k], [0.12, 520 * k], [0.26, 760 * k]]), vib: 0.05, vf: 23, v: 0.7 * v}).noise({at, d: 0.24, e: hump(0.24, 0.6), f: path([[0, 560 * k], [0.24, 1250 * k]]), q: 3, v: 1.5 * v});
+      return bubbles(x, 0.05, 0.85, 14, 0.4, 420).room(0.16, 0.5).done(0.05);
+    },
+    /* 비소 거울: 유리관에 방울이 똑, 똑 */
+    arsenicmirror: s => {
+      const x = new Sf(0.75, s);
+      for (const [at, k, v] of [[0, 1, 1], [0.21, 1.18, 0.75], [0.4, 0.9, 0.6]]) x.tone({at, d: 0.1, e: env(0.002, 0.002, 0.02), f: path([[0, 620 * k * of3(s)], [0.05, 1500 * k * of3(s)]]), v: 0.9 * v}).modes({at: at + 0.03, L: [[2637 * k, 0.5, 0.07], [5370 * k, 0.25, 0.03]], v: 0.22 * v, soft: 0.004});
+      return x.room(0.24, 0.7, 0.35).done(0.05);
+    },
+    /* 거울이 쨍그랑 */
+    arsenicmirror_land: s => glass(new Sf(0.75, s).noise({d: 0.03, e: env(0.0004, 0.001, 0.006), f: 2600, q: 0.7, v: 1.2}), 0.004, 1, 1.08 * of3(s), 3, 9, 0.62).room(0.13, 0.4).done(0.03),
+    /* ── 사냥꾼 · 사냥터의 길 ── */
+    /* 표적 찍기: 과녁에 탁탁탁 */
+    mark: s => {
+      const x = new Sf(0.42, s);
+      for (const [at, k, v] of [[0.03, 1, 1], [0.1, 1.12, 0.8], [0.16, 0.9, 0.75]]) clack(swish(x, Math.max(0, at - 0.03), 0.3 * v, 1.7, 0.05), at, v, 1.3 * k * of3(s)).noise({at, d: 0.05, e: env(0.0006, 0.002, 0.009), type: 'lp', f: 2600, q: 0.8, v: 0.8 * v});
+      return x.room(0.1, 0.25).done(0.02);
+    },
+    /* 사냥터 지키기: 말뚝이 쿵쿵쿵 박힌다 */
+    warden: s => {
+      const x = new Sf(0.65, s);
+      for (const [at, k, v] of [[0, 1, 1], [0.1, 1.12, 0.85], [0.2, 0.9, 0.9]]) {
+        slam(x, at, 0.55 * v, 1.25 * k * of3(s));
+        clack(x, at, 0.65 * v, 0.62 * k);
+      }
+      return soil(x.drive(1.4), 0.04, 0.4, 0.4, 14).room(0.13, 0.35).done(0.03);
+    },
+    /* 몰이꾼들: 몽둥이가 딱 */
+    beaters: s => {
+      const x = whoosh(new Sf(0.34, s), 0, 0.5, 0.75, 0.14),
+        k = of3(s);
+      return clack(x, 0.06, 1, 1.15 * k)
+        .noise({at: 0.06, d: 0.09, e: env(0.0007, 0.003, 0.014), type: 'lp', f: 2600, q: 0.8, v: 0.8})
+        .drive(1.5)
+        .room(0.09, 0.22)
+        .done(0.02);
+    },
+    /* 수배 전단: 종이가 펄럭이며 날아간다 */
+    wanted: s => {
+      const x = paper(new Sf(0.5, s), 0, 0.42, 0.6, 0.85 * of3(s), 13);
+      for (let i = 0; i < 4; i++) flap(x, i * 0.085, 0.9 - i * 0.14, (1.7 + i * 0.1) * of3(s), 0.075);
+      return x.room(0.09, 0.25).done(0.03);
+    },
+    /* 전단이 팍 붙는다 */
+    wanted_land: s => {
+      const k = of3(s);
+      return paper(new Sf(0.3, s), 0.02, 0.12, 0.5, 1.2, 40)
+        .noise({d: 0.05, e: env(0.0005, 0.001, 0.008), type: 'lp', f: 5200 * k, q: 0.8, v: 1.2})
+        .noise({d: 0.06, e: env(0.0005, 0.002, 0.011), f: 1500 * k, q: 0.8, v: 1.4})
+        .drive(1.4)
+        .room(0.1, 0.25)
+        .done(0.02);
+    },
+    /* 큰 사냥: 사냥꾼들이 잇달아 쏜다 */
+    grandhunt: s => {
+      const x = new Sf(1.15, s);
+      for (const [at, k, v] of [[0, 1, 1], [0.1, 1.16, 0.7], [0.17, 0.9, 0.85], [0.31, 1.08, 0.7], [0.36, 0.96, 0.8], [0.51, 1.2, 0.55]]) gun(x, at + x.r() * 0.02, 0.8 * v, k * of3(s), 1.1);
+      return x.drive(3.2).room(0.16, 0.6, 0.5, 0.45).done(0.05);
+    },
+    /* 탄이 떨어져 흙이 퍽 튄다 */
+    grandhunt_land: s => soil(boom(new Sf(0.62, s), 0, 0.8, of3(s)).drive(1.8), 0.05, 0.3, 0.25, 10).room(0.12, 0.35).done(0.03),
+    /* 공중의 은화: 핑 떠오르고, 탕 맞힌다 */
+    skycoin: s => {
+      const x = new Sf(1.2, s),
+        k = of3(s),
+        coin = (at, f, v, tau) => x.modes({at, L: [[f * k, 1, tau], [f * 1.685 * k, 0.68, tau * 0.85], [f * 2.647 * k, 0.2, tau * 0.6], [f * 0.603 * k, 0.15, tau * 0.5]], v});
+      coin(0, 3001, 0.5, 0.13);
+      x.tone({at: 0.01, d: 0.3, e: hump(0.3, 0.5), f: 3001 * k, v: 0.12, am: t => 0.5 + 0.5 * Math.sin(TAU * 26 * t)});
+      gun(x, 0.3, 1, 1.05, 1.2).drive(2.6);
+      for (const [at, f] of [[0.36, 3300], [0.47, 3700], [0.6, 3100], [0.7, 3500], [0.77, 3300]]) coin(at, f, 0.13, 0.05);
+      return x.room(0.18, 0.6, 0.45, 0.35).done(0.05);
+    },
+    /* ── 사냥꾼 · 현상금의 길 ── */
+    /* 갈고리 밧줄: 휭휭 돌리다 던진다 */
+    grapple: s => {
+      const x = new Sf(0.62, s);
+      strokes(x, {...T.GALE, n: 3, gap: 0.13, d: 0.17, k2: 1.12, f0: 520, f1: 1150, f2: 560}, 0, 1, of3(s));
+      return x.modes({at: 0.36, L: [[1720, 0.7, 0.05], [2890, 0.6, 0.035], [4400, 0.35, 0.02]], v: 0.1}).room(0.09, 0.25).done(0.03);
+    },
+    /* 사냥칼: 휙(벨 때마다 한 번) */
+    huntknife: s => blade(whoosh(new Sf(0.36, s), 0, 1, 0.92 * of3(s), 0.26), 0.07, 0.18, 0.9).room(0.12, 0.35).done(0.03),
+    /* 사냥 나팔: 뿌우 */
+    horn: s => {
+      const x = new Sf(1.2, s);
+      brass(x, 0, 262, 0.2, 0.7, {a: 0.06});
+      brass(x, 0.2, 392, 0.68, 1, {a: 0.06, r: 0.3});
+      return x.room(0.3, 1, 0.35, 0.25).done(0.1);
+    },
+    /* 사냥 마차: 말발굽과 바퀴, 방울 */
+    coach: s => {
+      const x = new Sf(1.55, s);
+      gallop(x, 0, 1.4, 1, 1.05, 0.42);
+      gallop(x, 0.08, 1.3, 0.6, 0.93, 0.43);
+      wheels(x, 0.05, 1.3, 0.12, 1);
+      x.grains(14, (r, i) => 0.05 + i * 1.2 + r * 0.03, (t, r) => x.modes({at: t, L: [[4300 + r() * 500, 0.8, 0.045], [6700 + r() * 600, 0.4, 0.025]], v: 0.05 * Math.sin(Math.PI * Math.min(0.9, t / 1.3 + 0.08))}));
+      return x.room(0.09, 0.45).done(0.12);
+    },
+    /* 몰이사냥: 산탄이 사방으로 흩어진다 */
+    drive: s => {
+      const x = new Sf(0.62, s);
+      gun(x, 0, 0.8, 0.95, 1);
+      gun(x, 0.05, 0.6, 1.15, 0.8);
+      x.grains(22, r => 0.03 + 0.24 * r, (t, r) => x.noise({at: t, d: 0.03, e: env(0.0006, 0, 0.006), f: 2200 + r() * 2600, q: 1.8, v: 0.5 * (1 - t * 2)}));
+      return x.drive(3).room(0.12, 0.4, 0.5, 0.3).done(0.03);
+    },
+    /* 여덟 방위에서 한꺼번에 펑 */
+    drive_land: s => {
+      const x = new Sf(1, s);
+      for (const [at, k] of [[0, 1.25], [0.018, 0.9], [0.04, 1.1], [0.07, 0.8]]) boom(x, at, k, 0.7);
+      return soil(x.drive(2.3), 0.08, 0.5, 0.35, 18).room(0.18, 0.6, 0.5, 0.25).done(0.04);
+    },
+    /* 추격대: 다그닥 다그닥 */
+    posse: s => wheels(gallop(gallop(new Sf(1.2, s), 0, 1.1, 1, 0.98 * of3(s), 0.42), 0.08, 1.02, 0.5, 0.88, 0.43), 0.05, 1, 0.07, 0.9).room(0.09, 0.5).done(0.08),
+    /* ── 묘지기 · 묘지의 길 ── */
+    /* 흙더미 뒤집기: 삽이 푹 박히고 흙이 촤악 */
+    upheave: s => {
+      const x = new Sf(0.75, s);
+      x.noise({d: 0.13, e: hump(0.13, 0.7), f: path([[0, 1500], [0.13, 3000]]), q: 1.4, v: 0.9});
+      slam(x, 0.1, 0.62, 1.1 * of3(s)).drive(1.5);
+      x.noise({at: 0.11, d: 0.42, e: hump(0.42, 0.45), f: path([[0, 700], [0.1, 1500], [0.42, 800]]), q: 0.8, v: 0.9});
+      return soil(x, 0.13, 0.5, 1, 46).room(0.1, 0.3).done(0.03);
+    },
+    /* 묘비 던지기: 부웅 */
+    tombstone: s => strokes(new Sf(0.5, s), {...T.GALE, n: 1, d: 0.42, f0: 380, f1: 900, f2: 420}, 0, 1, of3(s)).room(0.1, 0.3).done(0.03),
+    /* 묘비가 쿠웅, 돌이 갈라진다 */
+    tombstone_land: s => rubble(slam(new Sf(0.85, s), 0, 1, 0.9 * of3(s)).drive(2.4), 0.05, 0.8, 0.9, 0.7).room(0.16, 0.5, 0.45, 0.15).done(0.03),
+    /* 영구 마차: 말발굽과 바퀴 */
+    hearse: s => {
+      const x = new Sf(1.7, s);
+      gallop(x, 0, 1.55, 1, 0.94, 0.44);
+      gallop(x, 0.09, 1.45, 0.55, 0.84, 0.45);
+      wheels(x, 0.05, 1.4, 0.2, 0.78);
+      return x.room(0.11, 0.55).done(0.12);
+    },
+    /* 무덤 일꾼들: 삽이 챙강 */
+    diggers: s => soil(shovel(whoosh(new Sf(0.45, s), 0, 0.4, 0.85, 0.12), 0.06, 1, 1.02 * of3(s)), 0.08, 0.26, 0.4, 14).drive(1.17).room(0.11, 0.25).done(0.03),
+    /* 땅울림: 쿵(칠 때마다 한 번) */
+    tremor: s => {
+      const x = new Sf(0.75, s);
+      slam(x, 0, 1, 0.82 * of3(s));
+      slam(x, 0.03, 0.5, 0.6).drive(2.6);
+      rumble(x, 0.02, 0.55, 0.22);
+      return soil(x, 0.05, 0.45, 0.25, 12).room(0.2, 0.55).done(0.04);
+    },
+    /* 꺼지는 땅: 우르르 무너져 내린다 */
+    sinkhole: s => {
+      const x = new Sf(1.35, s);
+      rumble(x, 0, 1.25, 1, 1.05);
+      rubble(x, 0.1, 0.8, 0.95, 0.62);
+      rubble(x, 0.45, 0.65, 0.8, 0.62);
+      return soil(x, 0.1, 1, 0.8, 60).drive(1.3).room(0.15, 0.5).done(0.08);
+    },
+    /* ── 묘지기 · 파수의 길 ── */
+    /* 사방 사격: 총 여럿이 거의 한꺼번에 */
+    roundfire: s => {
+      const x = new Sf(0.55, s);
+      for (const [at, k, v] of [[0, 1.05, 1], [0.024, 1.25, 0.75], [0.052, 0.95, 0.8], [0.085, 1.35, 0.6]]) gun(x, at, 0.75 * v, k * of3(s), 0.7);
+      return x.drive(3.4).room(0.1, 0.35, 0.5, 0.35).done(0.03);
+    },
+    /* 납탄 비: 후두두둑 쏟아진다 */
+    leadrain: s => patter(patter(new Sf(1.15, s), 0, 1.02, 58, 1, of3(s)), 0.05, 0.9, 40, 0.5, 1.6).room(0.15, 0.3).done(0.05),
+    /* 숨 멈춘 한 발: 한 발과 긴 메아리 */
+    longshot: s => {
+      const x = gun(new Sf(1.5, s), 0, 1.1, 0.88 * of3(s), 1.7);
+      x.noise({at: 0.02, d: 1.2, e: env(0.012, 0.02, 0.26), type: 'lp', f: path([[0, 2600], [1.2, 700]]), q: 0.7, v: 0.3}).drive(3.6);
+      return x.room(0.2, 0.9, 0.45, 0.8).done(0.12);
+    },
+    /* 세 번 연달아 쏘기: 탕(쏠 때마다 한 번) */
+    tripleshot: s => gun(new Sf(0.5, s), 0, 1, 1.08 * of3(s), 0.9).drive(3.6).room(0.09, 0.35, 0.5, 0.4).done(0.02),
+    /* 불꽃 신호탄: 피이융 솟는다 */
+    flares: s => {
+      const x = new Sf(0.78, s).noise({d: 0.12, e: env(0.002, 0.004, 0.025), type: 'lp', f: 2100, q: 0.8, v: 0.9});
+      for (const [at, k, v] of [[0.01, 0.8, 1], [0.1, 0.96, 0.6]]) {
+        const e = t => Math.min(1, t / 0.05) * (t < 0.36 ? 1 : Math.exp(-(t - 0.36) / 0.08));
+        x.tone({at, d: 0.62, e, f: path([[0, 720 * k], [0.5, 1900 * k]]), vib: 0.014, vf: 19, v: 0.13 * v}).noise({at, d: 0.62, e, f: path([[0, 1500 * k], [0.5, 3900 * k]]), q: 1.1, v: 1.2 * v});
+      }
+      return x.room(0.16, 0.5).done(0.04);
+    },
+    /* 신호탄이 불덩이로 퍼엉 */
+    flares_land: s => {
+      const x = new Sf(0.85, s).noise({d: 0.18, e: hump(0.18, 0.45), type: 'lp', f: path([[0, 1100], [0.05, 2600], [0.18, 800]]), q: 0.8, v: 1.3});
+      boom(x, 0.008, 0.95, 0.9).drive(1.8);
+      return flame(x, 0.04, 0.68, 0.5).room(0.12, 0.4).done(0.04);
+    },
+    /* 보비의 밤샘: 작은 털북숭이가 컁 */
+    vigildogs: s => {
+      const x = new Sf(0.5, s);
+      for (const [at, k, v] of s % 2 ? [[0, 1, 1], [0.17, 1.08, 0.85]] : [[0, 1.06, 1]]) x.voice({...DOG, f0: DOG.f0 * 1.42 * k, d: 0.15, F1: 1050, F2: 2450}, {at, v, seed: s + 40 + Math.round(at * 100)});
+      return x.done(0.03);
+    },
+    /* 야경꾼의 등불: 딱딱이를 치고 빛을 비춘다 */
+    vigildogs_land: s => {
+      const x = new Sf(0.6, s);
+      for (const [at, v] of [[0, 1], [0.085, 0.8]]) clack(x, at, v, 1.7 * of3(s));
+      return x.noise({at: 0.06, d: 0.4, e: hump(0.4, 0.5), f: path([[0, 900], [0.12, 2100], [0.4, 1000]]), q: 1.6, v: 0.6}).room(0.2, 0.55).done(0.04);
+    },
+    /* ── 사진사 · 사진관의 길 ── */
+    /* 그림자 조수: 그림자가 스윽 물고 지나간다 */
+    shadowaide: s => {
+      const x = moan(new Sf(0.55, s), 0, 0.8, 0.82 * of3(s), 0.42);
+      return tick(x, 0.24, [[1500, 0.7, 0.008], [2500, 0.5, 0.005]], 0.6).noise({at: 0.24, d: 0.05, e: env(0.0006, 0.001, 0.008), f: 1200, q: 0.8, v: 1}).room(0.16, 0.5).done(0.04);
+    },
+    /* 단두 셔터: 큰 날이 쉭, 철컥 */
+    dropshutter: s => shutter(blade(whoosh(new Sf(0.4, s), 0, 0.8, 1.1, 0.16), 0.03, 0.25, 0.78 * of3(s), 0.05), 0.1, 1, 0.82 * of3(s)).room(0.09, 0.25).done(0.02),
+    /* 단체 사진: 찰칵, 섬광 가루가 펑 */
+    groupphoto: s => {
+      const x = new Sf(1.05, s);
+      shutter(x, 0, 0.9, 0.85);
+      blast(x, T.FLASH, 0.1, 1, 0.85).drive(1.6);
+      return hiss(x, T.FLASH, 0.1, 1.1).room(0.17, 0.7).done(0.05);
+    },
+    /* 혼이 찍힌 건판: 찰칵, 넋이 휘이 빨려 든다 */
+    soulplate: s => {
+      const x = shutter(new Sf(0.75, s), 0, 1, 1.05 * of3(s));
+      return moan(x, 0.08, 0.8, 1.35 * of3(s), 0.5).room(0.2, 0.7, 0.35).done(0.05);
+    },
+    /* 긴 암막: 천이 펄럭 */
+    longcloth: s => {
+      const x = new Sf(0.5, s),
+        k = of3(s);
+      for (let i = 0; i < 4; i++) flap(x, i * 0.072, [1, 0.75, 0.9, 0.55][i], [0.72, 0.95, 0.8, 1.05][i] * k, 0.09);
+      return x.tone({d: 0.1, e: env(0.004, 0.004, 0.02), f: path([[0, 260 * k], [0.08, 150 * k]]), v: 0.5}).room(0.1, 0.25).done(0.03);
+    },
+    /* 하늘과 지하: 바람이 불고 셔터가 찰칵 */
+    skybelow: s => {
+      const x = new Sf(0.95, s);
+      strokes(x, {...T.GALE, n: 1, d: 0.75, f0: 480, f1: 1350, f2: 620}, 0, 0.9, of3(s));
+      return shutter(x, 0.26, 1, 0.92).room(0.2, 0.7).done(0.05);
+    },
+    /* 하늘의 빛줄기가 꽂힌다 */
+    skybelow_land: s => {
+      const k = of3(s),
+        x = blast(new Sf(0.5, s), {...T.FLASH, t: 0.06, h: 0.012, ck: 0.7}, 0, 0.9, 1.35 * k);
+      return chime(x, 0.005, 1568 * k, 0.4, 0.12).room(0.17, 0.5).done(0.03);
+    },
+    /* ── 사진사 · 심령 사진의 길 ── */
+    /* 섬광 한 방: 파앗 */
+    flashbolt: s => {
+      const k = of3(s),
+        x = blast(new Sf(0.46, s), {...T.FLASH, a: 0.003, h: 0.014, t: 0.05, ck: 0.8}, 0, 1, 1.25 * k).drive(1.4);
+      return x.noise({at: 0.02, d: 0.36, e: env(0.006, 0.01, 0.075), type: 'hp', f: 2700, q: 0.7, v: 0.4}).room(0.12, 0.4).done(0.03);
+    },
+    /* 삼각대 다섯: 나무 다리가 딱딱딱 */
+    fivetripods: s => {
+      const x = new Sf(0.72, s);
+      [0, 0.085, 0.16, 0.25, 0.33].forEach((at, i) => clack(x, at, [1, 0.8, 0.9, 0.75, 1][i], [1.3, 1.5, 1.38, 1.6, 1.2][i] * of3(s)));
+      return tick(x, 0.42, [[1900, 0.6, 0.014], [3100, 0.5, 0.01]], 0.3).room(0.12, 0.3).done(0.03);
+    },
+    /* 깨지는 건판: 유리판들이 스르릉 떠오른다 */
+    plateshatter: s => {
+      const x = new Sf(0.95, s);
+      for (let i = 0; i < 5; i++) blade(x, i * 0.1, 0.7 - i * 0.05, (0.8 + i * 0.09) * of3(s), 0.12);
+      return x.noise({d: 0.75, e: hump(0.75, 0.8), f: path([[0, 2400], [0.75, 5600]]), q: 3, v: 0.55}).room(0.22, 0.7, 0.35).done(0.05);
+    },
+    /* 건판이 와장창 */
+    plateshatter_land: s => {
+      const x = new Sf(0.85, s).noise({d: 0.05, e: env(0.0004, 0.002, 0.009), type: 'lp', f: 6500, q: 0.8, v: 1.5}).tone({d: 0.14, e: env(0.001, 0.004, 0.03), f: path([[0, 260], [0.05, 120]]), v: 0.7});
+      return glass(x, 0.004, 1.1, 0.8 * of3(s), 3, 10, 0.72).room(0.14, 0.45).done(0.03);
+    },
+    /* 양화와 음화: 하나는 화르, 하나는 쨍 */
+    posneg: s =>
+      s % 2
+        ? flame(new Sf(0.42, s).noise({d: 0.14, e: hump(0.14, 0.45), type: 'lp', f: path([[0, 900], [0.04, 2600], [0.14, 900]]), q: 0.8, v: 1.2}), 0.01, 0.36, 0.75).room(0.09, 0.25).done(0.03)
+        : new Sf(0.42, s).noise({d: 0.04, e: env(0.0004, 0.001, 0.007), f: 3200, q: 0.8, v: 0.8}).modes({L: [[2790, 0.7, 0.07], [4180, 0.6, 0.055], [6230, 0.4, 0.035], [8900, 0.2, 0.018]], v: 0.55}).room(0.13, 0.4).done(0.03),
+    /* 연속 섬광: 팟(내리꽂힐 때마다) */
+    flashburst: s => blast(new Sf(0.28, s), {...T.FLASH, a: 0.002, h: 0.008, t: 0.028, ck: 0.9, lt: 0.03}, 0, 1, [1.3, 1.55, 1.12][s % 3]).drive(1.3).room(0.1, 0.25).done(0.02),
+    /* 사진 총: 필름을 드르륵 감는다 */
+    photogun: s => {
+      const x = new Sf(0.45, s);
+      for (let i = 0; i < 8; i++) {
+        const at = i * 0.03 + x.r() * 0.006,
+          k = 0.92 + x.r() * 0.16;
+        tick(x, at, [[1476 * k, 0.6, 0.004], [2670 * k, 0.6, 0.003]], 0.5).noise({at, d: 0.03, e: env(0.0003, 0.0006, 0.004), f: 3034 * k * of3(s), q: 0.74, v: 0.75});
+      }
+      return x.noise({d: 0.27, e: hump(0.27, 1), f: 1700, q: 1.4, v: 0.3}).room(0.07, 0.17).done(0.02);
+    },
+    /* 찰칵 */
+    photogun_land: s => shutter(new Sf(0.24, s), 0, 1, 1.06 * of3(s)).room(0.065, 0.15).done(0.02),
+    /* ── 곡예사 · 무대의 길 ── */
+    /* 팡파르: 빰빠밤 */
+    fanfare: s => {
+      const x = new Sf(0.95, s),
+        k = s % 2 ? 1 : 1.122;
+      brass(x, 0, 392 * k, 0.11, 0.7, {a: 0.02, r: 0.03});
+      brass(x, 0.12, 392 * k, 0.1, 0.65, {a: 0.02, r: 0.03});
+      brass(x, 0.23, 523 * k, 0.48, 0.8, {a: 0.03, r: 0.2});
+      brass(x, 0.23, 392 * k, 0.48, 0.5, {a: 0.03, r: 0.2});
+      return x.room(0.24, 0.7).done(0.06);
+    },
+    /* 숨죽인 객석: 다 같이 헉, 작은북이 자르르 */
+    hush: s => {
+      const x = new Sf(1.15, s);
+      for (const [at, d, v] of [[0, 0.46, 1], [0.03, 0.42, 0.85], [0.07, 0.48, 0.8], [0.02, 0.38, 0.75], [0.1, 0.42, 0.6]]) breath(x, at, d, v, true);
+      return breath(x, 0.62, 0.4, 0.22, false).room(0.3, 1).done(0.1);
+    },
+    /* 느린 왈츠: 쿵 짝 짝 */
+    slowwaltz: s => {
+      const x = new Sf(1.65, s),
+        [lo, a] = s % 2 ? [220, [440, 554, 659]] : [165, [415, 494, 659]];
+      reed(x, 0, [lo, lo * 2], 0.34, 0.6).noise({d: 0.06, e: env(0.001, 0.003, 0.012), type: 'lp', f: 1200, q: 0.8, v: 0.5});
+      for (const at of [0.5, 1]) reed(x, at, a, 0.27, 0.42);
+      return x.room(0.24, 0.7).done(0.12);
+    },
+    /* 리본 두 줄기: 비단이 휘릭 */
+    ribbons: s => strokes(new Sf(0.4, s), {...T.LENS, d: 0.3, ad: 0.35, am: 21, f0: 900, f1: 2600, f2: 1100, to: 0, me: 0, bo: 0.2}, 0, 1, of3(s)).room(0.1, 0.25).done(0.03),
+    /* 기립 박수: 박수와 환호 */
+    ovation: s => {
+      const x = new Sf(2.1, s),
+        E = u => Math.min(1, u * 6) * (u < 0.55 ? 1 : (1 - u) / 0.45);
+      claps(x, 0, 1.9, 300, 1, E);
+      for (const [at, k, v] of [[0.08, 1, 0.4], [0.2, 1.25, 0.32], [0.34, 0.85, 0.36]]) {
+        const F = path([[0, 480 * k], [0.25, 760 * k], [0.9, 560 * k]]);
+        for (const [q, a] of [[1, 1], [2, 0.7], [3, 0.4]]) x.tone({at, d: 0.9, e: hump(0.9, 0.6), f: t => F(t) * q, vib: 0.012, vf: 6, v: 0.16 * v * a});
+        x.noise({at, d: 0.9, e: hump(0.9, 0.6), f: t => F(t) * 2, q: 3, v: v});
+      }
+      return x.room(0.28, 1).done(0.2);
+    },
+    /* 나이아가라 외줄: 줄이 팅 울리고 물결이 퍼진다 */
+    tightrope: s => {
+      const x = new Sf(0.8, s);
+      pluck(x, 0, 247 * of3(s), 0.7, 0.16);
+      return splash(x, 0.03, 0.9, 0.9 * of3(s), 0.62).room(0.14, 0.45).done(0.05);
+    },
+    /* ── 곡예사 · 칼의 길 ── */
+    /* 칼 네 자루: 챙 */
+    fourknives: s => blade(clang(new Sf(0.34, s), 0, 0.6, 1.5 * of3(s), 0.05), 0, 0.9, 1.05 * of3(s), 0.075).room(0.1, 0.3).done(0.03),
+    /* 색종이 소나기: 사르르 쏟아진다 */
+    confettirain: s => {
+      const x = new Sf(1, s);
+      x.grains(120, r => 0.85 * r, (t, r) => x.noise({at: t, d: 0.03, e: env(0.004, 0.0006, 0.005 + r() * 0.004), f: 2300 + r() * 3000, q: 1.3, v: (0.4 + r() * 0.6) * Math.sin(Math.PI * Math.min(1, t / 0.88 + 0.1))}));
+      return x.noise({d: 0.92, e: hump(0.92, 0.7), f: 3600, q: 0.7, v: 0.4}).room(0.13, 0.4).done(0.05);
+    },
+    /* 세 바퀴 돌기: 휙(돌 때마다) */
+    triplespin: s => blade(whoosh(new Sf(0.3, s), 0, 1, 1.22 * of3(s), 0.2), 0.05, 0.16, 1.2).room(0.1, 0.3).done(0.02),
+    /* 칼 던지기: 슈슈슉 */
+    knifethrow: s => {
+      const x = new Sf(0.45, s);
+      for (let i = 0; i < 4; i++) blade(whoosh(x, i * 0.05, 1 - i * 0.1, (1.25 + i * 0.12) * of3(s), 0.12), i * 0.05 + 0.03, 0.12, 1.1 + i * 0.07, 0.04);
+      return x.room(0.09, 0.25).done(0.02);
+    },
+    /* 춤추는 칼: 챙챙 부딪힌다 */
+    dancingknives: s => {
+      const x = new Sf(0.42, s);
+      for (const [at, k, v] of [[0, 1, 1], [0.09, 1.22, 0.75]]) blade(clang(x, at, 0.75 * v, 1.22 * k * of3(s), 0.06), at, 0.8 * v, 0.92 * k, 0.08);
+      return x.room(0.11, 0.35).done(0.03);
+    },
+    /* 칼의 물결: 칼들이 촤아 밀려간다 */
+    knifetide: s => {
+      const x = whoosh(new Sf(0.95, s), 0, 1, 0.8 * of3(s), 0.62);
+      for (let i = 0; i < 8; i++) {
+        const at = 0.05 + i * 0.06 + x.r() * 0.025;
+        blade(clang(x, at, 0.28, 1 + x.r() * 0.5, 0.05), at, 0.16, 0.8 + x.r() * 0.4, 0.05);
+      }
+      return x.room(0.14, 0.45).done(0.04);
+    },
+    /* ── 궁극 오의 ── */
+    /* 대강의: 큰 책을 탕 덮고, 책장이 파르르, 빛이 치솟는다 */
+    u_professor: s => {
+      const x = new Sf(1.9, s);
+      slam(x, 0, 0.9, 1.25).drive(1.7);
+      paper(x, 0.1, 0.9, 0.8, 0.95, 12);
+      organ(x, 0.1, [220, 277, 330, 440], 1.5, 0.11);
+      [[1319, 0.3], [1661, 0.42], [1976, 0.54], [2637, 0.68]].forEach(([f, at]) => x.modes({at, L: [[f, 0.7, 0.28], [f * 2.004, 0.3, 0.15], [f * 3.01, 0.15, 0.08]], v: 0.3, soft: 0.004}));
+      return x.room(0.28, 1, 0.35).done(0.25);
+    },
+    /* 글자가 떨어져 텅 박힌다 */
+    u_professor_land: s => {
+      const p = [0.94, 1, 1.07][s % 3];
+      return slam(new Sf(0.5, s), 0, 0.8, 1.2 * p).drive(1.6).modes({L: [[880 * p, 0.6, 0.11], [1320 * p, 0.5, 0.09], [2217 * p, 0.3, 0.05]], v: 0.35, soft: 0.002}).room(0.16, 0.45).done(0.03);
+    },
+    /* 만병통치: 맑은 종이 번지고 깊은 숨이 돈다 */
+    u_doctor: s => {
+      const x = new Sf(2.5, s);
+      [[262, 0], [330, 0.07], [392, 0.14], [523, 0.21], [659, 0.28], [784, 0.36], [1047, 0.45], [1319, 0.55]].forEach(([f, at]) => harp(x, at, f, 0.7, 0.6));
+      organ(x, 0.1, [262, 330, 392, 523], 2, 0.09);
+      breath(x, 0.15, 0.8, 0.5, true);
+      breath(x, 1, 0.9, 0.4);
+      return bubbles(x, 0.45, 1, 8, 0.1, 760).room(0.32, 1.2, 0.3).done(0.3);
+    },
+    /* 일제 사격: 짧은 나팔 뒤에 총성이 쏟아진다 */
+    u_hunter: s => {
+      const x = new Sf(2.1, s);
+      brass(x, 0, 392, 0.11, 0.6, {a: 0.02, r: 0.03});
+      brass(x, 0.12, 523, 0.3, 0.8, {a: 0.03, r: 0.12});
+      for (let i = 0; i < 13; i++) gun(x, 0.36 + i * 0.075 + x.r() * 0.03, 0.5 + x.r() * 0.35, 0.85 + x.r() * 0.45, 0.9);
+      return x.drive(3).room(0.18, 0.7, 0.5, 0.45).done(0.15);
+    },
+    /* 탄이 꽂혀 터진다 */
+    u_hunter_land: s => soil(boom(new Sf(0.55, s), 0, 0.72, 1).drive(2), 0.05, 0.3, 0.4, 10).room(0.12, 0.35).done(0.03),
+    /* 장례 행렬: 조종이 울리고 마차 셋이 달려온다 */
+    u_gravedigger: s => {
+      const x = new Sf(2.6, s);
+      bell(x, 0, 311, 0.95, 0.9);
+      organ(x, 0.05, [147, 175, 220, 294], 1.9, 0.1);
+      gallop(x, 0.3, 2.1, 0.55, 0.95, 0.31);
+      gallop(x, 0.42, 1.9, 0.4, 1.12, 0.33);
+      wheels(x, 0.35, 1.9, 0.3, 0.85);
+      return x.room(0.22, 0.9, 0.35).done(0.3);
+    },
+    /* 일제 섬광: 섬광 가루가 잇달아 펑펑(0.12초마다 열넷) */
+    u_photographer: s => {
+      const x = new Sf(2.3, s);
+      shutter(x, 0, 0.8, 0.8);
+      for (let i = 0; i < 14; i++) blast(x, {...T.FLASH, a: 0.003, h: 0.012, t: 0.05, ck: 0.7}, 0.02 + i * 0.12 + x.r() * 0.045, 0.45 + x.r() * 0.55, 0.85 + x.r() * 0.75);
+      x.drive(1.5);
+      return hiss(x, {...T.FLASH, ht: 0.5, hi: 0.5}, 0.4, 1, 1.7).room(0.2, 0.8).done(0.2);
+    },
+    /* 대단원: 심벌즈와 나팔, 객석의 환호 */
+    u_acrobat: s => {
+      const x = new Sf(2.5, s),
+        E = u => Math.min(1, u * 5) * (u < 0.5 ? 1 : (1 - u) / 0.5);
+      cymbal(x, 0, 0.8, 0.4);
+      slam(x, 0, 0.6, 1.1);
+      brass(x, 0.02, 523, 0.12, 0.6, {a: 0.02, r: 0.03});
+      brass(x, 0.16, 659, 0.12, 0.6, {a: 0.02, r: 0.03});
+      brass(x, 0.3, 784, 0.75, 0.75, {a: 0.03, r: 0.3});
+      brass(x, 0.3, 1047, 0.75, 0.4, {a: 0.03, r: 0.3});
+      cymbal(x, 0.3, 0.7, 0.45);
+      claps(x, 0.5, 1.9, 260, 0.6, E);
+      return x.room(0.28, 1).done(0.25);
+    }
+  };
+}
+/* ======================= v0.60 효과음 — 보스 21 · 경고 · 펫 · 내가 맞음 =======================
+   v_<보스> 목소리(big = 나타날 때·필살기·변신) · b_<재질> 경고가 터짐(big = 넓은 자리) · b_shot 탄 · k_<박자> 기술 안의 박자 · p_<펫> · morph · fall · ouch
+   언제 나는지는 05i에 있다. 글째로 배경 일꾼에게 넘어간다 → 바깥의 이름을 쓰지 않는다 */
+function sfxFoes(M, B, K) {
+  'use strict';
+  const {TAU, env, hump, path, Sf} = M,
+    {tick, flame, boom, hits, strokes, T} = B.kit,
+    {MEOW, BIGDOG, GROWL, HOWL, WHINNY, SQUAWK, SCREAM, CRY, GROAN, BOAR, SQUEAL, CATHISS, LOWLAUGH, LADY, flat, brass, organ, chime, box, steam, bell, mouth, moan, breath, laugh, hoot, squeaks, boing, slam, clack, ticktock, clang, swish, whoosh, glass, rubble, soil, bubbles, splash, vent, arc, thunder, rumble} = K;
+  const of3 = s => [1, 0.95, 1.05][s % 3];
+  /* 마른 굴대가 끼이익 울고, 바퀴살이 덜컥인다 */
+  const axle = (x, at, d, v, k, seed) => {
+    mouth(x, {...SQUEAL, d, br: 0.2, rough: 0.7, r0: 0.6, r1: 0.9}, at, v, 0.86 * k, seed);
+    clack(x, at + d * 0.45, 0.5 * v, 0.9 * k);
+    return clack(x, at + d * 0.95, 0.4 * v, 1.05 * k);
+  };
+  return {
+    /* ── 중간 보스 ── */
+    /* 스프링힐드 잭: 용수철이 보잉, 미친 웃음 */
+    v_yagwang: (s, big) => {
+      const x = new Sf(big ? 1.8 : 1, s);
+      boing(x, 0, big ? 0.8 : 0.5, big ? 0.9 : 1.1 * of3(s), big ? 0.8 : 0.4);
+      laugh(x, big ? 0.32 : 0.16, 1, of3(s), big ? 8 : 5, s);
+      return x.room(0.16, 0.6, 0.45, 0.35).done(0.06);
+    },
+    /* 늑대인간: 긴 울부짖음. 큰 것은 멀리서 한 마리가 더 답한다 */
+    v_jangsan: (s, big) => {
+      const x = new Sf(big ? 2.25 : 0.95, s);
+      mouth(x, big ? HOWL : {...HOWL, d: 0.72}, 0, 1, big ? 0.94 : 1.02 * of3(s), s + 5);
+      if (big) mouth(x, {...HOWL, d: 1.2}, 0.62, 0.42, 1.14, s + 6);
+      return x.room(0.28, 1.1, 0.35, 0.4).done(0.12);
+    },
+    /* 저주받은 멧돼지: 꿀꿀, 큰 것은 꽥 */
+    v_geumdwaeji: (s, big) => {
+      const x = new Sf(big ? 1.6 : 0.75, s);
+      if (big) {
+        mouth(x, {...BOAR, d: 0.28}, 0, 1, 0.88 * of3(s), s + 7);
+        mouth(x, {...SQUEAL, d: 0.8}, 0.24, 1, 0.86, s + 9);
+        mouth(x, {...BOAR, d: 0.3}, 1.08, 0.9, 0.95 * of3(s), s + 8);
+      } else {
+        mouth(x, {...BOAR, d: 0.24}, 0, 1, 1.05 * of3(s), s + 7);
+        mouth(x, {...BOAR, d: 0.26}, 0.3, 0.9, 1.2 * of3(s), s + 8);
+      }
+      return x.room(0.13, 0.5).done(0.05);
+    },
+    /* 거대 바닷가재: 집게가 딱딱, 거품이 보글 */
+    v_geodaeha: (s, big) => {
+      const x = new Sf(big ? 1.7 : 0.75, s);
+      for (const [at, k, v] of big ? [[0, 0.8, 1], [0.12, 0.92, 0.8], [0.42, 0.76, 1], [0.52, 0.9, 0.8], [0.62, 0.84, 0.9], [0.95, 0.8, 0.8], [1.03, 0.92, 0.7]] : [[0, 1, 1], [0.1, 1.15, 0.85], [0.19, 1.05, 0.7]])
+        clack(x, at, v, 1.9 * k * of3(s)).modes({at, L: [[1460 * k, 0.8, 0.012], [2390 * k, 0.7, 0.009], [3720 * k, 0.4, 0.005]], v: 0.5 * v});
+      bubbles(x, 0.12, big ? 1.4 : 0.5, big ? 16 : 5, 0.16, 420);
+      if (big) splash(mouth(x, {...GROWL, d: 0.9}, 0.25, 0.8, 0.85, s), 0.3, 0.6, 0.8, 1.1);
+      return x.room(0.2, 0.7).done(0.06);
+    },
+    /* 체인질링: 어긋난 오르골. 큰 것은 요람에서 흐느낀다 */
+    v_yeommae: (s, big) => {
+      const x = new Sf(big ? 2.3 : 1, s),
+        k = [1, 1.06, 0.94][s % 3];
+      (big ? [[1175, 0], [1397, 0.2], [1109, 0.4], [1480, 0.6], [1175, 0.82], [880, 1.06]] : [[1175, 0], [1480, 0.16], [1109, 0.32]]).forEach(([f, at], i) => box(x, at, f * k * (1 + (i % 2 ? 0.012 : -0.01)), 0.55));
+      if (big) mouth(x, CRY, 0.75, 0.75, 1.02, s + 11);
+      return x.room(0.28, 1, 0.3).done(0.12);
+    },
+    /* 붉은 죽음: 흑단 시계가 댕댕. 큰 것은 큰 종과 넋의 한숨 */
+    v_yeoksin: (s, big) => {
+      const x = new Sf(big ? 2.4 : 1.1, s);
+      if (!big) {
+        ticktock(bell(x, 0.004, 330 * of3(s), 0.8, 0.26), 0, 0.7);
+        return ticktock(bell(x, 0.244, 262 * of3(s), 1, 0.36), 0.24, 0.7, 0.88).room(0.25, 0.8, 0.35).done(0.1);
+      }
+      for (let i = 0; i < 2; i++) ticktock(x, i * 0.3, 1, i % 2 ? 0.88 : 1);
+      bell(x, 0.55, 262, 1, 0.75);
+      organ(x, 0.6, [131, 156, 185, 262], 1.5, 0.09);
+      return moan(x, 0.75, 0.4, 0.66, 1.1).room(0.28, 1.1, 0.35).done(0.2);
+    },
+    /* 이름 없는 피조물: 꿰맨 목의 신음, 실밥 사이의 전기 */
+    v_baekdusan: (s, big) => {
+      const x = new Sf(big ? 1.9 : 0.95, s);
+      mouth(x, big ? {...GROAN, d: 1.35} : {...GROAN, d: 0.7}, 0, 1, (big ? 1.02 : 1.16) * of3(s), s + 12);
+      arc(x, 0.05, big ? 0.35 : 0.2, 0.3);
+      if (big) {
+        arc(x, 0.75, 0.3, 0.45);
+        arc(x, 1.2, 0.4, 0.35);
+      }
+      return x.room(0.24, 0.9, 0.45, 0.25).done(0.08);
+    },
+    /* 해를 쫓는 늑대: 으르렁, 불길이 인다 */
+    v_bulgae: (s, big) => {
+      const x = new Sf(big ? 1.9 : 0.85, s);
+      mouth(x, big ? {...GROWL, d: 0.95} : {...GROWL, d: 0.5}, 0, 1, (big ? 0.95 : 1.12) * of3(s), s + 13);
+      flame(x, big ? 0.35 : 0.1, big ? 1.3 : 0.6, 0.55);
+      if (big) mouth(x, {...HOWL, d: 0.9}, 0.75, 0.6, 0.84, s + 14);
+      return x.room(0.2, 0.8).done(0.08);
+    },
+    /* 저절로 불붙은 사내: 불길이 확 일고, 그 속에서 신음한다 */
+    v_jigwi: (s, big) => {
+      const x = new Sf(big ? 1.9 : 0.95, s).noise({d: 0.3, e: hump(0.3, 0.7), type: 'lp', f: path([[0, 700], [0.1, 2600 * of3(s)], [0.3, 900]]), q: 0.8, v: 1});
+      flame(x, 0.04, big ? 1.7 : 0.8, 0.45);
+      mouth(x, {...GROAN, d: 0.7}, big ? 0.15 : 0.08, 1, 1.25 * of3(s), s + 15);
+      if (big) mouth(x, {...GROAN, d: 0.8}, 0.85, 1, 1.12 * of3(s), s + 25);
+      return x.room(0.18, 0.7).done(0.08);
+    },
+    /* 어릿광대: 이를 갈고 키득거린다 */
+    v_jangjamari: (s, big) => {
+      const x = new Sf(big ? 2.1 : 1, s);
+      strokes(x, {...T.SAW, n: big ? 2 : 1, gap: 0.24, d: 0.2, am: 58, ad: 0.9, f0: 900, f1: 1700, f2: 1100, q: 1.8, bo: 0.6, bf: 640, me: 0}, 0, 0.8);
+      laugh(x, big ? 0.5 : 0.24, 1, 1.32 * of3(s), big ? 9 : 5, s + 3, 0.125);
+      if (big) brass(brass(x, 0, 311, 0.16, 0.5, {a: 0.02, r: 0.04}), 0.2, 233, 0.24, 0.5, {a: 0.02, r: 0.06});
+      return x.room(0.22, 0.8, 0.45, 0.3).done(0.08);
+    },
+    /* ── 막 보스 ── */
+    /* 하이드 씨: 지팡이로 돌바닥을 딱딱, 낮은 웃음 */
+    v_dokchief: (s, big) => {
+      const x = new Sf(big ? 2.1 : 1.05, s);
+      clack(x, 0, 1, 1.25 * of3(s));
+      if (big) clack(x, 0.2, 0.9, 1.15 * of3(s));
+      return laugh(x, big ? 0.42 : 0.16, 1, of3(s), big ? 6 : 4, s + 4, big ? 0.2 : 0, LOWLAUGH).room(0.16, 0.6, 0.5, 0.4).done(0.06);
+    },
+    /* 흡혈 귀부인: 속삭임과, 젖은 손가락으로 문지른 유리잔의 울림 */
+    v_gumiho: (s, big) => {
+      const x = new Sf(big ? 2.4 : 1.15, s),
+        k = of3(s);
+      breath(x, 0, 0.42, 0.6, false);
+      mouth(x, big ? {...LADY, d: 1.05} : {...LADY, d: 0.8, at: 0.12}, 0.1, 1, 1.12 * k, s + 24);
+      if (big) mouth(x, {...LADY, d: 1.05}, 0.95, 0.95, 0.944 * k, s + 25);
+      if (big) mouth(x, {...LADY, d: 1.7}, 0.25, 0.4, 1.68 * k, s + 26);
+      return x.room(0.32, 1.3, 0.3).done(0.15);
+    },
+    /* 폭풍 사냥꾼: 사냥 나팔. 큰 것은 천둥과 함께 */
+    v_gangcheol: (s, big) => {
+      const x = new Sf(big ? 2.3 : 0.85, s);
+      if (big) thunder(x, 0.05, 0.75, 1.7);
+      if (big) brass(x, 0.1, 220, 0.34, 0.8, {a: 0.07, cut: 9});
+      brass(x, big ? 0.44 : 0, big ? 330 : 294 * of3(s), big ? 1.3 : 0.62, 1, {a: 0.07, r: 0.25, cut: 9, vib: 0.007});
+      brass(x, big ? 0.44 : 0.02, big ? 220 : 196 * of3(s), big ? 1.3 : 0.6, 0.6, {a: 0.09, r: 0.25, cut: 8, vib: 0.006});
+      return x.drive(1.3).room(0.3, 1.1, 0.35, 0.3).done(0.2);
+    },
+    /* 바다뱀: 물이 갈라지고 깊은 데서 포효한다 */
+    v_imugi: (s, big) => {
+      const x = new Sf(big ? 2.2 : 1, s);
+      splash(x, 0, 0.9, 0.75 * of3(s), big ? 1.2 : 0.6);
+      mouth(x, {...GROWL, d: big ? 1.3 : 0.75}, big ? 0.15 : 0.05, 1.1, 0.84 * of3(s), s + 16);
+      if (big) splash(x, 1.1, 0.5, 0.6, 0.9);
+      return x.room(0.26, 1).done(0.12);
+    },
+    /* 악몽: 유령 말이 운다 */
+    v_eoduk: (s, big) => {
+      const x = new Sf(big ? 2 : 0.9, s);
+      mouth(x, big ? {...WHINNY, d: 1.25} : {...WHINNY, d: 0.62}, 0, 1, (big ? 0.92 : 1.02) * of3(s), s + 17);
+      moan(x, big ? 0.25 : 0.1, 0.28, 0.62, big ? 1.4 : 0.6);
+      return x.room(0.24, 1.1, 0.35, 0.3).done(0.12);
+    },
+    /* 증기 인간: 증기 기적과 쇳소리 */
+    v_bulgasari: (s, big) => {
+      const x = new Sf(big ? 2.1 : 0.95, s);
+      if (!big) return clang(steam(x, 0, 587 * of3(s), 0.6, 1), 0.62, 0.1, 0.6, 0.04).room(0.18, 0.6).done(0.05);
+      steam(steam(x, 0, 587, 0.35, 0.8), 0.42, 587, 0.95, 1);
+      for (const at of [1.3, 1.5, 1.68]) x.noise({at, d: 0.16, e: env(0.004, 0.02, 0.035), type: 'hp', f: 1300, q: 0.7, v: 0.7}).modes({at, L: [[312, 0.7, 0.05], [515, 0.8, 0.045], [873, 0.7, 0.035], [1420, 0.5, 0.02]], v: 0.45});
+      return x.room(0.18, 0.6, 0.4, 0.2).done(0.1);
+    },
+    /* 산의 왕: 포효하고, 바위가 굴러 내린다 */
+    v_jiha: (s, big) => {
+      const x = new Sf(big ? 2.1 : 1, s);
+      if (!big) {
+        rumble(mouth(x, {...GROWL, d: 0.7}, 0, 1.3, 0.8 * of3(s), s + 18), 0, 0.85, 0.25, 1.1);
+        return rubble(x, 0.28, 0.16, 0.8, 0.6).room(0.24, 1, 0.5).done(0.12);
+      }
+      mouth(x, {...GROWL, d: 0.75}, 0, 0.9, 0.84 * of3(s), s + 18);
+      mouth(x, {...GROWL, d: 0.95}, 0.55, 1.3, 0.76 * of3(s), s + 19);
+      return rubble(rubble(x, 0.35, 0.22, 0.8, 0.6), 1.2, 0.25, 0.7, 0.7).room(0.26, 1.1, 0.5).done(0.12);
+    },
+    /* 록: 하늘을 찢는 외침, 큰 것은 날개까지 */
+    v_samdu: (s, big) => {
+      const x = new Sf(big ? 2.1 : 0.85, s);
+      mouth(x, big ? {...SQUAWK, d: 0.95} : {...SQUAWK, d: 0.55}, 0, 1, (big ? 0.8 : 0.92) * of3(s), s + 19);
+      if (big) {
+        mouth(x, {...SQUAWK, d: 0.7}, 0.85, 0.75, 0.88, s + 20);
+        for (const [at, v] of [[0.3, 0.35], [0.72, 0.4], [1.18, 0.35], [1.6, 0.25]]) whoosh(x, at, v, 0.55, 0.36);
+      }
+      return x.room(0.28, 1.1, 0.35, 0.45).done(0.12);
+    },
+    /* 앙쿠: 수레가 삐걱. 큰 것은 낮은 종과 넋의 한숨 */
+    v_saja: (s, big) => {
+      const x = new Sf(big ? 2.4 : 0.9, s);
+      axle(x, 0, big ? 0.62 : 0.58, 1, 0.94 * of3(s), s + 27);
+      if (big) {
+        axle(x, 0.74, 0.55, 0.8, 0.8, s + 28);
+        bell(x, 0.35, 220, 0.8, 0.9);
+        moan(x, 0.9, 0.6, 0.6, 1.2);
+      } else moan(x, 0.12, 0.25, 0.68, 0.6);
+      return x.room(0.24, 1.1, 0.35).done(0.15);
+    },
+    /* 밤의 백작: 성의 풍금, 박쥐 떼 */
+    v_geuseunde: (s, big) => {
+      const x = new Sf(big ? 2.5 : 1.05, s),
+        k = [1, 0.944, 1.06][s % 3],
+        H = big ? [147, 175, 220, 294, 349, 440] : [294, 349, 440];
+      organ(x, 0, H.map(f => f * (big ? 1 : k)), big ? 2.1 : 0.75, big ? 0.16 : 0.24);
+      squeaks(x, 0.1, big ? 1.6 : 0.6, big ? 22 : 8, 0.3);
+      if (big) for (let i = 0; i < 12; i++) whoosh(x, 0.25 + i * 0.13 + x.r() * 0.05, 0.25 + x.r() * 0.25, 0.8 + x.r() * 0.4, 0.09);
+      return x.room(0.34, 1.4, 0.3).done(0.2);
+    },
+    /* 마술사의 분신: 반짝이며 나타난다 */
+    v_jwclone: (s, big) => {
+      const x = new Sf(big ? 1.6 : 0.8, s),
+        n = big ? 12 : 6;
+      for (let i = 0; i < n; i++) chime(x, i * 0.055 + x.r() * 0.02, [1319, 1568, 1760, 2093, 2349, 2637][(i * 5 + s) % 6], 0.28, 0.12);
+      return vent(x, 0, big ? 0.5 : 0.3, 0.4, 0.8).room(0.28, 1, 0.3).done(0.08);
+    },
+    /* ── 모습을 바꾸고 쓰러짐 ── */
+    /* 빨려 들다가 터진다 */
+    morph: s => {
+      const x = new Sf(2.1, s),
+        e = t => (t < 0.93 ? (t / 0.93) ** 2 : Math.max(0, (0.95 - t) / 0.02));
+      x.noise({d: 0.95, e, f: path([[0, 260], [0.95, 3600]]), q: 1.6, v: 1.2});
+      for (const k of [1, 1.5, 2.02]) x.tone({d: 0.95, e, f: path([[0, 110 * k], [0.95, 440 * k]]), wave: 'saw', v: 0.14});
+      boom(x, 0.95, 1.6, 1.1).drive(1.9);
+      return x.noise({at: 0.98, d: 1, e: env(0.02, 0.05, 0.22), f: 520, q: 0.6, v: 0.6}).room(0.25, 0.9).done(0.2);
+    },
+    /* 큰 몸이 무너진다 */
+    fall: s => {
+      const x = new Sf(2.1, s);
+      slam(x, 0.12, 0.8, 0.9);
+      slam(x, 0.42, 1, 0.74).drive(2.1);
+      rumble(x, 0.1, 1.5, 0.6);
+      rubble(rubble(x, 0.2, 0.6, 0.9, 0.8), 0.6, 0.7, 0.75, 0.9);
+      soil(x, 0.3, 1.2, 0.4, 40);
+      return moan(x, 0.5, 0.45, 0.6, 1.3).room(0.26, 1).done(0.15);
+    },
+    /* ── 경고가 터진다 ── */
+    /* 돌 · 몸통 · 발톱 */
+    b_crack: (s, big) => rubble(slam(new Sf(big ? 0.8 : 0.55, s), 0, 1, (big ? 0.85 : 1.1) * of3(s)).drive(big ? 2.4 : 1.8), 0.03, big ? 0.7 : 0.5, of3(s), big ? 0.7 : 0.45).room(0.13, 0.4).done(0.03),
+    /* 불 */
+    b_fire: (s, big) => {
+      const x = new Sf(big ? 1 : 0.7, s).noise({d: 0.2, e: hump(0.2, 0.45), type: 'lp', f: path([[0, 900], [0.05, 2300 * of3(s)], [0.2, 700]]), q: 0.8, v: 1.4});
+      boom(x, 0.01, big ? 1.15 : 0.85, 0.75).drive(1.7);
+      return flame(x, 0.04, big ? 0.85 : 0.55, 0.6).room(0.12, 0.4).done(0.04);
+    },
+    /* 얼음 */
+    b_ice: (s, big) => {
+      const x = new Sf(big ? 0.8 : 0.55, s).noise({d: 0.06, e: env(0.0004, 0.002, 0.01), f: 2400, q: 0.7, v: 1.3}).tone({d: 0.12, e: env(0.001, 0.002, 0.024), f: path([[0, 320], [0.05, 140]]), v: 0.5});
+      return glass(x, 0.005, 0.8, (big ? 0.86 : 1.05) * of3(s), big ? 3 : 2, big ? 10 : 7, big ? 0.7 : 0.5).room(0.14, 0.4).done(0.03);
+    },
+    /* 번개 */
+    b_bolt: (s, big) => {
+      const x = new Sf(big ? 1.4 : 0.9, s);
+      arc(x, 0, 0.13, 1.1);
+      thunder(x, 0.07, 0.8, big ? 1.25 : 0.72);
+      arc(x, 0.16, big ? 0.34 : 0.2, 0.45);
+      return x.drive(1.5).room(0.14, 0.5).done(0.06);
+    },
+    /* 물 */
+    b_water: (s, big) => splash(new Sf(big ? 1.05 : 0.65, s).tone({d: 0.2, e: env(0.002, 0.006, 0.04), f: path([[0, 260], [0.08, 110]]), v: 0.7}), 0, 1, (big ? 0.78 : 1) * of3(s), big ? 0.95 : 0.56).room(0.17, 0.5).done(0.04),
+    /* 독: 철벅, 부글부글 녹는다 */
+    b_acid: (s, big) => {
+      const x = new Sf(big ? 1 : 0.72, s),
+        d = big ? 0.92 : 0.64,
+        k = of3(s);
+      let z = 0;
+      splash(x, 0, 0.8, 0.8 * k, 0.24);
+      x.noise({at: 0.02, d, e: env(0.02, d * 0.35, d * 0.2), f: 1500 * k, q: 0.9, v: 1.2, src: () => ((z = z * 0.96 + (x.r() < 0.012 ? x.r() * 2 : 0)), (x.r() * 2 - 1) * (0.1 + Math.min(1.6, z)))});
+      return bubbles(x, 0.05, d * 0.85, big ? 20 : 12, 0.34, 480 * k).room(0.12, 0.35).done(0.04);
+    },
+    /* 넋 · 비명 · 요정의 기운 */
+    b_ghost: (s, big) => moan(new Sf(big ? 1 : 0.8, s), 0, 1, (big ? 0.8 : 1) * of3(s), big ? 0.8 : 0.6).room(0.25, 0.9).done(0.05),
+    /* 김: 치이익 */
+    b_steam: (s, big) => vent(new Sf(big ? 0.9 : 0.62, s).noise({d: 0.05, e: env(0.0006, 0.002, 0.01), type: 'lp', f: 4200, q: 0.8, v: 0.9}), 0.005, big ? 0.8 : 0.52, 1, 0.8 * of3(s)).room(0.14, 0.4).done(0.04),
+    /* 몸으로 달려든다: 휙, 뒤따라 묵직하게 부웅, 발에 흙이 튄다. 발소리를 고르게 넣으면 북 치는 것처럼 들린다 */
+    b_dash: s => soil(whoosh(whoosh(new Sf(0.7, s), 0, 0.9, of3(s), 0.36), 0.09, 0.7, 0.62 * of3(s), 0.42), 0, 0.36, 0.4).room(0.14, 0.4).done(0.03),
+    /* 탄을 뿌린다: 슈욱 */
+    b_shot: s => whoosh(new Sf(0.3, s), 0, 1, 0.62 * [1, 0.88, 1.12][s % 3], 0.2).tone({d: 0.12, e: env(0.004, 0.004, 0.026), f: path([[0, 620 * of3(s)], [0.1, 300]]), v: 0.4}).room(0.1, 0.25).done(0.02),
+    /* ── 기술 안의 박자 ── */
+    /* 시계가 한 번 친다 */
+    k_clock: s => ticktock(bell(new Sf(1.5, s), 0.004, 294 * [1, 0.997, 1.003][s % 3], 1, 0.5), 0, 0.5).room(0.24, 0.9, 0.35).done(0.15),
+    /* 바늘이 넘어간다 */
+    k_tick: s => ticktock(new Sf(0.24, s), 0, 1, s % 2 ? 0.88 : 1).room(0.26, 0.3).done(0.03),
+    /* 집게가 맞물린다: 착 */
+    k_snap: s => {
+      const x = whoosh(new Sf(0.42, s), 0, 0.5, 0.8, 0.12);
+      return clang(clack(x, 0.07, 1, 1.5 * of3(s)), 0.07, 0.6, 1.3 * of3(s), 0.035).drive(1.4).room(0.12, 0.35).done(0.03);
+    },
+    /* 이를 간다: 드드득 */
+    k_grind: s => strokes(new Sf(0.5, s), {...T.SAW, n: 1, d: 0.42, am: 62}, 0, 1, 0.8 * of3(s)).drive(1.3).room(0.12, 0.3).done(0.03),
+    /* 수레가 삐걱 */
+    k_creak: s => axle(new Sf(0.95, s), 0, 0.66, 1, 0.9 * of3(s), s + 29).room(0.16, 0.6).done(0.04),
+    /* 증기 기적 한 번 */
+    k_whistle: s => steam(new Sf(0.6, s), 0, 620 * of3(s), 0.46, 1).room(0.18, 0.6).done(0.05),
+    /* 김을 뺀다 */
+    k_vent: s => vent(vent(new Sf(0.95, s), 0, 0.85, 1, 0.62 * of3(s)), 0.02, 0.4, 0.6, 0.9).room(0.16, 0.5).done(0.05),
+    /* 자리를 바꾼다: 쑥 빨려 들어가 펑 */
+    k_blink: s =>
+      new Sf(0.55, s)
+        .noise({d: 0.22, e: t => (t <= 0 || t >= 0.22 ? 0 : (t / 0.22) ** 1.8), f: path([[0, 700], [0.22, 3600 * of3(s)]]), q: 2, v: 1.4})
+        .tone({at: 0.21, d: 0.14, e: env(0.001, 0.004, 0.028), f: path([[0, 760 * of3(s)], [0.06, 260]]), v: 0.9})
+        .noise({at: 0.21, d: 0.09, e: env(0.0005, 0.002, 0.012), f: 1500, q: 0.8, v: 1.1})
+        .room(0.2, 0.6)
+        .done(0.04),
+    /* 비명: 사람 같지 않게 갈라진다 */
+    k_scream: s => mouth(new Sf(0.8, s), {...SCREAM, d: 0.55}, 0, 1, [1, 1.05, 0.96][s % 3], s + 21).room(0.24, 0.8, 0.4, 0.3).done(0.05),
+    /* 울음 */
+    k_wail: s => mouth(new Sf(0.7, s), {...CRY, d: 0.5}, 0, 1, [1, 1.06, 0.95][s % 3], s + 22).room(0.22, 0.8).done(0.05),
+    /* 우르릉: 산과 하늘이 무너진다 */
+    k_rumble: s => rubble(rubble(rumble(new Sf(1.35, s), 0, 1.2, 0.8, 1.1 * of3(s)), 0.05, 0.8, 0.8, 0.8), 0.4, 0.7, 0.7, 0.8).drive(1.3).room(0.2, 0.7).done(0.1),
+    /* 큰 날개를 친다 */
+    k_flap: s => whoosh(whoosh(new Sf(0.72, s), 0, 1, 0.55 * of3(s), 0.36), 0.3, 0.6, 0.66 * of3(s), 0.3).room(0.16, 0.5).done(0.04),
+    /* ── 펫 ── */
+    /* 마스티프가 문다: 크앙 */
+    p_bite: s =>
+      mouth(new Sf(0.6, s), {...GROWL, d: 0.34, at: 0.03}, 0, 1, [1, 1.08, 0.94][s % 3], s + 20)
+        .modes({at: 0.3, L: [[1900, 0.8, 0.006], [3100, 0.6, 0.004]], v: 0.8})
+        .noise({at: 0.3, d: 0.04, e: env(0.0006, 0.001, 0.006), f: 1300, q: 0.8, v: 1.1})
+        .done(0.02),
+    /* 컹 컹 컹 */
+    p_bark: s => {
+      const x = new Sf(1.15, s);
+      for (const [at, k, v] of [[0, 1, 1], [0.29, 0.95, 0.95], [0.6, 1.05, 1]]) mouth(x, BIGDOG, at, v, k, s + Math.round(at * 100));
+      return x.room(0.12, 0.5, 0.45, 0.4).done(0.08);
+    },
+    /* 유령 사냥개의 울음 */
+    p_howl: s => mouth(new Sf(1.7, s), {...HOWL, d: 1.15}, 0, 1, 0.86 * of3(s), s + 23).room(0.32, 1.3, 0.3, 0.4).done(0.12),
+    /* 고양이가 할퀸다: 샥 */
+    p_claw: s => {
+      const x = new Sf(0.36, s).noise({d: 0.2, e: flat(0.2, 0.012, 0.12), type: 'hp', f: 2600, q: 0.8, v: 0.4});
+      for (let i = 0; i < 3; i++) swish(x, 0.02 + i * 0.026, 0.8, (1.35 + i * 0.14) * of3(s), 0.1);
+      return x.done(0.02);
+    },
+    /* 홀리는 눈: 하악 */
+    p_hiss: s => vent(new Sf(0.85, s), 0, 0.72, 1, [0.92, 1, 0.86][s % 3], CATHISS).room(0.1, 0.35).done(0.05),
+    /* 한밤의 울음: 이야아옹 */
+    p_yowl: s => mouth(new Sf(1.1, s), MEOW, 0, 1, [1, 0.97, 1.03][s % 3], s + 3).room(0.1, 0.5, 0.4, 0.15).done(0.06),
+    /* 올빼미가 내리꽂힌다: 쉭 */
+    p_dive: s => {
+      const x = whoosh(new Sf(0.38, s), 0, 1, 0.95 * of3(s), 0.24);
+      return x.noise({at: 0.16, d: 0.06, e: env(0.0012, 0.002, 0.01), f: 1500, q: 0.9, v: 0.6}).tone({at: 0.16, d: 0.1, e: env(0.002, 0.002, 0.018), f: path([[0, 380], [0.04, 200]]), v: 0.4}).room(0.09, 0.25).done(0.02);
+    },
+    /* 날개 회오리 */
+    p_gale: s => {
+      const x = strokes(new Sf(1.05, s), {...T.GALE, n: 3, gap: 0.24, d: 0.42}, 0, 1, 0.9 * of3(s));
+      for (let i = 0; i < 5; i++) whoosh(x, i * 0.17, 0.35, 0.75, 0.16);
+      return x.room(0.15, 0.45).done(0.05);
+    },
+    /* 부엉, 부엉 */
+    p_hoot: s => hoot(hoot(hoot(new Sf(1.45, s), 0, 0.17, 0.75, 1.12 * of3(s)), 0.33, 0.17, 0.8, 1.12 * of3(s)), 0.66, 0.46, 1, 1.12 * of3(s)).room(0.22, 0.7, 0.4).done(0.08),
+    /* ── 내가 맞음: 둔하게 퍽 ── */
+    ouch: s => {
+      const k = of3(s);
+      return new Sf(0.34, s)
+        .tone({d: 0.26, e: env(0.0012, 0.004, 0.0165), f: path([[0, 345 * k], [0.03, 230 * k], [0.2, 95 * k]]), v: 1.1})
+        .noise({d: 0.16, e: env(0.001, 0.003, 0.0232), type: 'lp', f: 3159, q: 0.8, v: 1.94})
+        .noise({d: 0.16, e: env(0.001, 0.004, 0.0256), f: 858 * k, q: 1.34, v: 0.86})
+        .noise({d: 0.05, e: env(0.0004, 0.001, 0.0081), f: 3694, q: 0.8, v: 0.43})
+        .drive(1.4)
+        .room(0.085, 0.32)
+        .done(0.02);
+    }
+  };
 }
 /* ======================= v0.58 효과음 2/3 — 요리법 =======================
    R[이름표] = (씨앗, 진화) → 소리. 무기 32 · 터짐 3 · 맞음 2 · 쓰러짐 5. 합공 14가지는 fuse()가 두 무기의 진화한 소리를 겹친다.
@@ -11875,11 +13259,13 @@ function sfxBook(M) {
     const b = pair ? fuse(pair[0], pair[1], seed) : R[id](seed, !!evo);
     return {b, l: M.loud(b)};
   }
-  return {R, make};
+  // v0.60 기술과 보스의 요리법(05g1~05g3)이 빌려 쓰는 연장
+  const kit = {tick, flame, boom, bell, hits, strokes, blast, hiss, CROW, DOG, T: {DICE, PILL, CHAIN, CAN, HOOP, SHARD, RUBBLE, SAW, KNIFE, LENS, GHOST, GALE, FLASH, ROCKET, DRUM}};
+  return {R, make, kit};
 }
 /* ======================= v0.58 효과음 3/3 — 트는 장치 =======================
-   엔진이 부르는 것: sfxTick(장면마다 한 번) · sfxUse(이번에 나간 무기들) · sfxHit(맞음) · sfxKill(쓰러짐) · sfxLand(터짐) · sfx(이름표)
-   규칙을 읽기만 한다. 게임 난수(rand)를 쓰지 않고, 소리 장치(AC)가 없거나 꺼져 있으면 아무것도 하지 않는다.
+   엔진이 부르는 것: sfxTick(장면마다 한 번) · sfxUse(이번에 나간 무기와 기술) · sfxHit(맞음) · sfxKill(쓰러짐) · sfxLand(터짐) · sfx(이름표)
+   기술 · 보스 · 경고 · 펫의 크기와 때는 05i에 있다(v0.60). 규칙을 읽기만 한다. 게임 난수(rand)를 쓰지 않고, 소리 장치(AC)가 없거나 꺼져 있으면 아무것도 하지 않는다.
    든 무기의 소리만 미리 만들어 둔다. 만드는 일은 배경 일꾼(Worker)이 하고, 일꾼을 못 쓰면 한 장면에 하나씩 만든다 */
 /* 휴대폰 스피커에서 느끼는 크기의 목표(dB): [원래, 진화]. 드물고 큰 것은 크게, 잦은 것은 작게. 효과음 크기 70일 때 */
 const SFX_LV = {
@@ -11938,7 +13324,8 @@ const SFX_BEAT = {gunstock: 1, bassdrum: 1};
 const SFX_LAND = {skyrocket: 'skyrocket_land', congreve: 'congreve_land', oilcan: 'oilcan_land', f_volley: 'congreve_land', f_lidfire: 'oilcan_land'};
 /* 쓰러지는 소리: 남기는 것(12c의 TR_LEAVE)에 따라. 몸이 남으면 철퍽, 형체가 없으면 휘이, 단단하면 와르르, 아이 모습은 천 소리 */
 const SFX_KILL = {side: 'kill', flat: 'kill', sprawl: 'kill', stone: 'killhard', log: 'killhard', planks: 'killhard', doll: 'killdoll', tuft: 'killdoll'};
-const SFX_MAX = 12, // 한꺼번에 나는 소리(절약 모드는 절반)
+const SFX_MAX = 16, // 한꺼번에 나는 소리(절약 모드는 절반)
+  SFX_SAME = 3, // 기술 · 보스 · 경고는 같은 소리가 셋까지만 겹친다(긴 여운이 자리를 다 차지하지 않게)
   SFX_SR = 32000,
   SFX_POST = 0.535; // 눌러 주는 장치가 저절로 키우는 만큼(1.87배)을 되돌린다. sfx_play.py가 잰다
 const SX = {
@@ -11946,11 +13333,12 @@ const SX = {
   t: 0, // 소리 장치의 시계(장면마다 한 번 읽음)
   buf: {}, // 이름표 → [{a: 소리, g: 크기}] 만들어 둔 것
   ask: {}, // 이름표 → 만들어 달라고 한 수
-  q: [], // 일꾼이 없을 때 차례를 기다리는 것
+  q: [], // 만들 차례를 기다리는 것(급한 것이 앞)
+  slow: 0,
   got: [], // 일꾼이 다 만들어 보낸 것(한 장면에 하나씩 푼다)
   last: {}, // 이름표 → 마지막으로 난 때
   play: [], // 지금 나는 소리
-  late: {}, // 아직 못 만들어 놓친 소리: 0.2초 안에 다 되면 그때라도 낸다
+  late: {}, // 아직 못 만들어 놓친 소리: 0.2초(보스의 목소리는 1초) 안에 다 되면 그때라도 낸다
   busy: 0, // 요즘 1초 남짓 동안 난 맞는 소리의 수(차츰 잊음)
   busyT: 0,
   wait: 0,
@@ -11986,7 +13374,8 @@ function sfxTick() {
     sfxNeed();
   }
   if (SX.got.length) sfxOpen(...SX.got.shift());
-  else if (SX.q.length) sfxMakeOne();
+  else if (SX.q.length && SX.w === null && (sfxRank(sfxBase(SX.q[0][0])) < 2 || !(SX.slow = (SX.slow + 1) % 8))) sfxMakeOne(); // 일꾼이 없으면 무기 말고는 여덟 장면에 하나씩(멈칫거리지 않게)
+  if (SX.q.length && SX.w !== null) sfxFeed();
 }
 /* 나가는 길: 크기 → 넘치지 않게 눌러 주는 장치 → 스피커. 배경음은 따로 나간다 */
 function sfxOut(ctx, dest = ctx.destination) {
@@ -12005,63 +13394,81 @@ function sfxOut(ctx, dest = ctx.destination) {
   g.post = p;
   return g;
 }
-/* 지금 필요한 소리: 든 무기(합공은 그 안의 둘까지) · 맞음 · 쓰러짐. 아닌 것은 버린다.
+/* 지금 필요한 소리: 든 무기(합공은 그 안의 둘까지) · 맞음 · 쓰러짐 · 그 밖(05i의 sfxMore). 아닌 것은 버린다.
    적은 차례대로 만든다: 느린 휴대폰에서도 첫 발에 소리가 나게 무기부터, 저마다 한 벌씩 먼저 */
 function sfxNeed() {
   const n = LOW ? 1 : 3,
     want = {},
-    on = G && G.weapons;
+    on = G && G.weapons,
+    add = (k, m = n) => (want[k] = Math.max(want[k] || 0, Math.min(n, m)));
   if (on)
     for (const w of wAll()) {
-      if (!sfxLv(w.id)) continue;
+      if (SFX_CUE[w.id] || !sfxLv(w.id)) continue;
       const e = w.evo && !w.kids ? '+' : '';
-      want[w.id + e] = w.kids ? Math.min(n, 2) : n;
+      add(w.id + e, w.kids ? 2 : n);
       const L = SFX_LAND[w.id];
-      if (L) want[L + (w.evo ? '+' : '')] = Math.min(n, 2);
+      if (L) add(L + (w.evo ? '+' : ''), 2);
     }
-  want.hit = want.crit = n;
+  add('hit');
+  add('crit');
   if (on) {
-    want[trGore() ? 'kill' : 'killsoft'] = n;
-    want.killghost = want.killhard = Math.min(n, 2);
-    want.killdoll = 1;
+    add(trGore() ? 'kill' : 'killsoft');
+    add('killghost', 2);
+    add('killhard', 2);
+    add('killdoll', 1);
+    sfxMore(add); // v0.60
   }
-  if (SX.demo) want.inkshot = Math.max(1, want.inkshot || 0);
+  if (SX.demo) add('inkshot', 1);
   for (const k in SX.ask)
     if (!want[k]) {
       delete SX.ask[k];
       delete SX.buf[k];
-      SX.q = SX.q.filter(q => q[0] !== k);
       SX.got = SX.got.filter(q => q[0] !== k);
     }
   for (const k in SX.late) if (!want[k]) delete SX.late[k];
+  SX.q = [];
   for (let i = 1; i <= 3; i++)
     for (const k in want)
       if (i <= want[k] && !(SX.ask[k] >= i)) {
         const id = sfxBase(k),
-          f = WD[id] && WD[id].fuse;
-        SX.ask[k] = i;
-        sfxAsk([k, id, i, k !== id || !!f, f ? [f.a, f.b] : null]);
+          f = WD[id] && WD[id].fuse,
+          q = [k, id, i, k !== id || !!f, f ? [f.a, f.b] : null];
+        // 이미 한 번 놓친 소리(막 얻은 무기, 막 나온 보스)는 맨 앞으로
+        if (i === 1 && SX.late[k]) SX.q.unshift(q);
+        else SX.q.push(q);
       }
 }
-function sfxAsk(q) {
+/* 일꾼에게는 둘씩만 맡긴다: 만들 것이 백 가지쯤이라, 한꺼번에 맡기면 막 얻은 무기가 줄 끝에서 몇 초를 기다린다 */
+function sfxFeed() {
   if (SX.w === undefined) SX.w = sfxWorker();
-  if (!SX.w) return void SX.q.push(q);
-  if (!SX.open++) SX.heard = SX.t;
-  SX.w.postMessage(q);
+  while (SX.w && SX.q.length && SX.open < 2) {
+    const q = SX.q.shift();
+    SX.ask[q[0]] = q[2];
+    if (!SX.open++) SX.heard = SX.t;
+    SX.w.postMessage(q);
+  }
 }
 /* 일꾼을 못 쓰게 됨(막아 둔 브라우저, 대답이 없음): 받지 못한 것까지 처음부터 여기서 만든다 */
 function sfxLost() {
   try {
     SX.w.terminate();
   } catch (e) {}
-  Object.assign(SX, {w: null, open: 0, ask: {}, buf: {}, got: [], wait: 0});
+  Object.assign(SX, {w: null, open: 0, ask: {}, buf: {}, got: [], q: [], wait: 0});
 }
-/* 만드는 계산(05f·05g)을 글로 넘겨 일꾼을 세운다. 못 세우면 null → 한 장면에 하나씩 */
+/* 책들을 하나로 잇는다: 무기(05g) + 연장(05g1) → 기술(05g2) · 괴물과 펫(05g3). 이것도 글째로 넘어가므로 바깥의 이름을 쓰지 않는다 */
+function sfxWhole(maker, book, kit, skills, foes) {
+  const M = maker(),
+    B = book(M),
+    K = kit(M, B);
+  Object.assign(B.R, skills(M, B, K), foes(M, B, K));
+  return B;
+}
+/* 만드는 계산(05f·05g…)을 글로 넘겨 일꾼을 세운다. 못 세우면 null → 한 장면에 하나씩 */
 function sfxWorker() {
   try {
     if (typeof Worker !== 'function' || typeof Blob !== 'function') return null;
     const u = URL.createObjectURL(
-        new Blob([`const M=(${sfxMaker})(),B=(${sfxBook})(M);onmessage=e=>{const [k,id,s,evo,p]=e.data,r=B.make(id,s,evo,p);postMessage([k,r.b,r.l],[r.b.buffer])}`], {type: 'text/javascript'})
+        new Blob([`const B=(${sfxWhole})(${sfxMaker},${sfxBook},${sfxKit},${sfxSkills},${sfxFoes});onmessage=e=>{const [k,id,s,evo,p]=e.data,r=B.make(id,s,evo,p);postMessage([k,r.b,r.l],[r.b.buffer])}`], {type: 'text/javascript'})
       ),
       w = new Worker(u);
     w.onmessage = e => sfxGot(...e.data);
@@ -12073,7 +13480,8 @@ function sfxWorker() {
 }
 function sfxMakeOne() {
   const [k, id, s, evo, pair] = SX.q.shift();
-  if (!SX.book) SX.book = sfxBook(sfxMaker());
+  if (!SX.book) SX.book = sfxWhole(sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes);
+  SX.ask[k] = s;
   const r = SX.book.make(id, s, evo, pair);
   sfxOpen(k, r.b, r.l);
 }
@@ -12095,11 +13503,29 @@ function sfxOpen(k, b, l) {
   const p = SX.late[k];
   if (p) {
     delete SX.late[k];
-    if (AC.currentTime - p.t < 0.2) sfx(id, p.x, k !== id, p.demo);
+    if (AC.currentTime - p.t < (SFX_WAIT.test(id) ? 1 : 0.2)) sfx(id, p.x, k !== id, p.demo, p.rate);
   }
 }
-/* 소리 하나를 낸다. x는 싸움터의 가로 자리(왼쪽·오른쪽으로 조금 치우침), demo는 창이 떠 있어도 냄 */
-function sfx(id, x, evo, demo) {
+/* v0.60 자리를 양보하는 차례: 0 맞고 쓰러짐 → 1 무기 → 2 기술 · 펫 · 탄 → 3 보스 · 경고 · 궁극 오의 · 나.
+   자리가 차면 낮은 것부터 물러나고, 높은 것은 낮은 것 때문에 끊기지 않는다 */
+const SFX_WAIT = /^(v_|u_|morph|fall)/, // 길어서 조금 늦게 나도 되는 것
+  SFX_TOP = {morph: 1, fall: 1, ouch: 1, revival: 1},
+  SFX_RK = {};
+function sfxRank(id) {
+  if (SFX_RK[id] === undefined) SFX_RK[id] = SFX_SMALL[id] ? 0 : id === 'b_shot' || /^p_/.test(id) ? 2 : SFX_TOP[id] || /^[vbku]_/.test(id) ? 3 : SFX_CUE[id.replace(/_land$/, '')] ? 2 : 1;
+  return SFX_RK[id];
+}
+/* 나던 소리를 살며시 거둔다 */
+function sfxCut(p) {
+  SX.play.splice(SX.play.indexOf(p), 1);
+  try {
+    p.g.gain.setTargetAtTime(0, SX.t, 0.008);
+    p.s.stop(SX.t + 0.05);
+  } catch (e) {}
+}
+/* 소리 하나를 낸다. x는 싸움터의 가로 자리(왼쪽·오른쪽으로 조금 치우침), evo는 진화한 무기 · 보스의 긴 목소리 · 넓은 경고,
+   demo는 창이 떠 있어도 냄, rate는 높이와 빠르기(보스의 모습, 쓰러질 때) */
+function sfx(id, x, evo, demo, rate = 1) {
   if (!SX.live || (modal && !demo)) return false;
   const k = evo ? id + '+' : id,
     t = SX.t,
@@ -12109,34 +13535,36 @@ function sfx(id, x, evo, demo) {
   const B = SX.buf[k];
   if (!B || !B.length) {
     // 막 얻은 무기: 곧바로 만들게 하고, 다 되면 늦지 않은 때만 낸다(sfxOpen)
-    SX.late[k] = {t: AC.currentTime, x, demo};
+    SX.late[k] = {t: AC.currentTime, x, demo, rate};
     if (!SX.ask[k]) SX.wait = 0;
     return false;
   }
-  // 자리가 없으면 물러나는 차례: 맞는 소리·쓰러지는 소리 → 가장 오래된 여운(0.35초 지난 것) → 나가는 소리를 낼 때는 막 터진 소리도.
-  // 길고 잦은 폭발음이 자리를 다 차지해 다른 무기가 조용해지지 않게(절약 모드는 여섯 자리뿐)
-  const small = !!SFX_SMALL[id],
-    boom = id.endsWith('_land');
+  const rank = sfxRank(id),
+    boom = /_land$|^b_/.test(id);
   SX.play = SX.play.filter(p => p.end > t);
+  if (rank > 1) {
+    const same = SX.play.filter(p => p.id === id);
+    if (same.length >= SFX_SAME) sfxCut(same[0]);
+  }
+  // 자리가 없으면: 나보다 낮은 차례 가운데 가장 낮고 오래된 것 → 같은 차례의 여운(0.35초 지난 것) → 나가는 소리를 낼 때는 막 터진 소리도.
+  // 길고 잦은 폭발음이 자리를 다 차지해 다른 무기가 조용해지지 않게(절약 모드는 자리가 반)
   if (SX.play.length >= (LOW ? SFX_MAX / 2 : SFX_MAX)) {
-    let i = -1;
-    if (!small) i = SX.play.findIndex(p => p.small);
-    if (i < 0 && !small) i = SX.play.findIndex(p => t - p.t > 0.35);
-    if (i < 0 && !small && !boom) i = SX.play.findIndex(p => p.boom && t - p.t > 0.1);
-    if (i < 0) return false;
-    const q = SX.play.splice(i, 1)[0];
-    try {
-      q.g.gain.setTargetAtTime(0, t, 0.006);
-      q.s.stop(t + 0.04);
-    } catch (e) {}
+    let q = null;
+    for (const p of SX.play) if (p.rank < rank && (!q || p.rank < q.rank)) q = p;
+    if (!q && rank) q = SX.play.find(p => p.rank === rank && t - p.t > 0.35);
+    if (!q && rank && !boom) q = SX.play.find(p => p.rank === rank && p.boom && t - p.t > 0.1);
+    if (!q) return false;
+    sfxCut(q);
   }
   SX.last[id] = t;
   const o = B[(SX.r() * B.length) | 0],
-    rate = 0.95 + SX.r() * 0.1,
-    // 이어지면 조금씩 작게, 한꺼번에 몰리면 나눠 갖는다
-    near = SX.play.reduce((n, p) => n + (t - p.t < 0.12 ? 1 : 0), 0);
-  let v = Math.min(1, 0.62 + 0.38 * gap) / (1 + 0.2 * near);
-  if (small) {
+    spd = (0.95 + SX.r() * 0.1) * rate,
+    // 이어지면 조금씩 작게, 한꺼번에 몰리면 나눠 갖는다(기술과 보스는 저희끼리만 나눈다: 맞는 소리 때문에 작아지지 않게)
+    near = SX.play.reduce((n, p) => n + (t - p.t < 0.12 && (rank < 2 || p.rank > 1) ? 1 : 0), 0);
+  let v = id === 'ouch' ? 1 : Math.min(1, 0.62 + 0.38 * gap) / (1 + 0.2 * near);
+  // v0.60 보스 · 경고 · 내가 맞는 소리가 막 났으면 무기와 맞는 소리는 한 걸음 물러난다(위험한 순간이 가장 또렷하게, 소리가 늘어도 시끄럽지 않게)
+  if (rank < 2 && SX.play.some(p => p.rank === 3 && t - p.t < 0.4)) v *= rank ? 0.75 : 0.6;
+  if (!rank) {
     // 맞는 소리가 몇 초씩 쉼 없이 이어지면 반쯤까지 물러난다(그보다 작으면 배경음에 묻힌다). 잠깐 쉬면 돌아온다
     SX.busy = SX.busy * Math.exp((SX.busyT - t) / 1.2) + 1;
     SX.busyT = t;
@@ -12146,7 +13574,7 @@ function sfx(id, x, evo, demo) {
     const s = AC.createBufferSource(),
       g = AC.createGain();
     s.buffer = o.a;
-    s.playbackRate.value = rate;
+    s.playbackRate.value = spd;
     g.gain.value = o.g * v;
     s.connect(g);
     const pan = x === undefined || !G || !G.P ? 0 : Math.max(-0.55, Math.min(0.55, (x - G.P.x) / 220));
@@ -12157,14 +13585,14 @@ function sfx(id, x, evo, demo) {
       p.connect(SX.out);
     } else g.connect(SX.out);
     s.start(t);
-    SX.play.push({s, g, t, end: t + o.a.length / SFX_SR / rate, small, boom, k});
+    SX.play.push({s, g, t, end: t + o.a.length / SFX_SR / spd, id, k, rank, boom});
   } catch (e) {
     return false;
   }
   return true;
 }
 const SFX_SMALL = {hit: 1, crit: 1, kill: 1, killsoft: 1, killghost: 1, killhard: 1, killdoll: 1};
-/* 이번 장면에 나간 무기 */
+/* 이번 장면에 나간 무기와 기술 */
 function sfxUse(used) {
   if (!SX.live) return;
   for (const id of used) {
@@ -12177,10 +13605,11 @@ function sfxUse(used) {
 function sfxKid(k) {
   if (SX.live && SFX_LV[k.id] && !SFX_TOUCH[k.id] && !SFX_BEAT[k.id]) sfx(k.id, undefined, true);
 }
-/* burn = 뒤에 이어지는 불·독·장판의 피해: 닿은 것이 아니므로 맞는 소리만 */
+/* burn = 뒤에 이어지는 불·독·장판의 피해: 닿은 것이 아니므로 맞는 소리만(등불의 원처럼 장판이 곧 기술인 것은 제 소리도) */
 function sfxHit(e, crit, burn) {
   if (!SX.live) return;
-  const src = !burn && SFX_TOUCH[HSRC || CUR_SRC];
+  const by = SFX_TOUCH[HSRC || CUR_SRC],
+    src = burn && by !== 'lampring' ? null : by;
   if (src && SX.t - (SX.last[src] ?? -9) > (SFX_GAP[src] || 0.085)) {
     const w = wAll().find(w => w.id === src);
     if (w) sfx(src, e.x, !!w.evo);
@@ -12196,10 +13625,10 @@ function sfxKill(e) {
   if (SX.t - (SX.last._kill ?? -9) < SFX_GAP.kill) return;
   if (sfx(k, e.x)) SX.last._kill = SX.t;
 }
-/* 터지는 자리. 무기의 것이면 true(옛 전자음을 내지 않는다) */
+/* 터지는 자리. 제 소리가 있으면 true(옛 전자음을 내지 않는다). 궁극 오의는 직업마다 */
 function sfxLand(src, x) {
-  const L = SFX_LAND[src];
-  if (!L) return false;
+  const L = src === 'ult' ? `u_${G.cid}_land` : SFX_LAND[src];
+  if (!L || !SFX_LV[L]) return false;
   if (SX.live) {
     const w = G.weapons.find(w => w.id === src);
     sfx(L, x, !!(w && w.evo));
@@ -12221,6 +13650,281 @@ function sfxDemo() {
   sfxTick();
   delete SX.last.inkshot;
   sfx('inkshot', undefined, false, true);
+}
+/* ======================= v0.60 효과음 — 기술 · 보스 · 경고 · 펫을 언제, 얼마나 크게 =======================
+   설계: docs/superpowers/specs/2026-12-25-skill-boss-sounds-design.md. 요리법은 05g2(기술 · 궁극 오의) · 05g3(보스 · 경고 · 펫), 트는 장치는 05h.
+   규칙을 읽기만 하고 게임 난수(rand)를 쓰지 않는다 */
+/* 전직 기술 72: [언제, 크기(dB), 틈(초)]
+   use = 나가는 순간(엔진이 w.t로 앎) · beat = 칠 때마다 제 자리에서 부름 · touch = 괴물에 닿을 때, 적은 틈을 두고 · event = 그 일이 일어날 때.
+   겨눌 괴물이 없으면 아무 일도 하지 않는 기술(수갑 · 기소장 · 표적 · 밀정 · 비소 거울 · 섬광 한 방)은 touch나 event로 둔다: 빈 들판에서 울리지 않게.
+   새 기술을 넣으면 여기에 한 줄, 요리법을 05g2에 하나(떨어지거나 터지면 `_land`도) */
+const SFX_SK = {
+  latin: ['use', -28.5],
+  lampring: ['touch', -31, 1.8],
+  alphabet: ['use', -25],
+  folio: ['touch', -29, 0.42],
+  quill: ['use', -26],
+  stormcage: ['use', -28],
+  warrant: ['use', -23],
+  constable: ['touch', -29, 5],
+  shackle: ['touch', -28, 0.3],
+  indict: ['touch', -25.5, 0.3],
+  decree: ['use', -24.5],
+  informers: ['event', -29, 0.3],
+  firstaid: ['use', -29.5],
+  cautery: ['use', -28],
+  medbook: ['use', -26],
+  physic: ['use', -29],
+  revival: ['event', -22.5],
+  carbolic: ['use', -31.5],
+  arsenic: ['use', -31],
+  syringe: ['use', -29],
+  toxins: ['use', -26],
+  vermin: ['touch', -31, 1.6],
+  toxpool: ['use', -26.5],
+  arsenicmirror: ['event', -29, 0.3],
+  mark: ['touch', -29, 0.3],
+  warden: ['use', -26],
+  beaters: ['touch', -29, 0.5],
+  wanted: ['use', -29.5],
+  grandhunt: ['use', -23.5],
+  skycoin: ['event', -24.5],
+  grapple: ['use', -28.5],
+  huntknife: ['beat', -27.5],
+  horn: ['touch', -26.5, 5],
+  coach: ['use', -25],
+  drive: ['use', -24.5],
+  posse: ['touch', -27, 1.5],
+  upheave: ['use', -25.5],
+  tombstone: ['use', -28.5],
+  hearse: ['use', -24.5],
+  diggers: ['touch', -28, 0.5],
+  tremor: ['beat', -22.5],
+  sinkhole: ['use', -25.5],
+  roundfire: ['use', -25],
+  leadrain: ['use', -28.5],
+  longshot: ['use', -23],
+  tripleshot: ['beat', -26],
+  flares: ['use', -26.5],
+  vigildogs: ['touch', -27.5, 1.3],
+  shadowaide: ['touch', -29, 1.1],
+  dropshutter: ['touch', -29, 0.4],
+  groupphoto: ['use', -23.5],
+  soulplate: ['event', -29, 0.6],
+  longcloth: ['touch', -29, 0.5],
+  skybelow: ['use', -26],
+  flashbolt: ['touch', -26.5, 0.3],
+  fivetripods: ['use', -29],
+  plateshatter: ['use', -27.5],
+  posneg: ['touch', -29, 0.45],
+  flashburst: ['beat', -26.5, 0.2],
+  photogun: ['use', -29],
+  fanfare: ['use', -27.5],
+  hush: ['use', -25.5],
+  slowwaltz: ['beat', -27, 1.4],
+  ribbons: ['touch', -30, 0.45],
+  ovation: ['use', -24],
+  tightrope: ['beat', -27],
+  fourknives: ['touch', -28.5, 0.34],
+  confettirain: ['use', -29],
+  triplespin: ['beat', -28],
+  knifethrow: ['use', -28],
+  dancingknives: ['touch', -28.5, 0.35],
+  knifetide: ['use', -25]
+};
+const SFX_CUE = {};
+for (const id in SFX_SK) {
+  const [when, lv, gap] = SFX_SK[id];
+  SFX_CUE[id] = when;
+  SFX_LV[id] = [lv];
+  if (gap) SFX_GAP[id] = gap;
+  if (when === 'touch') SFX_TOUCH[id] = id;
+  else if (when !== 'use') SFX_BEAT[id] = 1;
+}
+/* 떨어지거나 터지는 것 */
+Object.assign(SFX_LAND, {stormcage: 'stormcage_land', informers: 'informers_land', arsenicmirror: 'arsenicmirror_land', wanted: 'wanted_land', grandhunt: 'grandhunt_land', drive: 'drive_land', tombstone: 'tombstone_land', flares: 'flares_land', vigildogs: 'vigildogs_land', skybelow: 'skybelow_land', plateshatter: 'plateshatter_land', photogun: 'photogun_land'});
+Object.assign(SFX_LV, {
+  stormcage_land: [-24.5],
+  informers_land: [-27.5],
+  arsenicmirror_land: [-26],
+  wanted_land: [-29.5],
+  grandhunt_land: [-28],
+  drive_land: [-24],
+  tombstone_land: [-24],
+  flares_land: [-26.5],
+  vigildogs_land: [-27],
+  skybelow_land: [-28],
+  plateshatter_land: [-26.5],
+  photogun_land: [-28.5],
+  /* 궁극 오의 */
+  u_professor: [-22.5],
+  u_professor_land: [-23],
+  u_doctor: [-24.5],
+  u_hunter: [-23],
+  u_hunter_land: [-23.5],
+  u_gravedigger: [-22],
+  u_photographer: [-22],
+  u_acrobat: [-22],
+  /* 보스의 목소리: [기술을 시작할 때, 나타날 때 · 필살기 · 변신] */
+  v_yagwang: [-26.5, -23.5],
+  v_jangsan: [-26.5, -23.5],
+  v_geumdwaeji: [-26.5, -23.5],
+  v_geodaeha: [-26.5, -23.5],
+  v_yeommae: [-27, -24],
+  v_yeoksin: [-26.5, -23.5],
+  v_baekdusan: [-26.5, -23.5],
+  v_bulgae: [-26.5, -23.5],
+  v_jigwi: [-26.5, -23.5],
+  v_jangjamari: [-26.5, -23.5],
+  v_dokchief: [-26.5, -23.5],
+  v_gumiho: [-26.5, -23.5],
+  v_gangcheol: [-26.5, -23.5],
+  v_imugi: [-26.5, -24.5],
+  v_eoduk: [-26.5, -23.5],
+  v_bulgasari: [-27.5, -24.5],
+  v_jiha: [-26.5, -23.5],
+  v_samdu: [-28, -24.5],
+  v_saja: [-26.5, -24.5],
+  v_geuseunde: [-26.5, -24.5],
+  v_jwclone: [-27, -25],
+  morph: [-22],
+  fall: [-22],
+  /* 경고가 터짐: [보통, 넓은 자리] */
+  b_crack: [-24.5, -22.5],
+  b_fire: [-24.5, -22.5],
+  b_ice: [-27, -25],
+  b_bolt: [-26.5, -24.5],
+  b_water: [-25.5, -23.5],
+  b_acid: [-26, -24.5],
+  b_ghost: [-28, -26],
+  b_steam: [-27, -25],
+  b_dash: [-25.5],
+  b_shot: [-29.5],
+  /* 기술 안의 박자 */
+  k_clock: [-26],
+  k_tick: [-28],
+  k_snap: [-25.5],
+  k_grind: [-26.5],
+  k_creak: [-26],
+  k_whistle: [-26],
+  k_vent: [-26],
+  k_blink: [-26],
+  k_scream: [-26.5],
+  k_wail: [-27],
+  k_rumble: [-24],
+  k_flap: [-25.5],
+  /* 펫 */
+  p_bite: [-29.5],
+  p_bark: [-27.5],
+  p_howl: [-27.5],
+  p_claw: [-28],
+  p_hiss: [-29],
+  p_yowl: [-26.5],
+  p_dive: [-28],
+  p_gale: [-28],
+  p_hoot: [-29],
+  /* 내가 맞음 */
+  ouch: [-22]
+});
+Object.assign(SFX_GAP, {p_bite: 0.2, p_claw: 0.2, p_dive: 0.2, p_yowl: 1, b_shot: 0.24, ouch: 0.3, k_tick: 0.2, u_professor_land: 0.09});
+for (const k in SFX_LV) {
+  if (k.startsWith('v_')) Object.assign(SFX_GAP, {[k]: 1.3, [k + '+']: 0.6});
+  if (k.startsWith('b_') && k !== 'b_shot') SFX_GAP[k] = 0.16; // 재질마다 1초에 여섯 번까지(우박이 수십 개 쏟아져도 귀가 아프지 않게)
+}
+/* 경고의 재질(바닥 그림이 읽는 warnMat) → 터지는 소리 */
+const SFX_BURST = {crack: 'b_crack', ember: 'b_fire', blaze: 'b_fire', frost: 'b_ice', spark: 'b_bolt', water: 'b_water', poison: 'b_acid', smoke: 'b_ghost'},
+  SFX_STEAM = '#e8e8f0'; // 증기 인간의 흰 김
+/* 재질은 둥근 자리의 색을 보고 정한 것이라, 줄로 그은 경고나 이름과 어긋나는 색은 여기서 바로잡는다. `보스#색`은 그 보스일 때만 */
+const SFX_HUE = {
+  '#5ad8ff': 'b_bolt', // 피조물의 번개 사슬 · 생명의 불꽃
+  '#ffe08a': 'b_bolt', // 생명의 불꽃 · 뤼베찰의 벼락
+  '#40e0ff': 'b_bolt', // 록의 번개 눈
+  '#d06a4a': 'b_crack', // 바닷가재의 집게
+  '#ffd848': 'b_crack', // 어릿광대의 깜짝 상자
+  '#ff9a4a': 'b_crack', // 증기 인간의 피스톤 주먹 · 여섯 다리
+  '#d0d0d8': 'b_crack', // 가면 쓴 손님의 칼
+  '#3a8aff': 'b_water', // 물기둥
+  '#d8303e': 'b_water', // 귀부인의 피 웅덩이
+  'imugi#ff7a2a': 'b_water', // 바다뱀의 심연
+  '#3a3030': 'b_fire', // 불붙은 사내의 검댕
+  '#3ac878': 'b_ghost', // 앙쿠의 쌍낫
+  '#d8e0ea': 'b_ghost', // 앙쿠의 네 팔
+  '#ffd83a': 'b_ghost', // 요정 고리
+  '#c43238': 'b_ghost', // 붉은 안개
+  '#e06a8a': 'b_ghost' // 백작의 찢는 울음
+};
+/* 보스마다 기술 안에서 부르는 박자(미리 만들어 둔다) */
+const SFX_KNOCK = {
+  geodaeha: ['k_snap'],
+  yeommae: ['k_wail', 'k_blink'],
+  yeoksin: ['k_clock', 'k_tick'],
+  jangjamari: ['k_grind'],
+  dokchief: ['k_scream'],
+  gangcheol: ['k_rumble'],
+  bulgasari: ['k_whistle', 'k_vent', 'k_rumble'],
+  jiha: ['k_rumble'],
+  samdu: ['k_rumble', 'k_flap'],
+  saja: ['k_creak'],
+  geuseunde: ['k_scream', 'v_jangsan+']
+};
+/* 펫의 기술: 공격 a · 거들기 h · 큰 기술 u */
+const SFX_PET = {
+  tiger: {a: 'p_bite', h: 'p_bark', u: 'p_howl'},
+  bear: {a: 'p_claw', h: 'p_hiss', u: 'p_yowl'},
+  falcon: {a: 'p_dive', h: 'p_gale', u: 'p_hoot'}
+};
+/* sfxNeed가 부른다: 든 기술 → 그 터지는 소리 → 궁극 오의 → 나 → 이 막과 지금 나온 보스 → 경고 → 펫 */
+function sfxMore(add) {
+  const sk = G.weapons.filter(w => SFX_CUE[w.id]);
+  for (const w of sk) add(w.id, 2);
+  for (const w of sk) if (SFX_LAND[w.id]) add(SFX_LAND[w.id], 2);
+  if (G.ult || G.psUlt) {
+    const u = 'u_' + G.cid;
+    add(u, 1);
+    if (SFX_LV[u + '_land']) add(u + '_land', 2);
+  }
+  add('ouch', 2);
+  const s = curStg() || {};
+  for (const id of new Set([G.mid && G.mid.bossKind, G.boss && G.boss.bossKind, ...(G.mode === 'rush' && G.rushIds || []), s.mid, s.boss])) {
+    const v = 'v_' + id;
+    if (!SFX_LV[v]) continue;
+    add(v + '+', 1);
+    add(v, 3); // 기술마다 들리므로 세 벌
+    for (const k of SFX_KNOCK[id] || []) add(k, 2);
+    if (id === 'bulgasari') add('b_steam', 2), add('b_steam+', 1);
+  }
+  for (const b of new Set(Object.values(SFX_BURST))) add(b, 2), add(b + '+', 1);
+  add('b_dash', 2);
+  add('b_shot', 2);
+  add('morph', 1);
+  add('fall', 1);
+  if (G.pet) for (const k of ['a', 'h', 'u']) add(SFX_PET[G.pet.type][k], k === 'a' ? 2 : 1);
+}
+/* 괴물의 경고가 터짐. 줄은 가운데에서 난다. 화면 밖의 둥근 자리는 내지 않는다 */
+function sfxBurst(w) {
+  if (!SX.live || !w.dmg) return;
+  const line = w.kind === 'line',
+    x = line ? w.x + (Math.cos(w.a) * w.len) / 2 : w.x;
+  if (!line && (Math.abs(x - G.P.x) > W / 2 + 40 || Math.abs(w.y - G.P.y) > H / 2 + 40)) return;
+  const who = G.boss ? G.boss.bossKind : '',
+    id = w.fx === 'bolt' ? 'b_bolt' : w.col === SFX_STEAM ? 'b_steam' : SFX_HUE[who + w.col] || SFX_HUE[w.col] || SFX_BURST[warnMat(w)];
+  sfx(id, x, line ? w.w >= 30 : w.r >= 32);
+}
+/* 보스의 목소리. how: act 기술을 시작함(짧게) · in 나타남 · ult 필살기 · cry 제 울음이나 새 모습 · end 쓰러짐(모두 길게) · morph 변신. 모습이 바뀔수록 낮아진다 */
+function sfxBoss(e, how) {
+  const v = 'v_' + e.bossKind,
+    r = [1, 0.93, 0.87][e.p2 || 0];
+  if (!SX.live || !SFX_LV[v]) return;
+  if (how === 'morph') return void sfx('morph', e.x);
+  if (how === 'act') return void sfx(v, e.x, false, false, r);
+  // 긴 목소리는 방금 시작한 짧은 것을 거두고 낸다(기술을 끊고 들어오는 필살기가 많다). 제 울음이 곧 필살기인 「거친 사냥」은 한 번만
+  const end = how === 'end';
+  if (!end && SX.play.some(p => p.k === v + '+' && SX.t - p.t < 0.6)) return;
+  if (modal) return;
+  for (const p of SX.play.filter(p => p.id === v)) sfxCut(p);
+  delete SX.last[v];
+  sfx(v, e.x, true, false, end ? Math.max(0.66, r * 0.74) : r);
+  if (end) sfx('fall', e.x);
 }
 /* ======================= run state ======================= */
 /* v19.3 타로 카드는 세 장까지: 글자 한 장(옛 기록·옛 호출)이나 배열을 받아 없는 패·같은 패를 거르고 세 장으로 자름 */
@@ -12391,7 +14095,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
     banned: new Set(),
     stageMight: 0,
     train: 0,
-    jinogwi: null,
+    soulplate: null,
     rr: 1 + (meta.extra.rr || 0) + (meta.upB.rr ? 0 : m.rr || 0),
     sk: 1 + (meta.extra.sk || 0) + (meta.upB.rr ? m.rr || 0 : 0),
     bn: 1 + (meta.extra.bn || 0),
@@ -13047,6 +14751,7 @@ function rushRound() {
   pick.add(extra[(rand() * extra.length) | 0]);
   const ids = [...pick].sort(() => rand() - 0.5),
     gr = GRADES.slice().sort(() => rand() - 0.5);
+  G.rushIds = ids; // v0.60 고르는 동안 셋의 목소리를 만들어 둔다(sfxMore)
   openPick(
     `EXPEDITION · ${r + 1} / ${rushEnd() + 1}`,
     _t('{p}번째 원정', {p: r + 1}),
@@ -14210,7 +15915,8 @@ function slash(x, y, a, rng, dmg, half, delay, c) {
     da = Math.atan2(Math.sin(da), Math.cos(da));
     if (Math.abs(da) < half + 0.2) hurt(e, dmg, 40, x, y);
   }
-  if (!sfxLv(CUR_SRC)) snd(320, 0.05, 'triangle', 0.03); // v0.58 무기의 베기는 제 소리가 있다
+  if (SFX_CUE[CUR_SRC] === 'beat') sfx(CUR_SRC); // v0.60 사냥칼 · 세 바퀴는 벨 때마다
+  else if (!sfxLv(CUR_SRC)) snd(320, 0.05, 'triangle', 0.03); // v0.58 무기의 베기는 제 소리가 있다
 }
 function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   if (e.dead || e.inv) return;
@@ -14405,19 +16111,21 @@ function kill(e) {
     for (let i = 0; i < nb; i++)
       ebul(e.x, e.y, (i / nb) * TAU + rand(), 45, {dmg: e.dmg * (G.stage === 8 ? 0.5 : 0.7), col: '#c080ff'});
   }
-  if (G.jinogwi && rand() < G.jinogwi.ch)
+  if (G.soulplate && rand() < G.soulplate.ch) {
     G.spirits.push({
       own: 'temp',
-      src: 'jinogwi',
+      src: 'soulplate',
       look: 'soul',
       x: e.x,
       y: e.y,
       ph: 0,
       id: rand(),
-      dmg: G.jinogwi.dmg,
+      dmg: G.soulplate.dmg,
       sp: 130,
-      life: G.jinogwi.life
+      life: G.soulplate.life
     });
+    sfx('soulplate', e.x); // v0.60
+  }
   G.gems.push({x: e.x, y: e.y, v: e.xp, mag: false});
   if (G.mode === 'tale') {
     const tr = taleRule();
@@ -14661,6 +16369,7 @@ const BORROW = [
 const act2S = (k, s = G.stage) => Math.min(s, ACT1_END) * k + Math.max(0, s - ACT1_END) * k * 0.5; // v22.0 2부(11막~)는 막마다 오름폭 절반
 const bdmg = () => (14 + act2S(6)) * G.mods.eBul;
 function ebul(x, y, a, sp, extra) {
+  if (!extra || extra.dmg === undefined) sfx('b_shot', x); // v0.60 보스와 엘리트의 탄. 졸개의 탄은 제 피해(dmg)를 따로 적는다
   G.ebul.push(
     Object.assign(
       {
@@ -14774,6 +16483,7 @@ const BSK = {
       if (e.ph === 0 && e.k <= 0) {
         e.ph = 1;
         e.k = 0.5;
+        sfx('b_dash', e.x); // v0.60
       }
       if (e.ph === 1) {
         e.x += Math.cos(e.da) * 320 * dt;
@@ -14815,6 +16525,7 @@ const BSK = {
       } else if (e.ph === 1 && e.mt <= 0) {
         e.ph = 2;
         e.mt = 0.35;
+        sfx('b_dash', e.x);
       } else if (e.ph === 2) {
         e.x += Math.cos(e.da) * 300 * dt;
         e.y += Math.sin(e.da) * 300 * dt;
@@ -14995,6 +16706,7 @@ const BSK = {
     start(e) {
       summonRing(G.P, e.def.minion || 'songaksi', 10, 90);
       toast(_t('문이 열리고 넋이 쏟아진다'), 'red');
+      sfx('k_creak'); // v0.60
       e.k = 1;
     },
     tick(e, dt) {
@@ -15113,6 +16825,7 @@ const BSK = {
       if (e.ph === 0 && e.k <= 0) {
         e.ph = 1;
         e.k = 0.6;
+        sfx('b_dash', e.x);
       }
       if (e.ph === 1) {
         e.x += Math.cos(e.da) * 300 * dt;
@@ -15357,7 +17070,7 @@ function spawnBoss(id, isMid) {
   }
   if (isMid && G.mods.eliteWithMid) spawnElite();
   toast(`${isMid ? _t('중간 보스') : _t('막 보스')} · ${E.n}`, 'big red');
-  snd(80, 0.6, 'sawtooth', 0.06);
+  sfxBoss(e, 'in'); // v0.60
 }
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
@@ -15390,7 +17103,7 @@ function bossAI(e, dt) {
     BSK[sk].start(e);
     toastUlt(bnm(e), name);
     if (!G.flash) flash('120,0,0', 0.4);
-    snd(60, 0.8, 'sawtooth', 0.07);
+    sfxBoss(e, 'ult'); // v0.60
     return;
   }
   if (e.act) {
@@ -15414,6 +17127,7 @@ function bossAI(e, dt) {
       e.act = opts[(rand() * opts.length) | 0];
     }
     BSK[e.act].start(e);
+    sfxBoss(e, 'act'); // v0.60 기술을 시작하는 짧은 목소리
   }
 }
 function bossDown(e) {
@@ -15423,7 +17137,7 @@ function bossDown(e) {
   for (let i = 0; i < (e.mid ? 6 : 14); i++)
     G.gems.push({x: e.x + rnd(-20, 20), y: e.y + rnd(-20, 20), v: e.xp * 2 + 10, mag: !e.mid});
   particle(e.x, e.y, '#e0b048', 40, 120, 0.9);
-  snd(200, 0.8, 'triangle', 0.06);
+  sfxBoss(e, 'end'); // v0.60
   const k = 'boss_' + e.bossKind;
   G.rs[k] = (G.rs[k] || 0) + 1; // 설화 출정의 보스도 본편 보스 과업에 센다
   if (e.mid) {
@@ -15911,6 +17625,7 @@ function resolveWarn(w) {
     if (!sfxLand(w.src, w.x)) snd(90, 0.2, 'sawtooth', 0.04);
     return;
   }
+  sfxBurst(w); // v0.60
   let hit = false;
   if (w.kind === 'line')
     hit = segDist(P.x, P.y - 3, w.x, w.y, w.x + Math.cos(w.a) * w.len, w.y + Math.sin(w.a) * w.len) < w.w / 2 + P.r;
@@ -16082,6 +17797,7 @@ function updProjs(dt, P) {
         G._dg = 1;
         aoe(p.x, p.y, p.boom * G.P.area, p.dmg * 0.4, 10);
         G._dg = 0;
+        sfxLand(p.src, p.x); // v0.60 수배 전단
       }
       if (p.kind === 'pill' || p.kind === 'coin' || p.kind === 'shuttle') {
         if (p.boom) aoe(p.x, p.y, p.boom, p.dmg * 0.6, 20);
@@ -16673,7 +18389,7 @@ const PETSK = {
               half: 0.7,
               col: '#ffd08a'
             });
-            snd(400, 0.05, 'triangle', 0.03);
+            sfx('p_bite', e.x); // v0.60
           }
         });
       return true;
@@ -16686,7 +18402,7 @@ const PETSK = {
         hurt(e, pdmg(pt, 15), 30, pt.x, pt.y);
         if (!e.boss) e.frz = Math.max(e.frz, big ? 2.5 : 1.5);
       }
-      snd(110, 0.3, 'sawtooth', 0.05);
+      sfx('p_bark', pt.x);
       if (meta.set.shake) G.shake = Math.max(G.shake, 2);
       return true;
     },
@@ -16696,6 +18412,7 @@ const PETSK = {
         n = big ? 8 : 5;
       if (big) pt.white = n * 0.16 + 0.3;
       toast(big ? _t('마스티프 · 유령 사냥개') : _t('마스티프 · 사냥 개시'));
+      sfx('p_howl', pt.x);
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.16,
@@ -16714,7 +18431,7 @@ const PETSK = {
               life: 0.25,
               max: 0.25
             });
-            snd(160, 0.12, 'sawtooth', 0.04);
+            sfx('p_bite', e.x);
           }
         });
       return true;
@@ -16730,7 +18447,7 @@ const PETSK = {
       petJump(pt, (pt.x + tg.x) / 2, (pt.y + tg.y) / 2);
       aoe(pt.x, pt.y, R0, pdmg(pt, big ? 45 : 35), 90);
       G.fx.push({t: 'ring', x: pt.x, y: pt.y, r: 3, maxR: R0, col: '#b0702e', life: 0.25, max: 0.25});
-      snd(90, 0.12, 'square', 0.04);
+      sfx('p_claw', pt.x);
       return true;
     },
     h(pt) {
@@ -16751,7 +18468,7 @@ const PETSK = {
       }
       if (!any) return false;
       G.fx.push({t: 'ring', x: pt.x, y: pt.y, r: R0, maxR: 6, col: '#efe6d2', life: 0.4, max: 0.4});
-      snd(140, 0.3, 'triangle', 0.05);
+      sfx('p_hiss', pt.x);
       return true;
     },
     u(pt) {
@@ -16777,7 +18494,7 @@ const PETSK = {
               col: '#b0702e'
             });
             if (meta.set.shake) G.shake = Math.max(G.shake, 3);
-            snd(60, 0.25, 'sawtooth', 0.05);
+            sfx('p_yowl', pt.x);
           }
         });
       return true;
@@ -16797,7 +18514,7 @@ const PETSK = {
             petJump(pt, e.x, e.y - 8);
             aoe(e.x, e.y, prng(pt, 12), pdmg(pt, 45));
             particle(e.x, e.y, '#c8c4cc', 5, 40);
-            snd(900, 0.05, 'triangle', 0.03);
+            sfx('p_dive', e.x);
           }
         });
       return true;
@@ -16819,7 +18536,7 @@ const PETSK = {
         kind: 'gust'
       });
       petJump(pt, tg.x, tg.y - 14);
-      snd(500, 0.3, 'triangle', 0.03);
+      sfx('p_gale', tg.x);
       return true;
     },
     u(pt) {
@@ -16827,6 +18544,7 @@ const PETSK = {
       const big = pt.lv >= 8,
         n = big ? 14 : 8;
       toast(big ? _t('올빼미 · 달 없는 밤') : _t('올빼미 · 밤 사냥'));
+      sfx('p_hoot', pt.x);
       for (let i = 0; i < n; i++)
         qpush({
           t: i * 0.1,
@@ -16957,7 +18675,7 @@ function damagePlayer(dmg) {
   P.iframe = 0.4 + P.iframeB;
   P.hitT = 0.18; // v22.4 맞으면 뒤로 젖혀짐
   if (meta.set.shake) G.shake = 2;
-  snd(160, 0.08, 'sawtooth', 0.04);
+  sfx('ouch'); // v0.60 퍽
   if (P.hp <= 0 && G.hid) {
     hidEnd(false); // v0.42 숨은 막에서는 쓰러져도 끝나지 않는다
     return;
@@ -17163,6 +18881,7 @@ function bkPasses(e, dt, o) {
     e.ph = 2;
     e.mt = o.runT;
     e.dropT = 0;
+    sfx('b_dash', e.x); // v0.60 예고선은 피해가 0이고 몸이 다치게 한다 → 달려드는 순간에 소리를 낸다
   } else if (e.ph === 2) {
     bkRun(e, e.da, o.sp, dt);
     if (vrand() < 0.4) particle(e.x, e.y, o.dust || '#5a5560', 1, 20);
@@ -17320,6 +19039,7 @@ Object.assign(BSK, {
       } else if (e.ph === 1 && e.mt <= 0) {
         e.ph = 2;
         e.mt = 0.45;
+        sfx('b_dash', e.x);
       } else if (e.ph === 2) {
         bkRun(e, e.da, 340, dt);
         if (e.mt <= 0) {
@@ -17422,7 +19142,7 @@ Object.assign(BSK, {
     start(e) {
       e.k = 2;
       e.kt = 0;
-      snd(110, 0.7, 'sawtooth', 0.05);
+      sfxBoss(e, 'cry'); // v0.60 제 목소리가 곧 나팔
       toast(_t('사냥 나팔이 울린다. 길 한가운데로!'), 'red');
     },
     tick(e, dt) {
@@ -17474,7 +19194,7 @@ Object.assign(BSK, {
       e.k = 3;
       e.kt = 0;
       e.da = rand() * TAU;
-      snd(90, 1.0, 'sawtooth', 0.06);
+      sfxBoss(e, 'cry');
     },
     tick(e, dt) {
       e.kt -= dt;
@@ -17618,7 +19338,7 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
         const a = angTo(e, G.P);
-        snd(880, 0.35, 'square', 0.04);
+        sfx('k_whistle', e.x); // v0.60
         for (let i = -1; i <= 1; i++) {
           bkLine(e.x, e.y, a + i * 0.38, 130, 22, 0.7, bdmg(), '#e8e8f0');
           // 김(그림)
@@ -17650,6 +19370,7 @@ Object.assign(BSK, {
       if (e.kt <= 0) {
         e.kt = 0.24;
         G.ezones.push({x: e.x, y: e.y, r: 9, life: 0.8, max: 0.8, dmg: bkZoneDmg(), col: '#e8e8f0'});
+        sfx('b_steam', e.x); // v0.60 칙칙폭폭
       }
       return e.k <= 0;
     },
@@ -17667,7 +19388,7 @@ Object.assign(BSK, {
       if (e.ph === 0 && e.k <= 1.5) {
         e.ph = 1;
         ringB(e, 10, 60, rand());
-        snd(300, 0.5, 'sawtooth', 0.04);
+        sfx('k_vent', e.x);
       }
       return e.k <= 0; // 김을 뺀 뒤 1.5초는 멈춰 있다(반격할 틈)
     },
@@ -17712,6 +19433,7 @@ Object.assign(BSK, {
         );
       }
       toast(_t('사방에서 트롤 떼가 달려든다'), 'red');
+      sfx('k_rumble'); // v0.60
       e.k = 0.9;
     },
     tick(e, dt) {
@@ -17834,7 +19556,7 @@ Object.assign(BSK, {
       if (e.kt <= 0 && e.k > 0) {
         const P = G.P,
           a = rand() < 0.5 ? 0 : Math.PI;
-        snd(170, 0.6, 'sawtooth', 0.04); // 삐걱 소리가 먼저
+        sfx('k_creak'); // 삐걱 소리가 먼저
         bkLine(P.x - Math.cos(a) * 230, P.y, a, 460, 26, 1.1, bdmg(), '#8a7a5a');
         bkRunner('bk_cart', P.x - Math.cos(a) * 230, P.y, a, 460, 1.1, 0.6, 3);
         e.k--;
@@ -17901,6 +19623,7 @@ Object.assign(BSK, {
     start(e) {
       summonRing(G.P, 'sikingyeon', 8, 95);
       toast(_t('멀리서 늑대들이 운다'), 'red');
+      sfx('v_jangsan', G.P.x, true, false, 1.12); // v0.60 늑대인간의 울음을 조금 높게
       e.k = 1;
     },
     tick(e, dt) {
@@ -18076,6 +19799,7 @@ function mkEncircle(e, dt, orbitT, sp) {
   } else if (e.ph === 1 && e.mt <= 0) {
     e.ph = 2;
     e.mt = 0.4;
+    sfx('b_dash', e.x); // v0.60
   } else if (e.ph === 2) {
     bkRun(e, e.da, 340, dt);
     if (e.mt <= 0) {
@@ -18095,7 +19819,7 @@ function mkScissor(e) {
     pa = a + Math.PI / 2;
   for (const d of [-1, 1])
     bkLine(P.x + Math.cos(pa) * 95 * d, P.y + Math.sin(pa) * 95 * d, pa + (d > 0 ? Math.PI : 0), 95, 18, 0.8, bdmg(), '#d06a4a');
-  snd(240, 0.15, 'square', 0.04);
+  sfx('k_snap', P.x); // v0.60
 }
 /* 자리를 맞바꾼다. 제 자리에는 함정을 깔아 둔다. */
 function mkSwap(e, dt, rest) {
@@ -18115,7 +19839,7 @@ function mkSwap(e, dt, rest) {
     P.y = e.y;
     e.x = x;
     e.y = y;
-    snd(520, 0.2, 'sine', 0.05);
+    sfx('k_blink', P.x);
     e.ph = 0;
     e.mt = rest;
     e.k--;
@@ -18149,7 +19873,7 @@ function mkChandelier(x, y) {
     }
   });
 }
-const mkGrind = () => snd(140, 0.3, 'sawtooth', 0.05); // 어릿광대: 이 가는 소리가 먼저
+const mkGrind = () => sfx('k_grind'); // 어릿광대: 이 가는 소리가 먼저
 
 Object.assign(BSK, {
   /* ── 제1막 스프링힐드 잭: 담장을 넘는 도약 · 푸르고 흰 불 · 쇠 같은 손톱 ── */
@@ -18209,7 +19933,7 @@ Object.assign(BSK, {
   howl: {
     label: '울부짖음',
     start(e) {
-      snd(200, 0.8, 'sawtooth', 0.05);
+      sfxBoss(e, 'cry'); // v0.60 긴 울부짖음
       warn({
         x: e.x,
         y: e.y,
@@ -18360,7 +20084,7 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
         ringB(e, 20, 58, 0, rand() * TAU);
-        snd(700, 0.25, 'triangle', 0.04);
+        sfx('k_wail', e.x);
         e.k--;
         e.kt = 0.6;
       }
@@ -18433,7 +20157,7 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
         ringB(e, 14, 58, rand());
-        snd(220, 0.5, 'sine', 0.05);
+        sfx('k_clock', e.x);
         e.k--;
         e.kt = 0.65;
       }
@@ -18452,7 +20176,7 @@ Object.assign(BSK, {
       e.kt -= dt;
       if (e.kt <= 0 && e.k > 0) {
         ringB(e, 10, 62, (e.k % 2) * 0.31);
-        snd(220, 0.5, 'sine', 0.05);
+        sfx('k_clock', e.x);
         e.k--;
         e.kt = 0.42;
       }
@@ -19249,6 +20973,7 @@ Object.assign(BSK, {
         q.spd = 0;
         q.hp = q.maxHp = Math.max(q.maxHp * 5, playerDps() * 0.7);
         e.boxes.push(q);
+        sfx('b_crack', q.x, true); // v0.60 쿵
       }
       e.k = 5;
       toast(_t('흙 상자를 부숴라. 그대로 두면 백작이 기운을 되찾는다'), 'red');
@@ -19920,7 +21645,7 @@ function phase2Start(e) {
   $('#toast').appendChild(d);
   bossTalk(e, e.p2 ? 'p3' : 'p2'); // v0.33
   flash('255,240,220', 0.35);
-  snd(70, 1.2, 'sawtooth', 0.07);
+  sfxBoss(e, 'morph'); // v0.60 빨려 들다 터지고(0.95초), 새 모습이 운다
 }
 /* 변신하는 동안 update가 부른다. 다른 것은 모두 멈춘다 */
 function morphTick(dt) {
@@ -19943,7 +21668,7 @@ function morphTick(dt) {
   if (half && M.t <= MORPH_T * 0.4) {
     e.p2 = M.n;
     particle(e.x, e.y - 24, M.to.col, 34, 130, 0.8);
-    snd(140, 0.7, 'square', 0.06);
+    sfxBoss(e, 'cry');
   }
   if (M.t > 1e-6) return;
   const D = M.to,
@@ -20321,7 +22046,7 @@ Object.assign(BSK, {
       const r = 20 + e.k * 4.6,
         a = e.da + e.k * 0.34;
       for (const s of [0, Math.PI])
-        warn({x: e.x + Math.cos(a + s) * r, y: e.y + Math.sin(a + s) * r, r: 11, t: p2t(0.55), dmg: 0, col: '#c05aff', on2: w => G.ezones.push({x: w.x, y: w.y, r: 11, life: 2.2, max: 2.2, dmg: bkZoneDmg(), col: '#a04ae0'})});
+        warn({x: e.x + Math.cos(a + s) * r, y: e.y + Math.sin(a + s) * r, r: 11, t: p2t(0.55), dmg: 0, col: '#c05aff', on2: w => (G.ezones.push({x: w.x, y: w.y, r: 11, life: 2.2, max: 2.2, dmg: bkZoneDmg(), col: '#a04ae0'}), sfx('b_fire', w.x))}); // v0.60 불이 옮겨붙는 소리
       e.k++;
       e.kt = e.k >= 34 ? 0.8 : 0.075;
       return false;
@@ -20650,7 +22375,7 @@ Object.assign(BSK, {
       if (q === 4) return; // 한 차례 쉼
       p2Circle(e.x, e.y, [34, 70, 106, 142][i >= 5 && i < 10 ? 3 - q : q], 17, p2t(0.9), '#ff7a2a');
       G.shake = Math.max(G.shake, 3);
-      snd(120, 0.6, 'sawtooth', 0.05);
+      sfx('k_rumble', e.x); // v0.60
     },
     () => toast(_t('화로가 터진다. 불이 지나간 자리로 들어서라'), 'red')
   ),
@@ -20701,7 +22426,7 @@ Object.assign(BSK, {
         if (q % 2 === 0) bkRunner('bk_rock', x, P.y - H / 2 - 10, Math.PI / 2, H + 20, t, 0.5, 1);
       }
       G.shake = Math.max(G.shake, 4);
-      snd(60, 0.9, 'sawtooth', 0.06);
+      sfx('k_rumble');
     },
     () => toast(_t('산이 무너진다. 눈이 덮이지 않는 한 줄로'), 'red')
   ),
@@ -20761,7 +22486,7 @@ Object.assign(BSK, {
           if (Math.abs(x - G.P.x) > W / 2 + 30 || Math.abs(y - G.P.y) > H / 2 + 30) continue;
           warn({x, y, r: 23, t: p2t(1.0), dmg: bdmg(), col: '#7ac8ff', fx: vrand() < 0.35 ? 'bolt' : undefined});
         }
-      snd(80, 0.5, 'sawtooth', 0.05);
+      sfx('k_rumble');
     },
     () => toast(_t('하늘이 갈라진다. 벼락이 친 칸으로 옮겨 가라'), 'red')
   ),
@@ -20862,7 +22587,7 @@ Object.assign(BSK, {
       bkLine(e.x, e.y - 14, a + (j + (i % 2 ? 0.5 : 0)) * 0.36, 230, 15, p2t(0.8), bdmg(), '#e06a8a');
     }
     G.fx.push({t: 'ring', x: e.x, y: e.y - 14, r: 6, maxR: 90, col: '#e06a8a', life: 0.5, max: 0.5});
-    snd(520, 0.3, 'sawtooth', 0.03);
+    sfx('k_scream', e.x);
   }),
   endlessNight: p2Rep(
     '끝나지 않는 밤',
@@ -21048,7 +22773,7 @@ Object.assign(BSK, {
     ringB(e, 26, 74, 0, e.da + (i % 2 ? 0.7 : -0.35));
     G.fx.push({t: 'ring', x: e.x, y: e.y - 40, r: 6, maxR: 70, col: '#7ab0d8', life: 0.5, max: 0.5});
     if (i % 2) warn({x: G.P.x, y: G.P.y, r: 20, t: p2t(0.8), dmg: bdmg(), col: '#7ab0d8'});
-    snd(700 - i * 60, 0.35, 'sawtooth', 0.03);
+    sfx('k_scream', e.x, false, false, 1 - i * 0.05); // v0.60 고리마다 낮아진다
   }),
   fourLegRush: {
     label: '네 발 돌진',
@@ -21190,7 +22915,7 @@ Object.assign(BSK, {
         bkLine(x, g - 30, -Math.PI / 2, H, 32, t, bdmg(), '#8fe8ff');
         bkLine(x, g + 30, Math.PI / 2, H, 32, t, bdmg(), '#8fe8ff');
       }
-      snd(70, 1, 'sawtooth', 0.05);
+      sfx('k_rumble');
     },
     () => toast(_t('벼락의 벽이 다가온다. 벽의 틈에 서라'), 'red')
   ),
@@ -21441,7 +23166,7 @@ Object.assign(BSK, {
       bkLine(x, y, a, 440, 50, t, bdmg(), '#ff7a2a');
       for (const q of [0, 1, 2]) bkRunner(q ? 'bk_wagon' : 'bk_train', x - Math.cos(a) * q * 40, y - Math.sin(a) * q * 40 + 14, a, 440, t, 0.55, 1.2);
       if (i % 2) ringB(e, 14, 66, rand(), rand() * TAU);
-      snd(300, 0.4, 'square', 0.03);
+      sfx('k_whistle'); // v0.60
     },
     () => toast(_t('기적이 멈추지 않는다. 선로에서 비켜서라'), 'red')
   ),
@@ -21488,7 +23213,7 @@ Object.assign(BSK, {
         for (const d of [60, 110, 160]) bkRise('bk_ice', e.gd.x + Math.cos(a) * d, e.gd.y + Math.sin(a) * d, p2t(1.2));
       }
       G.shake = Math.max(G.shake, 4);
-      snd(50, 0.9, 'sawtooth', 0.06);
+      sfx('k_rumble');
     },
     () => toast(_t('산이 주저앉으며 땅이 갈라진다. 옆 조각으로 건너가라'), 'red')
   ),
@@ -21542,7 +23267,7 @@ Object.assign(BSK, {
         bkLine(x + sx * 2, y + sy * 82, sx > 0 ? 0 : Math.PI, 220, 160, t, bdmg(), '#7ac8ff');
         for (let j = 0; j < 2; j++) warn({x: x + sx * (45 + j * 60), y: y + sy * (45 + j * 50), r: 18, t, dmg: bdmg(), col: '#aef0ff', fx: 'bolt'});
       }
-      snd(90, 0.5, 'sawtooth', 0.05);
+      sfx('k_flap', e.x);
     },
     () => toast(_t('네 날개가 하늘을 넷으로 가른다. 비어 있는 쪽으로'), 'red')
   ),
@@ -22627,7 +24352,7 @@ Object.assign(BSK, {
     const C = e.clk;
     if (i < 11) {
       for (const s of [0, 6]) bkLine(C.x, C.y, ((C.h + i + s) / 12) * TAU, 170, 24, p2t(0.75), bdmg(), '#c9a24a');
-      snd(300, 0.12, 'triangle', 0.04);
+      sfx('k_tick'); // v0.60
     } else {
       const g = (rand() * 12) | 0;
       for (let q = 0; q < 12; q++) if (q !== g && q !== (g + 1) % 12) bkLine(C.x, C.y, (q / 12) * TAU, 170, 30, p2t(1.2), bdmg(), '#ff5a50');
@@ -23176,6 +24901,7 @@ ELITE_AI.pounce = (e, dt, P, vx, vy) => {
       e.eact = null;
       particle(e.x, e.y, '#d9822b', 8, 60, 0.4);
       G.shake = Math.max(G.shake, 2);
+      sfx('b_crack', e.x, true); // v0.60 이 예고도 피해가 0이고, 내려앉는 몸이 다치게 한다
       if ((P.x - e.tx) ** 2 + (P.y - e.ty) ** 2 < (40 + P.r) ** 2 && P.iframe <= 0) damageFrom(e.kind, e.dmg * 1.5);
       G.fx.push({t: 'ring', x: e.tx, y: e.ty, r: 3, maxR: 40, col: '#ff8a3a', life: 0.25, max: 0.25});
     }
@@ -31537,14 +33263,14 @@ function showTavHost() {
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '글이 낱말 가운데서 잘리지 않습니다. 싸움 화면의 막 이름과 도움말, 도감, 선택 창이 읽기 쉬워졌습니다',
-  '언어를 바꾸면 새 판 알림과 저장 안내 글도 함께 바뀝니다',
-  '복사를 막아 둔 브라우저에서도 저장 코드와 오류 기록을 복사할 수 있습니다. 기록과 난이도는 그대로입니다'
+  '전직 기술 72가지와 궁극 오의가 저마다 제 소리를 냅니다. 호루라기, 말발굽, 종소리로 무엇이 나갔는지 들립니다',
+  '보스가 저마다의 목소리로 나타나 기술을 시작합니다. 달려들 때, 경고가 터질 때, 내가 맞을 때, 펫이 싸울 때도 소리가 납니다',
+  '아무 일도 하지 않던 사진사의 「혼이 찍힌 건판」을 고쳤습니다. 다른 것의 세기와 기록은 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'Words are no longer cut in two at the end of a line, so act names, help and the codex are easier to read',
-  'When you change the language, the new-version notice and the save messages change with it',
-  'You can copy the save code and the error log even where the browser blocks copying. Saves and difficulty are unchanged'
+  'All 72 calling skills and the ultimates now have sounds of their own: a police whistle, galloping hooves, a tolling bell',
+  'Every boss arrives and attacks with its own voice, and you can hear charges, warnings bursting, blows that land on you, and your pet fighting',
+  'Fixed the Photographer’s “The Soul on the Plate”, which used to do nothing. Nothing else about balance or your saves has changed'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
@@ -38073,6 +39799,7 @@ const LOOK = {
   },
   // v0.40 곡예사 「느린 왈츠」: 박자마다 화면 안 괴물 머리 위로 보랏빛 기포가 피어오른다
   waltz() {
+    sfx('slowwaltz'); // v0.60 쿵짝짝 한 마디(틈 1.4초 = 세 박자마다 한 번)
     let n = 0;
     for (const e of G.enemies) {
       if (e.dead || e.prop || !inView(e) || n >= 40) continue;
@@ -38090,6 +39817,7 @@ const LOOK = {
   },
   revive() {
     const P = G.P;
+    sfx('revival'); // v0.60
     G.fx.push({t: 'pillar', x: P.x, y: P.y, col: '#8affb8', w: 34, life: 1.6, max: 1.6});
     for (let i = 0; i < 2; i++) G.fx.push({t: 'halo', x: P.x, y: P.y, r: 6, maxR: 90, col: '#5ae89a', life: 0.9 + i * 0.25, max: 0.9});
     for (let i = 0; i < 8; i++) LOOK.puff(P.x + vrnd(-18, 18), P.y - vrnd(0, 22), 5, '#5ae89a', '#eafff0', 1.4);
@@ -39940,27 +41668,49 @@ const flPush = o => G.fx.push(Object.assign({max: o.life}, o));
 /* 04i의 기술이 부른다 */
 const FLK = {
   cage: (x, y, r, land) => flPush({t: 'cage', x, y, r, land, life: land + 0.5, sd: Math.abs(R(x * 3 + y)) % 97}),
-  spy: (e, hold) => flPush({t: 'spy', e, x: e.x, y: e.y, side: e.x < G.P.x ? -1 : 1, life: hold}),
-  strike: (x, y) => flPush({t: 'strike', x, y, life: 0.28}),
+  spy(e, hold) {
+    flPush({t: 'spy', e, x: e.x, y: e.y, side: e.x < G.P.x ? -1 : 1, life: hold});
+    sfx('informers', e.x); // v0.60 소리는 여기서: 기술 코드는 조선판과 견주므로 건드리지 않는다
+  },
+  strike(x, y) {
+    flPush({t: 'strike', x, y, life: 0.28});
+    sfxLand('informers', x);
+  },
   mist(r, T) {
     G.mist = {r, T, at: G.time};
     flPush({t: 'mist', r, life: 0.45});
   },
-  tube: (e, T) => flPush({t: 'tube', e, x: e.x, y: e.y, life: T}),
+  tube(e, T) {
+    flPush({t: 'tube', e, x: e.x, y: e.y, life: T});
+    sfx('arsenicmirror', e.x);
+  },
   shatter(x, y, r) {
     flPush({t: 'ring', x, y, r: 4, maxR: r, col: '#b8c8b8', life: 0.4, fat: 1});
     flPush({t: 'shatter', x, y, r, life: 0.45, sd: Math.abs(R(x * 5 + y * 3)) % 97});
+    sfxLand('arsenicmirror', x);
   },
-  coinshot: (x, y, r) => flPush({t: 'coinshot', x, y, r, face: G.P.face < 0 ? -1 : 1, life: 0.55}),
-  gallop: (x, y, a, d) => flPush({t: 'gallop', x, y, a, d, life: 0.5}),
-  watchman: (x, y, a, len) => flPush({t: 'watchman', x, y, a, len, life: 0.5}),
+  coinshot(x, y, r) {
+    flPush({t: 'coinshot', x, y, r, face: G.P.face < 0 ? -1 : 1, life: 0.55});
+    sfx('skycoin');
+  },
+  gallop(x, y, a, d) {
+    flPush({t: 'gallop', x, y, a, d, life: 0.5});
+    sfx('posse');
+  },
+  watchman(x, y, a, len) {
+    flPush({t: 'watchman', x, y, a, len, life: 0.5});
+    sfxLand('vigildogs', x);
+  },
   photo(k) {
     flPush({t: 'photo', k, life: 1.2});
     flPush({t: 'num', x: G.P.x, y: G.P.y - 30, v: k === 'sky' ? _t('하늘 사진') : k === 'under' ? _t('지하 사진') : _t('하늘과 지하'), life: 0.9, big: k === 'both'});
   },
   aim: (pts, r, lt) => pts.forEach(([x, y], i) => flPush({t: 'aim', x, y, r, T: lt(i), life: lt(i) + 0.42})),
   rope: (r, T) => flPush({t: 'rope', r, life: T}),
-  spray: (x, y, r) => flPush({t: 'spray', x, y, r, life: 0.5}),
+  spray(x, y, r) {
+    flPush({t: 'spray', x, y, r, life: 0.5});
+    sfx('tightrope');
+  },
   knives: (x, y, a, len, w) => flPush({t: 'knives', x, y, a, len, w, life: 0.44})
 };
 const flFill = (a, c) => {

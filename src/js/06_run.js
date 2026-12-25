@@ -167,7 +167,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
     banned: new Set(),
     stageMight: 0,
     train: 0,
-    jinogwi: null,
+    soulplate: null,
     rr: 1 + (meta.extra.rr || 0) + (meta.upB.rr ? 0 : m.rr || 0),
     sk: 1 + (meta.extra.sk || 0) + (meta.upB.rr ? m.rr || 0 : 0),
     bn: 1 + (meta.extra.bn || 0),
@@ -823,6 +823,7 @@ function rushRound() {
   pick.add(extra[(rand() * extra.length) | 0]);
   const ids = [...pick].sort(() => rand() - 0.5),
     gr = GRADES.slice().sort(() => rand() - 0.5);
+  G.rushIds = ids; // v0.60 고르는 동안 셋의 목소리를 만들어 둔다(sfxMore)
   openPick(
     `EXPEDITION · ${r + 1} / ${rushEnd() + 1}`,
     _t('{p}번째 원정', {p: r + 1}),

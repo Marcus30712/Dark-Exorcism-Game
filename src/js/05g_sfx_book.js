@@ -513,5 +513,7 @@ function sfxBook(M) {
     const b = pair ? fuse(pair[0], pair[1], seed) : R[id](seed, !!evo);
     return {b, l: M.loud(b)};
   }
-  return {R, make};
+  // v0.60 기술과 보스의 요리법(05g1~05g3)이 빌려 쓰는 연장
+  const kit = {tick, flame, boom, bell, hits, strokes, blast, hiss, CROW, DOG, T: {DICE, PILL, CHAIN, CAN, HOOP, SHARD, RUBBLE, SAW, KNIFE, LENS, GHOST, GALE, FLASH, ROCKET, DRUM}};
+  return {R, make, kit};
 }

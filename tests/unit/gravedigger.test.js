@@ -10,7 +10,9 @@ if(C){
  ok(C.branches[1].tiers.slice(0,5).map(t=>t.name).join()==='야경꾼,묘지 파수꾼,도굴꾼 잡이,야경대장,밤의 문지기','파수의 길 직함 '+C.branches[1].tiers.map(t=>t.name));
  let n=0;for(const id in FX.wd){const a=FX.wd[id],w=WD[id];ok(!!w,'없는 무기·기술 '+id);if(!w)continue;n++;
   ok(w.type!=='w'||w.job==='gravedigger','무기의 직업 표시 '+id);ok(w.type===a.type&&w.max===a.max&&!!w.lock===a.lock,id+' 종류·단계·잠김');ok((w.evo||null)===a.evo,id+' 진화 짝 '+w.evo+' / '+a.evo);
-  ok((w.desc||[]).length===a.desc,id+' 설명 줄 수');ok(norm(w.upd)===a.upd,id+' 동작 코드가 조선판과 다름');}
+  ok((w.desc||[]).length===a.desc,id+' 설명 줄 수');{ // v0.60 옛 전자음 한 줄은 제 소리로 바뀌었다(칠 때마다 나는 둘은 그 자리에서 부름). 그 한 줄만 바꿔 견준다
+   const [old,now]={tombstone:["snd(70,0.3,'sawtooth',0.05);",''],hearse:["snd(60,0.6,'sawtooth',0.06);",''],tremor:["snd(60,0.25,'sawtooth',0.05);","sfx('tremor');"],longshot:["snd(1400,0.2,'square',0.04);",''],tripleshot:["snd(1100,0.04,'square',0.02);","sfx('tripleshot');"]}[id]||['',''];
+   ok(a.upd.split(old||'\0').length===(old?2:1),id+' 옛 전자음이 견본에 없음');ok(norm(w.upd)===(old?a.upd.replace(old,now):a.upd),id+' 동작 코드가 조선판과 다름');}}
  ok(n===14,'무기 4 + 기술 10 ('+n+')');
  FX.tiers.forEach((br,i)=>br.forEach(([sk,ap],j)=>{const t=C.branches[i].tiers[j];ok(t&&t.skill===sk&&norm(t.apply)===ap,'전직 '+(i+1)+'-'+(j+1)+' 기술·보너스');}));
  ok(C.branches.every(b=>b.tiers.length===6),'전직은 다섯과 마지막 하나(v0.52, final_calling 시험)');

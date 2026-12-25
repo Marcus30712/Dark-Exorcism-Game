@@ -238,6 +238,7 @@ const LOOK = {
   },
   // v0.40 곡예사 「느린 왈츠」: 박자마다 화면 안 괴물 머리 위로 보랏빛 기포가 피어오른다
   waltz() {
+    sfx('slowwaltz'); // v0.60 쿵짝짝 한 마디(틈 1.4초 = 세 박자마다 한 번)
     let n = 0;
     for (const e of G.enemies) {
       if (e.dead || e.prop || !inView(e) || n >= 40) continue;
@@ -255,6 +256,7 @@ const LOOK = {
   },
   revive() {
     const P = G.P;
+    sfx('revival'); // v0.60
     G.fx.push({t: 'pillar', x: P.x, y: P.y, col: '#8affb8', w: 34, life: 1.6, max: 1.6});
     for (let i = 0; i < 2; i++) G.fx.push({t: 'halo', x: P.x, y: P.y, r: 6, maxR: 90, col: '#5ae89a', life: 0.9 + i * 0.25, max: 0.9});
     for (let i = 0; i < 8; i++) LOOK.puff(P.x + vrnd(-18, 18), P.y - vrnd(0, 22), 5, '#5ae89a', '#eafff0', 1.4);
