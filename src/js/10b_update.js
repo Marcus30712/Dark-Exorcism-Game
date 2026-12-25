@@ -3,12 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '의사의 「비소 연기」가 보라에서 잿빛 흰 연기로 바뀌었습니다. 보라색 「독물 웅덩이」와 겹쳐 깔려도 한눈에 구별됩니다',
-  '기술 아이콘과 절약 모드의 색도 함께 바뀝니다. 피해와 범위, 난이도, 기록은 그대로입니다'
+  '막을 깨고 들르는 선술집이 한 화면에 들어옵니다. PC와 눕힌 휴대폰은 그림과 살 것이 나란히 놓이고, 세운 휴대폰은 그림이 남는 자리만큼만 차지합니다',
+  '「길 떠나기」가 늘 보이고, 그 안에 다음 막과 체력 회복이 적혀 있습니다. 파는 것과 값, 난이도, 기록은 그대로입니다',
+  '의사의 「비소 연기」가 잿빛 흰 연기로 바뀌어, 보라색 「독물 웅덩이」와 한눈에 구별됩니다'
 ];
 const WHATS_NEW_EN = [
-  'The Doctor’s “Arsenic Fumes” are now ash-white instead of purple, so you can tell them from the purple “Pool of Poison” even where the two overlap',
-  'The skill icon and economy mode wear the new color too. Damage, reach, balance and saves are unchanged'
+  'The tavern after each act now fits on one screen. On a computer or a phone held sideways, the picture stands beside the wares; on an upright phone it takes only the room left over',
+  '“Set Out” is always in view, and names the next act and the health you recover. Wares, prices, balance and saves are unchanged',
+  'The Doctor’s “Arsenic Fumes” are now ash-white, so you can tell them from the purple “Pool of Poison” at a glance'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
