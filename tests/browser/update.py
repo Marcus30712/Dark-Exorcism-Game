@@ -40,7 +40,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("GAME_VER") == "v99.0", "「게임 다시 시작하기」 뒤 새 판으로 바뀜 (지금 " + str(pg.evaluate("GAME_VER")) + ")")
     ok(pg.evaluate("localStorage.getItem('upd-probe')") == "kept", "저장은 그대로")
     ok(not pg.is_visible("#updBar"), "새 판에서는 알림이 사라짐")
-    pg.click("#setBtn"); pg.wait_for_timeout(300)
+    pg.click("#setBtn"); pg.click("#tab-app"); pg.wait_for_timeout(300)
     ok(pg.is_visible("#updCheckBtn"), "설정에 「업데이트 확인」 단추")
     pg.click("#updCheckBtn"); pg.wait_for_timeout(500)
     ok("최신 판" in pg.inner_text("#toast") and pg.evaluate("getComputedStyle(document.querySelector('#toast')).visibility") == "visible" and pg.evaluate("(+getComputedStyle(document.querySelector('#toast')).zIndex||0) > (+getComputedStyle(document.querySelector('#overlay')).zIndex||0)"), "설정 창에서 띄운 알림이 보임: " + pg.inner_text("#toast"))

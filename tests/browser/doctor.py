@@ -13,12 +13,15 @@ with sync_playwright() as p:
         pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500)
         pg.add_style_tag(content=".achv{display:none!important}")
         # 1) 새 저장: 의사 카드는 잠겨 있고, 여는 조건이 적혀 있다
-        txt = pg.evaluate("document.querySelector('#chars').innerText")
-        ok('의사' in txt or '제3막' in txt, name + ': 잠긴 의사 카드가 고르는 화면에 보임 → ' + txt[:80].replace('\n', ' / '))
+        # v0.57 얼굴 여섯에서 잠긴 얼굴을 누르면 카드에 여는 방법이 나오고, 「출정 준비」가 꺼지고, 고른 퇴마사는 그대로다
+        pg.click('#ch-doctor'); txt = pg.inner_text('#charCard')
+        ok('의사' in txt and '제3막' in txt, name + ': 잠긴 의사 카드에 여는 방법이 보임 → ' + txt[:120].replace('\n', ' / '))
+        ok(pg.is_disabled('#startBtn') and pg.evaluate('selChar') == 'professor', name + ': 잠긴 퇴마사로는 출정 준비를 누를 수 없음')
         pg.evaluate("document.querySelector('#chars').scrollIntoView()"); pg.screenshot(path=str(out / f"doctor_{name}_1_locked.png"))
         # 2) 제3막에 닿으면 열린다(과업 보상)
         pg.evaluate("""()=>{meta.stats.maxStage=3;if(typeof checkTasks==='function')checkTasks();for(const t of TASKS)if(t.id==='c_doctor'&&!meta.done.includes(t.id)&&typeof claimTask==='function')claimTask(t);
           if(!unlocked('char:doctor'))meta.unl.push('char:doctor');if(typeof renderTitle==='function')renderTitle();else if(typeof buildChars==='function')buildChars();}""")
+        pg.click('#ch-doctor'); ok(pg.is_enabled('#startBtn') and pg.evaluate('selChar') == 'doctor', name + ': 열리면 고를 수 있음')
         pg.wait_for_timeout(200); pg.evaluate("document.querySelector('#chars').scrollIntoView()"); pg.screenshot(path=str(out / f"doctor_{name}_2_open.png"))
         # 3) 전투: 무기 넷 + 유물 셋
         pg.evaluate("""()=>{meta.set.story=false;newGame('doctor',null,0,'normal','normal',7);G.queue.length=0;show(null);const P=G.P;P.hp=P.maxHp=1e9;

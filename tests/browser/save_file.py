@@ -24,6 +24,7 @@ with sync_playwright() as p:
         pg.on('dialog', lambda d: d.accept())
         pg.goto('file://' + str(game)); pg.wait_for_timeout(500)
         pg.evaluate("()=>{meta.coins=777;saveMeta();openSettings('title');}"); pg.wait_for_timeout(300)
+        pg.click('#tab-save'); pg.wait_for_timeout(100)
         with pg.expect_download() as dl:
             pg.click('#saveFileOut')
         d = dl.value; path = os.path.join(tmp, f'{tag}.txt'); d.save_as(path)
@@ -32,9 +33,11 @@ with sync_playwright() as p:
         ok(txt.strip() == pg.evaluate('()=>saveCode()'), f'{tag}: 파일 내용 = 저장 코드')
         ok('내보냈습니다' in pg.inner_text('#saveFileN'), f'{tag}: 내보낸 안내 ({pg.inner_text("#saveFileN")})')
         # 넘침
-        ov = pg.evaluate("()=>{const s=document.querySelector('#settings');return [s.scrollWidth,s.clientWidth,document.documentElement.scrollWidth,innerWidth]}")
-        ok(ov[0] <= ov[1] + 1 and ov[2] <= ov[3] + 1, f'{tag}: 설정 화면 옆 넘침 {ov}')
-        # 홈 화면 안내
+        for t in ('base', 'view', 'save', 'app'):   # v0.57 탭마다
+            pg.click('#tab-' + t); pg.wait_for_timeout(80)
+            ov = pg.evaluate("()=>{const s=document.querySelector('#settings');return [s.scrollWidth,s.clientWidth,document.documentElement.scrollWidth,innerWidth]}")
+            ok(ov[0] <= ov[1] + 1 and ov[2] <= ov[3] + 1, f'{tag}: 설정 {t} 탭 옆 넘침 {ov}')
+        # 홈 화면 안내(「앱」 탭)
         homeN = pg.inner_text('#a2hsN'); off = pg.inner_text('#offlineN')
         ok(off.strip() != '', f'{tag}: 오프라인 표시가 비어 있음')
         if mob:
@@ -54,7 +57,7 @@ with sync_playwright() as p:
             pg.set_input_files('#saveFilePick', path)
         pg.wait_for_timeout(500)
         ok(pg.evaluate('()=>meta.coins') == 777, f'{tag}: 가져오면 내보낼 때 실링 777 ({pg.evaluate("()=>meta.coins")})')
-        pg.evaluate("()=>openSettings('title')"); pg.wait_for_timeout(200)
+        pg.evaluate("()=>openSettings('title')"); pg.click('#tab-save'); pg.wait_for_timeout(200)
         ok(pg.is_visible('#saveCodeUndo'), f'{tag}: 가져온 뒤 「불러오기 전으로」가 보임')
         ok(pg.evaluate("()=>{const b=document.querySelector('#over #homeBtn');return !!b&&!b.hidden&&/클럽/.test(b.textContent)}"), f'{tag}: 끝난 화면의 「클럽으로」 단추가 그대로')
         ok(not errs, f'{tag}: 화면 오류 {errs}')

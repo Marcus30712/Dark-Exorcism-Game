@@ -682,6 +682,8 @@ function show(id) {
   $('#toast').classList.remove('over');
   $('#toast').style.visibility = id ? 'hidden' : ''; // v0.39 창 뒤에 큰 알림이 비치지 않게(없애면 닫을 때 움직임이 처음부터 다시 돌아서 가리기만)
   modal = id;
+  if (id === 'title') fitTitle();
+  else titleView = null; // v0.57 다른 창에 다녀오면 고른 퇴마사의 카드로
   {
     const hb = $('#hudbtns');
     if (hb) hb.style.visibility = id ? 'hidden' : '';
@@ -1709,29 +1711,6 @@ function renderTitle() {
     const gn = $('#goreNote');
     if (gn) gn.hidden = meta.set.gore === 'off' || meta.set.vfx === 'off'; // v0.56 시체와 피를 끈 사람에게는 맞지 않는 안내
   }
-  const box = $('#chars');
-  box.innerHTML = '';
-  for (const id in CHARS) {
-    const C = CHARS[id],
-      ok = unlocked('char:' + id);
-    const bt = document.createElement('button');
-    bt.className = 'ch' + (ok ? '' : ' locked');
-    bt.id = 'ch-' + id;
-    bt.setAttribute('aria-pressed', selChar === id);
-    bt.innerHTML = `<span class="seal">${C.seal}</span><img src="${big(charSpr(C.look).n, 6)}" alt=""><b>${C.name}</b><span class="trait">${ok ? C.trait : _t('잠김')}</span><p>${ok ? C.desc : charLock(id)}</p>${ok ? `<div class="path">${C.branches.map(br => br.tiers.map(t => t.name).join(' → ')).join('<br>')}</div>` : ''}`;
-    bt.onclick = () => {
-      if (!ok) return;
-      selChar = id;
-      renderTitle();
-    };
-    bt.ondblclick = () => {
-      if (ok) {
-        selChar = id;
-        openPrep();
-      }
-    };
-    box.appendChild(bt);
-  }
   if (selChar && !unlocked('char:' + selChar)) selChar = null;
   if (!selChar) {
     selChar = Object.keys(CHARS).find(id => unlocked('char:' + id)) || null;
@@ -1740,7 +1719,30 @@ function renderTitle() {
       return;
     }
   }
-  $('#startBtn').disabled = !selChar;
+  // v0.57 얼굴 여섯을 한 줄로, 보고 있는 퇴마사는 카드 한 장으로(10c_tidy.js)
+  const box = $('#chars'),
+    pics = {};
+  box.innerHTML = '';
+  for (const {id, open, sel} of titleFaces()) {
+    pics[id] = big(charSpr(CHARS[id].look).n, 6);
+    const bt = document.createElement('button');
+    bt.className = 'face' + (open ? '' : ' locked');
+    bt.id = 'ch-' + id;
+    bt.setAttribute('aria-pressed', String(sel));
+    bt.setAttribute('aria-label', CHARS[id].name + (open ? '' : ' · ' + _t('잠김')));
+    bt.innerHTML = `<img src="${pics[id]}" alt="">`;
+    bt.onclick = () => pickFace(id);
+    bt.ondblclick = () => {
+      if (open) openPrep();
+    };
+    box.appendChild(bt);
+  }
+  const view = titleView || selChar,
+    can = !!view && unlocked('char:' + view);
+  $('#charCard').className = 'charcard' + (can ? '' : ' locked');
+  $('#charCard').innerHTML = view ? `<img src="${pics[view]}" alt=""><div class="ccs">${charCard(view)}</div>` : '';
+  $('#startBtn').disabled = !can;
+  titleMenu();
   diffChips($('#titleDiffChips'), $('#titleDiffDesc'), renderTitle);
   renderCode();
   const bst = meta.best
@@ -1756,6 +1758,7 @@ function renderTitle() {
     length2: TASKS.length,
     bst: bst
   });
+  fitTitle(); // v0.57 넘치면 줄여서 한 장에
 }
 function openPrep() {
   if (!selChar) return;
@@ -2191,6 +2194,7 @@ function renderShop() {
 }
 function openSettings(from) {
   prevScreen = from;
+  if (modal !== 'settings') setTab = 'base'; // v0.57 밖에서 열면 늘 「기본」, 언어를 바꿔 다시 그릴 때는 보던 탭
   diagRender();
   saveUndoShow();
   homeUI();
@@ -2200,7 +2204,9 @@ function openSettings(from) {
     if (L) L.value = LANG;
   }
   $('#setVol').value = s.vol;
+  $('#setVolN').textContent = s.vol;
   $('#setBgm').value = s.bgm;
+  $('#setBgmN').textContent = s.bgm;
   $('#setShake').checked = s.shake;
   $('#setStory').checked = s.story;
   $('#setNums').checked = s.nums;
@@ -2215,16 +2221,21 @@ function openSettings(from) {
     if (r) r.value = s.refine;
   }
   $('#setEnt').value = String(entOff ? 1 : s.ent);
-  $('#setEntNote').textContent = entOff
-    ? _t('화면이 느려져 지금은 기본 크기로 그리고 있습니다. 2배를 다시 고르면 돌아갑니다.')
-    : _t(
-        '보이는 넓이는 그대로 두고 그림만 키웁니다. 맞는 범위는 바뀌지 않습니다. 성능 모드가 자동이면 느려질 때 저절로 기본으로 돌아갑니다.'
-      );
+  entNote();
   $('#setJoy').checked = s.joy;
   $('#setPerf').value = s.perf;
   $('#setFps').checked = s.fps;
   perfNote();
+  setTabNames();
+  segAll();
+  showSetTab(setTab);
   show('settings');
+  $('#overlay').scrollTop = 0; // 정지 화면을 내린 채 열어도 맨 위부터
+}
+function entNote() {
+  $('#setEntNote').textContent = entOff
+    ? _t('화면이 느려져 기본 크기로 돌렸습니다. 2배를 누르면 다시 켭니다')
+    : _t('맞는 범위는 그대로');
 }
 function perfNote() {
   const n = $('#perfNote');
@@ -2232,8 +2243,8 @@ function perfNote() {
     n.textContent =
       meta.set.perf === 'auto'
         ? autoLow
-          ? _t('자동: 지금은 절약 모드로 돌아가는 중입니다.')
-          : _t('자동: 지금은 고화질로 돌아가는 중입니다. 3초 넘게 느려지면 절약으로 바뀝니다.')
+          ? _t('느려져서 절약으로 도는 중')
+          : _t('지금 고화질로 도는 중')
         : '';
 }
 function bindSettings() {
@@ -2248,6 +2259,7 @@ function bindSettings() {
   };
   $('#setVol').oninput = e => {
     s.vol = +e.target.value;
+    $('#setVolN').textContent = s.vol;
     save();
   };
   $('#setVol').onchange = () => {
@@ -2256,6 +2268,7 @@ function bindSettings() {
   };
   $('#setBgm').oninput = e => {
     s.bgm = +e.target.value; // v21.0 배경음 크기(0이면 끔 · 받지도 않음)
+    $('#setBgmN').textContent = s.bgm;
     save();
   };
   $('#setShake').onchange = e => {
@@ -2295,6 +2308,7 @@ function bindSettings() {
     entOff = false;
     save();
     resize();
+    entNote();
   };
   $('#setJoy').onchange = e => {
     s.joy = e.target.checked;
@@ -2610,7 +2624,7 @@ function renderHelp() {
           r(
             null,
             _t(
-              '<b>저장과 홈 화면 앱</b>: 진행은 이 브라우저에만 남는다. 휴대폰을 바꿀 때는 설정 → 「저장 내보내기」로 파일을 받아 새 기기에서 「저장 가져오기」. 설정의 「홈 화면에 추가」에서 기기에 맞는 방법을 볼 수 있다(아이폰은 사파리에서). 홈 화면 앱은 인터넷 없이도 열린다.'
+              '<b>저장과 홈 화면 앱</b>: 진행은 이 브라우저에만 남는다. 휴대폰을 바꿀 때는 설정 → 「저장」에서 내보내기로 파일을 받아 새 기기에서 가져온다. 설정 → 「앱」에서 홈 화면에 추가하는 방법을 볼 수 있다(아이폰은 사파리에서). 홈 화면 앱은 인터넷 없이도 열린다.'
             )
           )
       );
@@ -3492,7 +3506,7 @@ function saveLoadFlow(code) {
   if (
     !confirm(
       _t(
-        '이 코드의 진행({coins}실링)으로 바꾸고 다시 시작합니다. 지금 진행은 설정의 「불러오기 전으로」로 되돌릴 수 있습니다. 바꿀까요?',
+        '이 코드의 진행({coins}실링)으로 바꾸고 다시 시작합니다. 지금 진행은 설정 → 「저장」의 「불러오기 전으로」로 되돌릴 수 있습니다. 바꿀까요?',
         {
           coins: Math.floor(+s.coins || 0)
         }
@@ -3525,7 +3539,7 @@ $('#saveFileOut').onclick = () => {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     n.textContent = _t('내보냈습니다: {name} · 다른 기기에서는 「저장 가져오기」로 이 파일을 고르세요', {name});
   } catch (e) {
-    n.textContent = _t('파일로 내보내지 못했습니다. 아래 「저장 코드로 옮기기」를 쓰세요');
+    n.textContent = _t('파일로 내보내지 못했습니다. 아래 「저장 코드」를 쓰세요');
   }
 };
 $('#saveFileIn').onclick = () => {
@@ -3584,7 +3598,7 @@ function homeUIDraw() {
       : st === 'wait'
         ? _t('오프라인 준비 중… (한 번 연 뒤 잠시 기다리면 됩니다)')
         : _t('이 주소에서는 오프라인을 쓸 수 없습니다 (플레이 사이트 주소로 열면 됩니다)');
-  o.className = 'hint' + (st === 'ready' ? ' ok' : '');
+  o.className = st === 'ready' ? 'ok' : '';
   const k = homeKind({
       ua: navigator.userAgent || '',
       standalone: !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone),
@@ -3603,9 +3617,10 @@ function homeUIDraw() {
   $('#a2hsN').textContent = T[k];
   const b = $('#a2hsBtn');
   b.hidden = k === 'app' || k === 'manual' || k === 'ios-other';
-  b.textContent = k === 'prompt' ? _t('홈 화면에 추가') : _t('홈 화면에 추가 방법');
+  b.textContent = k === 'prompt' ? _t('추가하기') : _t('방법 보기');
   b.dataset.k = k;
   if (k !== 'ios-safari') $('#a2hsSteps').hidden = true;
+  $('#a2hsKeep').hidden = k !== 'app' && k !== 'ios-safari'; // v0.57 아이콘이 저절로 바뀌지 않는 아이폰과, 앱으로 연 사람에게만
 }
 $('#a2hsBtn').onclick = () => {
   const b = $('#a2hsBtn');

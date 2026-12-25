@@ -13,20 +13,23 @@ with sync_playwright() as p:
         pg.goto(root.as_uri() + "/index.html"); pg.wait_for_timeout(500)
         pg.add_style_tag(content=".achv{display:none!important}")
         # 1) 새 저장: 의사 카드는 잠겨 있고, 여는 조건이 적혀 있다
-        txt = pg.evaluate("document.querySelector('#chars').innerText")
-        ok('묘지기' in txt and '제7막' in txt, name + ': 잠긴 묘지기 카드가 고르는 화면에 보임 → ' + txt[:80].replace('\n', ' / '))
+        # v0.57 얼굴 여섯에서 잠긴 얼굴을 누르면 카드에 여는 방법이 나오고, 「출정 준비」가 꺼지고, 고른 퇴마사는 그대로다
+        pg.click('#ch-gravedigger'); txt = pg.inner_text('#charCard')
+        ok('묘지기' in txt and '제7막' in txt, name + ': 잠긴 묘지기 카드에 여는 방법이 보임 → ' + txt[:120].replace('\n', ' / '))
+        ok(pg.is_disabled('#startBtn') and pg.evaluate('selChar') == 'professor', name + ': 잠긴 퇴마사로는 출정 준비를 누를 수 없음')
         pg.evaluate("document.querySelector('#chars').scrollIntoView()"); pg.screenshot(path=str(out / f"gravedigger_{name}_1_locked.png"))
         # 1-2) v0.15 달: 맨 위에서는 보이고, 내리면 사라진다. 휴대폰에서는 달 자리를 퇴마사 카드가 덮지 않는다
         pg.evaluate("document.querySelector('#overlay').scrollTop=0"); pg.wait_for_timeout(120)
         al = "titleMoonAlpha(document.querySelector('#overlay').scrollTop,document.querySelector('#overlay').clientHeight)"
         ok(pg.evaluate(al) == 1, name + ': 맨 위에서 달이 보임')
-        hit = pg.evaluate("()=>{const m=titleMoon(W,H),k=innerWidth/W,t=document.elementFromPoint(m.x*k,m.y*k);return !!(t&&t.closest('.chars,button'))}")
+        hit = pg.evaluate("()=>{const m=titleMoon(W,H),k=innerWidth/W,t=document.elementFromPoint(m.x*k,m.y*k);return !!(t&&t.closest('.faces,.charcard,button'))}")
         ok(not hit, name + ': 달 자리를 카드나 단추가 덮지 않음')
         if pg.evaluate("()=>{const o=document.querySelector('#overlay');o.scrollTop=9999;return o.scrollTop>o.clientHeight*0.16}"):
             ok(pg.evaluate(al) == 0, name + ': 내리면 달이 사라짐')
         # 2) 제3막에 닿으면 열린다(과업 보상)
         pg.evaluate("""()=>{meta.stats.maxStage=7;if(typeof checkTasks==='function')checkTasks();for(const t of TASKS)if(t.id==='c_gravedigger'&&!meta.done.includes(t.id)&&typeof claimTask==='function')claimTask(t);
           if(!unlocked('char:gravedigger'))meta.unl.push('char:gravedigger');if(typeof renderTitle==='function')renderTitle();else if(typeof buildChars==='function')buildChars();}""")
+        pg.click('#ch-gravedigger'); ok(pg.is_enabled('#startBtn') and pg.evaluate('selChar') == 'gravedigger', name + ': 열리면 고를 수 있음')
         pg.wait_for_timeout(200); pg.evaluate("document.querySelector('#chars').scrollIntoView()"); pg.screenshot(path=str(out / f"gravedigger_{name}_2_open.png"))
         # 3) 전투: 무기 넷 + 유물 셋
         pg.evaluate("""()=>{meta.set.story=false;newGame('gravedigger',null,0,'normal','normal',7);G.queue.length=0;show(null);const P=G.P;P.hp=P.maxHp=1e9;
