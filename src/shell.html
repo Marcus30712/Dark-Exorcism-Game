@@ -255,20 +255,6 @@ button.adv:hover{background:#fff6e2}
 .buildlist .slot{width:34px;height:34px}
 .buildlist .slot img{width:24px;height:24px}
 .buildlist .slot .si{width:26px;height:26px;line-height:26px;font-size:18px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.chips button{min-width:40px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);font:13px var(--f-pix)}
-.chips button[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
-.chips button:disabled{opacity:.3;cursor:not-allowed}
-.panel{background:var(--panel);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
-.panel h3{margin:0;font:20px var(--f-disp);font-weight:400}
-.panel p{margin:0;font-size:13px;color:var(--dim);line-height:1.5}
-.pae{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
-.pae button{background:var(--paper);color:var(--coal);border:0;text-align:left;padding:10px;display:flex;flex-direction:column;gap:3px;min-width:0}
-.pae button b{font:18px var(--f-disp);font-weight:400}
-.pae button span{font-size:12px;line-height:1.4;color:#4a3f38}
-.pae button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--red)}
-.pae button:disabled{background:#3a3238;color:var(--dim)}
-.pae button:disabled span{color:var(--dim)}
 .tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .tabs button{padding:8px 18px;background:var(--panel);border:1px solid var(--line);font:16px var(--f-disp)}
 .tabs button[aria-selected="true"]{background:var(--paper);color:var(--coal)}
@@ -624,6 +610,125 @@ html[lang="en"] .tile{font-size:13.5px}
 #tavern .tavhost p{right:4px;top:4px;width:60%;padding:4px 7px;font-size:12px;line-height:1.35}
 .tavgo{align-self:start}
 }
+/* ── v0.64 출정 준비 한 화면 ──
+   여섯 칸(.ptabs)에 지금 고른 것을 적고, 칸을 누르면 고르는 곳(.ppane)만 바뀐다. 「출정」은 늘 보인다
+   휴대폰: 위에 칸, 가운데에 고르는 곳, 아래에 붙은 「출정」. 넓은 화면과 눕힌 휴대폰: 왼쪽에 칸과 「출정」, 오른쪽에 고르는 곳 */
+#overlay:has(#prep:not([hidden])){background:rgba(10,8,14,.8);padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+#overlay:has(#prep:not([hidden])),#overlay:has(#tavern:not([hidden])){padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}/* 눕힌 아이폰에서 카메라가 있는 옆자리로 글이 들어가지 않게 */
+#prep{gap:7px;padding-block:0;min-height:100%;margin-block:0}
+#prep h2{font-size:23px;line-height:1.15}
+.ptabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ptabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:44px;padding:2px 5px;border:1px solid #4a4258;background:#14101cd0;color:var(--paper)}
+.ptabs small{font:12px/1.3 var(--f-body);color:var(--dim)}
+.ptabs b{max-width:100%;font:400 17px/1.25 var(--f-disp)}
+.ptabs b.long{font-size:14.5px}
+.ptabs b.lock{color:#7d7668}
+.ptabs .on b{color:var(--gold)}
+.ptabs i,.ptabs u{font-style:normal;text-decoration:none}
+.ptabs u{display:none}
+.ptabs button[aria-selected="true"]{background:var(--paper);border-color:var(--paper);color:var(--coal)}
+.ptabs button[aria-selected="true"] small{color:#6b5f52}
+.ptabs button[aria-selected="true"] b{color:#8a1a20}
+.ppanes{flex:1}
+.ppane{display:flex;flex-direction:column;gap:7px}
+.ppane.off{display:none}
+.ppane p{margin:0;font-size:13px;line-height:1.45;color:var(--dim)}
+.ppane p.on{color:var(--gold)}
+.phead{display:flex;align-items:center;gap:6px}
+.phead p{flex:1}
+.phead button{flex:none;height:32px;padding:0 10px;border:1px solid var(--line);background:#14101cd0;font:13px var(--f-body)}
+.phead button:disabled{opacity:.35}
+.pae{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:5px}
+.pae.one{grid-template-columns:minmax(0,1fr);gap:7px}
+.pae .wide{grid-column:1/-1}
+.pae.one .wide{grid-column:auto}
+.pae button{display:flex;flex-direction:column;min-width:0;padding:4px 9px 6px;border:0;background:var(--paper);color:var(--coal);text-align:left}
+.pae button b{font:400 15.5px/1.3 var(--f-disp)}
+.pae button span{font-size:12px;line-height:1.32;color:#4a3f38}
+.pae.one button{padding:7px 11px 9px}
+.pae.one button b{font-size:17px}
+.pae.one button span{font-size:13px;line-height:1.5}
+.pae button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--red)}
+.pae button:disabled,.pae button:disabled span{background:#3a3238;color:var(--dim)}
+.nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.nums button{height:40px;padding:0;border:1px solid var(--line);background:var(--panel);font:13px var(--f-pix)}
+.nums button[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.nums button:disabled{opacity:.3}
+.clist{margin:0;padding:8px 12px;list-style:none;border:1px solid var(--line);background:var(--panel);font-size:13.5px;line-height:1.7;color:#8a8273}
+.clist b{display:inline-block;width:25px;font:12px var(--f-pix)}
+.clist .on{color:var(--paper)}
+.clist .on b{color:var(--gold)}
+.pgo{position:sticky;bottom:0;z-index:1;display:flex;gap:8px;padding-top:4px;background:linear-gradient(transparent,#0d0a12 8px)}
+.pgo::after{content:"";position:absolute;inset:100% -16px auto;height:max(10px,env(safe-area-inset-bottom,0px));background:#0d0a12}/* .tavgo::after와 같은 까닭 */
+.pgo .btn{min-width:0;padding-block:11px}
+#goBtn{flex:1;padding-inline:4px;font-size:21px}
+#prepBack{padding-inline:16px;font-size:16px}
+@media (max-width:559px) and (max-height:660px){.pae:not(.one) button{padding-block:3px 5px}}/* 짧은 휴대폰에서도 타로 열한 장이 들어오게 */
+@media (min-width:720px),(min-width:560px) and (max-height:520px){
+#prep{display:grid;grid-template:"head panes" auto "tabs panes" 1fr "go panes" auto/minmax(250px,3fr) minmax(0,7fr);gap:12px 22px;max-width:1040px;min-height:0;margin-block:auto}
+#prep h2{grid-area:head;font-size:30px;text-align:left}
+.ptabs{grid-area:tabs;grid-template-columns:minmax(0,1fr);align-content:start;container-type:inline-size}
+.ptabs button{flex-direction:row;justify-content:space-between;gap:10px;min-height:48px;padding:3px 14px}
+.ptabs small{flex:none;font-size:15px}
+.ptabs b{font-size:19px;text-align:right}
+.ptabs b.long{font-size:17px}
+.pgo{grid-area:go;position:static;padding:0;background:none}
+.pgo::after{content:none}
+.ppanes{grid-area:panes;display:grid;grid-template-columns:minmax(0,1fr);padding:16px;border:1px solid var(--line);background:#14101cb0}
+.ppane,.ppane.off{grid-area:1/1;display:flex;gap:12px}/* 여섯 쪽을 겹쳐 두어 칸을 바꿔도 높이가 그대로다 */
+.ppane.off{visibility:hidden}
+.ppane p{font-size:14px}
+.pae{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.pae .wide{grid-column:auto}
+.pae button{padding:8px 12px 10px}
+.pae button b{font-size:18px}
+.pae button span{font-size:12.5px;line-height:1.42}
+.pae.one{gap:9px}
+.pae.one button{padding:9px 14px 11px}
+.pae.one button b{font-size:19px}
+.pae.one button span{font-size:14px}
+.nums{gap:6px}
+.nums button{height:42px;font-size:15px}
+.clist{columns:2;column-gap:24px;padding:10px 16px;font-size:14px;line-height:1.95}
+}
+@media (min-width:720px) and (max-width:999px){.pae .wide{grid-column:span 2}}/* 태블릿: 좁은 석 줄에서는 긴 카드 하나가 두 칸을 써야 빈자리 없이 짧다 */
+@container (min-width:280px){.ptabs i{display:none}.ptabs u{display:inline}.ptabs u.long{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.25}}/* 칸이 넓으면 고른 카드를 이름으로 */
+@media (min-width:560px) and (max-height:520px){
+#prep{gap:5px 14px;grid-template-columns:minmax(190px,1fr) minmax(0,3fr)}
+#prep h2{font-size:22px}
+.ptabs{gap:4px;container-type:normal}
+.ptabs button{gap:6px;min-height:34px;padding:1px 10px}
+.ptabs small{font-size:13px}
+.ptabs b{font-size:16px}
+.ptabs b.long{font-size:14px}
+.pgo .btn{padding-block:7px}
+#goBtn{font-size:19px}
+#prepBack{padding-inline:11px;font-size:14.5px}
+.ppanes{padding:9px 10px}
+.ppane,.ppane.off{gap:7px}
+.ppane p{font-size:13px}
+.pae{gap:6px}
+.pae .wide{grid-column:span 2}
+.pae button{padding:4px 9px 6px}
+.pae button b{font-size:15.5px}
+.pae button span{font-size:12px;line-height:1.33}
+.pae.one{gap:6px}
+.pae.one button{padding:4px 10px 6px}
+.pae.one button b{font-size:16.5px}
+.pae.one button span{font-size:12.5px;line-height:1.42}
+.nums{gap:4px}
+.nums button{height:36px;font-size:13px}
+.clist{padding:7px 12px;font-size:13px;line-height:1.75}
+}
+@media (min-width:560px) and (max-height:400px){/* 아주 낮은 화면: 겹치지 않고 위에 붙인다. 가장 긴 쪽(타로) 때문에 다른 쪽에서까지 「출정」이 밀려나지 않게 */
+#prep{grid-template-rows:auto auto 1fr;align-items:start;margin-block:0}
+.ppane.off{display:none}
+html[lang="en"] #prep h2{display:none}/* 영어 제목은 이 너비에서 두 줄이 된다 */
+}
+@media (min-width:800px) and (max-height:400px){/* 한 줄에 넷: 타로 열한 장은 석 줄, 기념품과 불길한 카드 일곱은 두 줄을 꼭 채운다(긴 카드 하나가 두 칸) */
+.pae{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pae button{padding:3px 8px 5px}
+}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -692,53 +797,19 @@ html[lang="en"] .tile{font-size:13.5px}
   </section>
 
   <section class="screen" id="prep" hidden>
-    <div class="eyebrow">BEFORE THE NIGHT</div>
     <h2 id="prepTitle">출정 준비</h2>
-    <div class="panel">
-      <h3>출정 방식</h3>
-      <p id="modeDesc"></p>
-      <div class="chips" id="modeChips"></div>
+    <div class="ptabs" id="prepTabs" role="tablist"></div>
+    <div class="ppanes">
+      <div class="ppane" id="panMode" role="tabpanel"><div class="pae one" id="modeList"></div></div>
+      <div class="ppane" id="panTale" role="tabpanel" hidden><p id="taleHint"></p><div class="pae one" id="taleList"></div></div>
+      <div class="ppane" id="panSkin" role="tabpanel" hidden><p id="skinDesc"></p><div class="pae" id="skinList"></div></div>
+      <div class="ppane" id="panDiff" role="tabpanel"><div class="pae one" id="diffList"></div></div>
+      <div class="ppane" id="panCurse" role="tabpanel"><div class="nums" id="curseChips"></div><p id="curseDesc"></p><ol class="clist" id="curseList"></ol></div>
+      <div class="ppane" id="panKs" role="tabpanel"><p id="ksDesc"></p><div class="pae" id="ksList"></div></div>
+      <div class="ppane" id="panPae" role="tabpanel"><div class="phead"><p id="paeDesc"></p><button id="paeNone">모두 빼기</button><button id="paeRand">아무 패나</button></div><div class="pae" id="paeList"></div></div>
+      <div class="ppane" id="panHyung" role="tabpanel"><div class="phead"><p id="hyungDesc"></p><button id="hyungNone">모두 빼기</button></div><p class="on" id="hyungHead"></p><div class="pae" id="hyungList"></div></div>
     </div>
-    <div class="panel" id="panTale" hidden>
-      <h3>설화</h3>
-      <p id="taleHint"></p>
-      <div class="pae" id="taleList"></div>
-    </div>
-    <div class="panel" id="panSkin" hidden>
-      <h3>차림</h3>
-      <p id="skinDesc"></p>
-      <div class="chips" id="skinChips"></div>
-    </div>
-    <div class="panel" id="panDiff">
-      <h3>난이도</h3>
-      <p id="diffDesc"></p>
-      <div class="chips" id="diffChips"></div>
-    </div>
-    <div class="panel" id="panCurse">
-      <h3>불운 단계</h3>
-      <p id="curseDesc"></p>
-      <div class="chips" id="curseChips"></div>
-    </div>
-    <div class="panel" id="panKs">
-      <h3>기념품</h3>
-      <p id="ksDesc"></p>
-      <div class="chips" id="ksChips"></div>
-    </div>
-    <div class="panel" id="panPae">
-      <h3 id="paeHead">타로 카드</h3>
-      <p>점술가가 카드를 섞어 석 장까지 뽑습니다. 패는 이번 출정의 규칙을 바꿉니다. 과업을 이루면 패가 늘어납니다.</p>
-      <div class="pae" id="paeList"></div>
-      <div class="row"><button class="btn ghost small" id="paeRand">아무 패나 뽑기</button></div>
-    </div>
-    <div class="panel" id="panHyung">
-      <h3 id="hyungHead">불길한 카드</h3>
-      <p id="hyungDesc">나쁜 일만 일어나는 흉한 타로입니다. 세 장까지 더 얹을 수 있고, 한 장마다 실링을 15% 더 얻습니다.</p>
-      <div class="pae" id="hyungList"></div>
-    </div>
-    <div class="row">
-      <button class="btn" id="goBtn">출정</button>
-      <button class="btn ghost" id="prepBack">돌아가기</button>
-    </div>
+    <div class="pgo"><button class="btn ghost" id="prepBack">돌아가기</button><button class="btn" id="goBtn">출정</button></div>
   </section>
 
   <section class="screen" id="levelup" hidden>

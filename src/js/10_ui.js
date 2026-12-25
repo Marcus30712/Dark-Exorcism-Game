@@ -673,6 +673,7 @@ function applyOpt(o) {
 
 /* ======================= screens ======================= */
 const ARM_MS = 500; // 입력 보호: 고르기 창이 열린 뒤 0.5초 동안 누름 무시(프로젝트 규칙 0.3~0.6초, v17.2에서 0.18초 → 0.5초로 되돌림)
+const PREP_ARM = 350; // v0.64 출정 준비: 시작 화면의 단추를 두 번 누르면 바뀐 창의 같은 자리에 있는 카드나 「출정」까지 눌렸다
 const PICK_SCREENS = new Set(['levelup', 'adv', 'bless', 'petpick', 'pick', 'chest', 'scene']);
 let armUntil = 0;
 function show(id) {
@@ -690,11 +691,12 @@ function show(id) {
   if (document.activeElement && document.activeElement.blur)
     document.activeElement.blur(); /* 창이 떠도 누르고 있는 이동 손가락은 놓지 않는다(v16.3 이동 중 카드 고르기, v17.2에서 되돌림) */
   const ov = $('#overlay');
-  if (PICK_SCREENS.has(id)) {
-    armUntil = performance.now() + ARM_MS;
+  const arm = PICK_SCREENS.has(id) ? ARM_MS : id === 'prep' ? PREP_ARM : 0;
+  if (arm) {
+    armUntil = performance.now() + arm;
     ov.classList.add('arming');
     clearTimeout(show._t);
-    show._t = setTimeout(() => ov.classList.remove('arming'), ARM_MS);
+    show._t = setTimeout(() => ov.classList.remove('arming'), arm);
   } else ov.classList.remove('arming');
 }
 const armed = () => performance.now() >= armUntil;
@@ -1763,11 +1765,89 @@ function renderTitle() {
   });
   fitTitle(); // v0.57 넘치면 줄여서 한 장에
 }
+/* v0.64 출정 준비 한 화면: 여섯 칸에 지금 고른 것을 적고, 칸을 누르면 고르는 곳만 바뀐다. 「출정」은 늘 보인다.
+   칸 = {k 이름표, n 이름, v 지금 값, list 고른 카드의 이름, on 기본값에서 바꿈, lock 아직 못 엶}. 시험이 화면 없이 부른다 */
+const PREP_PAN = {
+  mode: 'panMode',
+  tale: 'panTale',
+  skin: 'panSkin',
+  diff: 'panDiff',
+  curse: 'panCurse',
+  ks: 'panKs',
+  pae: 'panPae',
+  hyung: 'panHyung'
+};
+let prepTab = 'mode'; // 마지막에 본 칸. 게임을 새로 열면 처음으로
+function prepBoard() {
+  const mode = prep.mode || 'normal',
+    hy = prep.hyung || [],
+    cur = meta.tale.skin[selChar] || null,
+    sk = skinChoices(selChar),
+    names = (L, T) => L.map(id => T[id].n).join(' · '),
+    B = [{k: 'mode', n: _t('출정 방식'), v: (MODES[mode] || MODES.normal).n, on: mode !== 'normal'}];
+  if (mode === 'tale') return B.concat({k: 'tale', n: _t('설화'), v: prep.tale ? TALES[prep.tale].n : _t('없음'), on: !!prep.tale});
+  if (sk.length > 1) B.push({k: 'skin', n: _t('차림'), v: (sk.find(c => c.id === cur) || sk[0]).n, on: !!cur});
+  return B.concat(
+    {k: 'diff', n: _t('난이도'), v: DIFFS[prep.diff].n, on: prep.diff !== 'normal'},
+    {k: 'curse', n: _t('불운 단계|칸'), v: meta.curseMax ? '' + prep.curse : _t('잠김'), on: prep.curse > 0, lock: !meta.curseMax},
+    {k: 'ks', n: _t('기념품'), v: meta.hub.ks ? KS[meta.hub.ks].n : _t('없음|기념품'), on: !!meta.hub.ks},
+    {k: 'pae', n: _t('타로 카드'), v: `${prep.cards.length}/${CARD_MAX}`, list: names(prep.cards, CARDS), on: prep.cards.length > 0},
+    {k: 'hyung', n: _t('불길한 카드'), v: hyungOpen() ? `${hy.length}/${HYUNG_MAX}` : _t('잠김'), list: names(hy, HYUNG), on: hy.length > 0, lock: !hyungOpen()}
+  );
+}
+/* 글의 너비 어림(한글 한 칸, 그 밖은 0.6칸): 긴 값은 작은 글자로 적는다 */
+const prepLen = s => [...s].reduce((n, c) => n + (c > 'ᄀ' ? 1 : 0.6), 0);
+function prepTabs(B) {
+  const box = $('#prepTabs');
+  box.innerHTML = '';
+  for (const x of B) {
+    const bt = document.createElement('button'),
+      l = x.list && prepLen(x.list) <= 25 ? x.list : ''; // 두 줄로도 안 들어갈 이름은 장수만
+    bt.id = 'ptab-' + x.k;
+    bt.className = x.on ? 'on' : '';
+    bt.setAttribute('role', 'tab');
+    bt.setAttribute('aria-controls', PREP_PAN[x.k]);
+    bt.setAttribute('aria-selected', x.k === prepTab);
+    bt.innerHTML = `<small>${x.n}</small><b class="${x.lock ? 'lock' : prepLen(x.v) > 7.5 ? 'long' : ''}">${l ? `<i>${x.v}</i><u class="${prepLen(l) > 10 ? 'long' : ''}">${l}</u>` : x.v}</b>`;
+    bt.onclick = () => {
+      prepTab = x.k;
+      renderPrep();
+    };
+    box.appendChild(bt);
+  }
+  for (const k in PREP_PAN) {
+    const pan = $('#' + PREP_PAN[k]);
+    pan.hidden = !B.some(x => x.k === k);
+    pan.className = k === prepTab ? 'ppane' : 'ppane off';
+    pan.setAttribute('aria-labelledby', 'ptab-' + k);
+  }
+}
+/* 두 줄로 세우는 카드가 홀수면 글이 가장 긴 하나를 두 칸 너비로(빈자리가 남지 않게). 짝수면 -1 */
+function prepWide(L) {
+  return L.length % 2 ? L.reduce((m, t, i) => (prepLen(t) > prepLen(L[m]) ? i : m), 0) : -1;
+}
+/* 고르는 카드 한 벌: {id, n 이름, d 설명, on 고름, off 잠김, go 누르면} */
+function prepCards(box, L) {
+  const w = prepWide(L.map(c => c.d));
+  box.innerHTML = '';
+  L.forEach((c, i) => {
+    const bt = document.createElement('button');
+    bt.id = c.id;
+    bt.className = i === w ? 'wide' : '';
+    bt.disabled = !!c.off;
+    bt.setAttribute('aria-pressed', !!c.on);
+    bt.innerHTML = `<b>${c.n}</b><span>${c.d}</span>`;
+    bt.onclick = () => {
+      c.go();
+      renderPrep();
+    };
+    box.appendChild(bt);
+  });
+}
 function openPrep() {
   if (!selChar) return;
   prep.curse = Math.min(prep.curse, meta.curseMax);
   prep.cards = cardList(prep.cards).filter(id => unlocked('card:' + id));
-  $('#prepTitle').textContent = _t('{name} · 출정 준비', {name: CHARS[selChar].name});
   renderPrep();
   show('prep');
 }
@@ -1835,51 +1915,37 @@ function setSkin(cid, k) {
   saveMeta();
 }
 function renderTalePrep() {
-  const tale = prep.mode === 'tale';
-  for (const id of ['#panDiff', '#panCurse', '#panKs', '#panPae', '#panHyung']) $(id).hidden = tale;
-  $('#panTale').hidden = !tale;
-  const cards = taleCards(),
+  const tale = prep.mode === 'tale',
+    cards = taleCards(),
     openN = cards.filter(c => c.state !== 'lock').length;
   if (prep.tale && !cards.some(c => c.id === prep.tale && c.state !== 'lock')) prep.tale = null;
   if (tale && !prep.tale && openN) prep.tale = cards.find(c => c.state !== 'lock').id;
   if (tale) {
-    const box = $('#taleList');
-    box.innerHTML = '';
     $('#taleHint').textContent = openN
       ? _t('설화를 하나 고르세요. 퇴마사와 시작 힘은 설화마다 정해져 있습니다.')
       : _t('아직 열린 설화가 없습니다. 출정 중 관련 막에 나타나는 금빛 흔적을 조사해 설화 조각 3개를 모으면 열립니다.');
-    for (const c of cards) {
-      const bt = document.createElement('button');
-      bt.disabled = c.state === 'lock';
-      bt.setAttribute('aria-pressed', prep.tale === c.id);
-      bt.id = 'tale-' + c.id;
-      bt.innerHTML = `<b>${c.name}${c.state === 'done' ? _t(' · 완주') : ''}</b><span>${c.sub}</span>`;
-      bt.onclick = () => {
-        prep.tale = c.id;
-        renderPrep();
-      };
-      box.appendChild(bt);
-    }
+    prepCards(
+      $('#taleList'),
+      cards.map(c => ({
+        id: 'tale-' + c.id,
+        n: c.name + (c.state === 'done' ? _t(' · 완주') : ''),
+        d: c.sub,
+        on: prep.tale === c.id,
+        off: c.state === 'lock',
+        go: () => (prep.tale = c.id)
+      }))
+    );
   }
-  const sk = skinChoices(selChar);
-  $('#panSkin').hidden = tale || sk.length < 2;
-  if (!tale && sk.length >= 2) {
-    const cur = meta.tale.skin[selChar] || null,
-      cc = $('#skinChips');
-    cc.innerHTML = '';
-    for (const c of sk) {
-      const bt = document.createElement('button');
-      bt.textContent = c.n;
-      bt.setAttribute('aria-pressed', cur === c.id);
-      bt.onclick = () => {
-        setSkin(selChar, c.id);
-        renderPrep();
-      };
-      cc.appendChild(bt);
-    }
+  const sk = skinChoices(selChar),
+    cur = meta.tale.skin[selChar] || null;
+  if (!tale && sk.length > 1) {
     $('#skinDesc').textContent = _t('설화 출정에서 얻은 옷 빛깔. 모든 전직 차림의 옷 색이 바뀐다. 지금: {n}', {
       n: (sk.find(c => c.id === cur) || sk[0]).n
     });
+    prepCards(
+      $('#skinList'),
+      sk.map(c => ({id: 'skin-' + c.id, n: c.n, d: '', on: cur === c.id, go: () => setSkin(selChar, c.id)}))
+    );
   }
   const go = $('#goBtn');
   go.textContent = tale ? _t('설화 출정') : _t('출정|단추');
@@ -1909,9 +1975,6 @@ function prepCardRand() {
   const c = Object.keys(CARDS).filter(id => unlocked('card:' + id) && !prep.cards.includes(id));
   prep.cards.push(c[(rand() * c.length) | 0]);
 }
-function prepCardHead() {
-  return _t('타로 카드 {n}/{max}', {n: prep.cards.length, max: CARD_MAX});
-}
 /* v21.2 불길한 카드: 제10막을 한 번 깨면 열리는 따로 세 칸(시험이 화면 없이 부름) */
 function hyungOpen() {
   return (meta.stats.clears || 0) >= 1;
@@ -1933,28 +1996,87 @@ function prepHyungHead() {
     : _t('불길한 카드 {n}/{max}', {n, max: HYUNG_MAX});
 }
 function renderPrep() {
-  diffChips($('#diffChips'), $('#diffDesc'), renderPrep);
-  {
-    const mc = $('#modeChips');
-    mc.innerHTML = '';
-    for (const k in MODES) {
-      const bt = document.createElement('button');
-      bt.textContent = MODES[k].n;
-      bt.setAttribute('aria-pressed', (prep.mode || 'normal') === k);
-      bt.onclick = () => {
-        prep.mode = k;
-        meta.mode = k;
+  const at = document.activeElement && document.activeElement.id; // 단추를 새로 만들므로 자판으로 고르던 자리를 기억해 둔다
+  if (meta.hub.ks && !ksOwned().includes(meta.hub.ks)) meta.hub.ks = null;
+  prep.hyung = (prep.hyung || []).filter(id => HYUNG[id]);
+  renderTalePrep();
+  const B = prepBoard();
+  if (!B.some(x => x.k === prepTab)) prepTab = B[0].k;
+  prepTabs(B);
+  prepCards(
+    $('#modeList'),
+    Object.keys(MODES).map(k => ({
+      id: 'mode-' + k,
+      n: MODES[k].n,
+      d: MODES[k].d,
+      on: (prep.mode || 'normal') === k,
+      go: () => {
+        prep.mode = meta.mode = k;
         saveMeta();
-        renderPrep();
+      }
+    }))
+  );
+  prepCards(
+    $('#diffList'),
+    ['easy', 'normal', 'hard'].map(k => ({
+      id: 'diff-' + k,
+      n: DIFFS[k].n,
+      d: DIFFS[k].d,
+      on: prep.diff === k,
+      go: () => {
+        prep.diff = meta.diff = k;
+        saveMeta();
+      }
+    }))
+  );
+  renderCursePrep();
+  const own = ksOwned();
+  $('#ksDesc').textContent = own.length
+    ? _t('기념품을 하나 차고 나가면 이번 출정 내내 효과가 이어진다. 선술집에서 바꿀 수 있다.')
+    : _t('퇴마사 클럽의 식구에게 브랜디를 건네면 기념품을 받는다.');
+  prepCards(
+    $('#ksList'),
+    (own.length ? [null, ...own] : []).map(id => ({
+      id: 'ks-' + (id || 'none'),
+      n: id ? KS[id].n : _t('없음|기념품'),
+      d: id ? KS[id].d : _t('기념품을 차지 않는다.'),
+      on: meta.hub.ks === id,
+      go: () => {
+        meta.hub.ks = id;
+        saveMeta();
+      }
+    }))
+  );
+  $('#paeDesc').textContent =
+    _t('석 장까지 고릅니다.') +
+    (Object.keys(CARDS).every(id => unlocked('card:' + id)) ? '' : ' ' + _t('과업을 이루면 패가 늘어납니다.'));
+  $('#paeNone').disabled = !prep.cards.length;
+  $('#paeRand').disabled = !prepRandOk();
+  prepCards(
+    $('#paeList'),
+    Object.keys(CARDS).map(id => {
+      const ok = unlocked('card:' + id);
+      return {
+        id: 'pae-' + id,
+        n: ok ? CARDS[id].n : '???',
+        d: ok ? CARDS[id].d : _t('과업으로 해금'),
+        on: prep.cards.includes(id),
+        off: !prepCardOk(id),
+        go: () => prepCardToggle(id)
       };
-      mc.appendChild(bt);
-    }
-    $('#modeDesc').textContent = MODES[prep.mode || 'normal'].d;
-  }
+    })
+  );
+  renderHyungPrep();
+  const el = at && modal === 'prep' && document.getElementById(at);
+  if (el && el !== document.activeElement && el.focus) el.focus({preventScroll: true});
+}
+/* 불운: 단계 단추와 열 줄의 목록. 고른 단계까지 쌓인 일만 밝다 */
+function renderCursePrep() {
   const cc = $('#curseChips');
   cc.innerHTML = '';
   for (let i = 0; i <= 10; i++) {
     const bt = document.createElement('button');
+    bt.id = 'curse-' + i;
     bt.textContent = i;
     bt.disabled = i > meta.curseMax;
     bt.setAttribute('aria-pressed', prep.curse === i);
@@ -1965,89 +2087,35 @@ function renderPrep() {
     cc.appendChild(bt);
   }
   $('#curseDesc').textContent = prep.curse
-    ? _t('불운 {curse}: {p}. 출정 뒤 실링 +{p2}%.', {
-        curse: prep.curse,
-        p: CURSES.slice(1, prep.curse + 1).join(' · '),
-        p2: prep.curse * 15
-      })
+    ? _t('밝게 적힌 일이 모두 일어난다. 출정 뒤 실링 +{p}%.', {p: prep.curse * 15})
     : meta.curseMax
       ? _t('불운이 없는 평범한 밤. 높은 단계일수록 어렵고 실링을 더 받는다.')
       : _t('제10막을 완주하면 불운 단계가 열린다. 불운이 높을수록 어렵고 실링을 더 받는다.');
-  {
-    const kc = $('#ksChips');
-    kc.innerHTML = '';
-    const own = ksOwned();
-    if (meta.hub.ks && !own.includes(meta.hub.ks)) meta.hub.ks = null;
-    for (const id of [null, ...own]) {
-      const bt = document.createElement('button');
-      bt.id = 'ks-' + (id || 'none');
-      bt.textContent = id ? KS[id].n : _t('없음|기념품');
-      bt.setAttribute('aria-pressed', meta.hub.ks === id);
-      bt.onclick = () => {
-        meta.hub.ks = id;
-        saveMeta();
-        renderPrep();
-      };
-      kc.appendChild(bt);
-    }
-    $('#ksDesc').textContent = meta.hub.ks
-      ? _t('{n}의 기념품 · {d}', {n: NPCS[KS[meta.hub.ks].npc].n, d: KS[meta.hub.ks].d})
-      : own.length
-        ? _t('기념품을 하나 차고 나가면 이번 출정 내내 효과가 이어진다. 선술집에서 바꿀 수 있다.')
-        : _t('퇴마사 클럽의 식구에게 브랜디를 건네면 기념품을 받는다.');
-  }
-  const pl = $('#paeList');
-  pl.innerHTML = '';
-  $('#paeHead').textContent = prepCardHead();
-  $('#paeRand').disabled = !prepRandOk();
-  const none = document.createElement('button');
-  none.innerHTML = _t('<b>패 없음</b><span>규칙을 바꾸지 않는다.</span>');
-  none.setAttribute('aria-pressed', !prep.cards.length);
-  none.onclick = () => {
-    prepCardClear();
-    renderPrep();
-  };
-  pl.appendChild(none);
-  for (const id in CARDS) {
-    const ok = unlocked('card:' + id),
-      c = CARDS[id];
-    const bt = document.createElement('button');
-    bt.disabled = !prepCardOk(id);
-    bt.setAttribute('aria-pressed', prep.cards.includes(id));
-    bt.innerHTML = `<b>${ok ? c.n : '???'}</b><span>${ok ? c.d : _t('과업으로 해금')}</span>`;
-    bt.onclick = () => {
-      prepCardToggle(id);
-      renderPrep();
-    };
-    pl.appendChild(bt);
-  }
-  renderHyungPrep();
-  renderTalePrep();
+  $('#curseList').innerHTML = CURSES.slice(1)
+    .map((t, i) => `<li class="${i < prep.curse ? 'on' : ''}"><b>${i + 1}</b>${t}</li>`)
+    .join('');
 }
 /* v21.2 불길한 카드 묶음: 닫혀 있으면 안내 한 줄, 열리면 일곱 장 */
 function renderHyungPrep() {
-  const hl = $('#hyungList'),
-    open = hyungOpen();
-  hl.innerHTML = '';
-  prep.hyung = (prep.hyung || []).filter(id => HYUNG[id]);
-  $('#hyungHead').textContent = prepHyungHead();
+  const open = hyungOpen();
   $('#hyungDesc').textContent = open
     ? _t('나쁜 일만 일어나는 흉한 타로입니다. 세 장까지 더 얹을 수 있고, 한 장마다 실링을 15% 더 얻습니다.')
     : _t('제10막을 한 번 깨면 불길한 카드를 얹을 수 있습니다.');
-  if (!open) return;
-  for (const id in HYUNG) {
-    const h = HYUNG[id],
-      bt = document.createElement('button');
-    bt.id = 'hyung-' + id;
-    bt.disabled = !prepHyungOk(id);
-    bt.setAttribute('aria-pressed', prep.hyung.includes(id));
-    bt.innerHTML = `<b>${h.n}</b><span>${h.d}</span>`;
-    bt.onclick = () => {
-      prepHyungToggle(id);
-      renderPrep();
-    };
-    hl.appendChild(bt);
-  }
+  $('#hyungHead').textContent = prepHyungHead();
+  $('#hyungHead').className = prep.hyung.length ? 'on' : '';
+  $('#hyungHead').hidden = $('#hyungNone').hidden = !open;
+  $('#hyungNone').disabled = !prep.hyung.length;
+  prepCards(
+    $('#hyungList'),
+    (open ? Object.keys(HYUNG) : []).map(id => ({
+      id: 'hyung-' + id,
+      n: HYUNG[id].n,
+      d: HYUNG[id].d,
+      on: prep.hyung.includes(id),
+      off: !prepHyungOk(id),
+      go: () => prepHyungToggle(id)
+    }))
+  );
 }
 let codexTab = 'task';
 let codexFrom = 'title';
@@ -3307,6 +3375,14 @@ $('#goBtn').onclick = begin;
 $('#prepBack').onclick = () => {
   renderTitle();
   show('title');
+};
+$('#paeNone').onclick = () => {
+  prepCardClear();
+  renderPrep();
+};
+$('#hyungNone').onclick = () => {
+  prep.hyung = [];
+  renderPrep();
 };
 $('#paeRand').onclick = () => {
   prepCardRand();
