@@ -3,14 +3,12 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '구슬과 실링 줍기, 레벨업, 상자, 선술집, 단추까지 남은 소리를 모두 새로 만들었습니다. 이어 주운 구슬은 한 음씩 올라가고, 지금 흐르는 곡의 음에 맞춰 울립니다',
-  '성좌의 부름 열셋, 조력자 여섯, 정령 셋이 저마다 제 소리를 냅니다. 한밤의 사건과 숨은 막도 시작하고, 해내고, 놓치는 순간이 들립니다',
-  '조용하던 전직, 각성, 진화, 합공, 출정의 끝에도 소리가 납니다. 난이도와 기록은 그대로이고, 크기는 설정의 「효과음 크기」로 함께 조절합니다'
+  '의사의 「비소 연기」가 보라에서 잿빛 흰 연기로 바뀌었습니다. 보라색 「독물 웅덩이」와 겹쳐 깔려도 한눈에 구별됩니다',
+  '기술 아이콘과 절약 모드의 색도 함께 바뀝니다. 피해와 범위, 난이도, 기록은 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'The last old beeps are gone: gems, shillings, level-ups, chests, the tavern and every button now have proper sounds. Gems picked up in a row climb note by note, in tune with the music',
-  'All thirteen Star Calls, the six allies and the three spirits are heard in their own voices, and you can hear a Midnight Affair or a Hidden Act begin, succeed or slip away',
-  'Callings, awakenings, evolutions, fusions and the end of a run no longer pass in silence. Balance and saves are unchanged, and “Sound effects” in Settings turns it all up or down'
+  'The Doctor’s “Arsenic Fumes” are now ash-white instead of purple, so you can tell them from the purple “Pool of Poison” even where the two overlap',
+  'The skill icon and economy mode wear the new color too. Damage, reach, balance and saves are unchanged'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

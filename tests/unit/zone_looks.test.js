@@ -146,4 +146,17 @@ else{
   let blank=0,seen=0;const x0=document.createElement;document.createElement=t=>{const c=x0.call(document,t);if(t==='canvas'){const g0=c.getContext.bind(c);c.getContext=k=>{const g=g0(k),d0=g.drawImage;g.drawImage=(im,...r)=>{if(im===skCanvas('toxpool'))seen++;return d0&&d0.call(g,im,...r);};return g;};}return c;};try{helpImgs();}finally{document.createElement=x0;HELPIMG.ok=false;}ok(seen>0,'안내서의 내 장판 그림에서 기술 아이콘(독물 웅덩이)이 빈 네모로 나옴');}
  ok(!/점무늬|붉은 점선|가운데 ! 표식/.test(h0),'안내서에 옛 그림 설명(점무늬·붉은 점선·가운데 느낌표)이 남음');
  ok(/붉은 실선/.test(h0)&&/점선/.test(h0)&&/자국/.test(h0),'안내서에 새 약속(괴물 = 붉은 실선, 퇴마사 = 점선, 터진 자국은 다치지 않음)이 없음');}
+/* ---------- v0.62 비소 연기와 독 웅덩이의 색 ---------- 둘 다 보라라 겹치면 구별되지 않았다.
+   표의 값이 아니라 장판을 그리며 정말로 칠한 색을 모아서 본다(표만 고치고 연기 덩이에 박아 둔 색이 남는 것을 잡으려고) */
+{
+ meta.set.story=false;newGame('doctor',null,0,'normal','normal',7);G.queue.length=0;show(null);
+ const purple=c=>/^#[0-9a-f]{6}$/i.test(c)&&zHsl(c)[1]>0.18&&zHsl(c)[0]>=240&&zHsl(c)[0]<335;
+ const paint=(o,low)=>{const S=new Set();for(const k of ['fillStyle','strokeStyle']){let v='';Object.defineProperty(b,k,{configurable:true,get:()=>v,set:x=>{v=x;S.add(x);}});}
+  const z=Object.assign({x:G.P.x+20,y:G.P.y+10,r:40,dmg:3,tick:0.5,tt:0,heal:0,life:4,max:8},o);ZBASE.clear();LOW=low;G.zones.length=0;G.zones.push(z);
+  try{for(let i=0;i<3;i++){G.time+=0.4;drawZone(z);}}finally{LOW=false;G.zones.length=0;ZBASE.clear();for(const k of ['fillStyle','strokeStyle'])delete b[k];}return [...S];};
+ for(const low of [false,true]){const t=low?'절약 모드: ':'',sm=paint({src:'arsenic',col:'#a070d0'},low),po=paint({kind:'pool',src:'toxpool',col:'#7a3aa0',slow:1},low);
+  ok(sm.length>=(low?2:5)&&po.length>=(low?2:5),t+'칠한 색을 모으지 못함 '+sm.length+' · '+po.length);
+  ok(!sm.some(purple),t+'비소 연기에 보라가 남음 '+sm.filter(purple).join());ok(po.some(purple),t+'독 웅덩이는 보라 그대로여야 함 '+po.join());}
+ const g=new PX(24);SKART.arsenic(g);const ic=[...new Set(g.m.filter(Boolean))];ok(ic.length>5&&!ic.some(purple),'비소 연기 아이콘의 연기도 장판과 같은 색이어야 함(보라가 남음 '+ic.filter(purple).join()+')');
+}
 if(fails.length){console.log('FAIL zone_looks ('+fails.length+')\n  '+[...new Set(fails)].slice(0,60).join('\n  '));process.exitCode=1;}else console.log('PASS zone_looks');

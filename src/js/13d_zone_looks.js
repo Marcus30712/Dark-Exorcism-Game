@@ -9,7 +9,7 @@ const ZMAT = {
   poison: {c: ['#160a22', '#4a2278', '#7a3cb8', '#c890ff', '#e0b0ff']},
   meadow: {c: ['#1a2412', '#35582a', '#46703a', '#7fc86a', '#c8ffb0'], k: 0.14},
   ember: {c: ['#1a0c08', '#4a1c10', '#8a3414', '#ff9a4a', '#ffd0a0']},
-  smoke: {c: ['#1c1626', '#54446c', '#7a66a0', '#a070d0', '#d0b0f0'], soft: 1},
+  smoke: {c: ['#1a1a18', '#66665a', '#8e8e7e', '#dcdcc6', '#f4f4e2'], soft: 1}, // 비소 연기: 잿빛 흰색(v0.62). 보라는 독 웅덩이 · 괴물의 보라 연기와, 초록은 약초원 · 괴물의 독과, 노랑은 괴물의 번개와 헷갈린다
   tonic: {c: ['#0c1a22', '#1e4a5a', '#3a8a9a', '#8fe0e8', '#c8f8ff']},
   ink: {c: ['#08080c', '#16141c', '#2a2630', '#6a6478', '#b8b0c8'], k: 0.16},
   star: {c: ['#0a0a24', '#2a2a78', '#4444a8', '#c8a24a', '#fff6d0'], k: 0.03, soft: 1},
@@ -314,14 +314,14 @@ Object.assign(ZDECO, {
         y = z.y + Math.sin(a) * q.ry * d - 2,
         s = q.r * (0.2 + 0.07 * Math.sin(G.time * 0.8 + i));
       b.globalAlpha = 0.34 * q.f;
-      b.fillStyle = '#9a84c4';
+      b.fillStyle = q.c[3];
       for (const [dx, dy, k] of [[0, 0, 1], [s * 0.7, -s * 0.25, 0.7], [-s * 0.6, s * 0.2, 0.75]]) {
         b.beginPath();
         b.ellipse(x + dx, y + dy, s * k, s * k * 0.7, 0, 0, TAU);
         b.fill();
       }
       b.globalAlpha = 0.4 * q.f;
-      b.fillStyle = '#d8c8f0';
+      b.fillStyle = q.c[4];
       b.fillRect(R(x - s * 0.3), R(y - s * 0.45), Math.max(2, Math.round(s * 0.5)), 1);
     }
   },
