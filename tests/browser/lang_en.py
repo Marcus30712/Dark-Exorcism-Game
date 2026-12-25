@@ -11,11 +11,19 @@ RUN = "newGame('%s',null,0,'normal','normal',21);meta.set.story=false;show(null)
 LV = "G.P.lv=52;for(const id of ['pocketwatch','umbrella'])if(WD[id]&&!G.weapons.some(w=>w.id===id)&&G.weapons.length<4)G.weapons.push({id,lv:3,cd:0,t:0});"
 CIDS = ('professor', 'doctor', 'hunter', 'gravedigger', 'photographer', 'acrobat')
 KO = 'ko' in sys.argv  # v0.48 한국어 화면도 같은 창들로 넘침을 잰다
+# v0.57 시작 화면은 퇴마사마다 카드가 다르다: 연 여섯, 잠긴 여섯(여는 방법), 코드 칸을 편 모습. 설정은 탭 넷 + 드문 글(느려짐 · 오류 기록 · 홈 화면 방법 · 저장 코드)
+LOCK = "const u=meta.unl;meta.unl=u.filter(k=>!k.startsWith('char:')).concat('char:professor');"
 STEPS = [('title', 'renderTitle();show("title")')]
+STEPS += [(f'title_{c}', f'renderTitle();show("title");pickFace("{c}")') for c in CIDS]
+STEPS += [(f'locked_{c}', f'{LOCK}renderTitle();show("title");pickFace("{c}");meta.unl=u') for c in CIDS[1:]]
+STEPS += [('title_code', 'const f=fullOn;fullOn=()=>false;renderTitle();show("title");fullOn=f;document.getElementById("codePane").hidden=false;document.getElementById("codeMsg").textContent=CODE_BAD()'), ('title_upd', 'renderTitle();show("title");document.getElementById("updText").textContent=_t("새 판이 나왔습니다: {ver} (지금 {GAME_VER})",{ver:"v0.99",GAME_VER});document.getElementById("updBar").hidden=false')]
 STEPS += [(f'prep_{c}', f"selChar='{c}';openPrep()") for c in CIDS]
 STEPS += [(f'help{i}', f"openHelp('title');document.querySelectorAll('#help .tabs button')[{i}]?.click()") for i in range(7)]
 STEPS += [(f'codex{i}', f"openCodex('title');document.querySelectorAll('#codex .tabs button')[{i}]?.click()") for i in range(5)]
-STEPS += [('settings', "openSettings('title')"), ('hub', 'openHub()'), ('shop', 'renderShop();show("shop")')]
+STEPS += [(f'set_{t}', f"document.getElementById('updBar').hidden=true;show('title');openSettings('title');showSetTab('{t}')") for t in ('base', 'view', 'save', 'app')]
+STEPS += [('set_slow', "entOff=true;autoLow=true;openSettings('title');showSetTab('view');entOff=false;autoLow=false"), ('set_code', "openSettings('title');showSetTab('save');document.querySelector('details.savecode').open=true;document.getElementById('saveCodeUndo').hidden=false"),
+  ('set_log', "diagNote('x','y');openSettings('title');showSetTab('app');for(const i of ['a2hsBtn','a2hsSteps','a2hsKeep'])document.getElementById(i).hidden=false;diagClear()")]
+STEPS += [('hub', 'openHub()'), ('shop', 'renderShop();show("shop")')]
 STEPS += [(f'arch{i}', f"openArch('title');document.querySelectorAll('#arch .tabs button')[{i}]?.click()") for i in range(3)]
 STEPS += [('level', RUN % 'professor' + 'openLevel()'), ('level_doc', RUN % 'doctor' + LV + 'openLevel()'), ('level_hun', RUN % 'hunter' + LV + 'openLevel()'), ('level_gra', RUN % 'gravedigger' + LV + 'openLevel()'), ('level_pho', RUN % 'photographer' + LV + 'openLevel()'), ('level_acr', RUN % 'acrobat' + LV + 'openLevel()')]
 STEPS += [(f'adv_{c}', RUN % c + 'G.P.lv=10;openAdv()') for c in CIDS]
@@ -28,8 +36,8 @@ CHECK = r"""()=>{const H=/[가-힣「」『』]/,vis=e=>{const r=e.getBoundingCl
  const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||/SCRIPT|STYLE/.test(p.tagName)||!n.nodeValue.trim())continue;if(!vis(p))continue;const t=n.nodeValue.trim();
   if(H.test(t)&&!/^한국어$|언어 · Language/.test(t))ko.add(t.slice(0,60));
   const r=document.createRange();r.selectNodeContents(n);const b=r.getBoundingClientRect();if(b.right>innerWidth+1||b.left<-1)over.add('화면 밖: '+t.slice(0,50));
-  const bt=p.closest('button,.card,.sheet,.hcard,.it,.ch,.npc');if(bt&&vis(bt)){const q=bt.getBoundingClientRect();if(b.right>q.right+1||b.left<q.left-1||(bt.tagName==='BUTTON'&&(b.bottom>q.bottom+2||b.top<q.top-2)))over.add('칸 밖: '+t.slice(0,50));}}
- for(const e of document.querySelectorAll('[title],[aria-label],[placeholder],img[alt]'))if(vis(e))for(const a of['title','aria-label','placeholder','alt']){const v=e.getAttribute(a);if(v&&H.test(v))ko.add('@'+a+' '+v.slice(0,50))}
+  const bt=p.closest('button,.card,.sheet,.hcard,.it,.charcard,.setbox,.oneline,.danger,.npc');if(bt&&vis(bt)){const q=bt.getBoundingClientRect();if(b.right>q.right+1||b.left<q.left-1||(bt.tagName==='BUTTON'&&(b.bottom>q.bottom+2||b.top<q.top-2)))over.add('칸 밖: '+t.slice(0,50));}}
+ for(const e of document.querySelectorAll('[title],[aria-label],[placeholder],img[alt]'))if(vis(e))for(const a of['title','aria-label','placeholder','alt']){const v=e.getAttribute(a);if(v&&H.test(v)&&!/언어 · Language/.test(v))ko.add('@'+a+' '+v.slice(0,50))}
  return {ko:[...ko],over:[...over],modal}}"""
 fails = []; errs = []
 with sync_playwright() as p:

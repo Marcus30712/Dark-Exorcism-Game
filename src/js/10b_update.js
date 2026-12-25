@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '시작 화면에 「잔인한 그림이 있습니다」 안내가 생겼습니다. 설정에서 「시체와 핏자국」을 끄면 안내도 사라집니다',
-  'v0.55부터 피가 튀고 마른 자국이 남습니다. 짐승이 사체를 뜯다가 다가가면 달아납니다',
-  '「시체와 핏자국」은 끔·보통·진하게 세 단계입니다. 난이도는 그대로입니다'
+  '시작 화면이 한 장에 들어옵니다. 얼굴을 누르면 그 퇴마사의 카드가 나오고, 잠긴 얼굴을 누르면 여는 방법이 보입니다',
+  '설정을 기본·화면·저장·앱 네 묶음으로 나눴습니다. 「돌아가기」는 늘 위에 있습니다',
+  '완전판 코드는 시작 화면 맨 아래 「완전판 코드 넣기」를 눌러 넣습니다. 기록과 난이도는 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'The title screen now warns that the game contains gory images. Set “Corpses and bloodstains” to Off in Settings and the warning goes too',
-  'Since v0.55 blood sprays and leaves dried stains, and beasts gnawing at the dead flee as you draw near',
-  '“Corpses and bloodstains” has three steps: Off, Normal and Full. The game is no harder than before'
+  'The title screen now fits on one page. Tap a face to see that exorcist’s card, or a locked one to see how to unlock it',
+  'Settings are sorted into four tabs: General, Display, Saves and App. “Go Back” always stays at the top',
+  'To enter the full-version code, tap “Enter the code” at the foot of the title screen. Saves and difficulty are unchanged'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
@@ -78,11 +78,13 @@ async function checkUpdate(manual) {
     if (verNewer(ver, GAME_VER)) {
       $('#updText').textContent = _t('새 판이 나왔습니다: {ver} (지금 {GAME_VER})', {ver, GAME_VER});
       $('#updBar').hidden = false;
+      fitTitle();
       UPD.ver = ver;
       if (!manual) updPop(ver, updNotes(j));
       if (manual) toast(_t('새 판이 나왔습니다: {ver}. 시작 화면에서 받을 수 있습니다', {ver}));
     } else {
       $('#updBar').hidden = true;
+      fitTitle();
       if (manual) toast(_t('최신 판입니다 ({GAME_VER})', {GAME_VER}));
     }
   } catch (e) {

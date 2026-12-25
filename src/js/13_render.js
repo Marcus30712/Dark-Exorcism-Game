@@ -2079,11 +2079,12 @@ function render() {
 }
 let titleT = 0;
 /* v0.12 시작 화면의 달이 놓일 자리 — 제목 글자와 겹치지 않게.
-   세로 화면: 제목 오른쪽 위 구석(v0.15 — 퇴마사 카드가 늘어 옛 자리가 가려짐). 가로 화면: 오른쪽 위 구석. */
-function titleMoon(w, h) {
+   세로 화면: 제목 오른쪽 위 구석(v0.15 — 퇴마사 카드가 늘어 옛 자리가 가려짐). 가로 화면: 오른쪽 위 구석.
+   top: 윗줄 단추의 아래 끝(v0.57). 아이폰 홈 화면 앱처럼 윗줄이 내려오면 달도 그 아래로 내려간다 */
+function titleMoon(w, h, top = 0) {
   if (h > w) {
     const r = Math.max(14, Math.round(w * 0.07));
-    return {x: Math.round(Math.max(w * 0.87, w * 0.79 + r + 1)), y: Math.round(h * 0.115), r};
+    return {x: Math.round(Math.max(w * 0.87, w * 0.79 + r + 1)), y: Math.round(Math.max(h * 0.115, top + r + 2)), r};
   }
   const r = Math.max(14, Math.round(h * 0.075));
   return {x: Math.round(Math.max(w * 0.86, w * 0.68 + r * 2.6 + 4)), y: Math.round(h * 0.2), r};
@@ -2091,10 +2092,10 @@ function titleMoon(w, h) {
 /* v0.12 시작 화면 배경: 고딕풍 밤 풍경 — 물든 밤하늘과 별, 달무리 진 보름달과 흘러가는 구름, 박쥐,
    언덕 위의 성, 뾰족탑과 시계탑이 선 도시, 낮게 깔린 안개, 쇠 울타리와 가스등.
    판의 난수는 쓰지 않는다(hash와 시간만). c: 그릴 곳, t: 흐른 시간(초) */
-function drawTitleScene(c, w, h, t, moonA = 1) {
+function drawTitleScene(c, w, h, t, moonA = 1, top = 0) {
   const R2 = Math.round,
     base = R2(h * 0.82),
-    M = titleMoon(w, h);
+    M = titleMoon(w, h, top);
   const disc = (x, y, r, col) => {
     c.fillStyle = col;
     c.beginPath();
@@ -2297,7 +2298,7 @@ function titleMoonAlpha(scroll, viewH) {
 function drawTitleBg() {
   titleT += 0.016;
   const ov = $('#overlay');
-  drawTitleScene(b, W, H, titleT, titleMoonAlpha(ov.scrollTop || 0, ov.clientHeight || 0));
+  drawTitleScene(b, W, H, titleT, titleMoonAlpha(ov.scrollTop || 0, ov.clientHeight || 0), (titleTop * W) / innerWidth);
 }
 function blit() {
   if (!buf.width || !buf.height || !cvs.width || !cvs.height) return;
@@ -2445,7 +2446,7 @@ function perfWatch(raw) {
       entOff = true;
       pm.slow = 0;
       resize();
-      toast(_t('화면이 느려져 캐릭터·괴물 크기를 기본으로 돌렸다 (설정에서 변경)'));
+      toast(_t('화면이 느려져 캐릭터·괴물 크기를 기본으로 돌렸다 (설정 → 「화면」에서 변경)'));
       return;
     } // v17.1 먼저 2배 정밀을 끈다
     if (pm.slow >= 3) {
@@ -2453,7 +2454,7 @@ function perfWatch(raw) {
       applyPerf();
       resize();
       while (G.fx.length > CAP.p) G.fx.shift();
-      toast(_t('화면이 느려져 절약 모드로 바꿨다 (설정에서 변경)'));
+      toast(_t('화면이 느려져 절약 모드로 바꿨다 (설정 → 「화면」에서 변경)'));
     }
   }
 }

@@ -98,16 +98,18 @@ with sync_playwright() as p:
             note.append(f'부서지는 것 {n}가지')
         else:
             # 설정 창에서 직접 고르기: 끔 → 사라짐, 진하게 → 물어보고 아니라고 하면 되돌아감, 그렇다고 하면 켜짐
-            pg.evaluate("()=>{meta.set.gore='on';G=null;show('settings');}"); pg.wait_for_timeout(200)
+            pg.evaluate("()=>{meta.set.gore='on';G=null;show('title');openSettings('title');}"); pg.click('#tab-view'); pg.wait_for_timeout(200)
+            pick = lambda v: pg.click(f'#setGore + .seg button[value="{v}"]')   # v0.57 나란한 단추. 눌린 표시도 값과 같아야 한다
+            on = lambda: pg.evaluate("()=>[...document.querySelectorAll('#setGore + .seg button')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.value).join()")
             asked = []; yes = [False]
             pg.on('dialog', lambda d: (asked.append(d.message), d.accept() if yes[0] else d.dismiss()))
             see = lambda: pg.evaluate("()=>[meta.set.gore,document.getElementById('setGore').value,(JSON.parse(localStorage.getItem(SAVE_KEY))||{set:{}}).set.gore,VFXS.chunkSi]")
-            pg.select_option('#setGore', 'off'); got = see()
-            if got != ['off', 'off', 'off', -1] or asked: fails.append(f'설정 창에서 끄기: {got} {asked}')
-            pg.select_option('#setGore', 'max'); got = see()
-            if got[:3] != ['off', 'off', 'off'] or len(asked) != 1: fails.append(f'「진하게」를 물었을 때 아니라고 함: {got} {asked}')
-            yes[0] = True; pg.select_option('#setGore', 'max'); got = see()
-            if got != ['max', 'max', 'max', -1] or len(asked) != 2: fails.append(f'「진하게」를 켬: {got} {asked}')
+            pick('off'); got = see()
+            if got != ['off', 'off', 'off', -1] or asked or on() != 'off': fails.append(f'설정 창에서 끄기: {got} {asked}')
+            pick('max'); got = see()
+            if got[:3] != ['off', 'off', 'off'] or len(asked) != 1 or on() != 'off': fails.append(f'「진하게」를 물었을 때 아니라고 함: {got} {asked}')
+            yes[0] = True; pick('max'); got = see()
+            if got != ['max', 'max', 'max', -1] or len(asked) != 2 or on() != 'max': fails.append(f'「진하게」를 켬: {got} {asked}')
         ctx.close()
     br.close()
 # 성능: 화면 전체의 시간은 ±3ms씩 흔들려 흔적의 몫이 묻힌다. 흔적만 40번 그리고, 점 하나를 읽어 정말 칠해질 때까지 잰다(÷ 40, 아홉 번의 가운데값)

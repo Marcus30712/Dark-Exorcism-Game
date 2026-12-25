@@ -36,7 +36,6 @@
   color-scheme:dark;
 }
 [hidden]{display:none!important}
-.langsw{display:flex;gap:6px;justify-content:center;margin:0 0 6px}.langsw .btn{min-width:72px}.langsw .btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 *,*::before,*::after{box-sizing:border-box}
 img{max-width:100%}
 html,body{margin:0;height:100%;overflow:hidden;font-size:14px;background:var(--ink);color:var(--paper);font-family:var(--f-body);-webkit-user-select:none;user-select:none;touch-action:none}
@@ -121,30 +120,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .screen h2{font-size:clamp(26px,5vw,38px)}
 .eyebrow{font:11px var(--f-pix);letter-spacing:.2em;color:var(--gold);text-align:center;text-transform:uppercase}
 .lede{color:var(--dim);text-align:center;margin:0;font-size:15px;line-height:1.5}
-.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-@media (max-width:1100px){.chars{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:620px){.chars{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ch{position:relative;text-align:left;background:var(--paper);color:var(--coal);border:0;padding:14px 12px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:4px 4px 0 #00000055;transition:transform .12s;min-width:0}
-.ch:hover{transform:translateY(-2px)}
-.ch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--red),4px 4px 0 #00000055}
-.ch.locked{background:#3a3238;color:var(--dim);cursor:not-allowed}
-.ch.locked img{filter:brightness(0) opacity(.5)}
-.ch img{width:84px;height:auto;image-rendering:pixelated;align-self:center}
 .seal{display:inline-grid;place-items:center;background:var(--red);color:var(--paper);font-family:var(--f-disp);border-radius:3px;flex:none}
-.ch .seal{position:absolute;right:10px;top:10px;width:30px;height:30px;font-size:20px}
-.ch b{font:24px var(--f-disp);font-weight:400;word-break:keep-all}
-.ch .trait{font-size:12px;color:#7a2a1e;font-weight:700}
-.ch.locked .trait{color:var(--gold)}
-.ch p{margin:0;font-size:13px;line-height:1.45;color:#4a3f38}
-.ch.locked p{color:var(--dim)}
-.ch .path{font-size:11px;color:#2f6b5a;border-top:1px dashed #b9a98a;padding-top:6px;line-height:1.55}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn{background:var(--red);border:0;color:var(--paper);padding:12px 26px;font:20px var(--f-disp);box-shadow:3px 3px 0 #00000066;min-width:150px}
 .btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--paper)}
 .btn.small{min-width:0;padding:8px 16px;font-size:16px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .hint{font-size:12px;color:var(--dim);text-align:center;margin:0;line-height:1.6}
-.hint.gorenote{margin-top:-8px;color:#d6a596;font-size:13px}
+.hint.gorenote{margin-top:-2px;color:#d6a596;font-size:13px}
 .hint kbd,.cards kbd,.tools kbd{font:10px var(--f-pix);border:1px solid var(--line);padding:1px 4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
 .card{position:relative;background:var(--paper);color:var(--coal);border:0;text-align:left;padding:14px;display:flex;gap:12px;align-items:flex-start;box-shadow:4px 4px 0 #00000055;min-width:0}
@@ -312,11 +295,6 @@ html[lang="en"] #status .tabs{gap:4px}@media (max-width:360px){html[lang="en"] #
 .dgrid span{font-size:11px;color:#6b5f52;display:block;line-height:1.35}
 .dgrid div.unk span{color:var(--dim)}
 .credit{font-size:12px;color:var(--dim);text-align:center;margin:0}
-.setlist{display:flex;flex-direction:column;gap:10px}
-.setlist label{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);color:var(--coal);padding:12px 14px;font-size:15px}
-.setlist input[type=range]{width:min(220px,50vw);accent-color:var(--red)}
-.setlist input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
-.setlist select{font:14px var(--f-body);padding:4px 8px}
 .help{display:flex;flex-direction:column;gap:12px}
 .hcard{background:var(--paper);color:var(--coal);padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #00000055;min-width:0}
 .hcard h3{font:22px var(--f-disp);font-weight:400;margin:0;display:flex;gap:8px;align-items:center}
@@ -325,7 +303,7 @@ html[lang="en"] #status .tabs{gap:4px}@media (max-width:360px){html[lang="en"] #
 .hcard ul,.hcard ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
 .hcard b{font-weight:700}
 .hcard small{color:#6b5f52}
-.diagbox{display:flex;flex-direction:column;gap:6px;margin-top:6px}.diagbox .hint.ok{color:#9fd8a8}.homesteps{text-align:left;margin:0;padding-left:1.4em;line-height:1.6}details.diagbox{display:block}details.diagbox>*{margin-top:6px}details.diagbox summary{cursor:pointer}.diagbox textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font:11px/1.4 ui-monospace,monospace;background:#1a1418;color:var(--paper);border:1px solid #4a3a40;padding:6px;-webkit-user-select:text;user-select:text}
+.homesteps{text-align:left;margin:0;padding-left:1.4em;line-height:1.6}
 .hrow{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;border-top:1px dashed #c9b998;padding-top:8px}
 .hrow.wide{grid-template-columns:72px 1fr}.hrow.wide .ic{width:72px;height:48px;padding:0;background:#2a2620}.hrow.wide .ic img{width:72px;height:48px}
 .hcard .hrow:first-of-type{border-top:0;padding-top:0}
@@ -340,11 +318,8 @@ html[lang="en"] .looks figcaption{max-width:64px}
 .hcard .who a{color:#7a2a1e}
 .tag{display:inline-block;font:10px var(--f-pix);padding:1px 5px;background:var(--coal);color:var(--paper);vertical-align:middle}
 #diffChips button,#titleDiffChips button{font:15px var(--f-disp);min-width:76px}
-.titlediff{display:flex;flex-direction:column;gap:6px;align-items:center}
-.titlediff span{font:13px var(--f-disp);color:var(--gold)}
 .codebox{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%;max-width:330px;margin:0 auto}
 .codebox[hidden]{display:none}
-.codebox>span{font:13px var(--f-disp);color:var(--gold)}
 .codebox .cf{display:flex;gap:8px;width:100%}
 .codebox .hint{margin:0;text-align:center}
 .codebox .bad{color:#ff9a8a;min-height:1.3em}
@@ -422,12 +397,12 @@ html[lang="en"] .looks figcaption{max-width:64px}
 .upg2{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
 .upg2 button{min-width:0 !important;min-height:36px;padding:4px 10px !important;font:11px var(--f-pix) !important;background:#d9ccb0 !important;color:var(--coal) !important}
 .upg2 button[aria-pressed="true"]{background:var(--red) !important;color:var(--paper) !important}
-@media (prefers-reduced-motion:reduce){.achv{animation:none}.advpicks.nudge .card{animation:none}#toast div,#task div{animation-duration:3s}.ch{transition:none}}
+@media (prefers-reduced-motion:reduce){.achv{animation:none}.advpicks.nudge .card{animation:none}#toast div,#task div{animation-duration:3s}}
 /* v0.4 고딕풍 화면 틀: 밤의 남색 바탕 · 빛바랜 양피지 · 짙은 밀랍 붉은색 · 둥근 봉인 · 카드 겹줄 테두리 */
 :root{--ink:#0d0f17;--panel:#191b27;--line:#343a4e;--paper:#e8dfc8;--coal:#1e1a1c;--dim:#a39b8a;--red:#9c1f26;--gold:#c9a24a;--f-latin:"IM Fell English SC","IM Fell English",Georgia,"Times New Roman",serif}
 .adv,.sheet,.hcard{position:relative}
-.ch,.card,.adv,.sheet,.hcard{background:linear-gradient(180deg,#efe7d2 0%,#e2d7bb 100%);box-shadow:0 0 0 1px #2a2218,4px 4px 0 #00000066}
-.ch::after,.card::after,.adv::after,.sheet::after,.hcard::after{content:"";position:absolute;inset:5px;border:1px solid #7a6a4a66;outline:1px solid #7a6a4a2e;outline-offset:2px;pointer-events:none}
+.charcard,.setbox,.card,.adv,.sheet,.hcard{background:linear-gradient(180deg,#efe7d2 0%,#e2d7bb 100%);box-shadow:0 0 0 1px #2a2218,4px 4px 0 #00000066}
+.charcard::after,.card::after,.adv::after,.sheet::after,.hcard::after{content:"";position:absolute;inset:5px;border:1px solid #7a6a4a66;outline:1px solid #7a6a4a2e;outline-offset:2px;pointer-events:none}
 .seal{border-radius:50%;background:radial-gradient(circle at 35% 30%,#c8343c 0%,#9c1f26 55%,#6a1218 100%);box-shadow:inset 0 0 0 2px #00000026,1px 1px 0 #00000055}
 .btn{border:1px solid #5a0f14;letter-spacing:.04em}
 .btn.ghost{border-color:var(--line)}
@@ -453,8 +428,132 @@ html[lang="en"]{--f-disp:"IM Fell English","Times New Roman",serif;--f-body:"EB 
 html[lang="en"],html[lang="en"] body{font-size:15px}
 html[lang="en"] .screen h1{font-size:clamp(34px,10vw,76px);letter-spacing:.03em}
 html[lang="en"] .eyebrow{letter-spacing:.2em}
-html[lang="en"] .ch b{font-size:21px;letter-spacing:-.01em}
-@media (max-width:360px){html[lang="en"] .ch b{font-size:19px}html[lang="en"] .adv b{font-size:25px}}
+@media (max-width:360px){html[lang="en"] .adv b{font-size:25px}}
+/* ── v0.57 시작 화면 한 장 · 설정 네 묶음 (움직임은 10c_tidy.js) ── */
+#title,#settings{max-width:560px;gap:10px;padding-block:0}
+#settings{margin-block:0 auto}
+#overlay:has(#title:not([hidden])),#overlay:has(#settings:not([hidden])){padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+.ttop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tlinks{display:flex;gap:6px;margin-left:auto}
+.tlink{height:34px;padding:0 13px;border:1px solid #4a4258;background:#14101cd0;color:var(--paper);font:15px var(--f-disp)}
+.seg,.langsw{display:inline-flex;border:1px solid #4a4258;background:#14101cd0}
+.seg button,.langsw .btn{min-width:44px;height:32px;padding:0 11px;border:0;background:transparent;color:var(--dim);font:13px/1.1 var(--f-body);letter-spacing:0}
+.seg button[aria-pressed="true"]{background:var(--red);color:#fff}
+.langsw .btn[aria-pressed="true"]{background:#3a3040;color:var(--gold)}
+#title h1{font-size:44px;white-space:nowrap}
+#title .eyebrow{margin-top:-4px}
+#title .updbar{margin:0;max-width:none;flex-wrap:nowrap;justify-content:space-between;gap:8px;padding:5px 6px 5px 10px;font-size:13px}
+#title .updbar .btn{flex:none;min-height:32px;padding:4px 12px;font-size:14.5px;box-shadow:none}
+.faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.face{position:relative;height:66px;border:0;padding:0;display:grid;place-items:center;overflow:hidden;background:#d9ccb0;box-shadow:2px 2px 0 #00000055}
+.face img{height:54px;width:auto;max-width:none;image-rendering:pixelated}
+.face.locked{background:#3a3238}
+.face.locked img{filter:brightness(0) opacity(.5)}
+.face.locked::after{content:"";position:absolute;right:5px;bottom:5px;width:10px;height:8px;background:var(--gold);box-shadow:0 -4px 0 -1px #3a3238,0 -4px 0 1px var(--gold)}
+.face[aria-pressed="true"]{background:var(--paper);box-shadow:0 0 0 3px var(--red)}
+.face.locked[aria-pressed="true"]{background:#5a5058}
+.charcard{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 10px;align-items:center;color:var(--coal);padding:11px 13px 11px 9px}
+.ccs{display:grid;min-width:0}
+.ccs .cc{grid-area:1/1;align-self:center;min-width:0;visibility:hidden}
+.ccs .cc.on{visibility:visible}
+.charcard img{width:80px;height:auto;image-rendering:pixelated;justify-self:center}
+.charcard.locked img{filter:brightness(0) opacity(.45)}
+.charcard h3{margin:0;font:24px/1.1 var(--f-disp);display:flex;gap:3px 9px;align-items:baseline;flex-wrap:wrap}
+.charcard h3 i{font:700 12px/1.3 var(--f-body);color:#7a2a1e}
+.charcard p{margin:5px 0 0;font-size:13px;line-height:1.45;color:#4a3f38}
+.charcard .path{margin-top:6px;padding-top:5px;border-top:1px dashed #b9a98a;font-size:11.5px;line-height:1.55;color:#2f6b5a}
+.charcard .way{display:block}
+/* 좁은 화면: 갈래 둘을 끝 이름만 한 줄에 */
+@media (max-width:379px){.charcard .way{display:inline-block;margin-right:9px}.charcard .way span{display:none}}
+@media (max-width:479px){html[lang="en"] .charcard .way{display:inline-block;margin-right:9px}html[lang="en"] .charcard .way span{display:none}}
+.titlediff{display:flex;align-items:center;gap:10px}
+.titlediff>span{font:14px var(--f-disp);color:var(--gold);white-space:nowrap}
+.titlediff .seg{flex:1}
+.titlediff .seg button{flex:1;height:36px;font-size:14px}
+.btn.go{width:100%;min-width:0;height:54px;padding:0;font-size:24px}
+.tmenu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{height:66px;padding:0 3px;border:1px solid #4a4258;background:#14101cd0;color:var(--paper);font:14px/1.05 var(--f-disp);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.tile img{width:28px;height:28px;image-rendering:pixelated}
+.oneline{border:1px solid #4a4258;background:#14101cd0;font-size:13px;color:var(--dim)}
+.oneline .ol{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px;padding:0 12px}
+.oneline em{font-style:normal;color:var(--gold)}
+.lnk{border:0;background:none;color:var(--paper);font:13px var(--f-body);height:38px;padding:0 0 0 10px}
+.lnk::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid var(--dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.lnk[aria-expanded="true"]::after{margin-bottom:-1px;transform:rotate(225deg)}
+.oneline .codebox{padding:6px 12px 12px}
+.tfoot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.tfoot .coinline{min-width:0;font:12px/1.5 var(--f-body);color:var(--dim);text-align:left}
+.tfoot .ver{white-space:nowrap}
+/* 내려도 따라오는 머리. 붙는 자리는 덮개의 안쪽 여백(아이폰 상태 막대만큼) 아래라, 그 위로 비치는 내용은 ::before로 가린다 */
+.sethead{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:8px;padding:0 0 2px;background:#0f0c14;box-shadow:-5px 0 #0f0c14,5px 0 #0f0c14}
+.sethead::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:90px;background:#0f0c14;box-shadow:inherit}
+.setbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:40px}
+.setbar h2{font-size:24px}
+.tlink.back{justify-self:start}
+.tlink.back::before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 2px 1px;border:solid var(--paper);border-width:1.5px 0 0 1.5px;transform:rotate(-45deg)}
+.settabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--red)}
+.settabs button{height:40px;padding:0;border:0;background:#1c1724;color:var(--dim);font:16px var(--f-disp)}
+.settabs button[aria-selected="true"]{background:var(--red);color:#fff}
+.setpane{display:flex;flex-direction:column;gap:10px}
+.setbox{color:var(--coal);padding:4px 14px 8px}
+.setbox h3{margin:10px 0 2px;font:14px var(--f-disp);color:#8a2a1c}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:3px 0;border-top:1px solid #cfc09c;font-size:15px}
+.setbox h3+.srow,.setbox h3+details>.srow,#a2hsBox>.srow:first-child{border-top:0}
+.srow .nm{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.srow small{display:block;font-size:11.5px;line-height:1.4;color:#6f6353}
+.srow small:empty{display:none}
+.srow small.ok{color:#2f6b5a}
+.srow .seg{flex:none;border-color:#a99872;background:#fbf5e6}
+.srow .seg button{height:30px;min-width:40px;padding:0 10px;color:#5a4f44}
+.srow .seg button[aria-pressed="true"]{color:#fff}
+.sw,.srow input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:26px;margin:0;padding:0;border:0;border-radius:0;background:#a89a7c;cursor:pointer}
+.sw::after,.srow input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fffaf0}
+.sw::before{content:"";position:absolute;inset:-9px -8px}
+.sw[aria-checked="true"],.srow input[type=checkbox]:checked{background:var(--red)}
+.sw[aria-checked="true"]::after,.srow input[type=checkbox]:checked::after{left:23px}
+.rg{display:flex;align-items:center;gap:10px;flex:none}
+.rg input{width:min(170px,40vw);margin:0;accent-color:var(--red)}
+.rg output{width:27px;text-align:right;font:12px var(--f-pix)}
+.sbtn{flex:none;min-height:32px;padding:4px 12px;border:1px solid #8a7a5e;background:#fbf5e6;color:var(--coal);font:14px var(--f-disp)}
+.sbtn:disabled{opacity:.45;cursor:not-allowed}
+.srow.btns{justify-content:flex-start;flex-wrap:wrap;border-top:0;padding-top:8px}
+.setbox .hint{text-align:left;color:#6f6353}
+.setbox .homesteps{margin:2px 0 8px}
+.setbox textarea{display:block;width:100%;min-height:64px;margin-top:8px;padding:6px;resize:vertical;border:1px solid #8a7a5e;background:#1a1418;color:var(--paper);font:11px/1.4 ui-monospace,monospace;-webkit-user-select:text;user-select:text}
+.savecode summary{cursor:pointer;list-style:none}
+.savecode summary::-webkit-details-marker{display:none}
+.sbtn.more{display:grid;place-items:center;width:36px;padding:0}
+.sbtn.more::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid var(--coal);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.savecode[open] .sbtn.more::after{margin-top:3px;transform:rotate(225deg)}
+.danger{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 14px;border:1px solid #7a2a1e;background:#1c1018e0;color:#d8a89c;font-size:13px}
+.danger button{flex:none;min-height:34px;padding:4px 12px;border:1px solid #c8402c;background:transparent;color:#ff9a86;font:14px var(--f-disp)}
+#title .lede,#title .diffdesc,#title .hint,.charcard p,.setbox .hint{word-break:keep-all;overflow-wrap:anywhere}
+#title .lede,#title .diffdesc{text-wrap:balance}
+/* 한 장에 담기: 넉넉한 화면은 소개 글과 난이도 설명까지. 넘치면 fitTitle(10c_tidy.js)이 재어서 f1 → f2 → f3을 차례로 붙인다 */
+#title{gap:13px}
+#title .diffdesc{margin-top:-6px}
+#title .face{height:72px}
+@media (min-width:480px){#title h1{font-size:54px}}
+#title.f1 .diffdesc,#title.f2 .lede{display:none}
+#title.f2{gap:10px}
+#title.f2 h1{font-size:44px}
+#title.f2 .face{height:66px}
+#title.f3{gap:8px}
+#title.f3 h1{font-size:42px}
+#title.f3 .tlink{height:32px}
+#title.f3 .updbar{padding-block:3px;font-size:12px}
+#title.f3 .face{height:58px}
+#title.f3 .face img{height:50px}
+#title.f3 .charcard{padding-block:8px}
+#title.f3 .titlediff .seg button{height:34px}
+#title.f3 .btn.go{height:48px}
+#title.f3 .tile{height:57px;gap:3px}
+#title.f3 .oneline .ol{min-height:34px}
+#title.f3 .oneline .lnk{height:34px}
+#title.f3 .tfoot .coinline{line-height:1.4}
+html[lang="en"] #title h1{font-size:clamp(28px,9.4vw,54px)}
+html[lang="en"] .settabs button,html[lang="en"] .tlink{font-size:15.5px}
+html[lang="en"] .tile{font-size:13.5px}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -487,34 +586,39 @@ html[lang="en"] .ch b{font-size:21px;letter-spacing:-.01em}
 
 <div id="overlay">
   <section class="screen" id="title">
-    <div class="langsw" id="langSw" role="group" aria-label="Language" hidden></div>
+    <div class="ttop">
+      <div class="langsw" id="langSw" role="group" aria-label="Language" hidden></div>
+      <div class="tlinks"><button class="tlink" id="helpBtn">도움말</button><button class="tlink" id="setBtn">설정</button></div>
+    </div>
     <h1><span class="l-ko">어둠 <em>퇴마</em>록</span><span class="l-en">DARK <em>EXORCISM</em></span></h1>
     <div class="eyebrow"><span class="l-ko">DARK EXORCISM</span><span class="l-en">A Gothic Roguelike</span></div>
     <div class="updbar" id="updBar" hidden><span id="updText"></span> <button class="btn small" id="updBtn">지금 받기</button></div>
     <p class="lede">가스등이 꺼지면 괴물이 몰려온다. 안개 낀 골목에서 새벽까지, 열 개의 막을 버텨라.</p>
     <p class="hint gorenote" id="goreNote" hidden>잔인한 그림이 있습니다. 설정에서 끌 수 있습니다.</p>
-    <p class="hint mig" id="migNote" hidden>업데이트 안내: 이제 퇴마사는 퇴마 수첩 과업을 이뤄야 열립니다. 예전 저장에서 저절로 열렸던 퇴마사는 다시 잠그고, 이미 이룬 과업으로 열린 퇴마사는 그대로 두었습니다. 완전히 새로 하려면 설정 → 「처음부터 다시」.</p>
+    <p class="hint mig" id="migNote" hidden>업데이트 안내: 이제 퇴마사는 퇴마 수첩 과업을 이뤄야 열립니다. 예전 저장에서 저절로 열렸던 퇴마사는 다시 잠그고, 이미 이룬 과업으로 열린 퇴마사는 그대로 두었습니다. 완전히 새로 하려면 설정 → 「저장」의 「저장 지우기」.</p>
     <p class="hint mig" id="rescueBak" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없어, 마지막으로 제대로 저장된 진행으로 이어 갑니다.</p>
-    <p class="hint mig" id="rescueNone" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없고 백업도 없어 처음부터 시작합니다. 저장 코드를 복사해 둔 것이 있다면 설정 → 「저장 코드」에서 불러오세요.</p>
-    <div class="chars" id="chars"></div>
-    <div class="titlediff"><span>난이도</span><div class="chips" id="titleDiffChips"></div><p class="hint" id="titleDiffDesc"></p></div>
-    <div class="codebox" id="codeBox"><span>체험판 · 제1막~제3막</span>
-      <div class="cf"><input class="codein" id="codeIn" type="text" placeholder="완전판 코드" aria-label="완전판 코드" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn small" id="codeGo">확인</button></div>
-      <p class="hint bad" id="codeMsg" role="status"></p><p class="hint">코드를 넣으면 제4막~제10막이 열립니다.</p></div>
-    <div class="codebox" id="fullBox" hidden><span>완전판</span><p class="hint">코드가 확인되었습니다. 제10막까지 이어집니다.</p></div>
-    <div class="row">
-      <button class="btn" id="startBtn" disabled>출정 준비</button>
-      <button class="btn ghost" id="helpBtn">도움말 · 팁</button>
-      <button class="btn ghost" id="hubBtn">퇴마사 클럽</button>
-      <button class="btn ghost" id="codexBtn">퇴마 수첩</button>
-      <button class="btn ghost" id="archBtn">기록관</button>
-      <button class="btn ghost" id="shopBtn">수련장</button>
-      <button class="btn ghost" id="setBtn">설정</button>
-      <button class="btn ghost" id="labBtn" hidden>조합 시험장</button>
+    <p class="hint mig" id="rescueNone" hidden>저장 안내: 이 브라우저의 저장을 읽을 수 없고 백업도 없어 처음부터 시작합니다. 저장 코드를 복사해 둔 것이 있다면 설정 → 「저장」의 「저장 코드」에서 불러오세요.</p>
+    <div class="faces" id="chars" role="group" aria-label="퇴마사 고르기"></div>
+    <div class="charcard" id="charCard" aria-live="polite"></div>
+    <div class="titlediff"><span>난이도</span><div class="seg" id="titleDiffChips" role="group" aria-label="난이도"></div></div>
+    <p class="hint diffdesc" id="titleDiffDesc"></p>
+    <button class="btn go" id="startBtn" disabled>출정 준비</button>
+    <div class="tmenu" id="titleMenu">
+      <button class="tile" id="hubBtn"></button>
+      <button class="tile" id="codexBtn"></button>
+      <button class="tile" id="archBtn"></button>
+      <button class="tile" id="shopBtn"></button>
+      <button class="tile" id="labBtn" hidden><span>조합 시험장</span></button>
     </div>
-    <p class="coinline" id="titleCoins"></p>
-    <p class="ver" id="verTag"><!--빌드가 GAME_VER로 채움--></p>
-    <p class="hint">이동 <kbd>WASD</kbd> <kbd>방향키</kbd> · 모바일은 화면을 끌어서 이동 · 공격은 자동 · 일시정지 <kbd>ESC</kbd> · 상태창 <kbd>C</kbd><br>레벨 10·20·30·40·50에 전직합니다. 점성술 천막에 머물러 기도하면 별자리가 축복을 내립니다.<br>막 사이 선술집에서 실링을 쓰고, 보스의 붉은 예고 장판을 피하세요. 위급할 때는 클럽 식구가 탈것을 몰고 와서 돕습니다.<br>처음에는 교수만 출정할 수 있습니다. 의사는 제3막, 사냥꾼은 제5막, 묘지기는 제7막, 곡마단 곡예사는 제9막에 닿으면 열립니다. 사진사는 점성술 천막에서 세 번 기도하면 열립니다.</p>
+    <div class="oneline" id="codeBox">
+      <div class="ol"><span>체험판 · 제1막~제3막</span><button class="lnk" id="codeOpen" aria-expanded="false" aria-controls="codePane">완전판 코드 넣기</button></div>
+      <div class="codebox" id="codePane" hidden>
+        <div class="cf"><input class="codein" id="codeIn" type="text" placeholder="완전판 코드" aria-label="완전판 코드" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn small" id="codeGo">확인</button></div>
+        <p class="hint bad" id="codeMsg" role="status"></p><p class="hint">코드를 넣으면 제4막~제10막이 열립니다.</p>
+      </div>
+    </div>
+    <div class="oneline" id="fullBox" hidden><div class="ol"><span>완전판 · 제1막~제10막</span><em>코드가 확인되었습니다</em></div></div>
+    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag"><!--빌드가 GAME_VER로 채움--></p></div>
   </section>
 
   <section class="screen" id="prep" hidden>
@@ -757,68 +861,71 @@ html[lang="en"] .ch b{font-size:21px;letter-spacing:-.01em}
   </section>
 
   <section class="screen" id="settings" hidden>
-    <div class="eyebrow">SETTINGS</div>
-    <h2>설정</h2>
-    <div class="setlist">
-      <label id="setLangRow" hidden>언어 · Language <select id="setLang"></select></label>
-      <label>효과음 크기 <input type="range" id="setVol" min="0" max="100" step="5"></label>
-      <label>배경음 크기 <input type="range" id="setBgm" min="0" max="100" step="5"></label>
-      <label>화면 흔들림 <input type="checkbox" id="setShake"></label>
-      <label>막 이야기 팝업 <input type="checkbox" id="setStory"></label>
-      <label>피해 숫자 표시 <input type="checkbox" id="setNums"></label>
-      <label hidden>말풍선 <input type="checkbox" id="setApTalk"></label>
-      <label>화면 번쩍임 <input type="checkbox" id="setFlash"></label>
-      <label>내 기술 효과 진하기
-        <select id="setFxA"><option value="1">진하게</option><option value="0.7">보통 (70%)</option><option value="0.4">흐리게 (40%) · 괴물 탄이 잘 보임</option></select>
-      </label>
-      <label>도트 크기
-        <select id="setScale"><option value="big">크게 (가까이 보기)</option><option value="mid">보통</option><option value="small">작게 (넓게 보기)</option></select>
-      </label>
-      <label>분위기 효과
-        <select id="setVfx"><option value="on">켬</option><option value="soft">약하게</option><option value="off">끔</option></select>
-      </label>
-      <label>시체와 핏자국
-        <select id="setGore"><option value="off">끔</option><option value="on">보통</option><option value="max">진하게</option></select>
-      </label>
-      <label>그림 다듬기
-        <select id="setRefine"><option value="on">켬</option><option value="off">끔</option></select>
-      </label>
-      <label>캐릭터·괴물 크기
-        <select id="setEnt"><option value="1">기본</option><option value="2">2배</option></select>
-      </label>
-      <p class="hint" id="setEntNote">보이는 넓이는 그대로 두고 그림만 키웁니다. 맞는 범위는 바뀌지 않습니다. 성능 모드가 자동이면 느려질 때 저절로 기본으로 돌아갑니다.</p>
-      <label>터치 조이스틱 표시 <input type="checkbox" id="setJoy"></label>
-      <label>성능 모드
-        <select id="setPerf"><option value="auto">자동 (느려지면 절약으로)</option><option value="high">고화질</option><option value="low">절약 (휴대폰·저사양)</option></select>
-      </label>
-      <label>초당 프레임 표시 <input type="checkbox" id="setFps"></label>
+    <div class="sethead">
+      <div class="setbar"><button class="tlink back" id="setBack">돌아가기</button><h2>설정</h2><span></span></div>
+      <div class="settabs" id="setTabs" role="tablist">
+        <button role="tab" id="tab-base" aria-controls="pane-base" aria-selected="true"></button>
+        <button role="tab" id="tab-view" aria-controls="pane-view" aria-selected="false"></button>
+        <button role="tab" id="tab-save" aria-controls="pane-save" aria-selected="false"></button>
+        <button role="tab" id="tab-app" aria-controls="pane-app" aria-selected="false"></button>
+      </div>
     </div>
-    <p class="hint" id="perfNote"></p>
-    <div class="diagbox" id="saveBox"><p class="hint"><b>저장</b></p>
-      <p class="hint">진행은 이 브라우저에만 저장됩니다. 휴대폰을 바꾸거나 기록이 지워질까 걱정되면 파일로 내보내 두세요.</p>
-      <div class="row"><button class="btn ghost small" id="saveFileOut">저장 내보내기</button><button class="btn ghost small" id="saveFileIn">저장 가져오기</button></div>
+    <div class="setpane" id="pane-base" role="tabpanel" aria-labelledby="tab-base"><div class="setbox">
+      <h3>소리</h3>
+      <label class="srow"><span class="nm">효과음 크기</span><span class="rg"><input type="range" id="setVol" min="0" max="100" step="5"><output id="setVolN"></output></span></label>
+      <label class="srow"><span class="nm">배경음 크기</span><span class="rg"><input type="range" id="setBgm" min="0" max="100" step="5"><output id="setBgmN"></output></span></label>
+      <h3>놀이</h3>
+      <div class="srow" id="setLangRow" hidden><span class="nm">언어 · Language</span><select id="setLang"></select></div>
+      <label class="srow"><span class="nm">막 이야기 팝업</span><input type="checkbox" id="setStory"></label>
+      <label class="srow"><span class="nm">피해 숫자 표시</span><input type="checkbox" id="setNums"></label>
+      <label class="srow" hidden><span class="nm">말풍선</span><input type="checkbox" id="setApTalk"></label>
+      <label class="srow"><span class="nm">터치 조이스틱 표시</span><input type="checkbox" id="setJoy"></label>
+    </div></div>
+    <div class="setpane" id="pane-view" role="tabpanel" aria-labelledby="tab-view" hidden><div class="setbox">
+      <h3>크기</h3>
+      <div class="srow"><span class="nm">도트 크기</span><select id="setScale"><option value="small">작게</option><option value="mid">보통</option><option value="big">크게</option></select></div>
+      <div class="srow"><span class="nm">캐릭터·괴물 크기<small id="setEntNote"></small></span><select id="setEnt"><option value="1">기본</option><option value="2">2배</option></select></div>
+      <h3>효과</h3>
+      <div class="srow"><span class="nm">시체와 핏자국</span><select id="setGore"><option value="off">끔</option><option value="on">보통</option><option value="max">진하게</option></select></div>
+      <div class="srow"><span class="nm">분위기 효과</span><select id="setVfx"><option value="off">끔</option><option value="soft">약하게</option><option value="on">켬</option></select></div>
+      <div class="srow"><span class="nm">내 기술 효과<small>흐리게: 괴물 탄이 잘 보임</small></span><select id="setFxA"><option value="0.4">흐리게</option><option value="0.7">보통</option><option value="1">진하게</option></select></div>
+      <label class="srow"><span class="nm">화면 흔들림</span><input type="checkbox" id="setShake"></label>
+      <label class="srow"><span class="nm">화면 번쩍임</span><input type="checkbox" id="setFlash"></label>
+      <h3>성능</h3>
+      <div class="srow"><span class="nm">성능 모드<small id="perfNote"></small></span><select id="setPerf"><option value="low">절약</option><option value="auto">자동</option><option value="high">고화질</option></select></div>
+      <div class="srow"><span class="nm">그림 다듬기</span><select id="setRefine"><option value="off">끔</option><option value="on">켬</option></select></div>
+      <label class="srow"><span class="nm">초당 프레임 표시</span><input type="checkbox" id="setFps"></label>
+    </div></div>
+    <div class="setpane" id="pane-save" role="tabpanel" aria-labelledby="tab-save" hidden><div class="setbox" id="saveBox">
+      <h3>파일로 옮기기</h3>
+      <div class="srow"><span class="nm">저장 내보내기<small>휴대폰을 바꾸거나 기록이 지워질까 걱정되면 받아 두세요</small></span><button class="sbtn" id="saveFileOut">내보내기</button></div>
+      <div class="srow"><span class="nm">저장 가져오기<small id="saveFileN"></small></span><button class="sbtn" id="saveFileIn">가져오기</button></div>
       <input type="file" id="saveFilePick" accept=".txt,text/plain" hidden>
-      <p class="hint" id="saveFileN"></p>
-      <p class="hint" id="offlineN"></p></div>
-    <div class="diagbox"><p class="hint"><b>업데이트</b> · 지금 판 <span id="updVer"></span></p>
-      <p class="hint">새 판이 나오면 시작 화면에 알림이 뜹니다. 지금 바로 확인할 수도 있습니다. 저장은 그대로 남습니다.</p>
-      <div class="row"><button class="btn ghost small" id="updCheckBtn">업데이트 확인</button></div></div>
-    <div class="diagbox" id="a2hsBox"><p class="hint"><b>홈 화면에 추가</b></p>
-      <p class="hint" id="a2hsN"></p>
-      <div class="row"><button class="btn ghost small" id="a2hsBtn" hidden>홈 화면에 추가 방법</button></div>
-      <ol class="hint homesteps" id="a2hsSteps" hidden><li>사파리 아래(아이패드는 위)의 공유 단추(네모에 위 화살표)를 누릅니다.</li><li>목록을 내려 「홈 화면에 추가」를 고릅니다.</li><li>오른쪽 위 「추가」를 누르면 홈 화면에 어둠 퇴마록 아이콘이 생깁니다.</li><li>앞으로는 그 아이콘으로 여세요. 사파리와 홈 화면 앱은 저장이 따로라, 옮길 때는 위의 「저장 내보내기」를 쓰세요.</li></ol>
-      <p class="hint" id="a2hsKeep">새 아이콘으로 바꾸려면 지우고 다시 추가해야 합니다. 앱을 지우면 기록도 지워질 수 있으니 먼저 위의 「저장 내보내기」로 받아 두세요.</p></div>
-    <div class="diagbox"><p class="hint"><b>오류 기록</b> · <span id="diagN">기록 없음</span></p>
-      <p class="hint">게임이 멈추거나 오류가 나면 이 기기에만 적어 둡니다(바깥으로 보내지 않음). 문제가 있었다면 복사해서 알려 주세요.</p>
-      <textarea id="diagText" readonly rows="4" aria-label="오류 기록"></textarea>
-      <div class="row"><button class="btn ghost small" id="diagCopy">복사</button><button class="btn ghost small" id="diagClear">지우기</button></div></div>
-    <details class="diagbox savecode"><summary class="hint">저장 코드로 옮기기 (파일을 못 쓸 때)</summary><p class="hint"><b>저장 코드</b> · <span id="saveCodeN"></span></p>
-      <p class="hint">진행(실링·과업·해금·설정)을 글자 한 줄로 옮깁니다. 복사해 두면 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 할 수 있습니다.</p>
-      <textarea id="saveCodeText" rows="3" aria-label="저장 코드" placeholder="저장 코드를 여기에 붙여넣기"></textarea>
-      <div class="row"><button class="btn ghost small" id="saveCodeCopy">복사</button><button class="btn ghost small" id="saveCodeLoad">불러오기</button><button class="btn ghost small" id="saveCodeUndo" hidden>불러오기 전으로</button></div></details>
-    <p class="hint">설정은 이 브라우저에 저장됩니다.</p>
-    <div class="row"><button class="btn ghost small" id="resetBtn">처음부터 다시 (저장 지우기)</button></div>
-    <div class="row"><button class="btn ghost" id="setBack">돌아가기</button></div>
+      <h3>글자로 옮기기</h3>
+      <details class="savecode"><summary class="srow"><span class="nm">저장 코드<small>파일을 못 쓸 때 글자 한 줄로 옮깁니다</small></span><span class="sbtn more"></span></summary>
+        <p class="hint" id="saveCodeN"></p>
+        <textarea id="saveCodeText" rows="3" aria-label="저장 코드" placeholder="저장 코드를 여기에 붙여넣기"></textarea>
+        <div class="srow btns"><button class="sbtn" id="saveCodeCopy">복사</button><button class="sbtn" id="saveCodeLoad">불러오기</button><button class="sbtn" id="saveCodeUndo" hidden>불러오기 전으로</button></div></details>
+    </div>
+      <p class="hint">진행과 설정은 이 브라우저에만 저장됩니다.</p>
+      <div class="danger"><span>모든 진행을 지우고 처음부터 다시</span><button id="resetBtn">저장 지우기</button></div>
+    </div>
+    <div class="setpane" id="pane-app" role="tabpanel" aria-labelledby="tab-app" hidden><div class="setbox">
+      <h3>업데이트</h3>
+      <div class="srow"><span class="nm">지금 판 <span id="updVer"></span><small>새 판이 나오면 시작 화면에서 알려 줍니다. 저장은 그대로 남습니다</small></span><button class="sbtn" id="updCheckBtn">업데이트 확인</button></div>
+      <h3>홈 화면에 추가</h3>
+      <div id="a2hsBox">
+        <div class="srow"><span class="nm"><small id="a2hsN"></small><small id="offlineN"></small></span><button class="sbtn" id="a2hsBtn" hidden>방법 보기</button></div>
+        <ol class="hint homesteps" id="a2hsSteps" hidden><li>사파리 아래(아이패드는 위)의 공유 단추(네모에 위 화살표)를 누릅니다.</li><li>목록을 내려 「홈 화면에 추가」를 고릅니다.</li><li>오른쪽 위 「추가」를 누르면 홈 화면에 어둠 퇴마록 아이콘이 생깁니다.</li><li>앞으로는 그 아이콘으로 여세요. 사파리와 홈 화면 앱은 저장이 따로라, 옮길 때는 「저장」 탭의 「저장 내보내기」를 쓰세요.</li></ol>
+        <p class="hint" id="a2hsKeep">새 아이콘으로 바꾸려면 지우고 다시 추가해야 합니다. 앱을 지우면 기록도 지워질 수 있으니 먼저 「저장」 탭의 「저장 내보내기」로 받아 두세요.</p>
+      </div>
+      <h3>오류 기록</h3>
+      <div class="srow"><span class="nm"><span id="diagN">기록 없음</span><small>멈추거나 오류가 나면 이 기기에만 적어 둡니다. 바깥으로 보내지 않습니다</small></span></div>
+      <div id="diagMore" hidden>
+        <textarea id="diagText" readonly rows="4" aria-label="오류 기록"></textarea>
+        <div class="srow btns"><button class="sbtn" id="diagCopy">복사</button><button class="sbtn" id="diagClear">지우기</button></div>
+      </div>
+    </div></div>
   </section>
 </div>
 

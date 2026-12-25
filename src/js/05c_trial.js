@@ -106,9 +106,24 @@ function renderCode() {
   $('#codeBox').hidden = f;
   $('#fullBox').hidden = !f;
 }
+/* v0.57 코드 칸은 접어 두고, 누르면 펴고 접는다. 맨 아래에 있어서, 펴거나 틀렸다는 글이 붙으면 다 보이게 올린다 */
+function codeSeen() {
+  const p = $('#codePane');
+  if (p.scrollIntoView) p.scrollIntoView({block: 'end'});
+}
+$('#codeOpen').onclick = () => {
+  const p = $('#codePane');
+  p.hidden = !p.hidden;
+  $('#codeOpen').setAttribute('aria-expanded', String(!p.hidden));
+  if (!p.hidden) {
+    if ($('#codeIn').focus) $('#codeIn').focus();
+    codeSeen();
+  }
+};
 $('#codeGo').onclick = () => {
   const good = tryCode($('#codeIn').value);
   $('#codeMsg').textContent = good ? '' : CODE_BAD();
+  if (!good) codeSeen();
   if (good) {
     $('#codeIn').value = '';
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

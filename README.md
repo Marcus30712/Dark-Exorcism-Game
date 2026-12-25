@@ -2,10 +2,10 @@
 
 **▶ 바로 플레이: https://marcus30712.github.io/Dark-Exorcism-Game/**
 
-<p align="center"><img src="docs/img/card-01-v0.56.png" alt="카드 1: 가스등이 꺼지면 괴물이 몰려온다 — 2막 보스전 화면" width="100%"></p>
-<p align="center"><img src="docs/img/card-02-v0.56.png" alt="카드 2: 밤을 건너는 퇴마사 여섯과 마지막 전직의 실존 인물 열둘 — 전직 72 · 무기 32" width="49%"> <img src="docs/img/card-03-v0.56.png" alt="카드 3: 런던 골목에서 백작의 성까지 — 막 10 · 괴물 68 · 이름난 강적 40(보스·중간 보스·엘리트)" width="49%"></p>
-<p align="center"><img src="docs/img/card-04-v0.56.png" alt="카드 4: 문 너머의 숨은 막 셋 — 유령 열차·가면무도회·유령 사진 찍기 화면, 배경음 24곡" width="100%"></p>
-<p align="center"><img src="docs/img/card-05-v0.56.png" alt="카드 5: 고를 때마다 다른 판이 된다 — 별자리의 가호 12 · 타로 카드 11 · 과업 130, 자라는 펫" width="49%"> <img src="docs/img/card-06-v0.56.png" alt="카드 6: 옛 괴담을 수첩에 적다 — 저작권이 끝난 19세기 문학에서" width="49%"></p>
+<p align="center"><img src="docs/img/card-01-v0.57.png" alt="카드 1: 가스등이 꺼지면 괴물이 몰려온다 — 2막 보스전 화면" width="100%"></p>
+<p align="center"><img src="docs/img/card-02-v0.57.png" alt="카드 2: 밤을 건너는 퇴마사 여섯과 마지막 전직의 실존 인물 열둘 — 전직 72 · 무기 32" width="49%"> <img src="docs/img/card-03-v0.57.png" alt="카드 3: 런던 골목에서 백작의 성까지 — 막 10 · 괴물 68 · 이름난 강적 40(보스·중간 보스·엘리트)" width="49%"></p>
+<p align="center"><img src="docs/img/card-04-v0.57.png" alt="카드 4: 문 너머의 숨은 막 셋 — 유령 열차·가면무도회·유령 사진 찍기 화면, 배경음 24곡" width="100%"></p>
+<p align="center"><img src="docs/img/card-05-v0.57.png" alt="카드 5: 고를 때마다 다른 판이 된다 — 별자리의 가호 12 · 타로 카드 11 · 과업 130, 자라는 펫" width="49%"> <img src="docs/img/card-06-v0.57.png" alt="카드 6: 옛 괴담을 수첩에 적다 — 저작권이 끝난 19세기 문학에서" width="49%"></p>
 
 19세기 고딕 호러를 무대로 한 **도트 그래픽 로그라이크 웹게임**입니다. 공격은 자동이고, 레벨업 때마다 무기와 유물을 골라 열 개의 막을 버팁니다.
 
@@ -18,10 +18,10 @@
 | **체험판** | 제1막~제3막은 누구나. 완전판 코드를 넣으면 제10막과 끝없는 밤까지 |
 | **조작** | 휴대폰은 화면을 눌러 끌기, PC는 `WASD`·방향키 (정지 `ESC`, 상태창 `C`) |
 | **배경음** | 새로 지은 24곡 (시작 화면 1 · 막 10 · 보스 10 · 숨은 막 3). 설정에서 크기 조절 |
-| **저장** | 이 기기 브라우저에만. 설정에서 파일로 옮길 수 있음 |
+| **저장** | 이 기기 브라우저에만. 설정 → 「저장」에서 파일로 옮길 수 있음 |
 | **언어** | 한국어 · English (시작 화면 위 단추나 설정에서 바꿈. A gothic roguelike, fully playable in English) |
 
-설정의 「홈 화면에 추가」로 앱처럼 쓸 수 있고, 새 판이 나오면 시작 화면에서 알려 줍니다.
+설정 → 「앱」의 「홈 화면에 추가」로 앱처럼 쓸 수 있고, 새 판이 나오면 시작 화면에서 알려 줍니다.
 
 더 보기: [게임 자료](docs/game-facts.md) · [괴물 출처표](docs/sources.md) · [개발 일지](LOG.md)
 
