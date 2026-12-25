@@ -620,7 +620,7 @@ html[lang="en"] .tile{font-size:13.5px}
       </div>
     </div>
     <div class="oneline" id="fullBox" hidden><div class="ol"><span>완전판 · 제1막~제10막</span><em>코드가 확인되었습니다</em></div></div>
-    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag">v0.61</p></div>
+    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag">v0.62</p></div>
   </section>
 
   <section class="screen" id="prep" hidden>
@@ -2515,7 +2515,7 @@ const SKART = {
   },
   // 의사 — 독물 감정관
   arsenic: g => {
-    g.e(8, 7, 4, 3, '#9a7ac0').e(14, 5, 4, 3, '#b89ad8').e(17, 9, 3, 2.4, '#8a6ab0').e(11, 10, 4, 2.4, '#c8b0e0').p([[4, 14], [19, 14], [16, 20], [7, 20]], '#8a90a0').r(4, 13, 16, 2, '#c8ccd6').r(8, 12, 8, 1, '#e8f0d0').r(9, 21, 6, 1, '#5a606e');
+    g.e(8, 7, 4, 3, '#b4b4a2').e(14, 5, 4, 3, '#d2d2c0').e(17, 9, 3, 2.4, '#a2a290').e(11, 10, 4, 2.4, '#e8e8d8').p([[4, 14], [19, 14], [16, 20], [7, 20]], '#8a90a0').r(4, 13, 16, 2, '#c8ccd6').r(8, 12, 8, 1, '#e8f0d0').r(9, 21, 6, 1, '#5a606e');
   },
   syringe: g => {
     g.l(3, 20, 8, 15, '#e6e8f0').p([[7, 13], [14, 6], [18, 10], [11, 17]], '#cfe4ea').p([[7, 13], [11, 9], [15, 13], [11, 17]], '#7fe07f').l(16, 8, 20, 4, '#9aa0ac').l(18, 2, 22, 6, '#e6e8f0').l(12, 4, 20, 12, '#c9a24a').d(3, 21, '#7fe07f').d(9, 12, '#eaffea').d(12, 9, '#ffffff');
@@ -10105,7 +10105,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.61',
+const GAME_VER = 'v0.62',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -34239,14 +34239,12 @@ function showTavHost() {
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '구슬과 실링 줍기, 레벨업, 상자, 선술집, 단추까지 남은 소리를 모두 새로 만들었습니다. 이어 주운 구슬은 한 음씩 올라가고, 지금 흐르는 곡의 음에 맞춰 울립니다',
-  '성좌의 부름 열셋, 조력자 여섯, 정령 셋이 저마다 제 소리를 냅니다. 한밤의 사건과 숨은 막도 시작하고, 해내고, 놓치는 순간이 들립니다',
-  '조용하던 전직, 각성, 진화, 합공, 출정의 끝에도 소리가 납니다. 난이도와 기록은 그대로이고, 크기는 설정의 「효과음 크기」로 함께 조절합니다'
+  '의사의 「비소 연기」가 보라에서 잿빛 흰 연기로 바뀌었습니다. 보라색 「독물 웅덩이」와 겹쳐 깔려도 한눈에 구별됩니다',
+  '기술 아이콘과 절약 모드의 색도 함께 바뀝니다. 피해와 범위, 난이도, 기록은 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'The last old beeps are gone: gems, shillings, level-ups, chests, the tavern and every button now have proper sounds. Gems picked up in a row climb note by note, in tune with the music',
-  'All thirteen Star Calls, the six allies and the three spirits are heard in their own voices, and you can hear a Midnight Affair or a Hidden Act begin, succeed or slip away',
-  'Callings, awakenings, evolutions, fusions and the end of a run no longer pass in silence. Balance and saves are unchanged, and “Sound effects” in Settings turns it all up or down'
+  'The Doctor’s “Arsenic Fumes” are now ash-white instead of purple, so you can tell them from the purple “Pool of Poison” even where the two overlap',
+  'The skill icon and economy mode wear the new color too. Damage, reach, balance and saves are unchanged'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
@@ -41375,7 +41373,7 @@ const ZMAT = {
   poison: {c: ['#160a22', '#4a2278', '#7a3cb8', '#c890ff', '#e0b0ff']},
   meadow: {c: ['#1a2412', '#35582a', '#46703a', '#7fc86a', '#c8ffb0'], k: 0.14},
   ember: {c: ['#1a0c08', '#4a1c10', '#8a3414', '#ff9a4a', '#ffd0a0']},
-  smoke: {c: ['#1c1626', '#54446c', '#7a66a0', '#a070d0', '#d0b0f0'], soft: 1},
+  smoke: {c: ['#1a1a18', '#66665a', '#8e8e7e', '#dcdcc6', '#f4f4e2'], soft: 1}, // 비소 연기: 잿빛 흰색(v0.62). 보라는 독 웅덩이 · 괴물의 보라 연기와, 초록은 약초원 · 괴물의 독과, 노랑은 괴물의 번개와 헷갈린다
   tonic: {c: ['#0c1a22', '#1e4a5a', '#3a8a9a', '#8fe0e8', '#c8f8ff']},
   ink: {c: ['#08080c', '#16141c', '#2a2630', '#6a6478', '#b8b0c8'], k: 0.16},
   star: {c: ['#0a0a24', '#2a2a78', '#4444a8', '#c8a24a', '#fff6d0'], k: 0.03, soft: 1},
@@ -41680,14 +41678,14 @@ Object.assign(ZDECO, {
         y = z.y + Math.sin(a) * q.ry * d - 2,
         s = q.r * (0.2 + 0.07 * Math.sin(G.time * 0.8 + i));
       b.globalAlpha = 0.34 * q.f;
-      b.fillStyle = '#9a84c4';
+      b.fillStyle = q.c[3];
       for (const [dx, dy, k] of [[0, 0, 1], [s * 0.7, -s * 0.25, 0.7], [-s * 0.6, s * 0.2, 0.75]]) {
         b.beginPath();
         b.ellipse(x + dx, y + dy, s * k, s * k * 0.7, 0, 0, TAU);
         b.fill();
       }
       b.globalAlpha = 0.4 * q.f;
-      b.fillStyle = '#d8c8f0';
+      b.fillStyle = q.c[4];
       b.fillRect(R(x - s * 0.3), R(y - s * 0.45), Math.max(2, Math.round(s * 0.5)), 1);
     }
   },

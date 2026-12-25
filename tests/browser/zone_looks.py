@@ -1,9 +1,12 @@
 """v0.49 장판의 새 그림을 진짜 브라우저에서 픽셀로 잰다(설계 docs/superpowers/specs/2026-12-24-zone-visuals-design.md).
 재질마다 반지름 40짜리 장판 하나를 빈 바닥에 놓고, 같은 순간의 「장판 없는 화면」과 견준다.
  1 보인다 · 2 진짜 범위 위에 선이 있다 · 3 범위 밖(옆·아래)으로 나가지 않는다 · 4 장식이 움직이고 절약 모드에서는 멈춘다 · 5 깔릴 때 작고 끝날 때 옅다
+ 6 색이 갈린다(v0.62): 비소 연기와 독 웅덩이, 비소 연기와 의사가 함께 보는 다른 장판(열 막의 바닥, 분위기를 켠 채로)
 쓰는 법: python3 tests/browser/zone_looks.py [그림폴더]   (그림폴더를 주면 재질 견본판을 남긴다)"""
 import sys, os, math, base64, io
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from color_gap import gap
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
 GAME = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'index.html'))
 MATS = [('poison', {'kind': 'pool', 'src': 'toxpool', 'col': '#7a3aa0'}), ('meadow', {'kind': 'herb', 'src': 'physic', 'col': '#7fd07f', 'heal': 1}),
@@ -94,6 +97,18 @@ with sync_playwright() as p:
         lv, _ = diffmask(low1.crop(box), low2.crop(box)); lmoved = sum(1 for v in lv.tobytes() if v) - sum(1 for v in bs.tobytes() if v); ok(lmoved <= 4 * k * k, f'{name}: 절약 모드에서 움직임 ({lmoved}점)')
         sheet.append((name, mid.crop(box), low1.crop(box), mid2.crop(box)))
         print(f'{name:12s} 보임 {vis:.0%} · 테 {hit}/48 · 붉은 테 {red}/48 · 밖 {spill:.1%} · 움직임 {moved} · 절약 움직임 {lmoved}')
+    # ---------- v0.62 색이 갈리는가 ---------- 비소 연기와 독 웅덩이가 둘 다 보라라 겹치면 구별되지 않았다(색 차이 11). 안쪽 색의 평균끼리 견준다
+    D = dict(MATS); E = dict(EM); near = {}
+    def mean(im):
+        px = im.load(); c = [px[x, y] for y in range(int(cy - ry * 0.75), int(cy + ry * 0.75) + 1, 2) for x in range(int(cx - rx * 0.75), int(cx + rx * 0.75) + 1, 2) if inside(x, y, 0.75)]; return [sum(v[i] for v in c) / len(c) for i in range(3)]
+    for st in range(10):
+        pg.evaluate("(st)=>{meta.set.vfx='on';newGame('doctor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=st;G.enemies.length=0;G.weapons.length=0;G.P.hp=G.P.maxHp=1e9;document.querySelector('#toast').innerHTML='';window.__T0=G.time;}", st)
+        see = lambda **o: mean(shot(pg, dt=0, life=4, **o)[1]); smoke = see(z=D['smoke']); lo = see(z=D['smoke'], low=1)
+        for tag, a, q in [('독 웅덩이', smoke, see(z=D['poison'])), ('독 웅덩이(절약)', lo, see(z=D['poison'], low=1))] + [(n, smoke, see(z=D[n])) for n in ('meadow', 'ember', 'tonic', 'star', 'gust')] + [(n, smoke, see(ez=E[n])) for n in E]:
+            near[tag] = min(near.get(tag, (99, 0)), (gap(a, q), st + 1))
+    for tag, need in [('독 웅덩이', 25), ('독 웅덩이(절약)', 18)] + [(n, 10) for n in near if '웅덩이' not in n]:
+        ok(near[tag][0] >= need, f'비소 연기와 {tag}: 색 차이 {near[tag][0]:.0f} (제{near[tag][1]}막, 기준 {need})')
+    print('비소 연기와의 색 차이(열 막에서 가장 가까운 값) ' + ' · '.join(f'{t} {v[0]:.0f}' for t, v in near.items()))
     if errs: fails.append('페이지 오류: ' + str(errs[:2]))
     br.close()
 if OUT and sheet:
