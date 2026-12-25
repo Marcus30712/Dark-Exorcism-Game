@@ -59,6 +59,7 @@ function openStory(kind, cb) {
     setSceneBg($('#story'), 'n' + G.loop);
     $('#toast').innerHTML = '';
     show('story');
+    sfx('w_scene'); // v0.61
     $('#overlay').scrollTop = 0;
     return;
   }
@@ -78,6 +79,7 @@ function openStory(kind, cb) {
   $('#storyOk').textContent = kind === 'start' ? _t('출정|단추') : _t('계속');
   $('#toast').innerHTML = ''; // 막 이름 큰 알림이 팝업 제목 뒤에 겹쳐 보이지 않게
   show('story');
+  sfx('w_scene'); // v0.61
   $('#overlay').scrollTop = 0;
 }
 $('#storyOk').onclick = () => {

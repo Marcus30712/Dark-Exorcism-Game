@@ -172,6 +172,7 @@ function openAwk() {
     openLevel();
     return;
   }
+  sfx('w_awake');
   openPick(
     'AWAKENING · LV ' + P.lvl,
     _t('오의를 깨치다'),
@@ -199,11 +200,10 @@ function openAwk() {
       };
     })
   );
-  snd(520, 0.4, 'triangle', 0.05);
-  setTimeout(() => snd(1040, 0.4, 'triangle', 0.05), 150);
 }
 function openUlt() {
   const u = ULT[G.cid];
+  sfx('w_awake', undefined, true);
   openPick('ULTIMATE', _t('궁극 오의'), _t('다섯 기술을 깨친 끝에 {p}의 마지막 비기가 열립니다.', {p: className()}), [
     {
       ic: `<span class="seal" style="background:#7a2018">${u.g}</span>`,
@@ -259,7 +259,7 @@ function addCall(v) {
   G.call = Math.min(100, G.call + v * (G.callRate || 1));
   if (!was && G.call >= 100) {
     toast(_t('성좌의 부름 준비 · {n} (Space)', {n: CALL[callGod()].n}));
-    snd(880, 0.2, 'triangle', 0.04);
+    sfx('c_ready');
   }
 }
 function castCall() {
@@ -275,8 +275,8 @@ function castCall() {
   CUR_SRC = 'call';
   toastBig(_t('성좌의 부름'), c.n);
   flash('255,240,200', 0.35);
-  snd(330, 0.5, 'triangle', 0.06);
-  setTimeout(() => snd(660, 0.5, 'triangle', 0.05), 140);
+  sfx('c_call'); // v0.61 하늘이 열리는 앞소리에, 부른 별자리의 소리가 겹친다
+  sfx('c_' + k);
   const wave = (m, kb, col) =>
     G.fx.push({t: 'wave', x: P.x, y: P.y, r: 4, maxR: 150 * P.area, dmg: D * m, hit: new Set(), life: 9, col, kb});
   const vis = () => G.enemies.filter(e => !e.dead && !e.prop && inView(e));
@@ -542,11 +542,13 @@ function openPick(eye, title, lede, cards) {
     bt.className = 'card';
     bt.id = 'pick' + i;
     bt.innerHTML = `<span class="ic">${c.ic}</span><div class="cm"><span class="badge ${c.bc || ''}">${c.badge}</span><b>${c.name}</b><p>${c.desc}</p></div><kbd>${i + 1}</kbd>`;
-    bt.onclick = c.f;
-    pickFns.push(c.f);
+    const f = () => sfxPicked(c.f);
+    bt.onclick = f;
+    pickFns.push(f);
     box.appendChild(bt);
   });
   show('pick');
+  sfxPage(); // v0.61
 }
 
 function qpush(o) {

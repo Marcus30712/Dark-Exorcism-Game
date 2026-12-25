@@ -95,7 +95,7 @@
         sent = [];
       reset();
       SX.w = {postMessage: q => sent.push(q)};
-      const book = sfxWhole(sfxMaker, sfxBook, sfxKit, sfxSkills, sfxFoes);
+      const book = sfxWhole(...sfxBooks());
       // v0.60 일꾼에게는 둘씩만 맡기고, 대답이 오면 다음 것을 맡긴다
       const back = n => { for (const [k, id, i, evo, pair] of sent.slice(n)) { const r = book.make(id, i, evo, pair); sfxGot(k, r.b, r.l); } };
       frame1();
@@ -120,10 +120,26 @@
       ok(SX.w === slow && !end, '느린 일꾼을 버림');
       for (let i = 0; i < 400; i++) frame1();
       ok(SX.w === null && end === 1, '대답 없는 일꾼을 붙들고 있음');
+      // v0.61 앱을 바꿨다 돌아오는 것처럼 게임이 통째로 몇 초 멈춘 뒤에는, 줄 서 있던 대답이 닿을 틈을 준다
+      reset();
+      sent.length = 0;
+      end = 0;
+      SX.w = slow;
+      frame1();
+      ok(sent.length > 0, '시험의 앞뒤: 맡긴 것이 없음');
+      frame1(9);
+      for (const [k, id, n, evo, pair] of sent.splice(0)) { const r = book.make(id, n, evo, pair); sfxGot(k, r.b, r.l); }
+      for (let i = 0; i < 30; i++) { frame1(); for (const [k, id, n, evo, pair] of sent.splice(0)) { const r = book.make(id, n, evo, pair); sfxGot(k, r.b, r.l); } }
+      ok(SX.w === slow && !end, '잠깐 멈췄다 돌아왔을 뿐인데 멀쩡한 일꾼을 버림');
+      SX.w = null;
+      reset();
       fill();
       P.length = 0;
       ok(SX.buf.inkshot && SX.buf.inkshot.length === 3 && sfx('inkshot'), '일꾼을 버린 뒤 소리가 없음');
-      // 할 일이 없어 조용한 일꾼은 버리지 않는다
+      // 할 일이 없어 조용한 일꾼은 버리지 않는다(대답하는 일꾼에게 다 만들게 한 뒤, 말없는 것으로 바꿔 본다)
+      SX.w = {postMessage([k, id, n, evo, pair, key]) { const r = book.make(id, n, evo, pair, key); sfxGot(k, r.b, r.l); }, terminate() {}};
+      for (let i = 0; i < 400; i++) frame1();
+      ok(!SX.q.length && SX.buf.i_gem, '시험의 앞뒤: 아직 만들 것이 남음');
       SX.w = slow;
       for (let i = 0; i < 900; i++) frame1();
       ok(SX.w === slow, '할 일이 없는 일꾼을 버림');
@@ -477,7 +493,8 @@
           free = was === undefined || SX.t - was >= (SFX_GAP[k] || SFX_GAP[id] || 0.085),
           r = s0(id, x, evo, demo);
         if (!free || !SX.buf[k]) return r;
-        most = Math.max(most, SX.play.length);
+        most = Math.max(most, SX.play.filter(p => !p.pick).length);
+        ok(SX.play.filter(p => p.pick).length <= 3, '줍는 소리가 셋 넘게 겹침'); // v0.61 줍는 소리는 자리 셋을 따로 쓴다
         if (!SFX_SMALL[id]) { const n = (N[k] = N[k] || [0, 0]); n[0]++; n[1] += r ? 1 : 0; }
         else if (r) { const p = SX.play[SX.play.length - 1]; V.push(p.g.gain.value / SX.buf[k].find(b => b.a === p.s.buffer).g); }
         return r;

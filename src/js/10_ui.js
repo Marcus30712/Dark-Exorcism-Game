@@ -324,8 +324,7 @@ function taskToast(t) {
   box.appendChild(d);
   while (box.children && box.children.length > 4) box.firstChild.remove();
   setTimeout(() => d.remove(), 2500);
-  snd(880, 0.12, 'triangle', 0.04);
-  setTimeout(() => snd(1320, 0.18, 'triangle', 0.035), 110);
+  sfx('w_medal');
 }
 /* 출정이 끝날 때 받는 실링. 불길한 카드는 줍는 실링(G.mods.coin)과 함께 막·처치·평정 보너스에도 장마다 ×HYUNG_COIN(v21.2 검토) */
 function runEarned(cleared) {
@@ -748,10 +747,7 @@ function openLevel(regen = true) {
   banMode = false;
   renderLevel();
   show('levelup');
-  if (regen) {
-    snd(660, 0.15, 'triangle', 0.05);
-    setTimeout(() => snd(990, 0.2, 'triangle', 0.05), 90);
-  }
+  if (regen) sfx('w_level');
 }
 function renderLevel() {
   const box = $('#luCards');
@@ -785,7 +781,7 @@ function pickOpt(i) {
     G.bn--;
     const isAp = /^ap/.test(o.k); // v22.1 견습 카드는 견습 카드로 바꿔 둘을 지킴 · 봉인 id는 'ap:'를 붙여 퇴마사 것과 따로
     G.banned.add(isAp ? 'ap:' + o.id : o.id);
-    snd(200, 0.2, 'sawtooth', 0.04);
+    sfx('w_ban');
     const fresh = (isAp ? [] : genOptions().filter(x => !/^ap/.test(x.k))).filter(
       x => !curOpts.some(c => c.id === x.id && c.k === x.k)
     );
@@ -796,6 +792,7 @@ function pickOpt(i) {
     return;
   }
   applyOpt(o);
+  sfx('w_pick');
   show(null);
 }
 function reroll() {
@@ -804,12 +801,13 @@ function reroll() {
   curOpts = genOptions();
   banMode = false;
   renderLevel();
-  snd(500, 0.15, 'square', 0.03);
+  sfx('w_shuffle');
 }
 function skipLevel() {
   if (G.sk <= 0) return;
   G.sk--;
   G.coins += 5;
+  sfx('w_buy');
   show(null);
 }
 let advPick = [];
@@ -829,6 +827,7 @@ function grantTier(bi, bonus) {
   toast(_t('{p} 전직 · {name}', {p: TIER_NAME[P.tier], name: t.name}), 'big');
   flash('255,230,160', 0.3);
   particle(P.x, P.y - 6, '#e0b048', 24, 70, 0.7);
+  sfx('w_calling', undefined, P.tier === 6);
   if (P.tier === 1 && !G.pet && G.mode !== 'tale') openPet();
 }
 function openAdv() {
@@ -925,7 +924,7 @@ function openAdv() {
     };
   }
   show('adv');
-  snd(440, 0.4, 'triangle', 0.06);
+  sfx('w_adv');
 }
 let blessPick = [];
 function openBless(title) {
@@ -956,6 +955,7 @@ function openBless(title) {
       {p: duoG(id), n: BLESS[u.a].n, n2: BLESS[u.b].n, n3: u.n, d: u.d, p2: ids.length + 1}
     );
     const f = () => {
+      sfx('w_pick');
       G.duo[id] = 1;
       G.rs.duo = (G.rs.duo || 0) + 1;
       recompute();
@@ -982,6 +982,7 @@ function openBless(title) {
     bt.className = 'card';
     bt.innerHTML = `<span class="ic">${iconHTML(id)}</span><div class="cm"><span class="badge god">${l ? _t('{l} → {p}단계', {l: l, p: l + 1}) : _t('첫 축복')}</span><b>${g.n}</b><p>${g.d}</p></div><kbd>${i + 1}</kbd>`;
     const f = () => {
+      sfx('w_pick');
       if (!l) G.blessOrder.push(id);
       G.bless[id] = l + 1;
       recompute();
@@ -994,7 +995,7 @@ function openBless(title) {
     box.appendChild(bt);
   });
   show('bless');
-  snd(780, 0.4, 'triangle', 0.05);
+  sfx('w_bless');
 }
 let petPick = [];
 function openPet() {
@@ -1013,23 +1014,25 @@ function openPet() {
         p2: p.sk[k].map(s => `Lv ${s.lv} ${qt(s.n)} ${s.d}`).join(' → ')
       });
     bt.innerHTML = `<span class="badge" style="background:${p.col}">${p.kind}</span><div class="top"><img src="${big(PSPR[id].n, 5)}" alt=""><b>${p.n}</b></div><p>${p.d}</p>${row('a', _t('일반 공격'))}${row('h', _t('홀딩 기술'))}${row('u', _t('궁극기'))}`;
-    const f = () => pickPet(id);
+    const f = () => (sfx('w_pick'), pickPet(id));
     bt.onclick = f;
     petPick.push(f);
     box.appendChild(bt);
   });
   show('petpick');
-  snd(520, 0.4, 'triangle', 0.05);
+  sfx('w_pet');
 }
 let chestCb = null;
 function openChest(n, cb) {
   chestCb = cb || null;
+  let sound = 'w_chest';
   const list = $('#lootList');
   list.innerHTML = '';
   const ev = G.weapons.find(
     w => !w.evo && WD[w.id].type === 'w' && w.lv >= WD[w.id].max && (G.passives[WD[w.id].evo] || 0) > 0
   );
   if (ev) {
+    sound = 'w_evolve';
     ev.evo = true;
     if (!(ev.ev2 > 0)) {
       ev.ev2 = 1; // v20.6 진화 순간 진화 Lv 1
@@ -1042,6 +1045,7 @@ function openChest(n, cb) {
   } else {
     const fu = findFusion();
     if (fu) {
+      sound = 'w_fuse';
       doFusion(fu);
       list.innerHTML += _t(
         '<div><img src="{p}" alt=""><div><span class="ev">합공 · {evoName} + {evoName2} → {n}</span><br>{d}</div></div>',
@@ -1081,8 +1085,7 @@ function openChest(n, cb) {
   refreshSlots();
   if ($('#chestPic')) $('#chestPic').src = ICON.chest;
   show('chest');
-  snd(520, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(780, 0.3, 'triangle', 0.05), 120);
+  sfx(sound);
 }
 
 /* --- 선술집 between stages --- */
@@ -1311,7 +1314,7 @@ function openSwap(it, back) {
             f: () => {
               if (!tavBuy(it)) return back();
               isW ? doSwapW(drop, id) : doSwapP(drop, id);
-              snd(700, 0.12, 'square');
+              sfx('w_swap');
               toast(_t('{a} → {b}', {a: isW ? wName(drop) : PD[drop].name, b: nm}));
               back();
             }
@@ -1376,6 +1379,7 @@ function openTavern() {
   showTavHost();
   renderTavern();
   show('tavern');
+  sfx('w_tavern');
   $('#overlay').scrollTop = 0; // 앞 창에서 내려 둔 자리가 이어져 안주인이 잘리던 것
 }
 function renderTavern() {
@@ -1427,7 +1431,7 @@ function renderTavern() {
         }); // v22.6 고른 뒤에 값을 냄
       }
       if (!tavBuy(it)) return;
-      snd(1000, 0.1, 'triangle');
+      sfx('w_buy');
       if (G.tavBless) {
         G.tavBless = false;
         G.afterBless = () => {
@@ -1564,6 +1568,7 @@ function endGame(win) {
   if (G.over) return;
   G.over = true;
   G.P.iframe = 0;
+  sfx(win || G.trialEnd ? 'w_win' : 'w_lose'); // v0.61
   if (win && G.mode === 'normal') recordClear();
   if (win && G.mode === 'rush') meta.stats.rushBest = Math.max(meta.stats.rushBest || 0, ACT1_END + 1);
   const cleared = win || G.loop > 0 || !!G.north; // v22.0 북으로 간 판은 10막 평정이 이미 인정됨(검토 지적)
@@ -2173,13 +2178,13 @@ function renderShop() {
       meta.upB[u.id] = false;
       saveMeta();
       renderShop();
-      snd(600, 0.08, 'triangle');
+      sfx('w_on', undefined, false, false, 0.92);
     };
     d.querySelector('#upb-' + u.id).onclick = () => {
       meta.upB[u.id] = true;
       saveMeta();
       renderShop();
-      snd(700, 0.08, 'triangle');
+      sfx('w_on', undefined, false, false, 1.08);
     };
     d.querySelector('#buy-' + u.id).onclick = () => {
       if (meta.coins < c || mx) return;
@@ -2187,7 +2192,7 @@ function renderShop() {
       meta.up[u.id] = l + 1;
       saveMeta();
       renderShop();
-      snd(1000, 0.1, 'triangle');
+      sfx('w_buy');
     };
     box.appendChild(d);
   }
@@ -3308,7 +3313,7 @@ $('#prepBack').onclick = () => {
 $('#paeRand').onclick = () => {
   prepCardRand();
   renderPrep();
-  snd(500, 0.15, 'square', 0.03);
+  sfx('w_shuffle');
 };
 $('#codexBtn').onclick = () => openCodex('title');
 $('#helpBtn').onclick = () => openHelp('title');
@@ -3426,6 +3431,7 @@ $('#tabLog').onclick = () => {
 $('#pauseBtn').onclick = openPause;
 $('#statBtn').onclick = e => {
   e.stopPropagation();
+  sfxTap(e);
   openStatus();
 };
 $('#pauseStat').onclick = openStatus;
@@ -3449,6 +3455,7 @@ $('#tabStA').onclick = () => {
 $('#callBtn').onclick = e => {
   e.stopPropagation();
   castCall();
+  sfxTap(e); // v0.61 부름이 나가면 부름의 소리만, 아직 덜 찼으면 톡
 };
 $('#muteBtn').onclick = () => {
   muted = !muted;

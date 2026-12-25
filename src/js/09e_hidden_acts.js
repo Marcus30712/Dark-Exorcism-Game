@@ -53,6 +53,7 @@ function hidStart(k, next) {
   show(null);
   $('#stageName').textContent = HID[k].n;
   toastBig(_t('숨은 막'), HID[k].n, 3);
+  sfx('x_in');
 }
 function hidClear() {
   G.enemies.length = 0;
@@ -80,10 +81,10 @@ function hidEnd(win) {
     G.rs.hid = (G.rs.hid || 0) + 1;
     G.rs['hid_' + h.k] = (G.rs['hid_' + h.k] || 0) + 1;
     toastBig(HID[h.k].win, _t('별자리의 가호 · 체력 회복'), 2.2);
-    snd(990, 0.4, 'triangle', 0.05);
+    sfx('e_win', undefined, true);
   } else {
     toastBig(HID[h.k].n, _t('문밖으로 밀려났다'), 2.2);
-    snd(200, 0.4, 'triangle', 0.05);
+    sfx('x_out');
   }
 }
 /* 방을 나선다: 원래 자리와 물건을 돌려놓고, 이겼으면 가호를 고른 뒤 가던 길로 */
@@ -113,7 +114,7 @@ function hidHurt(f) {
   P.iframe = 0.9;
   P.hitT = 0.18;
   if (meta.set.shake) G.shake = 4;
-  snd(130, 0.15, 'sawtooth', 0.05);
+  sfx('ouch');
   if (P.hp <= 0) hidEnd(false);
 }
 function hidMob(x, y) {
@@ -153,8 +154,7 @@ function hidTrain(h, dt) {
   if (h.bt <= 0 && h.t < HID_T - 3) {
     h.bt = 7.4 - h.t * 0.035;
     h.bridges.push({y: P.y - Math.max(H / 2, 250) - 40, gap: rnd(-78, 78), v: 135 + h.t * 1.3, past: false});
-    snd(440, 0.5, 'triangle', 0.045);
-    snd(554, 0.5, 'triangle', 0.035);
+    sfx('x_whistle');
   }
   for (const w of h.bridges) {
     const y0 = w.y;
@@ -219,14 +219,14 @@ function hidBall(h, dt) {
   if (t.fake) {
     h.found++;
     particle(t.x, t.y - 14, '#b080e0', 24, 80, 0.8);
-    snd(700 + h.found * 130, 0.3, 'triangle', 0.05);
+    sfx('x_yes', t.x);
     if (h.found >= 3) return hidEnd(true);
     toastBig(_t('찾았다 · {p} / 3', {p: h.found}), _t('다음 가짜를 찾아라'), 1.6);
     h.C = [];
     h.wait = 0.9;
   } else {
     t.bad = true;
-    snd(150, 0.3, 'sawtooth', 0.04);
+    sfx('x_no', t.x);
     toast(_t('엉뚱한 손님이었다'), 'red');
     for (let i = 0; i < 8; i++) hidMob(t.x + Math.cos((i / 8) * TAU) * 70, t.y + Math.sin((i / 8) * TAU) * 60);
   }
@@ -277,7 +277,7 @@ function hidHouse(h, dt) {
       h.found++;
       h.lost = 0;
       particle(k.x, k.y - 8, '#ffe070', 16, 60, 0.6);
-      snd(700 + h.found * 130, 0.25, 'triangle', 0.05);
+      sfx('x_key', k.x, false, false, 0.88 + h.found * 0.12);
       if (h.found === 3) toastBig(_t('열쇠 셋을 모았다'), _t('문을 찾아 나가라'), 1.8);
     }
   if (h.found === 3 && Math.hypot(P.x - h.door.x, P.y - h.door.y) < 22) hidEnd(true);

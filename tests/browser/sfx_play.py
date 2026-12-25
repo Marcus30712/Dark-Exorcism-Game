@@ -4,7 +4,8 @@
   1) 첫 터치 전에는 만들지도 내지도 않음 · 터치 뒤 배경 일꾼(Worker)이 만듦 · 일꾼을 막아도 소리가 남
   2) 처음(18초: 한 발씩이라 길게) / 가운데 / 막판(진화 무기 여섯, 괴물 70, 7초씩) 녹음: 넘침 없음(가장 큰 곳 0.95 이하), 처음에도 막판에도 묻히지 않고 배경음을 덮지도 않음
   3) 눌러 주는 장치가 작은 소리를 키우거나 줄이지 않음 · 효과음 크기 0과 음소거에서 정말 조용함
-  4) v0.60 보스 싸움(기술 여섯 · 무기 다섯 · 펫 · 막 보스의 등장과 변신): 만들어 둘 백 가지쯤이 일꾼에게서 다 돌아옴, 넘침 없음, 배경음이 묻히지 않음, 보스와 기술과 경고의 소리가 정말 남"""
+  4) v0.60 보스 싸움(기술 여섯 · 무기 다섯 · 펫 · 막 보스의 등장과 변신): 만들어 둘 백 가지쯤이 일꾼에게서 다 돌아옴, 넘침 없음, 배경음이 묻히지 않음, 보스와 기술과 경고의 소리가 정말 남
+  5) v0.61 창과 단추: 손가락으로 누르면 톡, 카드를 고르면 톡 대신 「고름」, 레벨업 · 상자 소리가 창 위로 나고 배경음을 덮지 않음, 막이 바뀌면 음이 있는 소리가 새 조로 바뀜"""
 import sys, pathlib, threading, functools, http.server, socketserver, base64
 import numpy as np
 from playwright.sync_api import sync_playwright
@@ -47,7 +48,7 @@ with sync_playwright() as p:
     for name, sc in (('처음', ['professor', ['inkshot'], 1, False, 14, 0]), ('가운데', ['doctor', ['scalpel', 'leech', 'revolver', 'handbell'], 3, False, 32, 3]),
                      ('막판', ['hunter', ['shotgun', 'hound', 'trap', 'gunstock', 'skyrocket', 'revolver'], 5, True, 70, 8])):
         g.evaluate(SCENE, sc); g.wait_for_timeout(3500); sr, a, b = g.evaluate(REC, 18 if name == '처음' else 7); a, b = (np.frombuffer(base64.b64decode(x), '<f4') for x in (a, b)); n = min(len(a), len(b)); a, b = a[:n], b[:n]
-        peak = float(np.abs(a + b).max()); fa, fb = feel(a, sr), feel(b, sr); T[name] = (np.percentile(fa, 50), np.percentile(fa, 95), np.percentile(fb, 50), np.percentile(fb, 95), peak, g.evaluate("SX.play.length"), np.percentile(fa[fa > -60], 90) if (fa > -60).any() else -99, np.percentile(fa, 90))
+        peak = float(np.abs(a + b).max()); fa, fb = feel(a, sr), feel(b, sr); T[name] = (np.percentile(fa, 50), np.percentile(fa, 95), np.percentile(fb, 50), np.percentile(fb, 95), peak, g.evaluate("SX.play.filter(p=>!p.pick).length"), np.percentile(fa[fa > -60], 90) if (fa > -60).any() else -99, np.percentile(fa, 90))
         ok(n > sr * 5, f'{name}: 녹음이 짧음 {n / sr:.1f}초'); ok(peak <= 0.95, f'{name}: 넘침 {peak:.2f}'); ok(np.percentile(fb, 50) > -60, f'{name}: 배경음이 녹음되지 않음')
         if out:
             import wave
@@ -57,19 +58,28 @@ with sync_playwright() as p:
     # 처음에는 한 발씩이라 맞는 소리가 자리를 채운다: 온 시간의 위쪽 10분의 1이 배경음의 가운데보다 크다(여섯 번 재어 1.6~2.7, 맞는 소리를 없애면 −1.6~−2.5)
     t = T['처음']; ok(t[7] > t[2], f'처음: 맞는 소리가 들리지 않음 ({t[7]:.1f} · 배경음 가운데 {t[2]:.1f})')
     t = T['막판']; ok(t[1] < t[3] + 6 and t[0] < t[2] + 7, f'막판: 효과음이 배경음을 덮음 (센 곳 {t[1]:.1f} · {t[3]:.1f}, 가운데 {t[0]:.1f} · {t[2]:.1f})'); ok(t[5] <= 16, f'한꺼번에 {t[5]}개')
-    # v0.60 보스 싸움. 난 소리를 이름으로 적는다
+    # v0.60 보스 싸움. 난 소리를 이름으로 적는다. 센 곳의 차이는 곡의 어느 대목이 걸리느냐에 따라 1dB쯤 흔들린다(v0.60 여덟 번 5.6~7.3 · v0.61 여덟 번 5.8~7.6, 효과음은 둘 다 -22.5dB)
     g.evaluate(SCENE, ['gravedigger', ['spade', 'lantern', 'cofflid', 'revolver', 'raven', 'upheave', 'tombstone', 'hearse', 'diggers', 'tremor', 'sinkhole'], 4, False, 30, 2])
     g.evaluate("()=>{pickPet('tiger');G.pet.lv=6;G.ult={t:3};window.__n={};const s0=sfx;if(!window.__sp){window.__sp=1;sfx=(id,x,e,d,r)=>{const o=s0(id,x,e,d,r);if(o){const k=id+(e?'+':'');__n[k]=(__n[k]||0)+1}return o}}SX.wait=0}")
     t0 = g.evaluate("performance.now()"); g.wait_for_function("SX.buf.tremor&&SX.buf['v_'+STAGES[2].boss]&&SX.buf.p_howl&&!SX.q.length&&!SX.got.length&&SX.open===0", timeout=60000); made = (g.evaluate("performance.now()") - t0) / 1000
-    k = g.evaluate("()=>[Object.keys(SX.buf).length,Object.values(SX.buf).reduce((s,b)=>s+b.reduce((q,o)=>q+o.a.length*4,0),0)/1e6]"); ok(k[0] >= 45, f'보스 싸움에 만들어 둔 소리 {k[0]}가지')
+    k = g.evaluate("()=>[Object.keys(SX.buf).length,Object.values(SX.buf).reduce((s,b)=>s+b.reduce((q,o)=>q+o.a.length*4,0),0)/1e6]"); ok(k[0] >= 45 and k[1] <= 14, f'보스 싸움에 만들어 둔 소리 {k[0]}가지 {k[1]:.1f}MB')
     g.evaluate("()=>{spawnBoss(STAGES[2].boss,false);const e=G.boss;e.hp=e.maxHp=1e12;e.x=G.P.x+60;e.y=G.P.y-50;e.cd=1;setTimeout(()=>{if(G.boss)G.boss.hp=G.boss.maxHp*.69},7000)}"); sr, a, b = g.evaluate(REC, 14); a, b = (np.frombuffer(base64.b64decode(x), '<f4') for x in (a, b)); n = min(len(a), len(b)); a, b = a[:n], b[:n]; peak = float(np.abs(a + b).max()); fa, fb = feel(a, sr), feel(b, sr)
     T['보스'] = (np.percentile(fa, 50), np.percentile(fa, 95), np.percentile(fb, 50), np.percentile(fb, 95), peak, g.evaluate("SX.play.length"), np.percentile(fa[fa > -60], 90), np.percentile(fa, 90)); t = T['보스']; N = g.evaluate("__n")
-    ok(peak <= 0.95, f'보스: 넘침 {peak:.2f}'); ok(t[1] < t[3] + 7.5 and t[0] < t[2] + 8, f'보스: 효과음이 배경음을 덮음 (센 곳 {t[1]:.1f} · {t[3]:.1f}, 가운데 {t[0]:.1f} · {t[2]:.1f})')
+    ok(peak <= 0.95, f'보스: 넘침 {peak:.2f}'); ok(t[1] < t[3] + 8.5 and t[0] < t[2] + 8, f'보스: 효과음이 배경음을 덮음 (센 곳 {t[1]:.1f} · {t[3]:.1f}, 가운데 {t[0]:.1f} · {t[2]:.1f})')
     ok(N.get('v_gangcheol+', 0) >= 2 and N.get('v_gangcheol', 0) + N.get('v_gangcheol+', 0) >= 3 and N.get('morph') == 1, f'보스의 목소리 · 변신이 없음 {N}'); ok(all(N.get(q) for q in ('upheave', 'tombstone', 'tombstone_land', 'hearse', 'tremor', 'u_gravedigger', 'p_bite', 'hit')) and any(q.startswith('b_') for q in N), f'기술 · 궁극 오의 · 펫 · 경고 가운데 나지 않은 것 {sorted(N)}')
     if out:
         import wave
         with wave.open(str(out / '보스.wav'), 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(int(sr)); f.writeframes((np.clip(a + b, -1, 1) * 32767).astype('<i2').tobytes())
     print(f'보스 싸움: 소리 {k[0]}가지({k[1]:.1f}MB)를 {made:.1f}초에 다 만듦')
+    # v0.61 창과 단추
+    g.evaluate("()=>{clearInterval(window.K);G.boss=null;G.enemies.length=0;G.ebul.length=0;G.warns=[];G.ezones=[];G.weapons.length=0;addWeapon('inkshot');G.P.next=1e12;G.stage=0;G.st=5;window.K=setInterval(()=>{G.enemies.length=0;G.st=5},50);__n={};SX.wait=0}")
+    g.wait_for_function("SX.tone.i_gem===sfxKey('s01')&&SX.buf.w_level&&SX.buf.w_chest&&!SX.q.length&&SX.open===0", timeout=60000)
+    g.evaluate("()=>{setTimeout(()=>{G.queue.push('lvl')},300);setTimeout(()=>{show(null);openChest(1)},2600)}"); sr, a, b = g.evaluate(REC, 5); a, b = (np.frombuffer(base64.b64decode(x), '<f4') for x in (a, b)); n = min(len(a), len(b)); fa, fb = feel(a[:n], sr), feel(b[:n], sr); N = g.evaluate("__n")
+    T['창'] = (np.percentile(fa, 50), np.percentile(fa, 95), np.percentile(fb, 50), np.percentile(fb, 95), float(np.abs(a[:n] + b[:n]).max()), g.evaluate("SX.play.length"), np.percentile(fa[fa > -60], 90) if (fa > -60).any() else -99, np.percentile(fa, 90)); t = T['창']
+    ok(N.get('w_level') == 1 and N.get('w_chest', 0) + N.get('w_evolve', 0) == 1, f'창의 소리가 나지 않음 {N}'); ok(t[2] + 3 < t[6] < t[3] + 9, f"창: 소리가 배경음에 묻히거나 덮음 (난 순간 {t[6]:.1f} · 배경음 {t[2]:.1f}/{t[3]:.1f})"); ok(t[4] <= 0.95, f'창: 넘침 {t[4]:.2f}')
+    g.evaluate("()=>{G.queue.length=0;show(null);openLevel();__n={}}"); g.wait_for_timeout(900); bx = g.locator('#opt0').bounding_box(); g.touchscreen.tap(bx['x'] + 40, bx['y'] + 20); g.wait_for_timeout(300); N = g.evaluate("__n"); ok(N.get('w_pick') == 1 and not N.get('w_tap'), f'카드를 손가락으로 고르면 「고름」 하나만 나야 함 {N}')
+    g.evaluate("()=>{G.queue.length=0;show(null);openPause();__n={}}"); g.wait_for_timeout(700); bx = g.locator('#pauseHelp').bounding_box(); g.touchscreen.tap(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); g.wait_for_timeout(300); N = g.evaluate("[__n,modal]"); ok(N[0].get('w_tap') == 1 and N[1] == 'help', f'단추를 누르면 톡 하나 {N}')
+    g.evaluate("()=>{show(null);window.__a=SX.buf.i_gem[0].a;G.stage=1}"); g.wait_for_function("SX.tone.i_gem===sfxKey('s02')&&SX.buf.i_gem.length===1&&SX.buf.i_gem[0].a!==window.__a", timeout=20000)
     for m, on, off in (('효과음 크기 0', 'meta.set.vol=0', 'meta.set.vol=70'), ('음소거', 'muted=true', 'muted=false')):
         g.evaluate(on); g.wait_for_timeout(1400); sr, a, _ = g.evaluate(REC, 1.5); a = np.frombuffer(base64.b64decode(a), '<f4'); ok(np.abs(a).max() < 1e-3, f'{m}인데 소리가 남 {np.abs(a).max():.4f}'); g.evaluate(off); g.wait_for_timeout(300)
     g.evaluate("()=>{clearInterval(window.K);openPause()}"); g.wait_for_timeout(1500); sr, a, _ = g.evaluate(REC, 1); a = np.frombuffer(base64.b64decode(a), '<f4'); ok(np.abs(a).max() < 1e-3, f'정지 창에서 소리가 남 {np.abs(a).max():.4f}')

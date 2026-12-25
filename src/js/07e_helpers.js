@@ -178,8 +178,7 @@ function summonJW(mode, who) {
     toastBig(n, HELPERS[h.who].ride, 1.5);
     flash('230,240,255', 0.25);
   }
-  snd(660, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(990, 0.3, 'triangle', 0.05), 120);
+  sfx('h_' + h.who, h.x);
 }
 /* 유령마차에 부딪힌 괴물: 일정 확률로 밀려난다. 피해는 없다 */
 function helperRam(h) {
@@ -248,6 +247,7 @@ function updHelper(dt) {
     const tg = randomEnemy();
     if (tg) {
       const D = HELP_DROP[h.who];
+      sfx(D || 's_bolt', tg.x); // v0.61 떨어뜨리는 물건(마술사와 별지기는 벼락)
       if (!D) bolt(tg.x, tg.y, 16, 40 + 40 * s);
       else {
         aoe(tg.x, tg.y, 16, 40 + 40 * s, 10);

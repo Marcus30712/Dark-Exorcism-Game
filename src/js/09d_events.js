@@ -182,7 +182,7 @@ function evStart(k) {
   }
   evSay();
   toastBig(_t('한밤의 사건 · {d}', {d: EVT[k].d}), EVT[k].n, 3);
-  snd(660, 0.25, 'triangle', 0.05);
+  sfx('e_start');
 }
 function evSay() {
   const L = EVT[G.ev.k].say;
@@ -201,6 +201,7 @@ function evEnd(win) {
       particle(ev.e.x, ev.e.y, EN[ev.e.kind].A, 10, 40);
     }
     toast(E.lose);
+    sfx('e_lose');
     return;
   }
   G.rs.events = (G.rs.events || 0) + 1;
@@ -214,7 +215,7 @@ function evEnd(win) {
   G.coins += 5;
   particle(o.x, o.y - 8, '#ffe070', 18, 70, 0.7);
   toastBig(E.win, _t('체력 25% · 5실링'), 2);
-  snd(990, 0.3, 'triangle', 0.05);
+  sfx('e_win');
 }
 function updEvent(dt) {
   const P = G.P;
@@ -253,7 +254,7 @@ function updEvent(dt) {
         L.on = true;
         ev.prog++;
         particle(L.x, L.y - 6, '#f0e6c8', 8, 40, 0.4);
-        snd(620 + ev.prog * 90, 0.12, 'triangle', 0.05);
+        sfx('e_pages', L.x);
       } else if (gust && Math.hypot(P.x - L.x, P.y - L.y) < 170) {
         const w = ev.wind + Math.sin(ev.t * 1.3 + L.x) * 0.8;
         L.x += Math.cos(w) * 28 * dt;
@@ -268,7 +269,7 @@ function updEvent(dt) {
       L.on = true;
       ev.prog++;
       particle(L.x, L.y - 16, '#ffb040', 12, 60, 0.5);
-      snd(520 + ev.prog * 90, 0.14, 'triangle', 0.05);
+      sfx('e_hoops', L.x, false, false, 0.95 + ev.prog * 0.05);
       if (ev.prog >= E.need) return evEnd(true);
     }
   } else if (ev.k === 'track') {
@@ -277,14 +278,14 @@ function updEvent(dt) {
       if (Math.hypot(P.x - L.x, P.y - L.y) < 20) {
         L.on = true;
         ev.prog++;
-        snd(200 + ev.prog * 40, 0.12, 'triangle', 0.05);
+        sfx('e_track', L.x);
         if (ev.prog >= E.need) {
           const o = {x: L.x + Math.cos(L.a) * 62, y: L.y + Math.sin(L.a) * 46};
           for (let i = 0; i < 4; i++) pushOut(o, 14);
           ev.e = evFoe('bounty', o.x, o.y, 7);
           particle(o.x, o.y, '#ff9a5a', 14, 60, 0.5);
           toast(_t('찾았다. {n}!', {n: EN.bounty.n}), 'red');
-          snd(90, 0.4, 'sawtooth', 0.05);
+          sfx('e_found', o.x);
         }
       }
     } else if (ev.e.dead) return evEnd(true);
@@ -309,7 +310,7 @@ function updEvent(dt) {
           ev.prog++;
           particle(L.x, L.y - (ev.k === 'lamp' ? 30 : 10), E.col, 12, 50, 0.5);
           if (ev.k === 'photo') flash('220,240,255', 0.35);
-          snd(700 + ev.prog * 120, 0.2, 'triangle', 0.05);
+          sfx('e_' + ev.k, L.x);
         }
         continue;
       }

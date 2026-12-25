@@ -109,8 +109,7 @@ function slash(x, y, a, rng, dmg, half, delay, c) {
     da = Math.atan2(Math.sin(da), Math.cos(da));
     if (Math.abs(da) < half + 0.2) hurt(e, dmg, 40, x, y);
   }
-  if (SFX_CUE[CUR_SRC] === 'beat') sfx(CUR_SRC); // v0.60 사냥칼 · 세 바퀴는 벨 때마다
-  else if (!sfxLv(CUR_SRC)) snd(320, 0.05, 'triangle', 0.03); // v0.58 무기의 베기는 제 소리가 있다
+  if (SFX_CUE[CUR_SRC] === 'beat') sfx(CUR_SRC); // v0.60 사냥칼 · 세 바퀴는 벨 때마다. 다른 베기는 나가는 순간에 난다(05h)
 }
 function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   if (e.dead || e.inv) return;
@@ -237,7 +236,7 @@ function kill(e) {
   if (e.prop) {
     G.rs.pots++;
     particle(e.x, e.y, '#b0702e', 8, 50, 0.4);
-    snd(300, 0.08, 'square', 0.03);
+    sfx('i_cask', e.x);
     const r = rand();
     if (r < 0.35 && !G.mods.noTteok) dropItem('tteok', e.x, e.y);
     else if (r < 0.595) {
@@ -336,7 +335,7 @@ function explode(p) {
   G.fx.push({t: 'ring', x: p.x, y: p.y, r: 3, maxR: p.br, col: '#ff9a4a', life: 0.25, max: 0.25});
   particle(p.x, p.y, '#ffb04a', 8, 70, 0.4);
   G.shake = Math.max(G.shake, 1);
-  if (!sfxLand(p.src, p.x)) snd(110, 0.12, 'sawtooth', 0.03);
+  sfxLand(p.src, p.x);
 }
 function warn(o) {
   G.warns.push(Object.assign({max: o.t, col: '#ff3a2a', src: CUR_SRC}, o));
@@ -1569,7 +1568,7 @@ function update(dt) {
         G.shrine = null;
         G.rs.shrines++;
         G.queue.push('bless');
-        snd(880, 0.4, 'triangle', 0.05);
+        sfx('w_star');
       }
     } else s.prog = Math.max(0, s.prog - dt * 0.5);
   }
@@ -1706,6 +1705,7 @@ function update(dt) {
     }
     if (d < 6) {
       gainXp(g.v);
+      sfxGem(); // v0.61 이어 주우면 한 음씩 올라간다
       g.dead = true;
     }
   }
@@ -1729,7 +1729,7 @@ function update(dt) {
         const c = (1 + P.coinPlus) * G.mods.coin + (G.coinF || 0) + 1e-9; // v0.38 소수점은 다음 실링으로 넘겨 설명의 %와 맞춘다
         G.coins += Math.floor(c);
         G.coinF = c - Math.floor(c);
-        snd(1200, 0.06, 'triangle', 0.03);
+        sfx('i_coin');
         if (duoOn('bokrok')) {
           const r = rand();
           if (r < 0.04) dropItem('tteok', it.x + rnd(-12, 12), it.y + rnd(-10, 10));
@@ -1740,10 +1740,10 @@ function update(dt) {
         heal(30 * P.tteokM);
         G.rs.tteok++;
         particle(P.x, P.y, '#7fe0a0', 8, 40);
-        snd(660, 0.1, 'triangle');
+        sfx('i_bread');
       } else if (it.k === 'pouch') {
         for (const g of G.gems) g.mag = true;
-        snd(880, 0.2, 'triangle');
+        sfx('i_pouch');
         toast(_t('행운 주머니: 구슬을 모두 끌어온다'));
       } else if (it.k === 'chest') {
         openChest(1);
@@ -1816,7 +1816,7 @@ function resolveWarn(w) {
     G.fx.push({t: 'ring', x: w.x, y: w.y, r: 4, maxR: w.r, col: w.col, life: 0.3, max: 0.3});
     particle(w.x, w.y, w.col, 12, 80, 0.5);
     G.shake = Math.max(G.shake, 2);
-    if (!sfxLand(w.src, w.x)) snd(90, 0.2, 'sawtooth', 0.04);
+    sfxLand(w.src, w.x);
     return;
   }
   sfxBurst(w); // v0.60
@@ -2302,9 +2302,7 @@ function skyArrive() {
   skyToast(god, f);
   flash(god.rgb, 0.3);
   particle(P.x, P.y - 8, god.col, 20, 60, 0.8);
-  snd(523, 0.3, 'triangle', 0.05);
-  setTimeout(() => snd(784, 0.3, 'triangle', 0.05), 120);
-  setTimeout(() => snd(1046, 0.4, 'triangle', 0.05), 240);
+  sfx('s_' + k);
 }
 function updSky(dt) {
   const P = G.P;
@@ -2352,7 +2350,7 @@ function updSky(dt) {
       col: '#bfe8ff'
     });
     particle(P.x, P.y, '#bfe8ff', 10, 70, 0.5);
-    snd(300, 0.15, 'triangle', 0.03);
+    sfx('s_gust');
   }
   if (k.fx === 'downpour' && k.tk <= 0) {
     k.tk = 2.5;
@@ -2366,7 +2364,7 @@ function updSky(dt) {
           }
         });
     }
-    snd(200, 0.2, 'sawtooth', 0.03);
+    sfx('s_bolt');
   }
   if (k.fx === 'rain' && rand() < 0.4)
     particle(P.x + rnd(-W / 2, W / 2), P.y + rnd(-H / 2, H / 2), '#7fb0ff', 1, 6, 0.4);
@@ -2472,13 +2470,14 @@ function openScene(pages, done) {
   sceneDone = done || null;
   renderScene();
   show('scene');
-  snd(520, 0.2, 'triangle', 0.04);
+  sfx('w_scene');
 }
 function sceneNext() {
   if (modal !== 'scene' || !scenePages || !armed()) return;
   if (sceneI < scenePages.length - 1) {
     sceneI++;
     renderScene();
+    sfx('w_scene');
     armUntil = performance.now() + 250;
     return;
   }
@@ -2832,7 +2831,7 @@ function damagePlayer(dmg) {
     P.shieldT = P.shieldCd;
     P.iframe = 0.5;
     particle(P.x, P.y - 6, '#8fd3ff', 10, 40);
-    snd(500, 0.1, 'triangle', 0.04);
+    sfx('i_guard');
     if (duoOn('suhwa')) {
       G._dg = 1;
       aoe(P.x, P.y, 50 * P.area, (30 + 20 * G.stage) * P.might, 140);
@@ -2900,6 +2899,7 @@ function damagePlayer(dmg) {
     }
     if (P.revive > 0) {
       P.revive--;
+      sfx('revival');
       P.hp = P.maxHp * 0.5;
       P.iframe = 2;
       toast(_t('은 로켓 목걸이가 타오른다 · 부활'), 'big');
@@ -2919,7 +2919,6 @@ function damagePlayer(dmg) {
 function gainXp(v) {
   const P = G.P;
   P.xp += v * P.xpGain * (1 + 0.1 * cbTier());
-  snd(900 + vrand() * 300, 0.03, 'triangle', 0.012);
   while (P.xp >= P.next) {
     P.xp -= P.next;
     P.lvl++;
