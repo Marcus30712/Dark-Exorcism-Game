@@ -61,6 +61,13 @@ def main():
                     g.evaluate("()=>{G.queue.length=0;openLevel()}"); ok(not g.evaluate("()=>document.querySelector('#tavern').checkVisibility()"), f'{lang} {w}×{h}: 다른 창 뒤에 선술집이 남음')
                     if errs: fails.append(f'{lang} {w}×{h} 오류 {errs[0][:120]}')
                     table.append(f"{lang} {w}×{h} {' · '.join(line)} (그림 {a['hostH'] if a['host'] else 0})"); c.close()
+        # v0.64 카메라 자리가 있는 아이폰을 눕힌 때: 그 자리(왼쪽 47~59점)로 글이 들어가지 않고 「길 떠나기」가 보인다
+        for n, w, h, side in (('14 사파리', 844, 340, 47), ('15 Pro 사파리', 852, 343, 59), ('15 Pro 앱', 852, 393, 59)):
+            c = br.new_context(locale='ko-KR', viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True, service_workers='block')
+            if real: real(c)
+            else: c.route('**/fonts.g*/**', lambda r: r.abort())
+            g = c.new_page(); c.new_cdp_session(g).send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': 0, 'right': side, 'bottom': 21, 'left': side}}); g.goto(GAME); g.wait_for_timeout(500); g.evaluate(OPEN, 'normal'); g.wait_for_timeout(260); r = g.evaluate(MEAS)
+            b = g.evaluate("()=>{const r=document.querySelector('#tavern').getBoundingClientRect(),q=document.querySelector('#tavGo').getBoundingClientRect();return [r.left,r.right,q.bottom]}"); ok(b[0] >= side - .5 and b[1] <= w - side + .5 and b[2] <= h - 21 + .5 and r['go'] and not r['bad'] and r['wide'] <= 0, f"눕힌 아이폰 {n}: 카메라 자리로 들어가거나 넘침 {b} {r['bad'][:2]}"); ok(r['full'] <= 1.004 + (0 if real else SLACK), f"눕힌 아이폰 {n}: 화면 {r['full']:.2f}장"); c.close()
         br.close()
     print('\n'.join(table))
     if fails: print(f'FAIL tavern_fit ({len(fails)})\n  ' + '\n  '.join(fails[:60])); sys.exit(1)

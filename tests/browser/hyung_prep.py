@@ -30,13 +30,13 @@ with sync_playwright() as p:
         pg.evaluate(OPEN, 1); pg.wait_for_timeout(150)
         n = pg.evaluate("()=>document.querySelectorAll('#hyungList button').length")
         ok(n == 7, f"{tag}: 깬 뒤 불길한 카드 버튼 {n}")
+        pg.click('#ptab-hyung'); pg.wait_for_timeout(80)  # v0.64 여섯 칸 가운데 「불길한 카드」를 열어야 카드가 보인다
         for id in ('gongmang', 'yangin', 'gwimun'):
             pg.click(f'#hyung-{id}'); pg.wait_for_timeout(80)
         head, dis = pg.evaluate("()=>[document.getElementById('hyungHead').textContent,[...document.querySelectorAll('#hyungList button')].filter(b=>b.disabled).length]")
         ok('3/3' in head and '+52%' in head and dis == 4, f"{tag}: 머리글 「{head}」 · 잠긴 버튼 {dis}")
         ov = pg.evaluate("()=>document.documentElement.scrollWidth-innerWidth")
         ok(ov <= 0, f"{tag}: 준비 화면 가로 넘침 {ov}px")
-        pg.evaluate("()=>document.getElementById('panHyung').scrollIntoView()"); pg.wait_for_timeout(100)
         pg.screenshot(path=str(out / f'hyung_prep_{tag}.png'))
         pg.evaluate("()=>{prep.mode='tale';renderPrep();}"); pg.wait_for_timeout(100)
         ok(pg.evaluate("()=>document.getElementById('panHyung').hidden"), f"{tag}: 설화 출정에서 불길한 카드 숨김")
