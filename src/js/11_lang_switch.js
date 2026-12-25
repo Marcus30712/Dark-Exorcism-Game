@@ -126,6 +126,20 @@ function l10nDom() {
       if (v !== out) el.setAttribute(a, out);
     }
 }
+/* v0.59 코드가 나중에 넣는 안내 한 줄: 넣는 법(f)을 기억해 두었다가 언어를 바꾸면 다시 쓴다.
+   l10nDom은 화면의 한국어를 사전에서 찾아 바꾸므로, 빈칸(판 번호·파일 이름)이 채워진 글과 영어로 넣은 글은 되짚지 못한다.
+   그 뒤에 코드가 글을 지우거나 바꿨으면 잊는다 */
+const L10N_SAID = new Map(); // 자리 → [넣는 법, 마지막으로 넣은 글]
+function l10nSay(el, f) {
+  const s = f();
+  el.textContent = s;
+  L10N_SAID.set(el, [f, s]);
+}
+function l10nSaid() {
+  for (const [el, [f, s]] of L10N_SAID)
+    if (el.textContent === s) l10nSay(el, f);
+    else L10N_SAID.delete(el);
+}
 // prettier-ignore
 const TITLE_KO='어둠 퇴마록 · DARK EXORCISM'; //i18n-skip
 function l10nFont() {
@@ -145,6 +159,7 @@ function l10nFont() {
 }
 function applyLang() {
   l10nWalk(L10N_TABLES(), 0, new Set());
+  l10nSaid();
   l10nDom();
   try {
     document.documentElement.lang = LANG;
@@ -177,7 +192,8 @@ function langRunRefresh() {
       const T = TALES[G.tale.id],
         i = G.tale.act;
       el.textContent = _t('{n} · {p}막 {name}', {n: T.n, p: i + 1, name: T.acts[i].name});
-    } else {
+    } else if (G.hid) el.textContent = HID[G.hid.k].n; // v0.59 숨은 막에서는 그 이름 그대로
+    else {
       const s = curStg();
       el.textContent = `${actT(s)}${G.loop ? _t(' · {p}바퀴', {p: G.loop + 1}) : ''}`;
     }

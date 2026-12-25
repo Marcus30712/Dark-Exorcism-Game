@@ -38,7 +38,8 @@
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
 img{max-width:100%}
-html,body{margin:0;height:100%;overflow:hidden;font-size:14px;background:var(--ink);color:var(--paper);font-family:var(--f-body);-webkit-user-select:none;user-select:none;touch-action:none}
+/* v0.59 word-break·overflow-wrap: 한국어는 띄어쓴 곳에서만 줄을 바꾼다(낱말이 칸보다 길 때만 자름). anywhere로 바꾸면 좁은 칸에서 영어 낱말이 잘린다(lang_en.py가 잼) */
+html,body{margin:0;height:100%;overflow:hidden;word-break:keep-all;overflow-wrap:break-word;font-size:14px;background:var(--ink);color:var(--paper);font-family:var(--f-body);-webkit-user-select:none;user-select:none;touch-action:none}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -553,6 +554,7 @@ html[lang="en"] .eyebrow{letter-spacing:.2em}
 #title.f3 .tfoot .coinline{line-height:1.4}
 html[lang="en"] #title h1{font-size:clamp(28px,9.4vw,54px)}
 html[lang="en"] .settabs button,html[lang="en"] .tlink{font-size:15.5px}
+@media (max-width:340px){html[lang="en"] .srow .seg button{padding:0 6px}}/* v0.59 320점에서 Performance가 잘리지 않게 */
 html[lang="en"] .tile{font-size:13.5px}
 </style>
 
