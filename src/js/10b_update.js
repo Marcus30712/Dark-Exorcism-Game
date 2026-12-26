@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '출정하기 전의 「출정 준비」가 한 화면에 들어옵니다. 여섯 칸에 지금 고른 것이 적혀 있고, 칸을 누르면 고르는 곳이 바뀝니다. 「출정」은 늘 보입니다',
-  '난이도 셋의 설명과 불운 열 단계가 한꺼번에 보이고, 고른 카드는 「모두 빼기」로 한 번에 뺍니다. 효과와 값, 난이도, 기록은 그대로입니다',
-  '막을 깨고 들르는 선술집도 한 화면에 들어옵니다. PC와 눕힌 휴대폰은 그림과 살 것이 나란히 놓입니다'
+  '함께할 짐승을 고르는 창이 한 화면에 들어옵니다. PC에서는 셋이 나란히 보이고, 휴대폰에서는 짐승을 눌러 살펴본 뒤 아래 단추로 정합니다',
+  '수련장도 한 화면입니다. 여섯 수련마다 두 길의 이름과 효과가 나란히 적혀 있어 눌러 보지 않고 견줄 수 있습니다. 붉은 테가 지금 고른 길입니다',
+  '휴대폰에서 「수련장」을 빠르게 두 번 누르면 수련이 저절로 사지던 것을 막았습니다. 값과 효과, 펫의 기술, 기록은 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  '“Prepare for the Night” now fits on one screen. Six tiles show what you have chosen; press a tile to change it. “Set Forth” is always in view',
-  'All three difficulties and all ten ranks of Misfortune are shown at once, and “Clear” puts back every card you have chosen. Effects, prices, balance and saves are unchanged',
-  'The tavern after each act fits on one screen as well. On a computer or a phone held sideways, the picture stands beside the wares'
+  'Choosing a companion now fits on one screen. On a computer all three stand side by side; on a phone, press a beast to read about it, then choose it with the button below',
+  'The Training Hall fits on one screen as well. Both ways of each training are shown side by side with their effects, and a red frame marks the one you follow',
+  'On a phone, a quick double press on “Training Hall” no longer buys training by accident. Prices, effects, companions’ arts and saves are unchanged'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

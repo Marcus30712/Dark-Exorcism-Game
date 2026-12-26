@@ -231,6 +231,7 @@ function psCards(cid) {
     };
   });
 }
+const psTie = s => s.replace(/%(?=[가-힣])/g, '%\u2060'); // 「7%」와 「를」 사이에서 줄이 바뀌지 않게 폭 없는 이음표를 넣는다
 function renderPersonal(box) {
   const who = $('#psWho');
   who.innerHTML = '';
@@ -250,8 +251,8 @@ function renderPersonal(box) {
   for (const c of psCards(psSel)) {
     const d = document.createElement('div');
     d.className = 'it' + (c.k === 'c' ? ' vis' : '');
-    d.innerHTML = `<div class="cm"><span class="psk">${c.kind}</span><b>${c.n}</b> <span class="pips">${c.pips}</span><p>${c.cur}</p>${
-      c.next ? `<p class="nx">${_t('다음: {d}', {d: c.next})}</p>` : ''
+    d.innerHTML = `<div class="cm"><span class="psk">${c.kind}</span><b>${c.n}</b> <span class="pips">${c.pips}</span><p>${psTie(c.cur)}</p>${
+      c.next ? `<p class="nx">${_t('다음: {d}', {d: psTie(c.next)})}</p>` : ''
     }</div><button id="psb-${c.k}" ${c.dis ? 'disabled' : ''}>${c.btn}</button>`;
     d.querySelector('#psb-' + c.k).onclick = () => {
       if (!psBuy(psSel, c.k)) return;

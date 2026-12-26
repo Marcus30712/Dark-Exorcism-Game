@@ -6,7 +6,7 @@ bad = []
 def ok(c, m):
     if not c: bad.append(m)
 OVER = """()=>{const o=[];if(document.documentElement.scrollWidth>innerWidth)o.push('화면이 가로로 넘침');
- for(const e of document.querySelectorAll('#shop .tabs button,#psWho button,#psWho b,#psWho i,#shopList .it,#shopList b,#shopList p,#shopList button,#shopList .psk')){if(!e.offsetParent)continue;const r=e.getBoundingClientRect();
+ for(const e of document.querySelectorAll('#shop .settabs button,#psWho button,#psWho b,#psWho i,#shopList .it,#shopList b,#shopList p,#shopList button,#shopList .psk')){if(!e.offsetParent)continue;const r=e.getBoundingClientRect();
   if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline')o.push(e.tagName+' '+e.textContent.slice(0,24)+' '+e.scrollWidth+'>'+e.clientWidth);if(r.right>innerWidth+1)o.push('오른쪽 밖 '+e.textContent.slice(0,24));
   const p=e.parentElement.getBoundingClientRect();if(e.closest('#psWho')&&r.right>e.closest('button').getBoundingClientRect().right+1)o.push('칸 밖 '+e.textContent.slice(0,24));}return o;}"""
 def text(pg, s): return pg.locator(s).inner_text()
