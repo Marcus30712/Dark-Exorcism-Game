@@ -671,6 +671,15 @@ const PREP_SCREENS = new Set(['prep', 'shop', 'title', 'status', 'hub', 'arch', 
 const OVER_ARM = 900; // v0.67 「다시 출정」이 늘 화면 아래에 있다. 쓰러지는 순간 그 자리에서 이동하던 엄지가 결과를 보기도 전에 누르지 않게
 const PICK_SCREENS = new Set(['levelup', 'adv', 'bless', 'petpick', 'pick', 'chest', 'scene']);
 let armUntil = 0;
+/* v0.68 「출정 포기」는 두 번 눌러야 판이 끝난다. 한 번 누르면 「정말 포기?」로 바뀌고, 3초가 지나거나 창이 바뀌면 되돌아간다 */
+const QUIT_MS = 3000;
+let quitAt = 0; // 되묻기 시작한 때. 0이면 묻기 전
+function quitAsk(on) {
+  clearTimeout(quitAsk._t);
+  quitAt = on ? performance.now() : 0;
+  $('#quitBtn').classList.toggle('sure', on);
+  if (on) quitAsk._t = setTimeout(() => quitAsk(false), QUIT_MS);
+}
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   $('#overlay').hidden = !id;
@@ -678,6 +687,7 @@ function show(id) {
   $('#toast').style.visibility = id ? 'hidden' : ''; // v0.39 창 뒤에 큰 알림이 비치지 않게(없애면 닫을 때 움직임이 처음부터 다시 돌아서 가리기만)
   const from = modal;
   modal = id;
+  quitAsk(false); // v0.68
   if (FIT_WIN[id]) $('#overlay').scrollTop = 0; // 앞에 보던 창을 내려 두었어도 맨 위에서 연다
   fitWin(id); // v0.67
   if (id === 'title') fitTitle();
@@ -685,6 +695,12 @@ function show(id) {
   {
     const hb = $('#hudbtns');
     if (hb) hb.style.visibility = id ? 'hidden' : '';
+    if (hb && !id && (from === 'pause' || from === 'status')) {
+      // v0.68 두 창의 「계속」은 이 단추들과 같은 자리다. 톡톡 두 번 누르면 닫히자마자 다시 멈추거나 성좌의 부름이 나가 버렸다
+      hb.classList.add('arming');
+      clearTimeout(show._h);
+      show._h = setTimeout(() => hb.classList.remove('arming'), PREP_ARM);
+    }
   }
   if (document.activeElement && document.activeElement.blur)
     document.activeElement.blur(); /* 창이 떠도 누르고 있는 이동 손가락은 놓지 않는다(v16.3 이동 중 카드 고르기, v17.2에서 되돌림) */
@@ -1515,27 +1531,37 @@ function nextStage() {
   checkTasks();
   openStory('start');
 }
-function statHTML() {
-  const P = G.P;
-  return [
-    [G.mode === 'rush' ? _t('원정') : _t('막'), G.mode === 'rush' ? `${G.stage + 1} / ${rushEnd() + 1}` : stageLabel()],
-    [_t('버틴 시간'), fmtT(totalTime())],
-    [_t('레벨'), P.lvl],
-    [_t('처치'), G.kills],
-    [_t('실링'), G.coins],
-    [_t('직업'), className(), 1],
-    [_t('펫'), G.pet ? `${PETS[G.pet.type].n} Lv ${G.pet.lv}` : _t('없음|칸'), 1],
-    [_t('난이도'), DIFFS[G.diff].n, 1],
-    [_t('불운'), G.curse],
-    ...(G.night.length ? [[_t('밤의 규칙'), G.night.map(k => NIGHT[k].n).join(' · ')]] : []),
-    [_t('타로 카드'), G.cards.length ? cardNames(G.cards) : _t('없음'), 1],
-    ...((G.hyung || []).length ? [[_t('불길한 카드'), G.hyung.map(h => HYUNG[h].n).join('·'), 1]] : []),
-    [_t('공격력'), Math.round(P.might * 100) + '%'],
-    [_t('치명타'), Math.round(P.crit * 100) + '%']
+/* 멈춤 창(v0.68)과 결과 창(v0.67)의 표: 큰 숫자 셋 · 한 줄에 둘씩. gain 큰 숫자 아래에 끼울 글, more 「펫」 다음의 줄, coins 「타로 카드」 앞의 줄(없으면 타로가 한 줄을 다 쓴다) */
+function runHTML(gain, more, coins) {
+  const P = G.P,
+    rush = G.mode === 'rush',
+    st = rush ? `${G.stage + 1} / ${rushEnd() + 1}` : stageLabel(),
+    names = (L, T) => L.map(k => T[k].n).join(' · '),
+    wide = !coins || G.cards.length > 1;
+  return `<div class="big3">${[
+    [rush ? _t('원정') : _t('막'), st, rush ? '' : st.length > 6 ? 'k l' : 'k'],
+    [_t('버틴 시간'), fmtT(totalTime()), ''],
+    [_t('처치'), G.kills.toLocaleString(), '']
   ]
-    .map(([a, v, k]) => `<div><span>${a}</span><strong${k ? ' class="k"' : ''}>${v}</strong></div>`)
-    .join('');
+    .map(([a, v, k]) => `<div><strong class="${k}">${v}</strong><span>${a}</span></div>`)
+    .join('')}</div>${gain}<div class="nv">${[
+    [_t('레벨'), P.lvl, 'x'],
+    [_t('직업'), hyBr(className()), 'c'],
+    [_t('난이도'), DIFFS[G.diff].n],
+    [_t('불운'), G.curse, 'x'],
+    [_t('펫'), G.pet ? `${PETS[G.pet.type].n} Lv ${G.pet.lv}` : _t('없음|칸')],
+    ...more,
+    [_t('공격력'), pct(P.might), 'x'],
+    [_t('치명타'), pct(P.crit), 'x'],
+    ...(coins ? [[...coins, wide ? 'x w' : 'x']] : []),
+    [_t('타로 카드'), G.cards.length ? names(G.cards, CARDS) : _t('없음'), wide ? 'w' : ''],
+    ...((G.hyung || []).length ? [[_t('불길한 카드'), names(G.hyung, HYUNG), 'w']] : []),
+    ...(G.night.length ? [[_t('밤의 규칙'), names(G.night, NIGHT), 'w']] : [])
+  ]
+    .map(x => viewRow(...x))
+    .join('')}</div>`;
 }
+const statHTML = () => runHTML('', [[_t('실링'), G.coins.toLocaleString(), 'x']]);
 function buildHTML() {
   return (
     (G.pet
@@ -1662,47 +1688,22 @@ function showGoals() {
   const b = $('#goalsMore');
   if (b) b.onclick = () => openCodex('over');
 }
-/* 결과 창의 표: 큰 숫자 셋 · 가져가는 것 · 나머지(멈춤 창의 statHTML과 같은 것에 최대 연격 · 막 의뢰 · 주력을 더함) */
+/* 결과 창의 표: 멈춤 창과 같은 것에 가져가는 것 · 주력 · 최대 연격 · 막 의뢰를 더함 */
 function overHTML(earned) {
-  const P = G.P,
-    r = G.archR,
-    top = r.dmg[0],
-    rush = G.mode === 'rush',
-    names = (L, T) => L.map(k => T[k].n).join(' · '),
-    long = G.cards.length > 1;
-  return (
-    `<div class="big3">${[
-      [
-        rush ? _t('원정') : _t('막'),
-        rush ? `${G.stage + 1} / ${rushEnd() + 1}` : stageLabel(),
-        rush ? '' : stageLabel().length > 6 ? 'k l' : 'k'
-      ],
-      [_t('버틴 시간'), fmtT(totalTime()), ''],
-      [_t('처치'), G.kills.toLocaleString(), '']
-    ]
-      .map(([a, v, k]) => `<div><strong class="${k}">${v}</strong><span>${a}</span></div>`)
-      .join('')}</div><p class="gain">${_t('<span>가져가는 실링 <b>+{n}</b></span>', {n: earned.toLocaleString()})}` +
-    `${G.rs.mak ? _t('<span>브랜디 <b>+{n}</b>병</span>', {n: G.rs.mak}) : ''}</p><div class="nv">${[
-      [_t('레벨'), P.lvl, 'x'],
-      [_t('직업'), hyBr(className()), 'c'],
-      [_t('난이도'), DIFFS[G.diff].n],
-      [_t('불운'), G.curse, 'x'],
-      [_t('펫'), G.pet ? `${PETS[G.pet.type].n} Lv ${G.pet.lv}` : _t('없음|칸')],
+  const r = G.archR,
+    top = r.dmg[0];
+  return runHTML(
+    `<p class="gain">${_t('<span>가져가는 실링 <b>+{n}</b></span>', {n: earned.toLocaleString()})}` +
+      `${G.rs.mak ? _t('<span>브랜디 <b>+{n}</b>병</span>', {n: G.rs.mak}) : ''}</p>`,
+    [
       [
         _t('주력'),
         top ? `${hyBr(srcName(top[0], r.cid, r.w))} ${Math.round((top[1] / Math.max(1, r.tot)) * 100)}%` : _t('없음|칸')
       ],
       [_t('최대 연격'), r.combo.toLocaleString(), 'x'],
-      [_t('막 의뢰'), _t('{n}번', {n: r.q})],
-      [_t('공격력'), pct(P.might), 'x'],
-      [_t('치명타'), pct(P.crit), 'x'],
-      [_t('남은 실링'), G.coins.toLocaleString(), long ? 'x w' : 'x'],
-      [_t('타로 카드'), G.cards.length ? names(G.cards, CARDS) : _t('없음'), long ? 'w' : ''],
-      ...((G.hyung || []).length ? [[_t('불길한 카드'), names(G.hyung, HYUNG), 'w']] : []),
-      ...(G.night.length ? [[_t('밤의 규칙'), names(G.night, NIGHT), 'w']] : [])
-    ]
-      .map(x => viewRow(...x))
-      .join('')}</div>`
+      [_t('막 의뢰'), _t('{n}번', {n: r.q})]
+    ],
+    [_t('남은 실링'), G.coins.toLocaleString()]
   );
 }
 /* 결과 창을 채운다. 머리(overEye · overTitle)는 부르는 곳에서 */
@@ -3498,6 +3499,8 @@ $('#chestOk').onclick = () => {
 $('#tavGo').onclick = () => hidGate(openPath); // v0.42 3·6·9막 뒤에는 숨은 막의 문이 먼저
 $('#resumeBtn').onclick = () => show(null);
 $('#quitBtn').onclick = () => {
+  if (!quitAt) return quitAsk(true);
+  if (performance.now() - quitAt < PREP_ARM) return; // 톡톡 두 번 누른 손은 한 번으로 친다
   show(null);
   endGame(false);
 };
