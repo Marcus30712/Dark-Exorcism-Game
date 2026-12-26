@@ -61,10 +61,8 @@
  "최대 체력 +60 · 이동 속도 +10%": "Maximum health +60 · Movement speed +10%",
  "치명타 +8% · 재사용 −8%": "Critical chance +8% · Cooldowns −8%",
  "투사체 +1 · 이동 속도 +10%": "Projectile +1 · Movement speed +10%",
- "19세기에 실제로 살았던 사람의 이름을 잇는다. 함께 받을 수련 하나를 고르면 전직이 끝난다.": "You take up the name of someone who truly lived in the 19th century. Choose one training, and it is done.",
  "5차를 마친 뒤 레벨 70에 마지막 전직을 한다. 19세기에 실제로 살았던 사람의 이름과 완성된 고유 기술(5레벨)을 받고, 발밑에 금빛 고리가 생긴다.": "After the fifth, the last Calling comes at level 70. You receive the name of someone who truly lived in the 19th century and an art already mastered (level 5), and a golden ring appears at your feet.",
  "레벨 10·20·30·40·50에 <b>전직</b>한다. 레벨 70에는 실존했던 인물로 <b>마지막 전직</b>을 한다.": "At levels 10, 20, 30, 40 and 50 you take a <b>Calling</b>. At level 70 comes the <b>last Calling</b>, as someone who truly lived.",
- "<span class=\"badge cls\">{p}</span><div class=\"top\"><img src=\"{p2}\" alt=\"\"><b>{name2}</b></div><div class=\"sk\">{p3}{art}</div><p>{p4}</p><div class=\"bn\">전직 보너스 · {bonus}</div><div class=\"tree\">{p5}</div>": "<span class=\"badge cls\">{p}</span><div class=\"top\"><img src=\"{p2}\" alt=\"\"><b>{name2}</b></div><div class=\"sk\">{p3}{art}</div><p>{p4}</p><div class=\"bn\">Bonus · {bonus}</div><div class=\"tree\">{p5}</div>",
  "{name} · {p}차": "{name} · Calling {p}",
  "{name} · 마지막 전직": "{name} · Last Calling",
  "고유 기술 · {name}": "Art · {name}",
@@ -82,5 +80,6 @@
  "심령 사진의 길에서 마지막 전직(에티엔 쥘 마레)": "Take the last Calling on the Path of the Spirit Photograph (Étienne-Jules Marey)",
  "무대의 길에서 마지막 전직(샤를 블롱댕)": "Take the last Calling on the Path of the Stage (Charles Blondin)",
  "칼의 길에서 마지막 전직(라모 사미)": "Take the last Calling on the Path of the Knife (Ramo Samee)",
- "마지막 전직의 열두 사람은 실제로 살았던 인물이지만, 기술과 차림은 새로 지어낸 것이다.": "The twelve people of the last Calling truly lived, but their arts and attire in this game are newly made up."
+ "마지막 전직의 열두 사람은 실제로 살았던 인물이지만, 기술과 차림은 새로 지어낸 것이다.": "The twelve people of the last Calling truly lived, but their arts and attire in this game are newly made up.",
+ "19세기에 실제로 살았던 사람의 이름을 잇는다.": "You take up the name of someone who truly lived in the 19th century."
 }

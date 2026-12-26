@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '함께할 짐승을 고르는 창이 한 화면에 들어옵니다. PC에서는 셋이 나란히 보이고, 휴대폰에서는 짐승을 눌러 살펴본 뒤 아래 단추로 정합니다',
-  '수련장도 한 화면입니다. 여섯 수련마다 두 길의 이름과 효과가 나란히 적혀 있어 눌러 보지 않고 견줄 수 있습니다. 붉은 테가 지금 고른 길입니다',
-  '휴대폰에서 「수련장」을 빠르게 두 번 누르면 수련이 저절로 사지던 것을 막았습니다. 값과 효과, 펫의 기술, 기록은 그대로입니다'
+  '레벨업 창이 한 화면에 들어옵니다. 카드 섞기 · 물리기 · 봉인은 무엇이 나와도 늘 같은 자리라, 휴대폰에서 섞기를 이어 누르다 카드가 골라지던 일이 없습니다',
+  '전직 창도 한 화면입니다. 첫 전직에서는 두 길마다 앞으로 될 직업과 기술이 레벨별로 한 줄씩 적혀 있고, 그 뒤로는 새 직업과 함께 받을 수련 셋이 같이 보입니다',
+  '「피해 +」처럼 숫자 없이 끝나던 글은 「피해 증가」로 적습니다. 나오는 카드와 효과, 전직의 보너스, 기록은 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'Choosing a companion now fits on one screen. On a computer all three stand side by side; on a phone, press a beast to read about it, then choose it with the button below',
-  'The Training Hall fits on one screen as well. Both ways of each training are shown side by side with their effects, and a red frame marks the one you follow',
-  'On a phone, a quick double press on “Training Hall” no longer buys training by accident. Prices, effects, companions’ arts and saves are unchanged'
+  'Level-up choices now fit on one screen. Reshuffle, Pass and Banish stay put whatever is drawn, so pressing Reshuffle again and again on a phone no longer picks a card by mistake',
+  'So do the callings. At the first, each path lists the callings and arts to come, level by level; after that, your new calling and the three trainings to choose from are shown together',
+  'Notes that ended in a bare “Damage +” now read “Damage up”. The cards you may draw, their effects, calling bonuses and saves are unchanged'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
