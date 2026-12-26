@@ -23,7 +23,7 @@
 
 설정 → 「앱」의 「홈 화면에 추가」로 앱처럼 쓸 수 있고, 새 판이 나오면 시작 화면에서 알려 줍니다.
 
-더 보기: [게임 자료](docs/game-facts.md) · [괴물 출처표](docs/sources.md) · [개발 일지](LOG.md)
+더 보기: [게임 자료](docs/game-facts.md) · [괴물 도감 책자](https://marcus30712.github.io/Dark-Exorcism-Game/docs/assets/bestiary/dark-exorcism-bestiary-ko.pdf) · [Bestiary (English)](https://marcus30712.github.io/Dark-Exorcism-Game/docs/assets/bestiary/dark-exorcism-bestiary-en.pdf) · [괴물 출처표](docs/sources.md) · [개발 일지](LOG.md)
 
 <details><summary>개발자용</summary>
 
