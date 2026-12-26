@@ -53,13 +53,18 @@
   - 숫자 없이 「+」로 끝나는 강화 글은 보일 때만 `upTxt()`로 「증가」로 바꾼다(표는 조선판과 같게). 영어의 붙임표 이름은 `<wbr>`를 넣어야 사파리에서 줄이 바뀐다.
   - 고치면 `python3 tests/browser/level_adv_fit.py <그림 폴더> <글꼴 도우미 폴더>`(4분쯤. 넘어도 되는 작은 화면은 `CAP`)와 사파리 엔진의 `level_adv_wk.py`, `evo_cards.py`, 단위 시험 `level_adv`.
 - 상태창 · 결과 · 클럽 · 기록관(v0.67, 설계 `docs/superpowers/specs/2026-12-26-four-windows-one-screen-design.md`)은 **한 화면**이고 네 창이 한 틀이다: 한눈에 보는 칸(`.vl`) + 고른 것의 글(`.vds > .vd`) + 제자리 단추(`.pgo`). 틀은 `src/shell.html`의 `#status`·`#over`·`#hub`·`#arch`, 모양은 모양 규칙 끝의 「v0.67」 묶음, 코드는 `09_run_extras.js`(`renderStatus`·`renderHub`·`renderArch`)와 `10_ui.js`(`fillOver`).
-  - 판에서 가질 수 있는 것을 더하면 `stItems(탭)`에 한 줄(이름표 `k`는 겹치지 않게, 피해를 주면 `G.rs.dmg`의 이름표도), 기록을 더하면 `archRecs()`에 한 줄(`archiveRun`의 `better`와 같은 이름), 결과 창의 표는 `overHTML`(멈춤 창의 `statHTML`은 따로다).
+  - 판에서 가질 수 있는 것을 더하면 `stItems(탭)`에 한 줄(이름표 `k`는 겹치지 않게, 피해를 주면 `G.rs.dmg`의 이름표도), 기록을 더하면 `archRecs()`에 한 줄(`archiveRun`의 `better`와 같은 이름), 결과 창과 멈춤 창의 표는 `runHTML`(두 창에 함께 들어간다. 결과 창에만 있는 것은 `overHTML`).
   - 넘치면 `fitWin`(`10c_tidy.js`)이 재어 `f1` → `f2` → `f3`을 붙인다(무엇을 줄이는지는 모양 규칙에). 고르는 글은 고른 것만 보이고(`.on`), 잴 때만 모두 겹쳐(`.all`) 가장 긴 것으로 잰다. 창의 글을 바꾸는 코드는 끝에서 `fitWin`을 부른다. 넓은 화면의 상태창과 기록관은 높이를 정해 두어(`max(600px,66vh)`) 탭을 바꿔도 단추가 제자리다.
   - 이어 누르는 단추 위의 글은 `.stack`으로 겹쳐 둔다(클럽의 이름 · 말 · 기념품: 모든 식구의 글을 안 보이게 겹쳐 높이가 늘 같다).
   - 결과 창은 뜨고 0.9초(`OVER_ARM`), 상태창 · 클럽 · 기록관 · 멈춤 창은 0.35초 누름을 받지 않는다: 쓰러지는 순간의 엄지가 「다시 출정」을, 「계속」을 두 번 누르는 사람이 「출정 포기」를 누르지 않게. 브라우저 시험에서는 그만큼 기다렸다 누른다.
   - 고치면 `python3 tests/browser/windows_fit.py <그림 폴더> <글꼴 도우미 폴더> [너비x높이 …]`(모든 크기는 15분쯤, 크기를 적으면 그것만. 넘어도 되는 작은 화면은 `CAP`)와 사파리 엔진의 `windows_wk.py`, 단위 시험 `four_windows`.
   - 새 모양 이름을 창 이름(`#status` …) 없이 적으면 같은 이름을 쓰는 다른 창까지 바뀐다(명예록 칸 `.tile`이 시작 화면의 단추와, `.btns`가 설정의 단추와 겹쳐 두 화면이 달라졌던 일 → `.rtile`·`.hbtns`). `four_windows`의 ⑧이 이름을 견주고, **어느 창이든 모양을 고치면** `python3 tests/browser/same_ui.py <고친 창,…> <글꼴 도우미 폴더>`(3분쯤)로 다른 창 90가지를 앞 판과 요소마다 견준다.
   - 영어의 붙임표 이름(「Knife-Throwing」)은 칸에 넣을 때 `hyBr()`를 거친다(사파리는 붙임표 뒤에서 줄을 바꾸지 않는다).
+- 멈춤 창(v0.68, 설계 `docs/superpowers/specs/2026-12-27-pause-one-screen-design.md`)도 **한 화면**이다. 틀은 `src/shell.html`의 `#pause`, 모양은 모양 규칙 끝의 「v0.68」 묶음, 코드는 `10_ui.js`(`statHTML` · `openPause` · `quitAsk`).
+  - **휴대폰의 「계속」은 싸움 화면의 「정지」가 있던 자리여야 한다**(같은 자리를 다시 누르면 이어진다. `windows_fit`의 `SPOT`이 잰다). 싸움 화면의 단추(`.hudbtns`)나 이 창의 아래 여백을 옮기면 함께 본다. 눕힌 아이폰은 카메라 자리만큼 물러나므로 `#resumeBtn::after`로 화면 끝까지 눌리게 했다.
+  - 멈춤 창과 상태창의 「계속」 아래에는 싸움 화면의 단추가 있다. 닫힌 뒤 0.35초는 그 단추들이 눌리지 않는다(`.hudbtns.arming`, `show()`). 브라우저 시험에서 창을 닫고 바로 그 단추를 누를 때는 0.4초를 기다린다.
+  - 「출정 포기」는 두 번 눌러야 끝난다(`quitAsk`, `QUIT_MS` 3초). 두 글은 틀에 겹쳐 두고 `.sure`로 바꿔 보인다(언어를 바꾸면 함께 바뀌고 단추의 크기가 그대로다).
+  - 고치면 위의 `windows_fit.py` · `windows_wk.py` · `same_ui.py pause …`와 단위 시험 `pause_window`.
 - 선술집(v0.63, 설계 `docs/superpowers/specs/2026-12-26-tavern-one-screen-design.md`)은 **한 화면**이다. 틀은 `src/shell.html`의 `#tavern`, 모양은 모양 규칙 끝의 「v0.63」 묶음, 글은 `10_ui.js`의 `openTavern()`.
   - 휴대폰(세움): 그림(`.tavhost`)이 남는 높이만큼만 차지한다(`flex:1`, 78~200점). 줄을 더하면 그림이 그만큼 줄어든다. 「길 떠나기」(`.tavgo`)는 넘칠 때도 아래에 붙어 있다. 720점부터는 그림 · 제목 · 「길 떠나기」가 왼쪽, 물건이 오른쪽. 높이 520점 이하(눕힌 휴대폰)는 물건을 두 줄로 세우고, 너비 800점이 안 되면 그림을 뺀다.
   - 안내는 쓰이는 자리에 둔다: 다음 막과 회복은 단추 안(`#tavNext`), 남은 실링은 가진 실링 옆. 떠날 때의 회복량을 바꾸면 이 글도 바꾼다(`tavern_text` 시험이 견준다).
