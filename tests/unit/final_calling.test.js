@@ -109,7 +109,7 @@ if (has) {
     stTab = 'w';
     G.weapons = CHARS[cid].branches[b].tiers.map(x => ({id: x.skill, lv: 5, evo: false, t: 1, on: false, pos: []}));
     renderStatus();
-    ok(/직업 기술 <small>6\/6</.test($('#stBody').innerHTML), `${T.name}: 상태창의 직업 기술은 6/6 (지금 ${($('#stBody').innerHTML.match(/직업 기술 <small>[^<]*/) || [''])[0]})`);
+    ok(/직업 기술 <b>6\/6</.test($('#stBody').innerHTML), `${T.name}: 상태창의 직업 기술은 6/6 (지금 ${($('#stBody').innerHTML.match(/직업 기술 <b>[^<]*/) || [''])[0]})`);
     G.weapons = [w];
     show(null);
   }

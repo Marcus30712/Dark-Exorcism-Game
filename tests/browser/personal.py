@@ -43,7 +43,7 @@ with sync_playwright() as p:
         press("#tabShopC"); ok(pg.locator("#shopList .it").count() == 6 and not pg.locator("#psWho").is_visible(), nm + " 공통 수련으로")
         # 출정해서 상태창 보기
         pg.evaluate("()=>{meta.set.story=false;meta.ps={photographer:{a:3,b:3,c:1}};newGame('photographer',null,0,'normal','normal',7);G.queue.length=0;show(null);stTab='w';renderStatus();show('status');}"); pg.wait_for_timeout(200)
-        ok(pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), nm + " 상태창 넘침"); pg.evaluate("()=>{const e=document.querySelector('#stBody .pst-line');if(e)e.scrollIntoView({block:'center'});}"); pg.wait_for_timeout(150); pg.screenshot(path=str(out / f"{nm}-상태창.png")); ok(pg.locator("#stBody .pst-line").count() == 3, nm + " 상태창에 세 줄 " + str(pg.locator("#stBody .pst-line").count()))
+        ok(pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), nm + " 상태창 넘침"); pg.evaluate("()=>stPick('ps:c')"); pg.wait_for_timeout(150); pg.screenshot(path=str(out / f"{nm}-상태창.png")); ok(pg.locator('#stBody [data-k^="ps:"]').count() == 3 and pg.evaluate("()=>PS.photographer.c.n") in text(pg, "#stBody .vd.on"), nm + " 상태창에 개인 수련 셋과 고른 비전의 글 " + text(pg, "#stBody .vd.on")[:60])
         ok(not errs, nm + " 오류 " + str(errs[:3])); ctx.close()
     br.close()
 print("FAIL personal | " + "\n  ".join(bad) if bad else "PASS personal"); sys.exit(1 if bad else 0)

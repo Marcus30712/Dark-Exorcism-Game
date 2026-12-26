@@ -700,12 +700,23 @@ function npcReact(id) {
         lvl: l.lvl
       });
 }
+/* 처음 브랜디를 건넸을 때의 말(기념품을 준다) */
+const ksSay = N => _t('(브랜디를 받아 들고) …고마워요. 이거 받아 둬요. 「{n}」. {d}', {n: N.ks.n, d: N.ks.d});
 function npcHasNew(id) {
   return npcNext(id) >= 0 || !!npcReact(id);
 }
+/* v0.67 한 화면: 위(넓은 화면은 왼쪽)에 여섯 식구의 얼굴, 아래(오른쪽)에 고른 식구의 말과 기념품과 단추 셋 */
+let hubAt = null, // 고른 식구
+  hubSaid = null; // 방금 들은 말 {id, t}
 function openHub() {
+  hubSaid = null;
   renderHub();
   show('hub');
+}
+function hubPick(id) {
+  hubAt = id;
+  hubSaid = null;
+  renderHub();
 }
 /* 클럽 식구 그림: 차림(look)이 있으면 퇴마사 도트, 따로 그린 도트(spr)가 있으면 그것(v17.5 패랭이 요정), 없으면 괴물 요정 */
 function npcPic(N) {
@@ -714,8 +725,15 @@ function npcPic(N) {
 }
 function renderHub(msg) {
   const h = meta.hub,
-    box = $('#hubNpcs');
-  box.innerHTML = '';
+    ids = Object.keys(NPCS).filter(id => !NPCS[id].appear || NPCS[id].appear()),
+    name = N => `<b>${N.n}</b>${N.role === N.n ? '' : ` <small>${N.role}</small>`}`,
+    ksT = N => psTie(_t('<b>기념품 「{n}」</b> {d}', {n: N.ks.n, d: N.ks.d})),
+    hearts = n => `<span class="af" aria-label="${_t('정 {n}/5', {n})}">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span>`;
+  if (msg) {
+    hubAt = msg.id;
+    hubSaid = msg;
+  }
+  if (!ids.includes(hubAt)) hubAt = ids[0];
   {
     const gh = hubGoalsHTML(),
       el = $('#hubGoals');
@@ -724,69 +742,50 @@ function renderHub(msg) {
     const mb = $('#hubGoalsMore');
     if (mb) mb.onclick = () => openCodex('hub');
   }
-  $('#hubCoins').textContent = _t('브랜디 {mak}병 · 기념품 {length}/{length2}{p}', {
-    mak: h.mak,
-    length: ksOwned().length,
-    length2: Object.keys(NPCS).length,
-    p: h.ks ? _t(' · 차고 나갈 기념품: {n}', {n: KS[h.ks].n}) : ''
-  });
+  $('#hubCoins').innerHTML =
+    _t('브랜디 {mak}병 · 기념품 {length}/{length2}', {
+      mak: h.mak,
+      length: ksOwned().length,
+      length2: Object.keys(NPCS).length
+    }) + (h.ks ? `<span> · ◆ ${KS[h.ks].n}</span>` : '');
   $('#hubLede').textContent = h.runs
-    ? _t(
-        '쓰러질 때마다 이곳으로 돌아온다. 지금까지 출정 {runs}번. 식구들과 이야기하고, 브랜디를 건네 정을 쌓으면 기념품을 준다.',
-        {runs: h.runs}
-      )
-    : _t(
-        '밤마다 괴물과 싸우는 퇴마사들이 모이는 집. 식구들과 이야기하고, 막 의뢰를 끝내 얻은 브랜디를 건네 정을 쌓으면 기념품을 준다.'
-      );
-  for (const id in NPCS) {
-    const N = NPCS[id];
-    if (N.appear && !N.appear()) continue;
-    const aff = h.aff[id] || 0,
-      own = aff >= 1,
-      eq = h.ks === N.ks.id,
-      nw = npcHasNew(id);
-    const pic = `<img src="${npcPic(N)}" alt="">`;
-    const d = document.createElement('div');
-    d.className = 'npc' + (eq ? ' eq' : '');
-    d.innerHTML = _t(
-      '<div class="pic">{pic}</div><div class="cm"><b>{n}</b> <small>{role}</small><span class="aff" aria-label="정 {aff}/5">{p}{p2}</span>\n   <p class="ksl">{p3}</p>\n   <div class="btns"><button id="npc-talk-{id}">{p4}</button><button id="npc-gift-{id2}" {p5}>{p6}</button>{p7}</div></div>',
-      {
-        pic: pic,
-        n: N.n,
-        role: N.role,
-        aff: aff,
-        p: '♥'.repeat(aff),
-        p2: '♡'.repeat(5 - aff),
-        p3: own ? _t('기념품 「{n}」 — {d}', {n: N.ks.n, d: N.ks.d}) : _t('브랜디를 건네면 기념품을 준다.'),
-        id: id,
-        p4: nw ? _t('이야기 !') : _t('이야기'),
-        id2: id,
-        p5: h.mak < 1 || aff >= 5 ? 'disabled' : '',
-        p6: aff >= 5 ? _t('정 가득') : _t('브랜디 주기'),
-        p7: own
-          ? `<button id="npc-ks-${id}" aria-pressed="${eq}">${eq ? _t('차는 중') : _t('기념품 차기')}</button>`
-          : ''
-      }
-    );
-    d.querySelector(`#npc-talk-${id}`).onclick = () => npcTalk(id);
-    d.querySelector(`#npc-gift-${id}`).onclick = () => npcGift(id);
-    if (own)
-      d.querySelector(`#npc-ks-${id}`).onclick = () => {
-        h.ks = eq ? null : N.ks.id;
-        saveMeta();
-        renderHub();
-        sfx('w_on', undefined, false, false, eq ? 0.8 : 1.1);
-      };
-    box.appendChild(d);
-  }
-  const tk = $('#hubTalk');
-  if (msg) {
-    tk.hidden = false;
-    $('#talkSeal').textContent = NPCS[msg.id].g;
-    $('#talkSeal').style.background = NPCS[msg.id].col;
-    $('#talkName').textContent = NPCS[msg.id].n;
-    $('#talkText').textContent = msg.t;
-  } else tk.hidden = true;
+    ? _t('쓰러질 때마다 이곳으로 돌아온다. 지금까지 출정 {runs}번.', {runs: h.runs})
+    : _t('밤마다 괴물과 싸우는 퇴마사들이 모이는 집. 막 의뢰를 끝내 얻은 브랜디를 건네 정을 쌓으면 기념품을 준다.');
+  $('#hubNpcs').innerHTML = ids
+    .map(
+      id =>
+        `<button data-k="${id}" aria-pressed="${id === hubAt}"><img src="${npcPic(NPCS[id])}" alt=""><b>${NPCS[id].n}</b>${hearts(h.aff[id] || 0)}` +
+        `${npcHasNew(id) ? '<i class="nw">!</i>' : ''}${h.ks === NPCS[id].ks.id ? '<i class="wr">◆</i>' : ''}</button>`
+    )
+    .join('');
+  const N = NPCS[hubAt],
+    aff = h.aff[hubAt] || 0,
+    own = aff >= 1,
+    eq = h.ks === N.ks.id,
+    said = hubSaid && hubSaid.id === hubAt ? hubSaid.t.replace(/</g, '&lt;') : '', // 옛 기록의 막 이름이 섞이는 글
+    d = document.createElement('div');
+  d.className = 'vd on';
+  // 이름 · 말 · 기념품의 글은 모든 식구의 것을 안 보이게 겹쳐 둔다(.stack): 가장 긴 글의 높이로 늘 같아서, 이야기를 이어 누르거나 식구를 바꿔도 단추가 제자리다
+  d.innerHTML =
+    `<div class="vh"><div class="stack"><p class="on">${name(N)}</p>${ids.map(id => `<p>${name(NPCS[id])}</p>`).join('')}</div>${hearts(aff)}</div>` +
+    `<div class="say stack">${said ? `<p class="on">${said}</p>` : `<p class="on no">${npcHasNew(hubAt) ? _t('새로 들려줄 이야기가 있다.') : _t('이야기를 걸면 답한다.')}</p>`}${ids.map(id => [...NPCS[id].lines.map(l => l.t), ksSay(NPCS[id])].map(t => `<p>${t}</p>`).join('')).join('')}</div>` +
+    `<div class="ksl stack"><p class="on">${own ? ksT(N) : _t('브랜디를 건네면 기념품을 준다.')}</p>${ids.map(id => `<p>${ksT(NPCS[id])}</p>`).join('')}</div>` +
+    `<div class="hbtns"><button id="npc-talk-${hubAt}">${_t('이야기')}${npcHasNew(hubAt) ? '<i class="nw">!</i>' : ''}</button>` +
+    `<button id="npc-gift-${hubAt}"${h.mak < 1 || aff >= 5 ? ' disabled' : ''}>${aff >= 5 ? _t('정 가득') : _t('브랜디 주기')}</button>` +
+    `<button id="npc-ks-${hubAt}" aria-pressed="${eq}"${own ? '' : ' disabled'}>${eq ? _t('차는 중') : _t('기념품 차기')}</button></div>`;
+  const at = hubAt;
+  d.querySelector(`#npc-talk-${at}`).onclick = () => npcTalk(at);
+  d.querySelector(`#npc-gift-${at}`).onclick = () => npcGift(at);
+  d.querySelector(`#npc-ks-${at}`).onclick = () => {
+    h.ks = eq ? null : N.ks.id;
+    saveMeta();
+    renderHub(hubSaid);
+    sfx('w_on', undefined, false, false, eq ? 0.8 : 1.1);
+  };
+  const box = $('#hubCard');
+  box.innerHTML = '';
+  box.appendChild(d);
+  fitWin('hub');
 }
 function npcTalk(id) {
   const h = meta.hub,
@@ -822,10 +821,7 @@ function npcGift(id) {
   checkTasks();
   renderHub({
     id,
-    t:
-      aff === 0
-        ? _t('(브랜디를 받아 들고) …고마워요. 이거 받아 둬요. 「{n}」. {d}', {n: N.ks.n, d: N.ks.d})
-        : _t('(브랜디를 받는다) 정이 한 칸 깊어졌다. ({p}/5)', {p: aff + 1})
+    t: aff === 0 ? ksSay(N) : _t('(브랜디를 받는다) 정이 한 칸 깊어졌다. ({p}/5)', {p: aff + 1})
   });
   sfx('w_gift');
 }
@@ -981,9 +977,17 @@ function archiveRun(win) {
   return r;
 }
 let archTab = 'rec';
+const archAt = {rec: 0, cls: 0, log: 0}; // 탭마다 고른 칸
 function openArch(from) {
+  const A = meta.arch;
   archFrom = from || 'title';
   archTab = 'rec';
+  archAt.rec = Math.max(
+    0,
+    archRecs().findIndex(x => A.rec[x.k])
+  ); // 기록이 있는 첫 칸
+  archAt.cls = Math.max(0, Object.keys(CHARS).indexOf(A.runs.length ? A.runs[0].cid : selChar)); // 마지막에 나간 퇴마사
+  archAt.log = 0;
   renderArch();
   show('arch');
 }
@@ -1052,11 +1056,54 @@ function runLine(r) {
             : _t('{p}{where}에서 쓰러짐', {p: r.loop ? _t('{p}바퀴 · ', {p: r.loop + 1}) : '', where: runWhere(r)});
   return {J, C, res};
 }
-function recCard(title, k, fmt) {
-  const o = meta.arch.rec[k];
-  if (!o) return _t('<div class="rec none"><h4>{title}</h4><p>아직 기록이 없다.</p></div>', {title: title});
-  const {J, C, res} = runLine(o.r);
-  return `<div class="rec"><h4>${title}</h4><strong>${fmt(o.v)}</strong><p><b>${C.name}</b>${clsT(o.r)} · ${res}</p>${buildMini(o.r)}<p class="when">${J.j} <small>(${J.s})</small></p></div>`;
+/* 명예록의 아홉 칸: k 기록의 이름표 · s 칸의 이름 · n 자세한 글의 이름 · f 값의 글 · q 칸에 적을 짧은 값 */
+const archRecs = () => [
+  {k: 'fast', s: _t('가장 빠른 새벽'), n: _t('가장 빠른 새벽'), f: fmtT},
+  {
+    k: 'kills',
+    s: _t('최다 처치'),
+    n: _t('한 출정 최다 처치'),
+    f: v => v.toLocaleString() + _t('마리'),
+    q: v => v.toLocaleString()
+  },
+  {k: 'lvl', s: _t('가장 높은 레벨'), n: _t('가장 높은 레벨'), f: v => 'Lv ' + v},
+  {k: 'surv', s: _t('오래 버틴 밤'), n: _t('가장 오래 버틴 밤'), f: fmtT},
+  {
+    k: 'combo',
+    s: _t('가장 긴 연격'),
+    n: _t('가장 긴 연격'),
+    f: v => v.toLocaleString() + _t('연격'),
+    q: v => v.toLocaleString()
+  },
+  {k: 'dmg', s: _t('가장 큰 피해'), n: _t('가장 큰 피해'), f: v => v.toLocaleString(), q: fmtK},
+  {k: 'curse', s: _t('불운 평정'), n: _t('가장 높은 불운 평정'), f: v => _t('불운 ') + v, q: v => v},
+  {k: 'loop', s: _t('끝없는 밤'), n: _t('가장 먼 끝없는 밤'), f: v => v + _t('바퀴')},
+  {k: 'rush', s: _t('빠른 원정'), n: _t('가장 빠른 퇴마 원정'), f: fmtT}
+];
+/* 한 판의 글: 난이도부터 타로까지 · 그 판의 주력 셋 · 가졌던 것 · 날짜 */
+function runBody(r) {
+  const top = r.dmg
+    .slice(0, 3)
+    .map(([k, v]) => `${srcName(k, r.cid, r.w)} ${Math.round((v / Math.max(1, r.tot)) * 100)}%`)
+    .join(' · ');
+  return (
+    `<p>${r.mode === 'rush' ? _t('퇴마 원정') : r.mode === 'tale' ? _t('설화 출정') : DIFFS[r.diff].n}${r.curse ? _t(' · 불운 {curse}', {curse: r.curse}) : ''}` +
+    _t(' · {t} · Lv {lvl} · {k}마리 · 연격 {combo}', {
+      t: fmtT(r.time),
+      lvl: r.lvl,
+      k: r.kills.toLocaleString(),
+      combo: r.combo
+    }) +
+    `${r.ks ? _t(' · 기념품 {n}', {n: KS[r.ks].n}) : ''}${cardNames(r.card) ? _t(' · 타로 {n}', {n: cardNames(r.card)}) : ''}</p>` +
+    `${top ? _t('<p class="nt"><b>주력</b> {p}</p>', {p: top}) : ''}${buildMini(r)}<p class="nt">${jdate(r.t).j}</p>`
+  );
+}
+function archPick(i) {
+  archAt[archTab] = i;
+  const body = $('#archBody');
+  viewPick(body, String(i));
+  const b = body.querySelector(`.logl [data-k="${i}"]`);
+  if (b && b.scrollIntoView) b.scrollIntoView({block: 'nearest'}); // 목록 끝에 반쯤 걸린 줄을 눌렀을 때
 }
 function renderArch() {
   for (const [k, id] of [
@@ -1066,133 +1113,85 @@ function renderArch() {
   ])
     $('#' + id).setAttribute('aria-selected', archTab === k);
   const A = meta.arch,
-    body = $('#archBody');
-  $('#archSum').textContent = _t('기록된 출정 {length}{p}번 · 오늘은 {j}', {
-    length: A.runs.length,
-    p: A.runs.length >= 50 ? '+' : '',
-    j: jdate(Date.now()).j
-  });
+    body = $('#archBody'),
+    at = archAt[archTab],
+    hit = i => `data-k="${i}" aria-pressed="${i === at}"`,
+    who = r => `<p><b>${CHARS[r.cid].name}</b>${clsT(r)} · ${runLine(r).res}</p>`,
+    L = []; // 자세한 글
+  let h;
+  $('#archSum').textContent = _t('출정 {n}번', {n: A.runs.length + (A.runs.length >= 50 ? '+' : '')});
   if (archTab === 'rec') {
-    body.innerHTML =
-      `<div class="recs">` +
-      [
-        recCard(_t('가장 빠른 새벽'), 'fast', v => fmtT(v)),
-        recCard(_t('한 출정 최다 처치'), 'kills', v => v.toLocaleString() + _t('마리')),
-        recCard(_t('가장 높은 레벨'), 'lvl', v => 'Lv ' + v),
-        recCard(_t('가장 오래 버틴 밤'), 'surv', v => fmtT(v)),
-        recCard(_t('가장 긴 연격'), 'combo', v => v.toLocaleString() + _t('연격')),
-        recCard(_t('가장 큰 피해'), 'dmg', v => v.toLocaleString()),
-        recCard(_t('가장 높은 불운 평정'), 'curse', v => _t('불운 ') + v),
-        recCard(_t('가장 먼 끝없는 밤'), 'loop', v => v + _t('바퀴')),
-        recCard(_t('가장 빠른 퇴마 원정'), 'rush', v => fmtT(v)),
-        recCard(_t('가장 빠른 설화'), 'tale', v => fmtT(v))
-      ].join('') +
-      `</div>`;
-    return;
-  }
-  if (archTab === 'cls') {
-    body.innerHTML =
-      `<div class="help">` +
-      Object.keys(CHARS)
-        .map(cid => {
-          const Ch = CHARS[cid],
-            C = A.cls[cid],
-            ok = unlocked('char:' + cid);
-          if (!C)
-            return hcard(
-              `<span class="seal" style="width:28px;height:28px;font-size:18px">${Ch.seal}</span>${ok ? Ch.name : '???'}`,
-              `<p>${ok ? _t('아직 이 퇴마사로 출정한 기록이 없다.') : charLock(cid)}</p>`
-            );
+    h = `<div class="rtiles">${archRecs()
+      .map((x, i) => {
+        const o = A.rec[x.k];
+        L.push(
+          viewHead('', x.n, '', '', o ? `<strong>${x.f(o.v)}</strong>` : '') +
+            (o ? who(o.r) + runBody(o.r) : `<p>${_t('아직 기록이 없다.')}</p>`)
+        );
+        return `<button class="rtile${o ? '' : ' no'}" ${hit(i)}><span>${x.s}</span><strong>${o ? (x.q || x.f)(o.v) : '—'}</strong></button>`;
+      })
+      .join('')}</div>`;
+  } else if (archTab === 'cls') {
+    h = `<div class="six">${Object.keys(CHARS)
+      .map((cid, i) => {
+        const C = A.cls[cid],
+          open = !!C || unlocked('char:' + cid),
+          n = open ? CHARS[cid].name : '???';
+        if (!C) L.push(viewHead('', n) + `<p>${open ? _t('아직 이 퇴마사로 출정한 기록이 없다.') : charLock(cid)}</p>`);
+        else {
           const top = Object.entries(C.src)
-              .map(([k, s]) => [k, s.d / s.m, s.n])
-              .sort((a, b) => b[1] - a[1])
-              .slice(0, 3),
-            tot = top.reduce((a, x) => a + x[1], 0) || 1,
-            B = C.best,
-            {J, res} = runLine(B);
-          return hcard(
-            `<span class="seal" style="width:28px;height:28px;font-size:18px">${Ch.seal}</span>${Ch.name}`,
-            _t(
-              '<p>출정 <b>{n}</b>번 · 새벽 <b>{wins}</b>번 · 모두 <b>{p}</b>마리 퇴치</p>\n     <h4>가장 좋았던 조합</h4><p><b>{cls}</b> · {res} · Lv {lvl} · {p2}마리{p3}{p4}</p>{p5}\n     {p6}\n     <p class="when">{j} <small>({s})</small></p>\n     <h4>가장 효율적인 무기·기술 (분당 피해)</h4>{p7}',
-              {
-                n: C.n,
-                wins: C.wins,
-                p: C.kills.toLocaleString(),
-                cls: runCls(B),
-                res: res,
-                lvl: B.lvl,
-                p2: B.kills.toLocaleString(),
-                p3: B.ks ? _t(' · 기념품 {n}', {n: KS[B.ks].n}) : '',
-                p4: cardNames(B.card) ? _t(' · 패 {n}', {n: cardNames(B.card)}) : '',
-                p5: buildMini(B),
-                p6: B.dmg.length
-                  ? _t('<p><small>그 판의 주력: {p}</small></p>', {
-                      p: B.dmg
-                        .slice(0, 3)
-                        .map(([k, v]) => `${srcName(k, cid)} ${Math.round((v / Math.max(1, B.tot)) * 100)}%`)
-                        .join(' · ')
-                    })
-                  : '',
-                j: J.j,
-                s: J.s,
-                p7: top.length
-                  ? top
-                      .map(([k, v, n]) =>
-                        _t(
-                          '<div class="hrow"><span class="ic">{p}</span><div><p><b>{p2}</b> · 분당 {p3} <small>({n}판 · 상위 셋 중 {p4}%)</small></p></div></div>',
-                          {
-                            p: srcIcon(k),
-                            p2: srcName(k, cid),
-                            p3: Math.round(v).toLocaleString(),
-                            n: n,
-                            p4: Math.round((v / tot) * 100)
-                          }
-                        )
-                      )
-                      .join('')
-                  : _t('<p>피해 기록이 아직 없다.</p>')
-              }
-            )
+            .map(([k, x]) => [k, x.d / x.m, x.n])
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3);
+          L.push(
+            viewHead(
+              '',
+              n,
+              _t('출정 {n}번 · 새벽 {w}번 · 모두 {k}마리', {n: C.n, w: C.wins, k: C.kills.toLocaleString()})
+            ) +
+              (C.best ? `<div><h4>${_t('가장 좋았던 조합')}</h4>${who(C.best)}${runBody(C.best)}</div>` : '') +
+              `<div><h4>${_t('효율적인 무기 · 기술')} <small>${_t('분당 피해')}</small></h4>${
+                top
+                  .map(
+                    ([k, v, m]) =>
+                      `<div class="eff"><span class="ic">${srcIcon(k)}</span><span>${srcName(k, cid)}</span><strong>${fmtK(v)}</strong><small>${_t('{n}판', {n: m})}</small></div>`
+                  )
+                  .join('') || `<p>${_t('피해 기록이 아직 없다.')}</p>`
+              }</div>`
           );
-        })
-        .join('') +
-      `</div>`;
-    return;
-  }
-  body.innerHTML = A.runs.length
-    ? `<div class="logs">${A.runs
-        .map(r => {
-          const {J, C, res} = runLine(r);
-          const main = r.dmg[0];
-          return _t(
-            '<div class="log{p}"><div class="lh"><span class="seal">{seal}</span><div><b>{name}{p2}</b><p>{res}</p></div><span class="tm">{j}<br><small>{s}</small></span></div>\n    <p class="ls">{p3}{p4} · {p5} · Lv {lvl} · {p6}마리 · 연격 {combo}{p7}{p8}</p>{p9}</div>',
-            {
-              p: r.win ? ' win' : '',
-              seal: C.seal,
-              name: C.name,
-              p2: clsT(r),
-              res: res,
-              j: J.j,
-              s: J.s,
-              p3: r.mode === 'rush' ? _t('퇴마 원정') : r.mode === 'tale' ? _t('설화 출정') : DIFFS[r.diff].n,
-              p4: r.curse ? _t(' · 불운 {curse}', {curse: r.curse}) : '',
-              p5: fmtT(r.time),
-              lvl: r.lvl,
-              p6: r.kills.toLocaleString(),
-              combo: r.combo,
-              p7: main ? _t(' · 주력 {p}', {p: srcName(main[0], r.cid, r.w)}) : '',
-              p8: r.ks ? _t(' · 기념품 {n}', {n: KS[r.ks].n}) : '',
-              p9: buildMini(r)
-            }
-          );
-        })
-        .join('')}</div>`
-    : _t('<p class="lede">아직 기록된 출정이 없다. 첫 출정을 마치면 이곳에 날짜와 함께 남는다.</p>');
+        }
+        return `<button class="${open ? '' : 'locked'}" ${hit(i)}><img src="${big(charSpr(CHARS[cid].look).n, 6)}" alt="${n}"><b>${n}</b><small>${C ? _t('{n}번', {n: C.n}) : '—'}</small></button>`;
+      })
+      .join('')}</div>`;
+  } else
+    h = A.runs.length
+      ? `<div class="logl">${A.runs
+          .map((r, i) => {
+            const {J, C, res} = runLine(r),
+              n = runCls(r);
+            L.push(viewHead('', n, (n === C.name ? '' : C.name + ' · ') + res) + runBody(r));
+            return `<button class="${r.win ? 'win' : ''}" ${hit(i)}><span class="seal">${C.seal}</span><span><b>${hyBr(n)}</b><small>${res}</small></span><em>Lv ${r.lvl} · ${fmtT(r.time)}<br>${J.s.slice(5)}</em></button>`;
+          })
+          .join('')}</div>`
+      : `<p class="cap">${_t('아직 기록된 출정이 없다. 첫 출정을 마치면 이곳에 날짜와 함께 남는다.')}</p>`;
+  body.className = 'vw ar-' + archTab;
+  body.innerHTML = `<div class="vl">${h}</div>${
+    L.length
+      ? viewText(
+          L.map((d, i) => ({k: i, d})),
+          at
+        )
+      : ''
+  }`;
+  fitWin('arch');
+  if (archTab === 'log') archPick(at); // 다시 그리면 목록이 맨 위로 가므로 고른 줄을 보이게
 }
 
-/* ---- 캐릭터 상태창 ---- */
+/* ---- 캐릭터 상태창 ----
+   v0.67 한 화면: 위(넓은 화면은 왼쪽)에 가진 것이 모두 보이고, 누른 것의 자세한 글이 아래(오른쪽)에 뜬다. 가진 것의 목록은 stItems(탭)이 만든다 */
 let stTab = 'w',
   stFrom = null;
+const stSel = {w: null, p: null}; // 탭마다 고른 것의 이름표
 function openStatus() {
   if (!G || G.over) return;
   if (modal && modal !== 'pause') return;
@@ -1208,281 +1207,244 @@ function closeStatus() {
   } else show(null);
 }
 const pct = v => Math.round(v * 100) + '%',
-  sgn = v => (v >= 0 ? '+' : '') + v;
+  sgn = v => (v >= 0 ? '+' : '') + v,
+  fmtK = v =>
+    v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : Math.round(v).toLocaleString();
 function stLook() {
   const t = curTier();
   return t ? t.look : CHARS[G.cid].look;
 }
-function stDmgBox(id) {
-  const D = G.rs.dmg || {},
-    tot = Object.values(D).reduce((a, b) => a + b, 0) || 1,
-    v = D[id] || 0,
-    min = Math.max(0.25, totalTime() / 60);
-  return _t(
-    '<div class="dm"><strong>{p}</strong>{p2}% · 분당 {p3}<div class="bar"><i style="width:{p4}%"></i></div></div>',
-    {
-      p: v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : Math.round(v),
-      p2: Math.round((v / tot) * 100),
-      p3: Math.round(v / min).toLocaleString(),
-      p4: Math.round((v / tot) * 100)
-    }
-  );
+/* 상태창과 기록관이 함께 쓰는 것. 목록의 단추(data-k)를 누르면 그 글(data-d)만 켜진다. 다시 그리지 않으므로 목록을 넘겨 둔 자리가 그대로다 */
+function viewPick(body, k) {
+  for (const b of body.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', b.dataset.k === k);
+  for (const d of body.querySelectorAll('[data-d]')) d.classList.toggle('on', d.dataset.d === k);
 }
-function stWeaponRow(w) {
+const viewText = (L, k) =>
+  `<div class="vds">${L.map(o => `<div class="vd${o.k === k ? ' on' : ''}" data-d="${o.k}">${psTie(o.d)}</div>`).join('')}</div>`;
+/* 자세한 글의 머리: 그림 · 이름과 곁말 · 오른쪽의 값, 그 아래에 꼬리표 */
+const viewHead = (ic, n, sub, tags, right) =>
+  `<div class="vh${ic ? ' pic' : ''}">${ic ? `<span class="ic">${ic}</span>` : ''}<div><b>${hyBr(n)}</b>${sub ? ` <small>${sub}</small>` : ''}</div>${right || ''}${tags ? `<p class="tgs">${tags}</p>` : ''}</div>`;
+/* 이름 … 값 한 줄. k: x 숫자(도트 글꼴) · w 두 칸을 다 쓰는 긴 줄 */
+const viewRow = (a, v, k = '') => `<div class="${k}"><span>${a}</span><strong>${v}</strong></div>`;
+/* 이번 출정에서 준 피해: s 모두 가운데의 비중 · h 자세한 글의 오른쪽에 적을 값 */
+function stDmg(id) {
+  const D = G.rs.dmg || {},
+    v = D[id] || 0,
+    s = v / (Object.values(D).reduce((a, b) => a + b, 0) || 1);
+  return {
+    s,
+    h: v
+      ? _t('<div class="vdm"><strong>{p}</strong>{p2}% · 분당 {p3}</div>', {
+          p: fmtK(v),
+          p2: Math.round(s * 100),
+          p3: Math.round(v / Math.max(0.25, totalTime() / 60)).toLocaleString()
+        })
+      : ''
+  };
+}
+function stWeapon(w) {
   const d = WD[w.id],
     cls = d.type === 'c',
-    max = d.max || 5;
-  const tags = [];
+    max = d.max || 5,
+    m = stDmg(w.id),
+    tags = [],
+    more = [];
   if (cls) tags.push(_t('<span class="tg">직업 기술</span>'));
   else if (d.job) tags.push(_t('<span class="tg">{name} 전용</span>', {name: CHARS[d.job].name}));
   if (d.fuse)
     tags.push(_t('<span class="tg fu">합공 · {p}</span>', {p: (w.kids || []).map(k => WD[k.id].evoName).join(' + ')}));
-  else if (w.evo) tags.push(_t('<span class="tg ev">진화</span>'));
+  else if (w.evo && !w.ev2) tags.push(_t('<span class="tg ev">진화</span>'));
   if (w.awk) tags.push(_t('<span class="tg aw">각성 · {n}</span>', {n: AWK[w.awk].n}));
   if (w.tm) tags.push(_t('<span class="tg tm">{g} 담금질 · {n}</span>', {g: TEMPER[w.tm].g, n: TEMPER[w.tm].n}));
   if (w.evo && w.ev2) tags.push(_t('<span class="tg ev">진화 Lv {a}/{m}</span>', {a: w.ev2, m: EV2_MAX}));
   if (cls && w.lv >= max) tags.push(_t('<span class="tg">숙련 {a}/{m}</span>', {a: w.mas || 0, m: MAS_MAX}));
   if (w.lb) tags.push(_t('<span class="tg ev">한계 돌파 +{lb}</span>', {lb: w.lb}));
   for (const k of w.seals || []) tags.push(`<span class="tg fu">${SEALS[k].g} ${SEALS[k].n}</span>`);
-  const name = d.fuse ? d.name : wName(w),
-    desc = d.fuse ? d.fuse.d : w.evo ? d.evoDesc : d.desc[0];
-  const next =
-    !d.fuse && !w.evo && w.lv < max && d.desc[w.lv]
-      ? _t('<p><small>다음 레벨: {p}</small></p>', {p: upTxt(d.desc[w.lv])})
-      : '';
-  const evo =
-    !cls && !w.evo && !d.fuse && d.evo && PD[d.evo]
-      ? _t('<p><small>진화: {name} {p} · 최대 레벨 {p2} · 보물 상자</small></p>', {
-          name: PD[d.evo].name,
-          p: G.passives[d.evo] ? '✓' : _t('필요'),
-          p2: w.lv >= max ? '✓' : `${w.lv}/${max}`
-        })
-      : '';
-  const ic = cls ? iconHTML(w.id) : `<img src="${wIcon(w)}" alt="">`;
-  return `<div class="strow"><span class="ic">${ic}</span><div><p><b>${name}</b> <small>Lv ${d.fuse ? '⊕' : w.lv}${d.fuse ? '' : '/' + max}</small></p><p>${tags.join('')}</p><p>${desc}</p>${next}${evo}</div>${stDmgBox(w.id)}</div>`;
+  if (!d.fuse && !w.evo && w.lv < max && d.desc[w.lv])
+    more.push(_t('<p class="nt"><b>다음 레벨</b> {p}</p>', {p: upTxt(d.desc[w.lv])}));
+  if (!cls && !w.evo && !d.fuse && d.evo && PD[d.evo])
+    more.push(
+      _t('<p class="nt"><b>진화</b> {name} {p} · 최대 레벨 {p2} · 보물 상자</p>', {
+        name: PD[d.evo].name,
+        p: G.passives[d.evo] ? '✓' : _t('필요'),
+        p2: w.lv >= max ? '✓' : `${w.lv}/${max}`
+      })
+    );
+  const n = d.fuse ? d.name : wName(w),
+    ic = cls ? iconHTML(w.id) : `<img src="${wIcon(w)}" alt="">`;
+  return {
+    k: w.id,
+    c: cls ? 't-cls' : w.evo || d.fuse ? 't-evo' : '',
+    ic,
+    n,
+    // 싸움 화면의 무기 칸과 같은 표시: ★ 진화 · ⊕ 합공(뒤의 수는 진화 성장) · 「5·2」 숙련 · 「+1」 한계 돌파
+    v: `${d.fuse ? '⊕' + (w.ev2 || '') : w.evo ? '★' + (w.ev2 || '') : 'Lv' + w.lv + (w.mas ? '·' + w.mas : '')}${w.lb ? '+' + w.lb : ''}`,
+    s: m.s,
+    d:
+      viewHead(ic, n, d.fuse ? '' : `Lv\u00a0${w.lv}/${max}`, tags.join(''), m.h) +
+      `<p>${d.fuse ? d.fuse.d : w.evo ? d.evoDesc : d.desc[0]}</p>` +
+      more.join('')
+  };
 }
-function renderStatus() {
-  const P = G.P,
-    C = CHARS[G.cid],
-    t = curTier();
-  if (stTab === 'a' && !G.ap) stTab = 'w'; // v22.2 견습 탭은 견습이 있는 판에만
-  $('#tabStA').hidden = !G.ap;
-  for (const [k, id] of [
-    ['w', 'tabStW'],
-    ['p', 'tabStP'],
-    ['s', 'tabStS'],
-    ['a', 'tabStA']
-  ])
-    $('#' + id).setAttribute('aria-selected', stTab === k);
-  const path = P.tier
-    ? C.branches[P.branch].tiers
-        .slice(0, P.tier)
-        .map(x => x.name)
-        .join(' → ')
-    : _t('전직 전');
-  $('#stHead').innerHTML = _t(
-    '<div class="pic"><img src="{p}" alt=""></div><div class="cm"><h2>{p2}</h2><p>{name}{p3} · Lv {lvl}</p><p>{path}</p>\n  <div class="bars"><span>체력 {p4}/{p5}</span><div class="bar"><i style="width:{p6}%"></i></div><span>경험 {p7}/{next}</span><div class="bar xp"><i style="width:{p8}%"></i></div></div></div>',
-    {
-      p: big(charSpr(stLook()).n, 6),
-      p2: className(),
-      name: C.name,
-      p3: P.tier ? _t(' · {name} · {p} 전직', {name: C.branches[P.branch].name, p: TIER_NAME[P.tier]}) : '',
-      lvl: P.lvl,
-      path: path,
-      p4: Math.ceil(P.hp),
-      p5: Math.round(P.maxHp),
-      p6: Math.max(0, Math.min(100, (P.hp / P.maxHp) * 100)),
-      p7: Math.floor(P.xp),
-      next: P.next,
-      p8: Math.min(100, (P.xp / P.next) * 100)
+/* 가진 것의 목록. k 이름표 · g 묶음(유물 · 축복 탭) · c 테의 색 · ic 그림 · n 이름 · v 짧은 값 · s 피해 비중 · d 자세한 글 */
+function stItems(tab) {
+  const L = [],
+    seal = (g, bg) => `<span class="seal" style="background:${bg}">${g}</span>`;
+  if (tab === 'w') {
+    for (const t of ['w', 'c']) for (const w of G.weapons) if (WD[w.id].type === t) L.push(stWeapon(w));
+    const add = (k, src, ic, n, v, sub, body) => {
+      const m = src ? stDmg(src) : {s: 0, h: ''};
+      L.push({k, c: '', ic, n, v, s: m.s, d: viewHead(ic, n, sub, '', m.h) + body});
+    };
+    const ul = G.ult || G.psUlt; // v0.51 비전: 깨치기 전에 60초마다 쓰는 궁극 오의(설명은 비전의 글에)
+    if (ul) {
+      const u = ULT[G.cid],
+        p = Math.max(0, Math.ceil(ul.t));
+      add(
+        'ult',
+        'ult',
+        seal(u.g, '#7a2018'),
+        u.n,
+        _t('{p}초', {p}),
+        G.ult ? _t('궁극 오의') : _t('궁극 오의 · 비전'),
+        (G.ult ? `<p>${u.d}</p>` : '') + _t('<p class="nt">다음 펼침까지 {p}초</p>', {p})
+      );
     }
-  );
-  const body = $('#stBody');
-  let h = '';
-  if (stTab === 'w') {
-    const ws = G.weapons.filter(w => WD[w.id].type === 'w'),
-      cs = G.weapons.filter(w => WD[w.id].type === 'c');
-    h += hcard(
-      _t('무기 <small>{length}/{m}</small>', {length: ws.length, m: W_SLOTS}),
-      ws.length ? ws.map(stWeaponRow).join('') : _t('<p>무기가 없다.</p>')
+    for (const k of ['a', 'b', 'c'])
+      if (G.ps && G.ps[k])
+        add(
+          'ps:' + k,
+          null,
+          seal('◆', '#8a6a2a'),
+          PS[G.cid][k].n,
+          `${G.ps[k]}/${psMax(k)}`,
+          _t('개인 수련 {l}/{m}', {l: G.ps[k], m: psMax(k)}),
+          `<p>${psText(G.cid, k, G.ps[k])}</p>`
+        );
+    const c = CALL[callGod()],
+      gauge = Math.floor(G.call);
+    add(
+      'call',
+      'call',
+      starHTML(callGod()),
+      c.n,
+      `${gauge}/100`,
+      _t('성좌의 부름 · 게이지 {p}/100', {p: gauge}),
+      `<p>${c.d}</p>`
     );
-    h += hcard(
-      _t('직업 기술 <small>{length}/{m}</small>', {length: cs.length, m: tierMax(G.cid, P.branch)}), // v0.52 마지막 전직까지 여섯
-      cs.length ? cs.map(stWeaponRow).join('') : _t('<p>1차 전직(Lv 10)에서 첫 기술을 얻는다.</p>')
-    );
-    const ex = [];
-    if (G.ult) {
-      const u = ULT[G.cid];
-      ex.push(
-        _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#7a2018">{g}</span></span><div><p><b>{n}</b> <small>궁극 오의</small></p><p>{d}</p><p><small>다음 펼침까지 {p}초</small></p></div>{p2}</div>',
-          {g: u.g, n: u.n, d: u.d, p: Math.max(0, Math.ceil(G.ult.t)), p2: stDmgBox('ult')}
-        )
-      );
-    } else if (G.psUlt) {
-      // v0.51 비전: 깨치기 전에 60초마다 쓰는 궁극 오의(설명은 아래 비전 줄에)
-      const u = ULT[G.cid];
-      ex.push(
-        _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#7a2018">{g}</span></span><div><p><b>{n}</b> <small>궁극 오의 · 비전</small></p><p><small>다음 펼침까지 {p}초</small></p></div>{p2}</div>',
-          {g: u.g, n: u.n, p: Math.max(0, Math.ceil(G.psUlt.t)), p2: stDmgBox('ult')}
-        )
-      );
-    }
-    if (G.ps) ex.push(psStatus());
-    {
-      const k = callGod(),
-        c = CALL[k];
-      ex.push(
-        _t(
-          '<div class="strow"><span class="ic">{p}</span><div><p><b>성좌의 부름 · {n}</b> <small>게이지 {p2}/100</small></p><p>{d}</p></div>{p3}</div>',
-          {
-            p: starHTML(k),
-            n: c.n,
-            p2: Math.floor(G.call),
-            d: c.d,
-            p3: stDmgBox('call')
-          }
-        )
-      );
-    }
     if (G.pet) {
       const pt = G.pet,
-        Pp = PETS[pt.type];
-      ex.push(
-        _t(
-          '<div class="strow"><span class="ic"><img src="{p}" alt=""></span><div><p><b>{n}</b> <small>펫 Lv {lv}/10</small></p><p>{p2}</p></div>{p3}</div>',
-          {
-            p: big(PET_FORM[pt.type][petStage(pt.lv)][0].n, 2),
-            n: Pp.n,
-            lv: pt.lv,
-            p2:
-              ['a', 'h', 'u']
-                .map(k => {
-                  const sk = petSkill(pt, k);
-                  return sk ? `<b style="font:inherit;font-weight:700">${sk.n}</b> ${sk.d}` : '';
-                })
-                .filter(Boolean)
-                .join('<br>') || _t('아직 익힌 기술이 없다.'),
-            p3: stDmgBox('pet:' + pt.type)
-          }
-        )
+        sk = ['a', 'h', 'u'].map(k => petSkill(pt, k)).filter(Boolean);
+      add(
+        'pet:' + pt.type,
+        'pet:' + pt.type,
+        `<img src="${big(PET_FORM[pt.type][petStage(pt.lv)][0].n, 2)}" alt="">`,
+        PETS[pt.type].n,
+        'Lv' + pt.lv,
+        _t('펫 Lv {lv}/10', {lv: pt.lv}),
+        sk.map(x => `<p class="nt"><b>${x.n}</b> ${x.d}</p>`).join('') || `<p>${_t('아직 익힌 기술이 없다.')}</p>`
       );
     }
-    h += hcard(_t('그 밖의 힘'), ex.join(''));
-  } else if (stTab === 'p') {
-    const pk = Object.keys(G.passives);
-    h += hcard(
-      _t('유물 <small>{length}/{m}</small>', {length: pk.length, m: P_SLOTS}),
-      pk.length
-        ? pk
-            .map(id => {
-              const d = PD[id],
-                l = G.passives[id],
-                ev = Object.keys(WD)
-                  .filter(k => WD[k].evo === id)
-                  .map(k => WD[k].name);
-              return _t(
-                '<div class="strow"><span class="ic"><img src="{p}" alt=""></span><div><p><b>{name}</b> <small>Lv {l}/{max}</small></p><p>{p2}{p3}</p><p>{desc} <small>(레벨마다)</small></p></div><div class="dm"><strong>{l2}</strong>단계</div></div>',
-                {
-                  p: ICON[id],
-                  name: d.name,
-                  l: l,
-                  max: d.max,
-                  p2: d.job ? _t('<span class="tg">{name} 전용</span>', {name: CHARS[d.job].name}) : '',
-                  p3: ev.length ? _t('<span class="tg ev">진화 짝 · {p}</span>', {p: ev.join(', ')}) : '',
-                  desc: d.desc,
-                  l2: l
-                }
-              );
-            })
-            .join('')
-        : _t('<p>아직 유물이 없다.</p>')
+    return L;
+  }
+  const add = (g, k, ic, n, v, sub, body, tags) =>
+    L.push({g, k, c: '', ic, n, v, s: 0, d: viewHead(ic, n, sub, tags) + (body ? `<p>${body}</p>` : '')});
+  for (const id of Object.keys(G.passives)) {
+    const d = PD[id],
+      l = G.passives[id],
+      ev = Object.keys(WD).filter(k => WD[k].evo === id);
+    add(
+      0,
+      id,
+      `<img src="${ICON[id]}" alt="">`,
+      d.name,
+      l,
+      `Lv\u00a0${l}/${d.max}`,
+      _t('{d} <small>(레벨마다)</small>', {d: d.desc}),
+      (d.job ? _t('<span class="tg">{name} 전용</span>', {name: CHARS[d.job].name}) : '') +
+        (ev.length ? _t('<span class="tg ev">진화 짝 · {p}</span>', {p: ev.map(k => WD[k].name).join(', ')}) : '')
     );
-    const bk = Object.keys(G.bless),
-      dk = Object.keys(G.duo || {});
-    h += hcard(
-      _t('별자리 축복'),
-      (bk.length
-        ? bk
-            .map(id =>
-              _t(
-                '<div class="strow"><span class="ic">{p}</span><div><p><b>{n}</b> <small>{p2}단계</small></p><p>{d} <small>(단계마다)</small></p></div><div class="dm"><strong>{p3}</strong>/3</div></div>',
-                {p: iconHTML(id), n: BLESS[id].n, p2: G.bless[id], d: BLESS[id].d, p3: G.bless[id]}
-              )
-            )
-            .join('')
-        : _t('<p>점성술 천막에서 빌면 축복을 받는다.</p>')) +
-        dk
-          .map(id =>
-            _t(
-              '<div class="strow"><span class="ic"><span class="seal" style="background:#3a1a4a;font-size:12px">{p}</span></span><div><p><b>{n}</b> <small>쌍성의 가호</small></p><p>{d}</p></div><div></div></div>',
-              {p: duoG(id), n: DUO[id].n, d: DUO[id].d}
-            )
-          )
-          .join('')
+  }
+  for (const id of Object.keys(G.bless))
+    add(
+      1,
+      '@' + id,
+      iconHTML(id),
+      BLESS[id].n,
+      G.bless[id],
+      _t('축복 {p}/3단계', {p: G.bless[id]}),
+      _t('{d} <small>(단계마다)</small>', {d: BLESS[id].d})
     );
-    const ot = [];
-    const K = G.ks ? KS[G.ks] : null;
-    if (K)
-      ot.push(
-        _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:{col}">{g}</span></span><div><p><b>{n}</b> <small>기념품 · {n2}</small></p><p>{d}</p></div><div></div></div>',
-          {col: NPCS[K.npc].col, g: NPCS[K.npc].g, n: K.n, n2: NPCS[K.npc].n, d: K.d}
-        )
-      );
-    for (const cd of G.cards)
-      ot.push(
-        _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#2a2228">{p}</span></span><div><p><b>{n}</b> <small>타로 카드</small></p><p>{d}</p></div><div></div></div>',
-          {p: CARDS[cd].n[0], n: CARDS[cd].n, d: CARDS[cd].d}
-        )
-      );
-    for (const h of G.hyung || [])
-      ot.push(
-        _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#3a1a22">{p}</span></span><div><p><b>{n}</b> <small>불길한 카드</small></p><p>{d}</p></div><div></div></div>',
-          {p: HYUNG[h].n[0], n: HYUNG[h].n, d: HYUNG[h].d}
-        )
-      );
-    if (G.dkC)
-      ot.push(
-        _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#2a6a6a">☘</span></span><div><p><b>요정의 짐 · {n}</b></p><p>{d}. 이 막을 평정하면 풀리고 요정의 보물을 받는다.</p></div><div></div></div>',
-          {n: DKC[G.dkC].n, d: DKC[G.dkC].d}
-        )
-      );
-    if (G.sky && G.sky.t > 0)
-      ot.push(
-        _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#2a2228;color:{col}">{p}</span></span><div><p><b>{n} · {n2}</b> <small>{p2}초 남음</small></p></div><div></div></div>',
-          {col: SKY[G.sky.k].col, p: SKY[G.sky.k].n[0], n: SKY[G.sky.k].n, n2: G.sky.n, p2: Math.ceil(G.sky.t)}
-        )
-      );
-    if (G.q)
-      ot.push(
-        _t(
-          '<div class="strow"><span class="ic"><span class="seal" style="background:#2f6b5a">✉</span></span><div><p><b>막 의뢰 · {n}</b></p><p>{p}</p></div><div></div></div>',
-          {n: QUESTS[G.q.id].n, p: G.q.done ? _t('완료') : `${questProg()} / ${G.q.need}`}
-        )
-      );
-    ot.push(
-      _t(
-        '<div class="strow"><span class="ic"><span class="seal" style="background:#9a6a10">×</span></span><div><p><b>연격 {n}</b> <small>최대 {p}</small></p><p>{p2}</p></div><div></div></div>',
-        {
-          n: G.cb.n,
-          p: G.rs.comboMax || 0,
-          p2: cbTier()
-            ? _t('이동 +{p}% · 경험치 +{p2}%', {p: cbTier() * 5, p2: cbTier() * 10})
-            : _t('{p}연격부터 이동·경험치가 오른다.', {p: CB_TIERS[0]})
-        }
-      )
+  for (const id of Object.keys(G.duo || {}))
+    add(
+      1,
+      'duo:' + id,
+      `<span class="seal two" style="background:#3a1a4a">${duoG(id)}</span>`,
+      DUO[id].n,
+      '',
+      _t('쌍성의 가호'),
+      DUO[id].d
     );
-    h += hcard(_t('기념품 · 타로 · 그 밖'), ot.join(''));
-  } else if (stTab === 'a') {
-  } else {
-    const D = DIFFS[G.diff];
-    const st = [
+  const K = G.ks ? KS[G.ks] : null;
+  if (K) add(2, 'ks', seal(NPCS[K.npc].g, NPCS[K.npc].col), K.n, '', _t('기념품 · {n}', {n: NPCS[K.npc].n}), K.d);
+  for (const c of G.cards)
+    add(2, 'card:' + c, seal(CARDS[c].n[0], '#2a2228'), CARDS[c].n, '', _t('타로 카드'), CARDS[c].d);
+  for (const h of G.hyung || [])
+    add(2, 'hy:' + h, seal(HYUNG[h].n[0], '#5a1a22'), HYUNG[h].n, '', _t('불길한 카드'), HYUNG[h].d);
+  if (G.dkC)
+    add(
+      2,
+      'dk',
+      seal('☘', '#2a6a6a'),
+      DKC[G.dkC].n,
+      '',
+      _t('요정의 짐'),
+      _t('{d}. 이 막을 평정하면 풀리고 요정의 보물을 받는다.', {d: DKC[G.dkC].d})
+    );
+  if (G.sky && G.sky.t > 0)
+    add(
+      2,
+      'sky',
+      seal(SKY[G.sky.k].n[0], '#2a2228;color:' + SKY[G.sky.k].col),
+      SKY[G.sky.k].n,
+      '',
+      G.sky.n,
+      _t('{p}초 남음', {p: Math.ceil(G.sky.t)})
+    );
+  if (G.q) {
+    const p = G.q.done ? _t('완료') : `${questProg()} / ${G.q.need}`;
+    add(
+      2,
+      'q',
+      seal('✉', '#2f6b5a'),
+      QUESTS[G.q.id].n,
+      G.q.done ? '✓' : `${questProg()}/${G.q.need}`,
+      _t('막 의뢰'),
+      p
+    );
+  }
+  add(
+    2,
+    'combo',
+    seal('×', '#9a6a10'),
+    _t('연격 {n}', {n: G.cb.n}),
+    '',
+    _t('최대 {p}', {p: G.rs.comboMax || 0}),
+    cbTier()
+      ? _t('이동 +{p}% · 경험치 +{p2}%', {p: cbTier() * 5, p2: cbTier() * 10})
+      : _t('{p}연격부터 이동·경험치가 오른다.', {p: CB_TIERS[0]})
+  );
+  return L;
+}
+function stPick(k) {
+  stSel[stTab] = k;
+  viewPick($('#stBody'), k);
+}
+/* 능력치 탭: 스무 값과 이번 출정, 걸어온 길 */
+function stStats() {
+  const P = G.P,
+    x = 'x',
+    st = [
       [_t('최대 체력'), Math.round(P.maxHp)],
       [_t('공격력'), pct(P.might)],
       [_t('치명타'), pct(P.crit)],
@@ -1503,28 +1465,83 @@ function renderStatus() {
       [_t('드롭'), pct(P.drop)],
       [_t('부활'), P.revive],
       [_t('피격 무적 추가'), +P.iframeB.toFixed(2) + _t('초')]
+    ],
+    run = [
+      [_t('막'), stageLabel(), ''],
+      [_t('버틴 시간'), fmtT(totalTime())],
+      [_t('처치'), G.kills.toLocaleString()],
+      [_t('실링'), G.coins],
+      [_t('난이도'), DIFFS[G.diff].n, ''],
+      [_t('불운'), G.curse],
+      [_t('섞기 · 물리기 · 봉인'), `${G.rr}·${G.sk}·${G.bn}`],
+      [_t('담금질'), G.rs.temper || 0],
+      [_t('인장'), G.rs.seals || 0],
+      [_t('스침'), G.rs.graze || 0]
     ];
-    h += hcard(
-      _t('능력치'),
-      `<div class="stgrid">${st.map(([a, v]) => `<div><span>${a}</span><strong>${v}</strong></div>`).join('')}</div>`
-    );
-    h += hcard(
-      _t('이번 출정'),
-      `<div class="stgrid">${[
-        [_t('막'), stageLabel()],
-        [_t('버틴 시간'), fmtT(totalTime())],
-        [_t('처치'), G.kills.toLocaleString()],
-        [_t('실링'), G.coins],
-        [_t('난이도'), D.n],
-        [_t('불운'), G.curse],
-        [_t('카드 한 벌·물리기·봉인'), `${G.rr} · ${G.sk} · ${G.bn}`],
-        [_t('담금질'), G.rs.temper || 0],
-        [_t('인장'), G.rs.seals || 0],
-        [_t('스침'), G.rs.graze || 0]
+  if (P.tier)
+    run.push([
+      _t('걸어온 길'),
+      CHARS[G.cid].branches[P.branch].tiers
+        .slice(0, P.tier)
+        .map(t => hyBr(t.name))
+        .join(' → '),
+      'w'
+    ]);
+  return [
+    [_t('능력치'), st],
+    [_t('이번 출정'), run]
+  ]
+    .map(
+      ([n, R]) =>
+        `<div class="vd on"><h4>${n}</h4><div class="nv">${R.map(([a, v, k]) => viewRow(a, v, k == null ? x : k)).join('')}</div></div>`
+    )
+    .join('');
+}
+function renderStatus() {
+  const P = G.P,
+    C = CHARS[G.cid],
+    body = $('#stBody');
+  if (stTab === 'a' && !G.ap) stTab = 'w'; // v22.2 견습 탭은 견습이 있는 판에만
+  $('#tabStA').hidden = !G.ap;
+  for (const [k, id] of [
+    ['w', 'tabStW'],
+    ['p', 'tabStP'],
+    ['s', 'tabStS'],
+    ['a', 'tabStA']
+  ])
+    $('#' + id).setAttribute('aria-selected', stTab === k);
+  const bar = (v, m) => `<i><u style="width:${Math.max(0, Math.min(100, (v / m) * 100))}%"></u></i>`;
+  $('#stHead').innerHTML =
+    `<span class="pic"><img src="${big(charSpr(stLook()).n, 6)}" alt=""></span><h2>${hyBr(className())}</h2><em>LV ${P.lvl}</em>` +
+    `<p>${C.name}${P.tier ? _t(' · {name} · {p} 전직', {name: C.branches[P.branch].name, p: TIER_NAME[P.tier]}) : ' · ' + _t('전직 전')}</p>` +
+    `<div class="bars"><span>${_t('체력')} ${Math.ceil(P.hp)}/${Math.round(P.maxHp)}</span>${bar(P.hp, P.maxHp)}<span>${_t('경험')} ${Math.floor(P.xp)}/${P.next}</span>${bar(P.xp, P.next)}</div>`;
+  body.className = 'vw st-' + stTab;
+  if (stTab === 's') body.innerHTML = stStats();
+  else {
+    const L = stItems(stTab),
+      at = (stSel[stTab] = L.some(o => o.k === stSel[stTab]) ? stSel[stTab] : L[0].k),
+      hit = o => `data-k="${o.k}" aria-pressed="${o.k === at}"`;
+    let h;
+    if (stTab === 'w') {
+      const n = t => G.weapons.filter(w => WD[w.id].type === t).length;
+      // 막대는 가장 센 것을 가득으로(비중의 숫자는 옆에 적는다): 열여섯 가지로 나뉘면 모두 짧아 견주기 어렵다
+      const top = Math.max(...L.map(o => o.s)) || 1;
+      h =
+        `<p class="cap">${_t('무기 <b>{a}/{b}</b> · 직업 기술 <b>{c}/{d}</b> · 막대와 숫자는 피해 비중', {a: n('w'), b: W_SLOTS, c: n('c'), d: tierMax(G.cid, P.branch)})}</p>` +
+        `<div class="cells">${L.map(o => `<button class="cell ${o.c}" ${hit(o)}><span class="ic">${o.ic}</span><b>${hyBr(o.n)}</b><small>${o.s ? Math.round(o.s * 100) + '%' : ''}</small><em>${o.v}</em><i><u style="width:${(o.s / top) * 100}%"></u></i></button>`).join('')}</div>` +
+        (n('c') ? '' : `<p class="cap">${_t('1차 전직(Lv 10)에서 첫 기술을 얻는다.')}</p>`);
+    } else
+      h = [
+        [_t('유물 <b>{a}/{b}</b>', {a: Object.keys(G.passives).length, b: P_SLOTS}), _t('아직 유물이 없다.')],
+        [_t('별자리 축복'), _t('점성술 천막에서 빌면 축복을 받는다.')],
+        [_t('기념품 · 타로 · 그 밖'), '']
       ]
-        .map(([a, v]) => `<div><span>${a}</span><strong>${v}</strong></div>`)
-        .join('')}</div>`
-    );
+        .map(([n, none], g) => {
+          const M = L.filter(o => o.g === g);
+          return `<h4>${n}</h4><div class="chips g${g}">${M.length ? M.map(o => `<button class="chip" ${hit(o)}><span class="ic">${o.ic}</span><b>${hyBr(o.n)}</b>${o.v === '' ? '' : `<small>${o.v}</small>`}</button>`).join('') : `<p class="cap">${none}</p>`}</div>`;
+        })
+        .join('');
+    body.innerHTML = `<div class="vl">${h}</div>${viewText(L, at)}`;
   }
-  body.innerHTML = h;
+  fitWin('status');
 }
