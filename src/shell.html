@@ -381,9 +381,6 @@ html[lang="en"] .looks figcaption{max-width:64px}
 .log .tm{font-size:11px;text-align:right;color:#6b5f52;line-height:1.3}
 .log .ls{margin:0;font-size:12px;color:#3a302a;line-height:1.5}
 #shopList .it>button{min-height:44px}
-.upg2{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.upg2 button{min-width:0 !important;min-height:36px;padding:4px 10px !important;font:11px var(--f-pix) !important;background:#d9ccb0 !important;color:var(--coal) !important}
-.upg2 button[aria-pressed="true"]{background:var(--red) !important;color:var(--paper) !important}
 @media (prefers-reduced-motion:reduce){.achv{animation:none}.advpicks.nudge .card{animation:none}#toast div,#task div{animation-duration:3s}}
 /* v0.4 고딕풍 화면 틀: 밤의 남색 바탕 · 빛바랜 양피지 · 짙은 밀랍 붉은색 · 둥근 봉인 · 카드 겹줄 테두리 */
 :root{--ink:#0d0f17;--panel:#191b27;--line:#343a4e;--paper:#e8dfc8;--coal:#1e1a1c;--dim:#a39b8a;--red:#9c1f26;--gold:#c9a24a;--f-latin:"IM Fell English SC","IM Fell English",Georgia,"Times New Roman",serif}
@@ -729,6 +726,145 @@ html[lang="en"] #prep h2{display:none}/* 영어 제목은 이 너비에서 두 �
 .pae{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .pae button{padding:3px 8px 5px}
 }
+/* ── v0.65 펫 고르기 · 수련장 한 화면 ──
+   펫: 넓은 화면은 카드 셋이 나란히 있고 카드를 누르면 바로 정해진다(누르는 단추 .pk가 카드를 덮는다). 휴대폰은 위의 칸(.pettabs)으로 하나씩 살펴보고 아래의 「… 함께 간다」로 정한다
+   수련장: 제목과 실링 한 줄 · 탭 둘 · 공통 수련은 한 줄에 두 길과 값(.up3, 붉은 테가 고른 길) · 아래에 붙은 「돌아가기」. 눕힌 휴대폰에서는 「돌아가기」까지 맨 위 한 줄 */
+#overlay:has(#petpick:not([hidden])){background:rgba(10,8,14,.9)}
+#overlay:has(#shop:not([hidden])){background:rgba(10,8,14,.8)}
+#overlay:has(#petpick:not([hidden])),#overlay:has(#shop:not([hidden])){padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#petpick,#shop{gap:8px;padding-block:0;min-height:100%;margin-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 끝의 둘: 아이폰을 눕히면 사파리가 글자를 저절로 키우는 것을 막는다 */
+#petpick h2,#shop h2{font-size:23px;line-height:1.15}
+.psub{margin:0;font-size:13px;line-height:1.45;color:var(--dim)}
+#petpick .psub{text-align:center;text-wrap:balance}
+#petpick .pgo,#shop .pgo{margin-top:auto}
+#petpick .pgo .btn,#shop .pgo .btn{flex:1}
+.pettabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pettabs button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:5px 4px 6px;border:1px solid #4a4258;background:#14101cd0;color:var(--paper)}
+.pettabs img{height:50px;image-rendering:pixelated}
+.pettabs b{font:400 16px/1.2 var(--f-disp)}
+.pettabs button[aria-selected="true"]{background:var(--paper);border-color:var(--paper);color:#8a1a20}
+.petcard{position:relative;display:flex;flex-direction:column;gap:8px;padding:13px 15px 14px;background:linear-gradient(#efe7d2,#e2d7bb);color:var(--coal);box-shadow:0 0 0 1px #2a2218,4px 4px 0 #00000066}
+.petcard.off,.ptop,.pk{display:none}
+.petcard p{margin:0;font-size:14px;line-height:1.45;color:#4a3f38}
+.petsk{padding-top:7px;border-top:1px dashed #b9a98a}
+.petsk h3{margin:0 0 2px;font:700 13.5px/1.3 var(--f-body);color:#7a2a1e}
+.petsk small{font-size:12.5px;font-weight:400;color:#6b5f52}
+.petsk dl{display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 6px;margin:0;font-size:13.5px;line-height:1.42;color:#4a3f38}
+.petsk dt{font:11px/20px var(--f-pix);color:#7d5f22}
+.petsk dd{margin:0}
+.petsk dd b{margin-right:2px;font:400 15.5px var(--f-disp);color:var(--coal)}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#shop .shead>*{white-space:nowrap}
+.settabs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#shop .settabs button{height:38px}
+#shop .shop{gap:5px}
+#shop .it{padding:8px 11px}
+#shop .it b{font-size:18px}
+#shop .it p{font-size:12.5px;line-height:1.4}
+#shop .psg button{min-height:48px;padding-block:3px}
+#shop .own .it button{width:84px;padding-inline:4px}
+#shop .up3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 78px;gap:5px;align-items:stretch;padding:5px}
+#shop .upway{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px 8px 5px;background:#cfc1a2;color:#564b41;font:inherit;text-align:left}
+#shop .upway b{font-size:16px;line-height:1.25;color:#453b33}
+#shop .upway span{font-size:12px;line-height:1.3}
+#shop .upway[aria-pressed="true"]{background:#f7efdc;color:#4a3f38;box-shadow:0 0 0 2px var(--red)}
+#shop .upway[aria-pressed="true"] b{color:var(--coal)}
+.upbuy{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.upbuy .pips{line-height:1.2;letter-spacing:1px}
+#shop .upbuy button{flex:1;width:100%;min-width:0;min-height:38px;padding:0}
+@media (min-width:421px) and (max-width:479px){html[lang="en"] #shop .psg img{width:30px}html[lang="en"] #shop .psg b{font-size:13px}}
+@media (max-width:379px){html[lang="en"] #shop .psg button{padding-inline:3px;gap:3px}html[lang="en"] #shop .psg img{width:24px}}/* 「Photographer」가 잘리지 않게 */
+@media (max-width:559px) and (max-height:700px){#shop .psg button{min-height:42px}#shop .own .it{padding:6px 10px}}
+@media (max-width:359px){#shop .psg button{padding-inline:4px;gap:4px}#shop .psg img{width:28px}html[lang="en"] #shop .psg img{display:none}html[lang="en"] #shop h2{font-size:20px}}
+@media (max-width:374px) and (max-height:700px){/* 작고 짧은 휴대폰 */
+#shop{gap:6px}
+#shop .psg button{min-height:40px}
+#shop .own .it p{font-size:12px;line-height:1.35}
+.pettabs img{height:40px}
+.petcard{gap:6px;padding:9px 12px 10px}
+.petcard p{font-size:13.5px;line-height:1.4}
+.petsk{padding-top:5px}
+.petsk dl{gap:1px 5px;font-size:13px;line-height:1.36}
+.petsk dt{line-height:19px}
+.petsk dd b{font-size:15px}
+}
+@media (min-width:720px),(min-width:560px) and (max-height:520px){/* 넓은 화면과 눕힌 휴대폰: 공통 수련은 두 줄로 셋씩, 개인 수련은 퇴마사 여섯이 한 줄에 카드 셋이 나란히 */
+#shop .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#shop .shop.own{grid-template-columns:repeat(3,minmax(0,1fr))}
+#shop .psg{grid-template-columns:repeat(6,minmax(0,1fr))}
+#shop .own .it{flex-direction:column;align-items:stretch}
+#shop .own .it button{width:auto}
+#petpick .pgo,#shop .pgo{position:static;padding:0;background:none}
+#petpick .pgo::after,#shop .pgo::after{content:none}
+}
+@media (min-width:720px) and (min-height:521px){
+#petpick,#shop{gap:12px;max-width:1040px;min-height:0;margin-block:auto}
+#petpick h2,#shop h2{font-size:30px}
+.psub{font-size:14px}
+.pettabs,#petpick .pgo{display:none}
+.petcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.petcard,.petcard.off{display:flex;padding:15px 17px 17px}
+.petcard:hover{background:#fff6e2}
+.pk{display:block;position:absolute;inset:0;padding:0;border:0;background:none}
+.ptop{display:flex;align-items:center;gap:13px}
+.ptop img{width:66px;height:62px;padding:5px;object-fit:contain;background:#2a2228;image-rendering:pixelated}
+.ptop b{font:400 27px var(--f-disp)}
+#shop{min-height:456px}/* 탭과 퇴마사마다 내용의 높이가 조금씩 달라(417~454점) 가장 큰 것에 맞춘다. 안 그러면 바꿀 때마다 탭과 「돌아가기」가 움직인다 */
+#shop .coinline{font-size:16px}
+#shop .settabs button{height:42px;font-size:18px}
+#shop .shop{gap:9px 14px}
+#shop .it b{font-size:21px}
+#shop .it p{font-size:13.5px}
+#shop .own .it{padding:12px 14px}
+#shop .up3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px;gap:7px;padding:7px}
+#shop .upway{padding:7px 11px 8px}
+#shop .upway b{font-size:18px}
+#shop .upway span{font-size:13px}
+#shop .upbuy button{min-height:42px;font-size:13px}
+#shop .pgo{justify-content:center}
+#shop .pgo .btn{flex:none;min-width:170px}
+}
+@media (min-width:720px) and (min-height:521px) and (max-height:640px){#petpick{gap:8px}#petpick h2{font-size:27px}.petcard,.petcard.off{padding-block:12px 13px}}
+@media (min-width:720px) and (max-width:899px) and (min-height:521px){#shop{min-height:496px}html[lang="en"] #shop{min-height:576px}html[lang="en"] #shop .psg button{padding-inline:4px;gap:4px}html[lang="en"] #shop .psg img{width:26px}html[lang="en"] #shop .psg b{font-size:12px}}
+@media (min-width:560px) and (max-height:520px){
+#petpick h2,#shop h2{font-size:22px}
+#petpick{display:grid;grid-template:"head card" auto "sub card" auto "tabs card" auto "go card" 1fr/minmax(200px,1fr) minmax(0,3fr);gap:5px 14px;align-items:start}
+#petpick h2{grid-area:head;text-align:left}
+#petpick .psub{grid-area:sub;font-size:12px;line-height:1.35;text-align:left}
+.pettabs{grid-area:tabs;grid-template-columns:minmax(0,1fr);gap:5px}
+.pettabs button{flex-direction:row;gap:9px;padding:3px 9px}
+.pettabs img{height:38px}
+.petcards{grid-area:card}
+.petcard{gap:6px;padding:10px 14px 11px}
+#petpick .pgo{grid-area:go;margin:0;padding-top:3px}
+#petpick .pgo .btn{padding:8px 4px;font-size:17px}
+#shop{display:grid;grid-template:"head tabs go" auto "sub sub sub" auto "who who who" auto "list list list" 1fr/minmax(0,5fr) minmax(0,7fr) auto;gap:6px 14px;align-items:center}
+.shead{grid-area:head;gap:14px}
+#shop .settabs{grid-area:tabs}
+#shop .settabs button{height:34px}
+#shop .psub{grid-area:sub;font-size:12.5px}
+#shop .psg{grid-area:who}
+#shop .psg button{min-height:40px}
+#shop .psg img{height:32px}
+#shop .shop{grid-area:list;align-self:start;gap:6px 10px}
+#shop .upway{padding:3px 8px 5px}
+#shop .upbuy button{min-height:32px}
+#shop .pgo{grid-area:go;margin:0}
+#shop .pgo .btn{min-width:0;padding:7px 14px;font-size:15px}
+#shop .own .it{padding:7px 10px}
+#shop .own .it button{min-height:34px}
+html[lang="en"] #shop .psg button{padding-inline:4px;gap:4px}/* 여섯이 한 줄이라 영어 이름이 낱말 가운데에서 잘리지 않게 */
+html[lang="en"] #shop .psg img{width:clamp(22px,3.2vw,26px)}
+html[lang="en"] #shop .psg b{font-size:clamp(11px,1.65vw,13px)}
+}
+@media (min-width:560px) and (max-height:400px){
+#shop{row-gap:4px}
+.petsk dl{font-size:13px;line-height:1.37}
+.petsk{padding-top:5px}
+#shop .own .it p{font-size:12px;line-height:1.35}
+}
+@media (min-width:560px) and (max-width:659px) and (max-height:520px){#shop h2,html[lang="en"] #shop .psg img{display:none}#shop .psg button{padding-inline:4px;gap:4px}#shop .psg img{width:26px}#shop .upway b{font-size:15px}}
+@media (min-width:560px) and (max-width:899px) and (max-height:520px){html[lang="en"] #shop h2{display:none}}/* 영어는 제목과 실링이 한 줄에 들어가지 않는다. 무슨 창인지는 탭에 적혀 있다 */
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -832,10 +968,11 @@ html[lang="en"] #prep h2{display:none}/* 영어 제목은 이 너비에서 두 �
   </section>
 
   <section class="screen" id="petpick" hidden>
-    <div class="eyebrow">COMPANION</div>
     <h2>함께할 짐승</h2>
-    <p class="lede">전직을 마친 퇴마사에게 짐승 하나가 따라붙는다. 펫은 죽지 않는다. 레벨 10에서 펫 레벨 1로 시작해 네 레벨마다 한 단계 자라며, 자랄 때마다 기술이 세지고 넓어진다. 정해진 펫 레벨에 이르면 새 기술을 스스로 익혀 쓴다.</p>
-    <div class="advcards" id="petCards"></div>
+    <p class="psub">레벨 10에 펫 레벨 1로 시작해 네 레벨마다 한 단계 자란다. 펫은 죽지 않는다.</p>
+    <div class="pettabs" id="petTabs" role="tablist"></div>
+    <div class="petcards" id="petCards"></div>
+    <div class="pgo"><button class="btn" id="petGo"></button></div>
   </section>
 
   <section class="screen" id="pick" hidden>
@@ -941,18 +1078,16 @@ html[lang="en"] #prep h2{display:none}/* 영어 제목은 이 너비에서 두 �
   </section>
 
   <section class="screen" id="shop" hidden>
-    <div class="eyebrow">TRAINING HALL</div>
-    <h2>수련장</h2>
-    <p class="lede" id="shopLedeC">실링으로 수련을 쌓는다. 수련마다 길이 둘 있고, 쌓은 단계는 그대로 둔 채 언제든 길을 바꿀 수 있다.</p>
-    <p class="lede" id="shopLedeP" hidden>고른 퇴마사로 출정할 때만 힘을 낸다.</p>
-    <p class="coinline" id="shopCoins"></p>
-    <div class="tabs" role="tablist">
+    <div class="shead"><h2>수련장</h2><p class="coinline" id="shopCoins"></p></div>
+    <div class="settabs two" role="tablist">
       <button role="tab" id="tabShopC" aria-selected="true">공통 수련</button>
       <button role="tab" id="tabShopP" aria-selected="false">개인 수련</button>
     </div>
+    <p class="psub" id="shopLedeC">길은 언제든 바꿀 수 있고, 효과는 단계마다 쌓인다.</p>
+    <p class="psub" id="shopLedeP" hidden>고른 퇴마사로 출정할 때만 힘을 낸다.</p>
     <div class="psg" id="psWho" hidden></div>
     <div class="shop" id="shopList"></div>
-    <div class="row"><button class="btn ghost" id="shopBack">돌아가기</button></div>
+    <div class="pgo"><button class="btn ghost" id="shopBack">돌아가기</button></div>
   </section>
 
   <section class="screen" id="hub" hidden>

@@ -673,7 +673,7 @@ function applyOpt(o) {
 
 /* ======================= screens ======================= */
 const ARM_MS = 500; // 입력 보호: 고르기 창이 열린 뒤 0.5초 동안 누름 무시(프로젝트 규칙 0.3~0.6초, v17.2에서 0.18초 → 0.5초로 되돌림)
-const PREP_ARM = 350; // v0.64 출정 준비: 시작 화면의 단추를 두 번 누르면 바뀐 창의 같은 자리에 있는 카드나 「출정」까지 눌렸다
+const PREP_ARM = 350; // v0.64 창을 여닫는 단추를 두 번 누르면 바뀐 화면의 같은 자리에 있는 것까지 눌렸다(출정 준비의 카드와 「출정」, 수련장에서는 실링이 쓰임, 시작 화면에서는 다른 창이 열림)
 const PICK_SCREENS = new Set(['levelup', 'adv', 'bless', 'petpick', 'pick', 'chest', 'scene']);
 let armUntil = 0;
 function show(id) {
@@ -691,7 +691,7 @@ function show(id) {
   if (document.activeElement && document.activeElement.blur)
     document.activeElement.blur(); /* 창이 떠도 누르고 있는 이동 손가락은 놓지 않는다(v16.3 이동 중 카드 고르기, v17.2에서 되돌림) */
   const ov = $('#overlay');
-  const arm = PICK_SCREENS.has(id) ? ARM_MS : id === 'prep' ? PREP_ARM : 0;
+  const arm = PICK_SCREENS.has(id) ? ARM_MS : ['prep', 'shop', 'title'].includes(id) ? PREP_ARM : 0;
   if (arm) {
     armUntil = performance.now() + arm;
     ov.classList.add('arming');
@@ -999,31 +999,48 @@ function openBless(title) {
   show('bless');
   sfx('w_bless');
 }
-let petPick = [];
+/* v0.65 펫 고르기. 넓은 화면: 카드 셋이 나란히 있고, 카드를 덮은 단추(.pk)를 누르면 바로 정해진다.
+   휴대폰과 낮은 화면: 위의 칸을 눌러 하나씩 살펴보고(petShow) 아래의 「… 함께 간다」로 정한다. 어느 쪽을 보일지는 shell.html의 「v0.65」 모양 규칙이 정한다 */
+let petPick = [],
+  petAt = 0; // 살펴보고 있는 짐승
 function openPet() {
-  const box = $('#petCards');
+  const ids = Object.keys(PETS),
+    tabs = $('#petTabs'),
+    box = $('#petCards');
+  tabs.innerHTML = '';
   box.innerHTML = '';
-  petPick = [];
-  Object.keys(PETS).forEach((id, i) => {
+  petPick = ids.map(id => () => (sfx('w_pick'), pickPet(id)));
+  ids.forEach((id, i) => {
     const p = PETS[id],
-      bt = document.createElement('button');
-    bt.className = 'adv';
-    bt.id = 'pet' + i;
+      pic = `<img src="${big(PSPR[id].n, 5)}" alt="">`,
+      tab = document.createElement('button'),
+      card = document.createElement('div');
+    tab.id = 'ptb' + i;
+    tab.setAttribute('role', 'tab');
+    tab.innerHTML = `${pic}<b>${p.n}</b>`;
+    tab.onclick = () => petShow(i);
+    tabs.appendChild(tab);
     const row = (k, lab) =>
-      _t('<p><b>{lab} · {p}초</b> {p2}</p>', {
-        lab: lab,
-        p: PET_CD[k],
-        p2: p.sk[k].map(s => `Lv ${s.lv} ${qt(s.n)} ${s.d}`).join(' → ')
-      });
-    bt.innerHTML = `<span class="badge" style="background:${p.col}">${p.kind}</span><div class="top"><img src="${big(PSPR[id].n, 5)}" alt=""><b>${p.n}</b></div><p>${p.d}</p>${row('a', _t('일반 공격'))}${row('h', _t('홀딩 기술'))}${row('u', _t('궁극기'))}`;
-    const f = () => (sfx('w_pick'), pickPet(id));
-    bt.onclick = f;
-    petPick.push(f);
-    box.appendChild(bt);
+      `<div class="petsk"><h3>${lab} <small>${_t('{p}초마다', {p: PET_CD[k]})}</small></h3><dl>${p.sk[k]
+        .map(s => `<dt>LV${s.lv}</dt><dd><b>${s.n}</b> ${s.d}</dd>`)
+        .join('')}</dl></div>`;
+    card.className = 'petcard';
+    card.innerHTML = `<div class="ptop">${pic}<b>${p.n}</b></div><p>${p.d}</p>${row('a', _t('일반 공격'))}${row('h', _t('홀딩 기술'))}${row('u', _t('궁극기'))}<button class="pk" id="pet${i}" aria-label="${petGoText(id)}"></button>`;
+    card.querySelector('.pk').onclick = petPick[i];
+    box.appendChild(card);
   });
+  petShow(0);
   show('petpick');
   sfx('w_pet');
 }
+const petGoText = id => _t('{n:와} 함께 간다', {n: PETS[id].n});
+function petShow(i) {
+  petAt = i;
+  [...$('#petTabs').children].forEach((b, k) => b.setAttribute('aria-selected', k === i));
+  [...$('#petCards').children].forEach((c, k) => c.classList.toggle('off', k !== i));
+  $('#petGo').textContent = petGoText(Object.keys(PETS)[i]);
+}
+$('#petGo').onclick = () => petPick[petAt]();
 let chestCb = null;
 function openChest(n, cb) {
   chestCb = cb || null;
@@ -2199,6 +2216,34 @@ function renderCodex() {
   }
 }
 let shopTab = 'c'; // 수련장 탭: c 공통 수련 · p 개인 수련(v0.51)
+/* 공통 수련 여섯 줄에 쓸 것(그리기와 나누어 시험하기 쉽게, v0.65) */
+function upRows() {
+  return UPG.map(u => {
+    const l = meta.up[u.id] || 0,
+      mx = l >= u.max,
+      c = u.cost(l),
+      B = !!meta.upB[u.id];
+    return {
+      id: u.id,
+      ways: [
+        {n: u.name, d: u.desc, on: !B},
+        {n: u.b.name, d: u.b.desc, on: B}
+      ],
+      pips: '●'.repeat(l) + '○'.repeat(u.max - l),
+      btn: mx ? _t('완료') : _t('{c}실링', {c}),
+      dis: mx || meta.coins < c
+    };
+  });
+}
+function upBuy(id) {
+  const u = UPG.find(x => x.id === id),
+    l = meta.up[id] || 0;
+  if (l >= u.max || meta.coins < u.cost(l)) return false;
+  meta.coins -= u.cost(l);
+  meta.up[id] = l + 1;
+  saveMeta();
+  return true;
+}
 function renderShop() {
   $('#shopCoins').textContent = _t('보유 {coins}실링', {coins: meta.coins});
   const box = $('#shopList'),
@@ -2208,60 +2253,34 @@ function renderShop() {
   $('#shopLedeC').hidden = own;
   $('#shopLedeP').hidden = !own;
   $('#psWho').hidden = !own;
+  box.classList.toggle('own', own);
   box.innerHTML = '';
-  if (own) {
-    renderPersonal(box);
-    return;
-  }
-  for (const u of UPG) {
-    const l = meta.up[u.id] || 0,
-      mx = l >= u.max,
-      c = u.cost(l),
-      B = !!meta.upB[u.id],
-      nm = B ? u.b.name : u.name,
-      ds = B ? u.b.desc : u.desc;
-    const d = document.createElement('div');
-    d.className = 'it';
-    d.innerHTML = _t(
-      '<div class="cm"><b>{nm}</b> <span class="pips">{p}{p2}</span><p>{ds} (단계마다)</p><div class="upg2"><button id="upa-{id}" aria-pressed="{p3}">첫째 길 · {name}</button><button id="upb-{id2}" aria-pressed="{B}">둘째 길 · {name2}</button></div></div><button id="buy-{id3}" {p4}>{p5}</button>',
-      {
-        nm: nm,
-        p: '●'.repeat(l),
-        p2: '○'.repeat(u.max - l),
-        ds: ds,
-        id: u.id,
-        p3: !B,
-        name: u.name,
-        id2: u.id,
-        B: B,
-        name2: u.b.name,
-        id3: u.id,
-        p4: mx || meta.coins < c ? 'disabled' : '',
-        p5: mx ? _t('완료') : _t('{c}실링', {c: c})
-      }
-    );
-    d.querySelector('#upa-' + u.id).onclick = () => {
-      meta.upB[u.id] = false;
+  if (own) renderPersonal(box);
+  else for (const r of upRows()) box.appendChild(upRow(r));
+}
+/* 한 줄에 두 길(이름과 효과)과 값. 길은 언제든 거저 바꾼다 */
+function upRow(r) {
+  const d = document.createElement('div'),
+    way = (k, w) =>
+      `<button class="upway" id="up${k}-${r.id}" aria-pressed="${w.on}"><b>${w.n}</b><span>${w.d}</span></button>`;
+  d.className = 'it up3';
+  d.innerHTML = `${way('a', r.ways[0])}${way('b', r.ways[1])}<div class="upbuy"><span class="pips">${r.pips}</span><button id="buy-${r.id}" ${r.dis ? 'disabled' : ''}>${r.btn}</button></div>`;
+  const turn = (k, B, key) => {
+    d.querySelector(`#up${k}-${r.id}`).onclick = () => {
+      meta.upB[r.id] = B;
       saveMeta();
       renderShop();
-      sfx('w_on', undefined, false, false, 0.92);
+      sfx('w_on', undefined, false, false, key);
     };
-    d.querySelector('#upb-' + u.id).onclick = () => {
-      meta.upB[u.id] = true;
-      saveMeta();
-      renderShop();
-      sfx('w_on', undefined, false, false, 1.08);
-    };
-    d.querySelector('#buy-' + u.id).onclick = () => {
-      if (meta.coins < c || mx) return;
-      meta.coins -= c;
-      meta.up[u.id] = l + 1;
-      saveMeta();
-      renderShop();
-      sfx('w_buy');
-    };
-    box.appendChild(d);
-  }
+  };
+  turn('a', false, 0.92);
+  turn('b', true, 1.08);
+  d.querySelector('#buy-' + r.id).onclick = () => {
+    if (!upBuy(r.id)) return;
+    renderShop();
+    sfx('w_buy');
+  };
+  return d;
 }
 function openSettings(from) {
   prevScreen = from;

@@ -718,7 +718,10 @@
         press('축복 카드를 누름', 'w_pick', () => openBless(), card('card'));
         rest();
         G.pet = null;
-        press('펫 카드를 누름', 'w_pick', () => openPet(), card('adv'));
+        press('펫 카드를 누름', 'w_pick', () => openPet(), inner('.pk'));
+        rest();
+        G.pet = null;
+        press('휴대폰에서 살펴본 펫을 데려감', 'w_pick', () => openPet(), () => $('#petGo'));
         rest();
         // 선술집: 삼과 바꿈
         G.coins = 9999;

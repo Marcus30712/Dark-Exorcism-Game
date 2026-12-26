@@ -6,7 +6,7 @@ for(const f of files){const s=fs.readFileSync(f,'utf8');
 ok(SAVE_KEY==='dark-exorcism-v1'&&SAVE_BAK==='dark-exorcism-v1-bak'&&SAVE_BROKEN==='dark-exorcism-v1-broken'&&SAVE_UNDO==='dark-exorcism-v1-undo','저장 칸 이름 '+SAVE_KEY);
 ok(DIAG_KEY==='dark-exorcism-diag','오류 기록 칸 '+DIAG_KEY);
 ok(SAVE_CODE_HEAD==='DEX1:','저장 코드 머리글 '+SAVE_CODE_HEAD);
-ok(GAME_VER==='v0.64','판 번호 '+GAME_VER);
+ok(GAME_VER==='v0.65','판 번호 '+GAME_VER);
 const man=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
 ok(man.name==='Dark Exorcism'&&man.short_name==='Dark Exorcism','앱 이름 '+man.name+' / '+man.short_name);
 const sh=fs.readFileSync('src/shell.html','utf8');

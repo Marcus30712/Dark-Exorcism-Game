@@ -102,7 +102,7 @@ def main():
             c, g = ctx(w, h, touch); g.evaluate(SET, 'all')
             for tab in ('diff', 'curse', 'pae'):
                 for x in (.03, .5):
-                    g.evaluate("t=>{Object.assign(prep,{cards:[],hyung:[],curse:0,diff:'normal',mode:'normal'});prepTab=t;G=null;renderTitle();show('title')}", tab); g.wait_for_timeout(60); r = g.evaluate("x=>{const r=document.querySelector('#startBtn').getBoundingClientRect();return [r.left+r.width*x,r.top+r.height/2]}", x)
+                    g.evaluate("t=>{Object.assign(prep,{cards:[],hyung:[],curse:0,diff:'normal',mode:'normal'});prepTab=t;G=null;renderTitle();show('title')}", tab); g.wait_for_timeout(420); r = g.evaluate("x=>{const r=document.querySelector('#startBtn').getBoundingClientRect();return [r.left+r.width*x,r.top+r.height/2]}", x)
                     if touch: g.touchscreen.tap(*r); g.wait_for_timeout(60); g.touchscreen.tap(*r)
                     else: g.mouse.dblclick(*r, delay=20)
                     g.wait_for_timeout(120); s = g.evaluate("[modal,prep.cards.length,prep.curse,prep.diff,prep.mode].join()"); ok(s == 'prep,0,0,normal,normal', f'{w}×{h} {tab} {x}: 두 번 누르니 {s}')
@@ -112,7 +112,7 @@ def main():
         try:
             g.evaluate(SET, 'all'); g.focus('#ptab-pae'); g.keyboard.press('Enter'); ok(g.evaluate('[prepTab,document.activeElement.id].join()') == 'pae,ptab-pae', '자판: 칸을 누른 뒤 초점 ' + g.evaluate('document.activeElement.id'))
             g.focus('#pae-samjae'); g.keyboard.press('Enter'); ok(g.evaluate("[prep.cards.includes('samjae'),document.activeElement.id].join()") == 'false,pae-samjae', '자판: 카드를 누른 뒤 초점 ' + g.evaluate('document.activeElement.id'))
-            seen = [g.evaluate('document.activeElement.id') for _ in range(40) if g.keyboard.press('Tab') is None]; ok(not [s for s in seen if s.startswith(('ks-', 'curse-', 'diff-', 'mode-', 'hyung'))], f'자판: 안 보이는 쪽의 단추에 초점이 감 {seen[:12]}')
+            r = g.evaluate("()=>{const L=[...document.querySelectorAll('.ppane.off button')];return [L.length,L.filter(b=>(b.focus(),document.activeElement===b)).map(b=>b.id)]}"); ok(r[0] > 20 and not r[1], f'자판: 안 보이는 쪽의 단추에 초점이 감 {r}')  # v0.65 이 게임에서 Tab은 상태창을 여는 글쇠라 초점이 움직이지 않는다. 앞 판은 Tab을 눌러 보아서 늘 통과했다
         except Exception as e: fails.append(f'자판: {str(e).splitlines()[0][:140]}')
         c.close(); br.close()
     fails += ['오류 ' + e for e in dict.fromkeys(errs)]

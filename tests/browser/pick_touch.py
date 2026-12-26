@@ -1,7 +1,7 @@
 """고르기 창 누르기 시험
 (CDP Input.dispatchTouchEvent: touchEnd 에 적은 손가락이 떨어진다) (실제 브라우저, Playwright)
 사용: python3 tests/browser/pick_touch.py [게임.html]
- 1) 휴대폰: 한 손가락으로 이동을 누른 채 다른 손가락으로 전직 카드를 탭해도 전직된다. 펫 카드도 같다.
+ 1) 휴대폰: 한 손가락으로 이동을 누른 채 다른 손가락으로 전직 카드를 탭해도 전직된다. 펫의 칸과 정하는 단추도 같다.
  2) 휴대폰·PC: 한 번 누르면 정확히 한 번만 골라진다(두 번 처리되지 않는다).
  3) 2~5차 전직: 고르는 칸 전체가 눌린다(카드의 대부분이 반응하지 않던 문제).
 """
@@ -40,12 +40,14 @@ with sync_playwright() as p:
     ok(st['modal'] == 'petpick', f"전직 뒤 펫 창이 떠야 함 ({st})")
     pg.wait_for_timeout(700)
     if st['modal'] == 'petpick':
-        b = pg.locator('#petCards button').nth(1).bounding_box()
-        x2, y2 = b['x'] + b['width'] / 2, b['y'] + 60
-        T('touchStart', [tp(230, 690, 1), tp(x2, y2, 2)]); pg.wait_for_timeout(60); T('touchEnd', [tp(x2, y2, 2)])
-        pg.wait_for_timeout(250)
-        st = pg.evaluate("()=>({modal,pet:G.pet&&G.pet.type,p:window.__p||0})")
-        ok(st['pet'] == 'bear' and st['p'] == 1 and st['modal'] is None, f"이동을 누른 채 펫 카드 탭 → 반달곰 1번 ({st})")
+        # v0.65 휴대폰에서는 위의 칸을 눌러 살펴보고(아직 정해지지 않음) 아래 단추로 정한다
+        for sel, want in (('#ptb1', (None, 0, 'petpick')), ('#petGo', ('bear', 1, None))):
+            b = pg.locator(sel).bounding_box()
+            x2, y2 = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+            T('touchStart', [tp(230, 690, 1), tp(x2, y2, 2)]); pg.wait_for_timeout(60); T('touchEnd', [tp(x2, y2, 2)])
+            pg.wait_for_timeout(250)
+            st = pg.evaluate("()=>({modal,pet:G.pet&&G.pet.type,p:window.__p||0,at:petAt})")
+            ok((st['pet'], st['p'], st['modal']) == want and st['at'] == 1, f"이동을 누른 채 {sel} 탭 → {want}이어야 함 ({st})")
     T('touchEnd', [tp(230, 690, 1)])
     ok(not errs, f"휴대폰 오류: {errs}")
     ctx.close()
