@@ -262,22 +262,3 @@ function renderPersonal(box) {
     box.appendChild(d);
   }
 }
-/* 상태창: 이 판에서 힘을 내는 개인 수련 */
-function psStatus() {
-  if (!G.ps) return '';
-  return ['a', 'b', 'c']
-    .filter(k => G.ps[k])
-    .map(k =>
-      _t(
-        '<div class="strow pst-line"><span class="ic"><span class="seal" style="background:#8a6a2a">{g}</span></span><div><p><b>{n}</b> <small>개인 수련 {l}/{m}</small></p><p>{d}</p></div></div>',
-        {
-          g: '◆',
-          n: PS[G.cid][k].n,
-          l: G.ps[k],
-          m: psMax(k),
-          d: psText(G.cid, k, G.ps[k])
-        }
-      )
-    )
-    .join('');
-}

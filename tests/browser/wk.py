@@ -32,7 +32,7 @@ class WK:
         while time.monotonic() < t: Gtk.main_iteration_do(False) or time.sleep(.002)
     def js(s, fn, arg=None):
         r = []; code = f'(()=>{{try{{const v=({fn})({json.dumps(arg, ensure_ascii=False)});return JSON.stringify({{v:v===undefined?null:v}})}}catch(e){{return JSON.stringify({{e:String(e)}})}}}})()'
-        s.v.evaluate_javascript(code, -1, None, None, None, lambda v, q, *_: r.append(v.evaluate_javascript_finish(q).to_string())); s.until(r); o = json.loads(r[0])
+        s.v.evaluate_javascript(code, -1, None, None, None, lambda v, q, *_: r.append(v.evaluate_javascript_finish(q).to_string())); s.until(r, 150); o = json.loads(r[0])  # 재는 것이 많은 창은 바쁜 컴퓨터에서 40초를 넘긴다
         if 'e' in o: raise RuntimeError(o['e'])
         return o['v']
     def shot(s, path):

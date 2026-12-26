@@ -17,7 +17,8 @@ def ok(c, m):
 # 창 안에서 옆으로 넘치거나 잘린 글
 OVER = """(root)=>{const o=[];if(document.documentElement.scrollWidth>innerWidth)o.push('화면이 가로로 넘침');
  for(const e of document.querySelectorAll(root+' *')){if(!e.offsetParent||e.tagName==='IMG'||e.tagName==='CANVAS')continue;const r=e.getBoundingClientRect();if(r.width&&r.right>innerWidth+1)o.push('오른쪽 밖 '+e.tagName+' '+e.textContent.slice(0,24));
-  if(getComputedStyle(e).display!=='inline'&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='auto')o.push('칸 밖 '+e.tagName+' '+e.textContent.slice(0,24)+' '+e.scrollWidth+'>'+e.clientWidth);}return o;}"""
+  if(!e.matches('.pgo')&&getComputedStyle(e).display!=='inline'&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='auto')o.push('칸 밖 '+e.tagName+' '+e.textContent.slice(0,24)+' '+e.scrollWidth+'>'+e.clientWidth);}return o;}"""
+# .pgo(화면 아래에 붙는 단추 줄)의 바탕은 일부러 양옆 여백까지 칠한다
 START = """([cid,b])=>{meta.set.story=false;newGame(cid,null,0,'normal','normal',7);G.queue.length=0;show(null);const P=G.P;P.branch=b;P.tier=5;P.lvl=69;P.hp=P.maxHp=1e6;
  for(const t of CHARS[cid].branches[b].tiers.slice(0,5))addWeapon(t.skill,5);recompute();P.next=xpNeed(69);P.xp=P.next;gainXp(0);}"""
 with sync_playwright() as p:

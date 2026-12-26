@@ -47,6 +47,25 @@ function fitTitle() {
 }
 addEventListener('resize', fitTitle);
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitTitle); // 글꼴이 늦게 오면 글 높이가 바뀐다
+/* v0.67 상태창 · 결과 · 클럽 · 기록관도 한 장에 담는다: 넘칠 때만 f1 → f2 → …를 차례로 붙인다(무엇을 줄이는지는 shell.html의 v0.67 묶음).
+   고를 수 있는 글을 모두 겹쳐 놓고(.all) 가장 긴 것으로 잰다 → 다른 것을 골라도 줄었다 늘었다 하지 않는다. 높이를 정해 둔 창(넓은 화면의 상태창과 기록관)은 맨 끝의 단추가 창 밖으로 밀려나는지도 본다 */
+const FIT_WIN = {status: 3, over: 3, hub: 3, arch: 3};
+function fitWin(id) {
+  const n = FIT_WIN[id],
+    S = $('#' + id),
+    o = $('#overlay'),
+    end = e => e.getBoundingClientRect().bottom;
+  if (!n || S.hidden || o.hidden || !S.getBoundingClientRect) return;
+  S.classList.add('all');
+  for (let k = 0; k <= n; k++) {
+    for (let i = 1; i <= n; i++) S.classList.toggle('f' + i, i <= k);
+    if (o.scrollHeight <= o.clientHeight && end(S.lastElementChild) <= end(S) + 1) break;
+  }
+  S.classList.remove('all');
+}
+const fitNow = () => fitWin(modal);
+addEventListener('resize', fitNow);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitNow);
 /* 그림 단추의 도트(16×16) */
 // prettier-ignore
 const MENU_ART = {

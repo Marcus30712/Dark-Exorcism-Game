@@ -16,7 +16,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
       ok(o.desc && !bare.test(o.desc) && !/</.test(o.desc), `${id} LV${lv}: 카드의 글 「${o.desc}」`); ok(o.desc.replace(/ 증가/g, ' +') === WD[id].desc[lv], `${id} LV${lv}: 뜻이 달라짐 「${WD[id].desc[lv]}」 → 「${o.desc}」`);
     }
     ok(n > 300 && raw > 100, `강화 글을 다 보지 못함 ${n} · 표에 남은 「+」 ${raw}`);
-    start(); G.weapons = []; const bw = Object.keys(WD).find(k => WD[k].type === 'w' && !WD[k].fuse && WD[k].max > 1 && /\+\s*$/.test(WD[k].desc[1])); addWeapon(bw, 1); const row = stWeaponRow(G.weapons[0]); // 상태창의 「다음 레벨」도 같은 글로
+    start(); G.weapons = []; const bw = Object.keys(WD).find(k => WD[k].type === 'w' && !WD[k].fuse && WD[k].max > 1 && /\+\s*$/.test(WD[k].desc[1])); addWeapon(bw, 1); const row = stWeapon(G.weapons[0]).d; // 상태창의 「다음 레벨」도 같은 글로
     ok(row.includes(upTxt(WD[bw].desc[1])) && !row.includes(WD[bw].desc[1] + '<'), `상태창의 다음 레벨 「${(row.match(/다음 레벨[^<]*/) || [''])[0]}」 (표 「${WD[bw].desc[1]}」)`);
     // ② 진화 짝은 효과와 따로 담는다. 유물 카드는 제 이름을 되풀이하지 않는다
     start('photographer'); G.weapons = []; G.passives = {}; addWeapon('glassplate' in WD ? 'glassplate' : Object.keys(WD).find(k => WD[k].evo === 'tophat' && WD[k].job), 1);

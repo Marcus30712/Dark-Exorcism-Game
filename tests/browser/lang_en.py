@@ -24,12 +24,12 @@ STEPS += [(f'set_{t}', f"document.getElementById('updBar').hidden=true;show('tit
 STEPS += [('set_slow', "entOff=true;autoLow=true;openSettings('title');showSetTab('view');entOff=false;autoLow=false"), ('set_code', "openSettings('title');showSetTab('save');document.querySelector('details.savecode').open=true;document.getElementById('saveCodeUndo').hidden=false"),
   ('set_log', "diagNote('x','y');openSettings('title');showSetTab('app');for(const i of ['a2hsBtn','a2hsSteps','a2hsKeep'])document.getElementById(i).hidden=false;diagClear()")]
 STEPS += [('hub', 'openHub()'), ('shop', 'renderShop();show("shop")')]
-STEPS += [(f'arch{i}', f"openArch('title');document.querySelectorAll('#arch .tabs button')[{i}]?.click()") for i in range(3)]
+STEPS += [(f'arch{i}', f"openArch('title');document.querySelectorAll('#arch [role=tab]')[{i}].click()") for i in range(3)]
 STEPS += [('level', RUN % 'professor' + 'openLevel()'), ('level_doc', RUN % 'doctor' + LV + 'openLevel()'), ('level_hun', RUN % 'hunter' + LV + 'openLevel()'), ('level_gra', RUN % 'gravedigger' + LV + 'openLevel()'), ('level_pho', RUN % 'photographer' + LV + 'openLevel()'), ('level_acr', RUN % 'acrobat' + LV + 'openLevel()')]
 STEPS += [(f'adv_{c}', RUN % c + 'G.P.lv=10;openAdv()') for c in CIDS]
 STEPS += [('adv2', RUN % 'professor' + 'G.P.lv=20;G.P.tier=1;G.P.branch=0;openAdv()'), ('pet', RUN % 'professor' + 'openPet()'), ('bless', RUN % 'professor' + 'openBless()'), ('chest', RUN % 'professor' + 'openChest(2)'),
   ('tavern', RUN % 'professor' + 'G.coins=300;openTavern()'), ('path', RUN % 'professor' + 'openPath()'), ('seal', RUN % 'professor' + 'openSeal()'), ('endless', RUN % 'professor' + 'G.stage=9;openEndless()'), ('night', RUN % 'professor' + 'openNight(()=>{})'),
-  ('temper', RUN % 'professor' + 'openTemper(()=>{})'), ('fairy', RUN % 'professor' + 'openDk()'), ('hidden', RUN % 'professor' + 'G.stage=2;hidGate(()=>{})'), ('status', RUN % 'professor' + LV + 'openStatus()'), ('pause', RUN % 'professor' + 'openPause()'),
+  ('temper', RUN % 'professor' + 'openTemper(()=>{})'), ('fairy', RUN % 'professor' + 'openDk()'), ('hidden', RUN % 'professor' + 'G.stage=2;hidGate(()=>{})'), *((f'status_{t}', RUN % 'professor' + LV + f"stTab='{t}';openStatus()") for t in 'wps'), ('pause', RUN % 'professor' + 'openPause()'),
   ('trialend', RUN % 'professor' + 'G.stage=2;openTrialEnd(()=>{})'), ('code', RUN % 'professor' + 'openCode(()=>{})'), ('over', RUN % 'professor' + 'G.P.hp=0;endGame(false)'), ('win', RUN % 'professor' + 'G.stage=9;endGame(true)'), ('ending', RUN % 'professor' + 'openEnding(()=>{})')]
 STEPS += [(f'story{i}{k[0]}', RUN % 'professor' + f"G.stage={i};meta.set.story=true;openStory('{k}')") for i in range(10) for k in ('start', 'end')]
 # v0.59 낱말 가운데서 줄이 바뀐 글: 글자마다 자리를 재어, 띄어쓰기도 문장 부호도 없는 곳에서 아래로 내려간 것을 모은다
@@ -39,7 +39,7 @@ CHECK = r"""()=>{const H=/[가-힣「」『』]/,vis=e=>{const r=e.getBoundingCl
  const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||/SCRIPT|STYLE/.test(p.tagName)||!n.nodeValue.trim())continue;if(!vis(p))continue;const t=n.nodeValue.trim();
   if(H.test(t)&&!/^한국어$|언어 · Language/.test(t))ko.add(t.slice(0,60));
   const r=document.createRange();r.selectNodeContents(n);const b=r.getBoundingClientRect();if(b.right>innerWidth+1||b.left<-1)over.add('화면 밖: '+t.slice(0,50));
-  const bt=p.closest('button,.card,.sheet,.hcard,.it,.charcard,.setbox,.oneline,.danger,.npc');if(bt&&vis(bt)){const q=bt.getBoundingClientRect();if(b.right>q.right+1||b.left<q.left-1||(bt.tagName==='BUTTON'&&(b.bottom>q.bottom+2||b.top<q.top-2)))over.add('칸 밖: '+t.slice(0,50));}}
+  const bt=p.closest('button,.card,.sheet,.hcard,.it,.charcard,.setbox,.oneline,.danger,.vd');if(bt&&vis(bt)){const q=bt.getBoundingClientRect();if(b.right>q.right+1||b.left<q.left-1||(bt.tagName==='BUTTON'&&(b.bottom>q.bottom+2||b.top<q.top-2)))over.add('칸 밖: '+t.slice(0,50));}}
  for(const e of document.querySelectorAll('[title],[aria-label],[placeholder],img[alt]'))if(vis(e))for(const a of['title','aria-label','placeholder','alt']){const v=e.getAttribute(a);if(v&&H.test(v)&&!/언어 · Language/.test(v))ko.add('@'+a+' '+v.slice(0,50))}
  return {ko:[...ko],over:[...over],cut:CUT(document.body),modal}}""".replace('()=>{', '()=>{const CUT=' + CUT + ';', 1)
 fails = []; errs = []

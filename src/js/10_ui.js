@@ -122,33 +122,26 @@ function runGoals() {
   return {moved: moved.slice(0, 3), done};
 }
 function goalLine(g) {
-  const t = g.t;
-  let prog = '';
-  if (t.need > 1)
-    prog =
-      g.from !== undefined
-        ? t.need < 1000
-          ? ` · <b class="pgv">${g.from}/${t.need} → ${g.to}/${t.need}</b>`
-          : ` · <b class="pgv">${fmtN(g.from)} → ${fmtN(g.to)} / ${fmtN(t.need)}</b>`
-        : ` · <b class="pgv">${fmtN(g.v)}/${fmtN(t.need)}</b>`;
-  return _t(
-    '<li><img class="bd" src="{p}" alt=""><span><b>{n}</b> · {d}{prog}<small>보상: {rwText}</small></span></li>',
-    {p: taskBadge(t), n: t.n, d: t.d, prog: prog, rwText: t.rwText}
-  );
+  const t = g.t,
+    n = v => (t.need < 1000 ? v : fmtN(v)),
+    p = t.need > 1 ? (g.from !== undefined ? `${n(g.from)} → ${n(g.to)}/${n(t.need)}` : `${n(g.v)}/${n(t.need)}`) : '';
+  return `<div class="gl"><img src="${taskBadge(t)}" alt=""><span>${t.n}<small>${t.d}</small></span><span class="pv">${p}<small>${t.rwText}</small></span></div>`;
 }
+/* 결과 창의 과업: 이번에 이룬 것(두 줄까지)과 가까워진 것 셋(없으면 가까운 것 셋). 넘치면 fitWin이 셋째, 둘째 줄부터 뺀다 */
 function goalsHTML(R) {
-  const near = R && R.moved && R.moved.length ? null : nextGoals(3);
-  const list = near || R.moved;
-  let h = '';
-  if (R && R.done && R.done.length)
-    h += _t('<p class="gdone">이번에 이룬 과업 {length}개: {p}</p>', {
-      length: R.done.length,
-      p: R.done.map(t => t.n).join(' · ')
-    });
-  if (!list.length) h += _t('<p class="gdone">모든 과업을 이루었다.</p>');
-  else
-    h += `<h3>${near ? _t('가까운 과업') : _t('이번 출정으로 가까워진 과업')}</h3><ul>${list.map(goalLine).join('')}</ul>`;
-  return h + _t('<button class="btn ghost small" id="goalsMore" type="button">퇴마 수첩에서 모두 보기</button>');
+  const near = R && R.moved && R.moved.length ? null : nextGoals(3),
+    list = near || R.moved,
+    done = (R && R.done) || [];
+  return (
+    (done.length
+      ? _t('<p class="gdone"><b>이룬 과업 {length}개</b> {p}</p>', {
+          length: done.length,
+          p: done.map(t => t.n).join(' · ')
+        })
+      : '') +
+    `<h3>${list.length ? (near ? _t('가까운 과업') : _t('가까워진 과업')) : _t('모든 과업을 이루었다.')}` +
+    `<button class="glk" id="goalsMore" type="button">${_t('퇴마 수첩에서 모두 보기')}</button></h3>${list.map(goalLine).join('')}`
+  );
 }
 function hubGoalsHTML() {
   const g = nextGoals(3);
@@ -674,6 +667,8 @@ function applyOpt(o) {
 /* ======================= screens ======================= */
 const ARM_MS = 500; // 입력 보호: 고르기 창이 열린 뒤 0.5초 동안 누름 무시(프로젝트 규칙 0.3~0.6초, v17.2에서 0.18초 → 0.5초로 되돌림)
 const PREP_ARM = 350; // v0.64 창을 여닫는 단추를 두 번 누르면 바뀐 화면의 같은 자리에 있는 것까지 눌렸다(출정 준비의 카드와 「출정」, 수련장에서는 실링이 쓰임, 시작 화면에서는 다른 창이 열림)
+const PREP_SCREENS = new Set(['prep', 'shop', 'title', 'status', 'hub', 'arch', 'pause', 'over']);
+const OVER_ARM = 900; // v0.67 「다시 출정」이 늘 화면 아래에 있다. 쓰러지는 순간 그 자리에서 이동하던 엄지가 결과를 보기도 전에 누르지 않게
 const PICK_SCREENS = new Set(['levelup', 'adv', 'bless', 'petpick', 'pick', 'chest', 'scene']);
 let armUntil = 0;
 function show(id) {
@@ -681,7 +676,10 @@ function show(id) {
   $('#overlay').hidden = !id;
   $('#toast').classList.remove('over');
   $('#toast').style.visibility = id ? 'hidden' : ''; // v0.39 창 뒤에 큰 알림이 비치지 않게(없애면 닫을 때 움직임이 처음부터 다시 돌아서 가리기만)
+  const from = modal;
   modal = id;
+  if (FIT_WIN[id]) $('#overlay').scrollTop = 0; // 앞에 보던 창을 내려 두었어도 맨 위에서 연다
+  fitWin(id); // v0.67
   if (id === 'title') fitTitle();
   else titleView = null; // v0.57 다른 창에 다녀오면 고른 퇴마사의 카드로
   {
@@ -691,7 +689,13 @@ function show(id) {
   if (document.activeElement && document.activeElement.blur)
     document.activeElement.blur(); /* 창이 떠도 누르고 있는 이동 손가락은 놓지 않는다(v16.3 이동 중 카드 고르기, v17.2에서 되돌림) */
   const ov = $('#overlay');
-  const arm = PICK_SCREENS.has(id) ? ARM_MS : ['prep', 'shop', 'title'].includes(id) ? PREP_ARM : 0;
+  const arm = PICK_SCREENS.has(id)
+    ? ARM_MS
+    : id === 'over' && from !== 'codex'
+      ? OVER_ARM
+      : PREP_SCREENS.has(id)
+        ? PREP_ARM
+        : 0;
   if (arm) {
     armUntil = performance.now() + arm;
     ov.classList.add('arming');
@@ -1617,9 +1621,7 @@ function endGame(win) {
     $('#overEye').textContent = win ? 'TALE CLEAR' : 'TALE';
     // prettier-ignore
     $('#overTitle').textContent=win?_t("『{n}』{p} 끝맺었다 · {p2}{p3}",{n:T.n,p:LANG==='ko'?(jong(T.n)?'을':'를'):'',p2:fmtT(G.tale.time),p3:G.tale.rec?_t(" · 새 기록"):''}):_t("『{n}』 {p}막 「{name}」에서 쓰러졌다",{n:T.n,p:G.tale.act+1,name:A.name}); //i18n-skip 조사(간체 문구는 {p}를 쓰지 않음)
-    $('#overStats').innerHTML = statHTML() + overExtra(earned);
-    showGoals();
-    $('#overBuild').innerHTML = buildHTML();
+    fillOver(earned);
     setTimeout(() => show('over'), win ? 200 : 700);
     return;
   }
@@ -1630,9 +1632,7 @@ function endGame(win) {
       : G.trialEnd
         ? _t('체험판 원정을 모두 마쳤다')
         : _t('{p}번째 원정에서 쓰러졌다', {p: G.stage + 1});
-    $('#overStats').innerHTML = statHTML() + overExtra(earned);
-    showGoals();
-    $('#overBuild').innerHTML = buildHTML();
+    fillOver(earned);
     setTimeout(() => show('over'), win ? 200 : 700);
     return;
   }
@@ -1654,9 +1654,7 @@ function endGame(win) {
       : G.loop
         ? _t('끝없는 밤 {p}바퀴 · {name}에서 쓰러졌다', {p: G.loop + 1, name: curStg().name})
         : _t('{name}에서 쓰러졌다', {name: curStg().name});
-  $('#overStats').innerHTML = statHTML() + overExtra(earned);
-  showGoals();
-  $('#overBuild').innerHTML = buildHTML();
+  fillOver(earned);
   setTimeout(() => show('over'), win ? 200 : 700);
 }
 function showGoals() {
@@ -1664,26 +1662,60 @@ function showGoals() {
   const b = $('#goalsMore');
   if (b) b.onclick = () => openCodex('over');
 }
-function overExtra(earned) {
-  const r = G.archR,
-    J = jdate(r.t),
-    m = G.rs.mak || 0,
-    top = r.dmg[0];
-  return _t(
-    '<div><span>가져가는 실링</span><strong>+{earned}</strong></div><div><span>최대 연격</span><strong>{combo}</strong></div><div><span>막 의뢰</span><strong>{q}번</strong></div><div><span>브랜디</span><strong>+{m}병</strong></div>{p}<div><span>기록관</span><strong class="k">{j}</strong></div>',
-    {
-      earned: earned,
-      combo: r.combo,
-      q: r.q,
-      m: m,
-      p: top
-        ? _t('<div><span>주력</span><strong class="k">{p} {p2}%</strong></div>', {
-            p: srcName(top[0], r.cid, r.w),
-            p2: Math.round((top[1] / Math.max(1, r.tot)) * 100)
-          })
-        : '',
-      j: J.j
-    }
+/* 결과 창의 표: 큰 숫자 셋 · 가져가는 것 · 나머지(멈춤 창의 statHTML과 같은 것에 최대 연격 · 막 의뢰 · 주력을 더함) */
+function overHTML(earned) {
+  const P = G.P,
+    r = G.archR,
+    top = r.dmg[0],
+    rush = G.mode === 'rush',
+    names = (L, T) => L.map(k => T[k].n).join(' · '),
+    long = G.cards.length > 1;
+  return (
+    `<div class="big3">${[
+      [
+        rush ? _t('원정') : _t('막'),
+        rush ? `${G.stage + 1} / ${rushEnd() + 1}` : stageLabel(),
+        rush ? '' : stageLabel().length > 6 ? 'k l' : 'k'
+      ],
+      [_t('버틴 시간'), fmtT(totalTime()), ''],
+      [_t('처치'), G.kills.toLocaleString(), '']
+    ]
+      .map(([a, v, k]) => `<div><strong class="${k}">${v}</strong><span>${a}</span></div>`)
+      .join('')}</div><p class="gain">${_t('<span>가져가는 실링 <b>+{n}</b></span>', {n: earned.toLocaleString()})}` +
+    `${G.rs.mak ? _t('<span>브랜디 <b>+{n}</b>병</span>', {n: G.rs.mak}) : ''}</p><div class="nv">${[
+      [_t('레벨'), P.lvl, 'x'],
+      [_t('직업'), hyBr(className()), 'c'],
+      [_t('난이도'), DIFFS[G.diff].n],
+      [_t('불운'), G.curse, 'x'],
+      [_t('펫'), G.pet ? `${PETS[G.pet.type].n} Lv ${G.pet.lv}` : _t('없음|칸')],
+      [
+        _t('주력'),
+        top ? `${hyBr(srcName(top[0], r.cid, r.w))} ${Math.round((top[1] / Math.max(1, r.tot)) * 100)}%` : _t('없음|칸')
+      ],
+      [_t('최대 연격'), r.combo.toLocaleString(), 'x'],
+      [_t('막 의뢰'), _t('{n}번', {n: r.q})],
+      [_t('공격력'), pct(P.might), 'x'],
+      [_t('치명타'), pct(P.crit), 'x'],
+      [_t('남은 실링'), G.coins.toLocaleString(), long ? 'x w' : 'x'],
+      [_t('타로 카드'), G.cards.length ? names(G.cards, CARDS) : _t('없음'), long ? 'w' : ''],
+      ...((G.hyung || []).length ? [[_t('불길한 카드'), names(G.hyung, HYUNG), 'w']] : []),
+      ...(G.night.length ? [[_t('밤의 규칙'), names(G.night, NIGHT), 'w']] : [])
+    ]
+      .map(x => viewRow(...x))
+      .join('')}</div>`
+  );
+}
+/* 결과 창을 채운다. 머리(overEye · overTitle)는 부르는 곳에서 */
+function fillOver(earned) {
+  $('#overDate').textContent = ' · ' + jdate(G.archR.t).j;
+  $('#overStats').innerHTML = overHTML(earned);
+  showGoals();
+  const b = $('#overBuild');
+  b.innerHTML = buildHTML();
+  b.classList.toggle(
+    'many',
+    G.weapons.length + Object.keys(G.passives).length + Object.keys(G.bless).length + Object.keys(G.duo || {}).length >
+      18
   );
 }
 function openPause() {
@@ -2695,7 +2727,7 @@ function renderHelp() {
           r(
             I.status,
             _t(
-              '<b>캐릭터 상태창</b>: <b>C</b>(또는 Tab) 키나 오른쪽 아래 <b>상태</b> 버튼. 지금 쓰는 무기·직업 기술·유물·축복·기념품과 능력치, 무기마다 이번 출정에서 준 피해와 비중을 본다. 열어 둔 동안 게임이 멈춘다. 일시정지 화면에서도 열 수 있다.'
+              '<b>캐릭터 상태창</b>: <b>C</b>(또는 Tab) 키나 오른쪽 아래 <b>상태</b> 버튼. 지금 쓰는 무기·직업 기술·유물·축복·기념품과 능력치, 무기마다 이번 출정에서 준 피해와 비중을 본다. 칸을 누르면 자세한 글이 나온다. 열어 둔 동안 게임이 멈춘다. 일시정지 화면에서도 열 수 있다.'
             )
           ) +
           r(I.santong, _t('레벨업 화면: 숫자 키로 고르기, <b>R</b> 카드 섞기, <b>X</b> 물리기, <b>B</b> 봉인.')) +
@@ -3489,6 +3521,10 @@ $('#hubGo').onclick = () => {
   show('title');
 };
 $('#hubArch').onclick = () => openArch('hub');
+$('#hubNpcs').onclick = e => {
+  const b = e.target.closest('[data-k]');
+  if (b) hubPick(b.dataset.k);
+};
 $('#archBtn').onclick = () => openArch('title');
 $('#archBack').onclick = () => {
   if (archFrom === 'hub') openHub();
@@ -3508,6 +3544,10 @@ $('#tabCls').onclick = () => {
 $('#tabLog').onclick = () => {
   archTab = 'log';
   renderArch();
+};
+$('#archBody').onclick = e => {
+  const b = e.target.closest('[data-k]');
+  if (b) archPick(+b.dataset.k);
 };
 $('#pauseBtn').onclick = openPause;
 $('#statBtn').onclick = e => {
@@ -3532,6 +3572,10 @@ $('#tabStS').onclick = () => {
 $('#tabStA').onclick = () => {
   stTab = 'a'; // v22.2 견습
   renderStatus();
+};
+$('#stBody').onclick = e => {
+  const b = e.target.closest('[data-k]');
+  if (b) stPick(b.dataset.k);
 };
 $('#callBtn').onclick = e => {
   e.stopPropagation();
