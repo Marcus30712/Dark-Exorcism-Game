@@ -527,35 +527,32 @@ function evoState(o) {
 }
 const epH = (id, name, own, lv) =>
   `<span class="ep ${own ? 'own' : 'no'}"><img src="${lv ? wIcon({id, lv}) : ICON[id]}" alt="">${name}</span>`;
+/* 카드 아래의 진화 짝(v0.66 한 짝이 한 줄): 무기 카드는 짝 유물을, 유물 카드는 짝인 무기를 적는다. 카드 자신의 이름은 되풀이하지 않는다 */
 function evoHTML(o) {
   const st = evoState(o);
   if (!st) return '';
-  if (st.kind === 'w') {
-    const r = st.rows[0];
-    return _t(
-      '<span class="evo"><span class="et">진화 짝</span> {p} <i class="{p2}">{p3}</i> → <b>{evoName}</b>{p4}</span>',
-      {
-        p: epH(r.pid, PD[r.pid].name, r.own),
-        p2: r.own ? 'y' : 'n',
-        p3: r.own ? _t('보유') : _t('아직 없음'),
-        evoName: r.evoName,
-        p4: st.ready
-          ? _t('<em>{p}보물상자를 열면 진화</em>', {p: o.k === 'wup' ? _t('이번에 LV ') + WD[o.id].max + ' · ' : ''})
-          : ''
-      }
-    );
-  }
-  const pn = PD[o.id].name;
-  return _t('<span class="evo"><span class="et">진화 짝</span>{p}{p2}</span>', {
-    p: st.rows
-      .map(
-        r =>
-          `<span class="er">${epH(r.wid, r.own ? wName({id: r.wid, lv: r.lv}) : WD[r.wid].name, r.own, r.own && r.lv)} <i class="${r.own ? 'y' : 'n'}">${r.own ? _t('보유 LV ') + r.lv : _t('없음|짝')}</i> + ${pn} → <b>${r.evoName}</b></span>`
-      )
-      .join(''),
-    p2: st.ready ? _t('<em>보물상자를 열면 진화</em>') : ''
-  });
+  const row = r => {
+    const none = _t('없음|짝'),
+      [mate, have] =
+        st.kind === 'w'
+          ? [epH(r.pid, PD[r.pid].name, r.own), r.own ? _t('보유') : none]
+          : [
+              epH(r.wid, r.own ? wName({id: r.wid, lv: r.lv}) : WD[r.wid].name, r.own, r.own && r.lv),
+              r.own ? _t('보유 LV ') + r.lv : none
+            ];
+    return `<span class="er">${mate} <i class="${r.own ? 'y' : 'n'}">${have}</i> → <b>${r.evoName}</b></span>`;
+  };
+  const soon = !st.ready
+    ? ''
+    : o.k === 'wup'
+      ? _t('이번에 LV {n} · 보물상자를 열면 진화', {n: WD[o.id].max})
+      : _t('보물상자를 열면 진화');
+  return `<span class="evo"><span class="et">${_t('진화 짝')}</span>${st.rows.map(row).join('')}${soon && `<em>${soon}</em>`}</span>`;
 }
+/* 「피해 +」처럼 숫자 없이 끝나는 강화 글은 잘린 글처럼 보인다 → 「피해 증가」. 표의 글은 조선판과 같게 두고 보일 때만 바꾼다(v0.66) */
+const upTxt = t => t.replace(/ ?\+(?=\s*(?:,|$))/g, _t(' 증가'));
+/* 영어의 「Resurrectionist-Catcher」 같은 이름: 사파리는 keep-all이면 붙임표 뒤에서도 줄을 바꾸지 않아 좁은 칸 밖으로 나간다 → 나눌 자리를 넣는다 */
+const hyBr = s => s.replace(/-/g, '-<wbr>');
 function decorate(o) {
   if (o.k === 'heal')
     return {
@@ -617,7 +614,8 @@ function decorate(o) {
         ...o,
         ic: wIconHTML({id: o.id, lv: 1}),
         name: wName({id: o.id, lv: 1}),
-        desc: d.desc[0] + evoHTML(o),
+        desc: d.desc[0],
+        evo: evoHTML(o),
         badge: d.job ? _t('전용 무기') : _t('신규 무기'),
         bc: d.job ? 'job' : 'new',
         pair: !!(evoState(o) || {}).pair
@@ -626,7 +624,8 @@ function decorate(o) {
       ...o,
       ic: wIconHTML(w),
       name: !w.evo && d.lvName && wName(w) !== wName(w, w.lv + 1) ? `${wName(w)} → ${wName(w, w.lv + 1)}` : wName(w),
-      desc: d.desc[w.lv] + evoHTML(o),
+      desc: upTxt(d.desc[w.lv]),
+      evo: evoHTML(o),
       badge: `LV ${w.lv} → ${w.lv + 1}`,
       bc: d.type === 'c' ? 'cls' : '',
       pair: !!(evoState(o) || {}).pair
@@ -638,7 +637,8 @@ function decorate(o) {
     ...o,
     ic: iconHTML(o.id),
     name: d.name,
-    desc: d.desc + evoHTML(o),
+    desc: d.desc,
+    evo: evoHTML(o),
     badge: l ? `LV ${l} → ${l + 1}` : d.job ? _t('전용 유물') : _t('신규 유물'),
     bc: l ? '' : d.job ? 'job' : 'new',
     pair: !!(evoState(o) || {}).pair
@@ -754,8 +754,8 @@ function openLevel(regen = true) {
 function renderLevel() {
   const box = $('#luCards');
   box.innerHTML = '';
-  box.classList.toggle('banmode', banMode);
-  $('#luEye').textContent = `LEVEL UP · LV ${G.P.lvl}`;
+  box.className = `cards n${curOpts.length}${banMode ? ' banmode' : ''}`; // n1~n5: 고를 수. 모양 규칙이 읽어 줄과 높이를 정한다
+  $('#luEye').textContent = 'LV ' + G.P.lvl;
   $('#luTitle').textContent = banMode
     ? _t('봉인할 것을 고르세요')
     : [_t('수련의 결실'), _t('깨달음이 오다'), _t('기운이 차오른다'), _t('한 고비를 넘다')][G.P.lvl % 4];
@@ -763,7 +763,7 @@ function renderLevel() {
     const bt = document.createElement('button');
     bt.className = 'card' + (o.pair ? ' pair' : '');
     bt.id = 'opt' + i;
-    bt.innerHTML = `<span class="ic">${o.ic}</span><div class="cm"><span class="bdgs"><span class="badge ${o.bc}">${o.badge}</span>${o.pair ? _t('<span class="badge pairb">진화 짝</span>') : ''}</span><b>${o.name}</b><p>${o.desc}</p></div><kbd>${i + 1}</kbd>`;
+    bt.innerHTML = `<span class="ic">${o.ic}</span><span class="nb"><b class="nm${/→|.{25}/.test(o.name) ? ' lng' : ''}">${hyBr(o.name)}</b><span class="badge ${o.bc}">${o.badge}</span></span><p>${o.desc}</p>${o.evo || ''}<kbd>${i + 1}</kbd>`;
     bt.onclick = () => pickOpt(i);
     box.appendChild(bt);
   });
@@ -832,45 +832,37 @@ function grantTier(bi, bonus) {
   sfx('w_calling', undefined, P.tier === 6);
   if (P.tier === 1 && !G.pet && G.mode !== 'tale') openPet();
 }
+/* 갈래에서 앞으로 될 직업: 레벨 · 이름 · 기술 */
+const advNext = br =>
+  br.tiers.slice(1).map((t, i) => ({lv: i === 4 ? FINAL_LV : (i + 2) * 10, name: t.name, sk: WD[t.skill].name}));
+/* v0.66 한 화면. 첫 전직: 두 길을 나란히(카드를 누르면 정해진다). 둘째부터: 새 직업의 알림판(누르는 것이 아님)과 함께 받을 수련 셋 */
 function openAdv() {
   const P = G.P,
     C = CHARS[G.cid],
-    box = $('#advCards');
+    box = $('#advCards'),
+    lede = $('#advLede');
   box.innerHTML = '';
   advPick = [];
   const fin = P.tier === 5; // v0.52 마지막 전직
-  $('#advEye').textContent = fin
-    ? 'LAST CALLING · LV ' + FINAL_LV
-    : _t('CLASS ADVANCE · {p}차 · LV {p2}', {p: P.tier + 1, p2: (P.tier + 1) * 10});
+  $('#advEye').textContent = 'LV ' + (fin ? FINAL_LV : (P.tier + 1) * 10);
+  box.className = P.tier ? 'advcards one' : 'advcards';
+  const top = (t, badge) =>
+      `<div class="top"><img src="${big(charSpr(t.look).n, 5)}" alt=""><div><span class="badge cls">${badge}</span><b>${hyBr(t.name)}</b></div></div>`,
+    art = (t, lab) => `<div class="sk">${iconHTML(t.skill)}<div>${lab}<p>${psTie(WD[t.skill].desc[0])}</p></div></div>`,
+    gain = t => `<div class="bn">${_t('전직 보너스 · {bonus}', {bonus: t.bonus})}</div>`;
   if (P.tier === 0) {
     $('#advTitle').textContent = _t('전직의 갈림길');
-    $('#advLede').textContent = _t(
-      '한 길을 고르면 되돌릴 수 없다. 레벨 20·30·40·50에 같은 길의 다음 직업으로 오르며, 단계마다 새 기술과 새 차림을 얻는다.'
-    );
+    lede.textContent = _t('한 길을 고르면 되돌릴 수 없다.');
     C.branches.forEach((br, i) => {
       const t = br.tiers[0],
-        sk = WD[t.skill];
-      const bt = document.createElement('button');
+        bt = document.createElement('button');
       bt.className = 'adv';
       bt.id = 'adv' + i;
-      bt.innerHTML = _t(
-        '<span class="badge cls">{name}</span><div class="top"><img src="{p}" alt=""><b>{name2}</b></div><div class="sk">{p2}고유 기술 · {name3}</div><p>{p3}</p><div class="bn">전직 보너스 · {bonus}</div><div class="tree">{name4} → <span>{name5}</span> → {p4}</div>',
-        {
-          name: br.name,
-          p: big(charSpr(t.look).n, 5),
-          name2: t.name,
-          p2: iconHTML(t.skill),
-          name3: sk.name,
-          p3: sk.desc[0],
-          bonus: t.bonus,
-          name4: C.name,
-          name5: t.name,
-          p4: br.tiers
-            .slice(1)
-            .map(x => `${x.name}${LANG === 'ko' ? '' : ' '}(${WD[x.skill].name})`)
-            .join(' → ')
-        }
-      );
+      bt.innerHTML = `${top(t, br.name)}${art(t, _t('고유 기술 · {name}', {name: WD[t.skill].name}))}${gain(t)}<dl class="advnx">${advNext(
+        br
+      )
+        .map(x => `<dt>LV${x.lv}</dt><dd class="nn">${hyBr(x.name)}</dd><dd>${x.sk}</dd>`)
+        .join('')}</dl>`;
       bt.onclick = () => grantTier(i);
       box.appendChild(bt);
       advPick.push(() => grantTier(i));
@@ -878,46 +870,41 @@ function openAdv() {
   } else {
     const br = C.branches[P.branch],
       t = br.tiers[P.tier],
-      sk = WD[t.skill];
+      name = WD[t.skill].name;
     $('#advTitle').textContent = _t('{name}에서 {name2:으로}', {name: br.tiers[P.tier - 1].name, name2: t.name});
-    $('#advLede').textContent = fin
-      ? _t('19세기에 실제로 살았던 사람의 이름을 잇는다. 함께 받을 수련 하나를 고르면 전직이 끝난다.')
-      : _t('새 직업과 기술, 새 차림이 주어진다. 함께 받을 수련 하나를 고르면 전직이 끝난다.');
+    lede.textContent = fin ? _t('19세기에 실제로 살았던 사람의 이름을 잇는다.') : '';
     const card = document.createElement('div');
     card.className = 'adv advinfo';
     const bonus = TIER_BONUS.slice()
       .sort(() => rand() - 0.5)
       .slice(0, 3);
-    card.innerHTML = _t(
-      '<span class="badge cls">{p}</span><div class="top"><img src="{p2}" alt=""><b>{name2}</b></div><div class="sk">{p3}{art}</div><p>{p4}</p><div class="bn">전직 보너스 · {bonus}</div><div class="tree">{p5}</div>',
-      {
-        p: fin ? _t('{name} · 마지막 전직', {name: br.name}) : _t('{name} · {p}차', {name: br.name, p: P.tier + 1}),
-        p2: big(charSpr(t.look).n, 5),
-        name2: t.name,
-        p3: iconHTML(t.skill),
-        art: fin ? _t('완성된 고유 기술 · {name}', {name: sk.name}) : _t('고유 기술 · {name}', {name: sk.name}),
-        p4: sk.desc[0] + (t.who ? `<br><small class="who">${t.who}</small>` : ''),
-        bonus: t.bonus,
-        p5: br.tiers.map((x, i) => (i === P.tier ? `<span>${x.name}</span>` : x.name)).join(' → ')
-      }
-    );
+    card.innerHTML = `${top(
+      t,
+      fin ? _t('{name} · 마지막 전직', {name: br.name}) : _t('{name} · {p}차', {name: br.name, p: P.tier + 1})
+    )}${art(t, fin ? _t('완성된 고유 기술 · {name}', {name}) : _t('고유 기술 · {name}', {name}))}${
+      t.who ? `<p class="who">${t.who}</p>` : ''
+    }${gain(t)}<div class="tree">${br.tiers.map((x, i) => (i === P.tier ? `<span>${x.name}</span>` : x.name)).join(' → ')}</div>`;
     box.appendChild(card);
     /* v16.3 고르는 칸: 레벨업 카드처럼 칸 전체가 버튼 (전에는 큰 카드의 대부분이 눌리지 않고 아래 작은 버튼만 반응했다) */
-    const picks = document.createElement('div');
-    picks.className = 'cards advpicks';
+    const side = document.createElement('div'),
+      ask = document.createElement('p'),
+      picks = document.createElement('div');
+    side.className = 'advside';
+    ask.className = 'psub';
+    ask.textContent = _t('함께 받을 수련을 하나 고르면 전직이 끝난다.');
+    picks.className = 'advpicks';
     bonus.forEach((bn, i) => {
       const bb = document.createElement('button');
       bb.className = 'card advpick';
       bb.id = 'adv' + i;
-      bb.innerHTML = _t(
-        '<span class="ic"><span class="seal" style="background:#2f6b5a">▲</span></span><div class="cm"><span class="badge cls">함께 받을 수련</span><b>{n}</b><p>고르면 {name:으로} 전직한다.</p></div><kbd>{p}</kbd>',
-        {n: bn.n, name: t.name, p: i + 1}
-      );
+      bb.innerHTML = `<span class="ic"><span class="seal" style="background:#2f6b5a">▲</span></span><b>${bn.n}</b><kbd>${i + 1}</kbd>`;
       bb.onclick = () => grantTier(P.branch, bn);
       picks.appendChild(bb);
       advPick.push(() => grantTier(P.branch, bn));
     });
-    box.appendChild(picks);
+    side.appendChild(ask);
+    side.appendChild(picks);
+    box.appendChild(side);
     card.onclick = () => {
       picks.scrollIntoView({block: 'nearest', behavior: 'smooth'});
       picks.classList.remove('nudge');
@@ -925,6 +912,7 @@ function openAdv() {
       picks.classList.add('nudge');
     };
   }
+  lede.hidden = !lede.textContent;
   show('adv');
   sfx('w_adv');
 }

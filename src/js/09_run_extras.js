@@ -1248,7 +1248,7 @@ function stWeaponRow(w) {
     desc = d.fuse ? d.fuse.d : w.evo ? d.evoDesc : d.desc[0];
   const next =
     !d.fuse && !w.evo && w.lv < max && d.desc[w.lv]
-      ? _t('<p><small>다음 레벨: {p}</small></p>', {p: d.desc[w.lv]})
+      ? _t('<p><small>다음 레벨: {p}</small></p>', {p: upTxt(d.desc[w.lv])})
       : '';
   const evo =
     !cls && !w.evo && !d.fuse && d.evo && PD[d.evo]

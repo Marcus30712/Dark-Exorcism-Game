@@ -1,4 +1,4 @@
-"""진화 짝 카드 · 조합 시험장 브라우저 시험 (v17.4, Playwright)
+"""진화 짝 카드 · 조합 시험장 브라우저 시험 (v17.4 · v0.66에 다시 맞춤, Playwright)
 사용: python3 tests/browser/evo_cards.py [게임.html] [모음그림폴더]
  1) 진화 무기 32종마다 레벨업 창에 카드 4장을 띄운다(상태: 짝 있음 유물 / 짝 없음 무기 / 진화 준비 / 진화 완료 유물).
     휴대폰(390×844)·PC(1280×800)에서 글자 넘침, 깨진 아이콘, 강조 테두리가 맞는지 검사한다.
@@ -33,7 +33,7 @@ with sync_playwright() as p:
                              device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob)
         ctx.route('**/fonts.g*/**', lambda r: r.abort()); pg = ctx.new_page()
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto(url + q); pg.wait_for_timeout(400)
+        pg.goto(url + q); pg.wait_for_timeout(400); pg.evaluate("()=>{meta.set.story=false}")  # 막 이야기 창은 끈다(v0.24부터 판이 시작될 때 먼저 열린다)
         return ctx, pg, errs
     for mob in (True, False):
         ctx, pg, errs = page(mob); tag = '휴대폰' if mob else 'PC'
@@ -62,7 +62,7 @@ with sync_playwright() as p:
         ctx, pg, errs = page(mob, '?combo'); tag = '시험장 ' + ('휴대폰' if mob else 'PC')
         before = pg.evaluate("()=>localStorage.getItem(SAVE_KEY)")
         ok(pg.evaluate("()=>modal") == 'lab', tag + ': ?combo로 열면 시험장 화면')
-        rows = pg.locator('#labList .labrow'); ok(rows.count() == 36, tag + f': 목록 {rows.count()}줄')   # v21.2 백정 진화 무기 4 → 32+4
+        rows = pg.locator('#labList .labrow'); ok(rows.count() == pg.evaluate('()=>labList().length') == 32, tag + f': 목록 {rows.count()}줄')   # 퇴마사 여섯의 진화 무기 서른둘
         if mob: pg.screenshot(path=str(out / 'lab_phone.png'))
         ok(pg.evaluate("()=>{const l=document.querySelector('#labList');return [...l.querySelectorAll('.labrow')].every(r=>r.scrollWidth<=r.clientWidth+1)}"), tag + ': 목록 줄 넘침')
         for idx in (0, 16, 31):
