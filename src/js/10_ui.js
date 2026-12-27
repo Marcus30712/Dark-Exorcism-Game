@@ -3309,7 +3309,8 @@ function renderHelp() {
           k =>
             `<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:${k === 'easy' ? '#2f6b5a' : k === 'hard' ? '#7a2018' : '#3a5f9e'}">${DIFFS[k].n[0]}</span></span><div><p><b>${DIFFS[k].n}</b> · ${DIFFS[k].d}</p></div></div>`
         )
-        .join('') + _t('<p>모든 난이도에서 막 보스는 중간 보스를 토벌한 뒤에 나타난다.</p>')
+        .join('') + _t('<p>모든 난이도에서 막 보스는 중간 보스를 토벌한 뒤에 나타난다.</p>') +
+        _t('<p>어려움에서는 중간 보스도 필살기를 쓰고, 엘리트를 거느리고 나온다. 제4막부터 더해지는 것은 원정과 끝없는 밤, 숨은 막에는 없다.</p>')
     );
     h += hcard(
       _t('타로 카드'),

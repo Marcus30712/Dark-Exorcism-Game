@@ -26,6 +26,7 @@
 
 | 명령 | 하는 일 |
 |---|---|
+| `WHO=mid,good DIFF=hard SEED=21,121 UPG=3 node tests/harness.js index.html tools/run_bot.js` | 한 판(제1~10막)을 통째로 해 보는 로봇(v0.72): 막마다 체력이 가장 낮았을 때, 아슬아슬한 순간, 쓰러진 막을 잰다. 난이도의 맵기를 앞 판과 견줄 때 쓴다(한 판에 30초쯤. `RUN=professor,21,hard,mid`면 그 판만) |
 | `N=10 node tests/harness.js index.html tools/foe_strength.js` | 강적 마흔의 세기를 같은 장면에서 잰다(v0.69): 단둘이 싸워 받은 피해를 잘 피하는 사람 · 보통 사람 · 보지 않고 걷는 사람으로 나누어 센다. 두 판을 견줄 때는 앞 판의 `index.html`로도 돌린다. 고르기(`KIND`·`IDS`·`DIFFS`·`HOWS`)는 파일 머리에 |
 | `python3 tools/port_doctor.py <조선판 저장소>` | 조선판 소스(`/home/claude/marcus30712/joseon-exorcism-game/src/js`)에서 「의원」의 무기·기술·유물·전직·합공을 뽑아 이름표와 글을 바꾸고 `src/js/04c_doctor.js`를 다시 만든다. 공용 조각은 `tools/port_lib.py` |
 | `JOB=uiwon MAP='{...}' node tests/harness.js <조선판>/index.html tools/job_fixture.js` | 조선판 빌드에서 그 직업의 규칙(동작 코드·수치)을 뽑는다 → `JOBFIX` 뒤의 JSON을 `tests/fixtures/<직업>_rules.json`에 저장 |
