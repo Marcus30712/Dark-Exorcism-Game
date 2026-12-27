@@ -3,7 +3,7 @@
 1) 빌드된 index.html을 휴대폰 크기(390×844, 2배)로 열어 실제 게임 화면 여섯 장(시작 화면 · 2막 보스전 · 레벨업 창 · 유령 열차 · 가면무도회 · 유령 사진 찍기)을 찍고
 2) 게임의 그림(교수의 전직 모습, 막 보스·중간 보스)을 뽑아 3) 카드 여섯 장을 HTML로 그려 찍는다.
 카드의 숫자(막 10 · 괴물 68 · 강적 40 · 별자리 12 · 타로 11)는 글에 적혀 있으니 게임이 바뀌면 함께 고친다. 퇴마사·전직·무기·과업 수는 게임에서 센다(v0.16).
-  python3 tools/cards.py      # 1분 남짓. README의 그림 주소도 지금 판 번호로 바꾸고, 링크 미리보기 그림 docs/app/og.png(1200×630)도 다시 만든다
+  python3 tools/cards.py      # 1분 남짓. README의 그림 주소도 지금 판 번호로 바꾼다. 링크 미리보기 그림은 tools/promo.py가 만든다
   FONTS=<@fontsource가 깔린 node_modules>  를 주면 게임 화면을 사이트와 같은 글꼴로 찍는다(구글 글꼴에 못 닿는 곳에서)
 글꼴은 이 컴퓨터의 Noto Sans CJK KR · Noto Serif CJK KR.
 """
@@ -109,10 +109,7 @@ h1{font:900 104px/1.14 'Noto Sans CJK KR',sans-serif;margin-top:26px;letter-spac
     c2 = br.new_context(viewport={'width': 1620, 'height': 1000}); pg = c2.new_page()
     for i, body in enumerate(cards, 1):
         pg.set_content(page(i, body)); pg.wait_for_timeout(300); pg.screenshot(path=str(IMG / f'card-0{i}-{VER}.png'))
-    # 링크 미리보기(카카오톡 등): 1200×630
-    c3 = br.new_context(viewport={'width': 1200, 'height': 630}); pg = c3.new_page()
-    pg.set_content(f"<!doctype html><meta charset=utf-8><style>{CSS} body{{width:1200px;height:630px}} .og{{position:absolute;left:70px;top:150px}} .og h1{{font-size:112px;margin:0;font-family:'Noto Serif CJK KR',serif}} .og p{{font-size:34px;color:#b8b0c4;margin-top:22px;line-height:1.5}} .og i{{font:500 24px Georgia,serif;color:#c9a24a;letter-spacing:.4em}} .mo{{position:absolute;right:40px;bottom:50px;display:flex;align-items:flex-end;gap:0}} .he{{position:absolute;left:70px;bottom:44px;display:flex;gap:0;align-items:flex-end}} .he img{{height:104px}}</style><div class=stars></div><div class=og><i>DARK EXORCISM</i><h1>어둠 <em>퇴마</em>록</h1><p>가스등이 꺼지면 괴물이 몰려온다<br>19세기 고딕 호러 도트 로그라이크</p></div><div class=he>{''.join(f"<img class=px src='{h}'>" for h in spr['heroes'])}</div><div class=mo><img class=px src='{spr['mon'][9]['img']}' style='height:380px'><img class=px src='{spr['mon'][0]['img']}' style='height:190px'></div>")
-    pg.wait_for_timeout(300); pg.screenshot(path=str(ROOT / 'docs' / 'app' / 'og.png')); br.close()
+    br.close()
 for f in IMG.glob('card-0*-v*.png'):
     if not f.name.endswith(f'-{VER}.png'): f.unlink()   # 옛 판의 카드는 지운다
 rd = ROOT / 'README.md'; t = rd.read_text(encoding='utf8'); t2 = re.sub(r'(docs/img/card-0\d)-v[\w.]+\.png', lambda m: f'{m.group(1)}-{VER}.png', t)

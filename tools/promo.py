@@ -1,6 +1,8 @@
 """홍보 영상 10초와 대표 그림을 만든다: docs/assets/promo/dark-exorcism-{ko,en}.mp4 · .png (v0.71)
+게임 주소를 붙였을 때 뜨는 미리보기 그림 docs/app/link-preview.png(1920×1008)도 함께 만든다. 그림을 바꾸면 파일 이름도 바꾼다(카카오톡 · X가 옛 그림을 저장해 둔다)
 쓰는 법: python3 tools/promo.py frames <pixelcore 저장소> <장면 폴더> [처음 끝]   장면 100장(0.1초마다, 384×216). 한 장에 10초쯤, 둘로 나눠 돌려도 된다
          python3 tools/promo.py film <장면 폴더> <@fontsource 폴더>             제목 · 소리를 얹어 완성(1분쯤)
+         python3 tools/promo.py preview <장면 폴더> <@fontsource 폴더>          미리보기 그림만
 그림은 tools/scenes/film.js. 소리는 모두 게임의 것이다: 배경음 mp3와 효과음 요리법(tools/promo_sfx.test.js가 게임 파일에서 꺼낸다).
 필요한 것: tools/scenes/build.py와 같고 ffmpeg."""
 import sys, json, time, base64, shutil, subprocess, tempfile, pathlib
@@ -65,8 +67,15 @@ def sound(tmp):
     with wave.open(str(w), 'wb') as o: o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((mix * 32767).astype('<i2').tobytes())
     return w
 
+def preview(D, fonts, tmp=None):
+    """대표 그림의 한국어판을 미리보기 비율(1.91:1)로: 위를 16줄 잘라 뾰족탑을 살리고, 제목은 56줄 올린다"""
+    if not tmp: tmp = pathlib.Path(tempfile.mkdtemp()); TMP.append(tmp); plates(fonts, tmp)
+    a = np.asarray(Image.open(D / '039.png').convert('RGB').resize((1920, 1080), 0)).astype(np.float32)[16:1024] * (1 - .75 * np.clip((np.arange(1008) - 560) / 280, 0, 1))[:, None, None]
+    p = np.asarray(Image.open(tmp / 'poster_ko.png').convert('RGBA')).astype(np.float32)[72:1080]; q = p[..., 3:] / 255; f = ROOT / 'docs' / 'app' / 'link-preview.png'
+    Image.fromarray(np.clip(a * (1 - q) + p[..., :3] * q, 0, 255).astype(np.uint8)).quantize(200, dither=0).save(f, optimize=True); print('→', f.relative_to(ROOT), f'{f.stat().st_size // 1024}KB')
+
 def film(D, fonts):
-    OUT.mkdir(parents=True, exist_ok=True); tmp = pathlib.Path(tempfile.mkdtemp()); TMP.append(tmp); plates(fonts, tmp); wav = sound(tmp)
+    OUT.mkdir(parents=True, exist_ok=True); tmp = pathlib.Path(tempfile.mkdtemp()); TMP.append(tmp); plates(fonts, tmp); preview(D, fonts, tmp); wav = sound(tmp)
     F = [np.asarray(Image.open(D / f'{i:03d}.png').convert('RGB').resize((1920, 1080), 0)).astype(np.float32) for i in range(FPS * SEC)]
     def over(a, plate, k): q = plate[..., 3:] * (k / 255); return a * (1 - q) + plate[..., :3] * q
     P = lambda k, L: np.asarray(Image.open(tmp / f'{k}_{L}.png').convert('RGBA')).astype(np.float32)
@@ -84,12 +93,12 @@ def film(D, fonts):
         a = F[39] * (1 - .75 * np.clip((np.arange(1080) - 620) / 300, 0, 1))[:, None, None]; Image.fromarray(np.clip(over(a, P('poster', L), 1), 0, 255).astype(np.uint8)).quantize(200, dither=0).save(OUT / f'dark-exorcism-{L}.png', optimize=True)
         print('→', out.relative_to(ROOT), f'{out.stat().st_size // 1024}KB', flush=True)
 
-def film_clean(D, fonts):
-    try: film(D, fonts)
+def clean(f, D, fonts):
+    try: f(D, fonts)
     finally: [shutil.rmtree(t, ignore_errors=True) for t in TMP]
 
 if __name__ == '__main__':
     A = sys.argv[1:]
     if len(A) >= 3 and A[0] == 'frames': frames(A[1], pathlib.Path(A[2]), *map(int, A[3:5]))
-    elif len(A) == 3 and A[0] == 'film': film_clean(pathlib.Path(A[1]), pathlib.Path(A[2]))
+    elif len(A) == 3 and A[0] in ('film', 'preview'): clean(film if A[0] == 'film' else preview, pathlib.Path(A[1]), pathlib.Path(A[2]))
     else: raise SystemExit(__doc__)
