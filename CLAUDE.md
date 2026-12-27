@@ -21,6 +21,9 @@
   - 두 줄이 직각으로 만나는 십자, 다섯 꼭짓점의 별이 되지 않게 한다. 느낌표와 붉은 빛은 이어진 경고에 하나만(`nmMark`).
   - 이름과 피하는 법은 이 표에만 둔다(도감 · 안내서 · 원정 카드가 읽는다). 영어는 `src/i18n/en/8_new_moves.json`. 기술 안에서 `sfx('k_…')`를 부르면 `SFX_KNOCK_NEW`(05i)에 적는다(`new_moves_text` 시험).
   - 고치면 `ONLY=<괴물> SHOW=1 node tests/harness.js index.html tests/unit/new_moves.test.js`(가만히 선 사람 · 걷는 사람 · 피하는 사람이 맞는 수)와 `python3 tests/browser/new_moves.py <그림 폴더> <괴물> [너비x높이]`(네 장면씩). 세기는 `tools/foe_strength.js`로 앞 판과 견준다: 새 기술이 보통보다 순하면 어려움이 오히려 쉬워진다.
+- 어려움은 본편 제4막부터 더 맵다(v0.72, 사용자 승인 예외, 설계 `docs/superpowers/specs/2026-12-27-hard-late-design.md`): 받는 피해에 `G.mods.late`(1.6)를 더 곱하고(1.25 × 1.6 = +100%), 막 보스가 변신할 때마다 엘리트를 하나 불러낸다(변신이 끝날 때 `lateNote` → 2.2초 뒤 `lateCall`, 필살기 도중에는 미룬다). 켜지는 자리는 `lateOn()` 하나다(07_world_spawn.js. 원정 · 끝없는 밤 · 숨은 막에서는 꺼짐). 시험 `hard_late`.
+  - 맵기는 한 판을 통째로 하는 로봇 `tools/run_bot.js`로 앞 판과 견준다(여섯 퇴마사 × 씨앗 둘 × `WHO=mid,good`, 볼 것은 막마다 체력이 가장 낮았을 때 `minHp`). 더 맵게 할 때는 `late`만 올린다(1.92 = +140%까지 재어 봄). **강적의 시계를 빠르게 하지 않는다**: 10%만 빨라져도 못 피하는 기술이 열넷 생긴다. 제1막과 제3막은 이미 맵다.
+  - 어려움의 설명(`DIFFS.hard.d`)은 133자를 넘기지 않는다: 길면 시작 화면의 몇 크기(390×844 …)에서 통째로 숨는다. 못 담은 말은 안내서의 「난이도」 카드에 둔다.
 - 퇴마사는 조선판 직업을 하나씩 옮긴다(의사 `04c_doctor.js` ← 의원, 사냥꾼 `04d_hunter.js` ← 상인, 묘지기 `04e_gravedigger.js` ← 장수, `tools/port_<직업>.py`). 규칙이 같은지는 `tests/fixtures/<직업>_rules.json`과 견준다. 직업 표 밖의 표(`SEAL_OFF`·`AWK_STATIC`·`AWK_NONE`)에도 이름표가 있다(`job_tables` 시험).
 - 사진사(v0.48)는 `src/js/04g_photographer.js` ← 무당(`tools/port_photographer.py`). 이 파일은 `04f_exorcists.js`보다 뒤에 읽히므로 차림의 몸 이름표(`look.b`)를 파일 끝에서 직접 붙인다. 도는 건판·렌즈 탄·삼각대의 그림은 `13_render.js`에서 조선판 이름표(`talisman`·`knife`·`flag`)로 그린다.
 - 곡마단 곡예사(v0.48)는 `src/js/04h_acrobat.js` ← 기생(`tools/port_acrobat.py`). 굴렁쇠 탄·저글링 칼·색종이 자리는 `13_render.js`에서 조선판 이름표(`note`·`blade`·`petal`)로 그린다. 탄 `knife`는 출처(`p.src`)가 사진사의 렌즈면 렌즈, 아니면 던지는 칼로 그린다.

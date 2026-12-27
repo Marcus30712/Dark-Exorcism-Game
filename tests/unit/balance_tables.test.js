@@ -16,7 +16,8 @@ function consume(src,tokens,where){let d=src;
     d=d.slice(0,i)+d.slice(i+tok.length);}
   const left=(d.match(/\d+(\.\d+)?%|두 배|절반/g)||[]);
   ok(!left.length,`${where}: 설명의 ${left.join(', ')} 에 맞는 표 값이 없음 — 「${src}」`);}
-const fxTokens=fx=>Object.entries(fx).map(([k,v])=>[fxToken(k,v),k]).filter(t=>t[0]);
+// v0.72 제4막부터의 피해(=M.late)는 앞의 받는 피해와 곱한 값으로 적는다: 1.25 × 1.6 → +100%
+const fxTokens=fx=>Object.entries(fx).map(([k,v])=>[k==='=M.late'?r1((fx['*M.dmgIn']||1)*v-1)+'%':fxToken(k,v),k]).filter(t=>t[0]);
 
 // 타로 카드
 for(const id in CARDS){const c=CARDS[id];ok(c.fx&&typeof c.fx==='object',`타로 카드 ${id}에 fx가 없음`);if(c.fx)consume(c.d,fxTokens(c.fx),'card:'+id);}

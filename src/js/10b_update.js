@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '시작 화면의 배경을 새로 그렸습니다. 대성당과 시계탑, 언덕 위의 성 위로 구름이 흐르고, 달 앞을 지날 때 달빛을 받습니다',
-  '선술집의 그림도 새로 그렸습니다. 난로와 촛불의 빛이 술병과 술통에 닿습니다',
-  '글과 싸움, 난이도는 그대로입니다'
+  '어려움이 제4막부터 더 매워집니다. 받는 피해가 +25%에서 +100%로 늘고, 막 보스가 모습을 바꿀 때마다 엘리트를 하나 불러냅니다',
+  '제1막부터 제3막까지와 쉬움 · 보통, 원정과 끝없는 밤은 지금 그대로입니다. 공격을 피할 틈과 괴물의 체력, 실링도 그대로입니다',
+  '앞선 두 판(v0.70 · v0.71)에서는 막마다의 이야기 그림과 시작 화면, 선술집의 그림을 새로 그렸습니다'
 ];
 const WHATS_NEW_EN = [
-  'The title screen has a new night behind it: a cathedral, a clock tower and a castle on the hill. Clouds drift across the sky and take the light as they pass the moon',
-  'The tavern has been painted anew, with hearth and candle glowing upon bottle and cask',
-  'The words, the fighting and the difficulty are as they were'
+  'Hard grows harsher from Act IV. Damage taken rises from +25% to +100%, and each time an act boss changes form it calls an elite to its side',
+  'Acts I to III, Easy and Normal, the Hunt and the Endless Night are as they were. So are the time you have to dodge, the health of monsters and the shillings you earn',
+  'The two versions before (v0.70 and v0.71) brought newly painted story pictures, title screen and tavern'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

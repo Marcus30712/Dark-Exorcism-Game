@@ -306,6 +306,7 @@ function morphTick(dt) {
     drop = D.drop || e.def.skills; // 3단계에는 1단계 기술이 하나도 남지 않는다
   G.morph = null;
   e.p2 = M.n;
+  lateNote(e); // v0.72 어려움의 제4막부터: 엘리트를 불러낸다
   e.skills = e.skills.filter(k => !drop.includes(k)).concat(D.add);
   e.first = D.add[(rand() * D.add.length) | 0]; // 변신 직후에는 새 기술부터
   e.si = 0;

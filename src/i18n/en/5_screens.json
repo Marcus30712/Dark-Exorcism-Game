@@ -267,6 +267,7 @@
  "하늘 별자리의 강림": "Spirits of the Sky",
  "<p>바람의 실프·물의 운디네·구름의 님부스 가운데 하나가 막마다 한 번, 30~95초 사이 아무 때나 내려온다. 실프는 회오리에서, 운디네는 바닥에 고인 물에서, 님부스는 비구름에서 모습을 드러낸다. 셋 가운데 한 가지 가호를 무작위로 내리며 {SKY_T}초 동안 이어진다. 남은 시간은 오른쪽 위 정보창에 나온다.</p>": "<p>Sylph of the wind, Undine of the water or Nimbus of the clouds descends once in every act, at any time from 30 to 95 seconds. Sylph appears from a whirlwind, Undine from water on the ground and Nimbus from a rain cloud. Each grants one of three favours at random, and it lasts {SKY_T} seconds. The time left is shown at the top right.</p>",
  "<p>모든 난이도에서 막 보스는 중간 보스를 토벌한 뒤에 나타난다.</p>": "<p>On every difficulty, the act boss appears only after the lieutenant is slain.</p>",
+ "<p>어려움에서는 중간 보스도 필살기를 쓰고, 엘리트를 거느리고 나온다. 제4막부터 더해지는 것은 원정과 끝없는 밤, 숨은 막에는 없다.</p>": "<p>On Hard, lieutenants too use their deadly arts and arrive with elites at their side. What it adds from Act IV is not found in the Hunt, the Endless Night or the Hidden Acts.</p>",
  "<p>출정 준비 화면에서 세 장까지 고른다. 고른 패의 효과가 모두 함께 이번 출정의 규칙을 바꾼다.</p>": "<p>Choose up to three when you prepare for the night. All of them together change the rules of the night.</p>",
  "불운 단계": "Ranks of Misfortune",
  "<p>제10막을 완주하면 다음 단계가 열린다. 단계는 앞 단계의 효과를 모두 안고 간다. 단계마다 출정 뒤 실링 +15%.</p><ol>{p}</ol>": "<p>Clear Act X to open the next rank. Each rank carries the effects of all before it. Every rank brings 15% more shillings after the night.</p><ol>{p}</ol>",

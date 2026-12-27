@@ -207,6 +207,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
       borrow: 0,
       moves: 0, // v0.69 강적이 더 쓰는 새 기술의 수(08e)
       eliteWithMid: false,
+      late: 1, // v0.72 어려움이 제4막부터 받는 피해에 더 곱하는 값(07의 lateOn)
       jw50: 45,
       jw20: 90,
       sangmun: 0,

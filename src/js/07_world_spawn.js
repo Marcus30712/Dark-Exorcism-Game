@@ -496,6 +496,26 @@ function spawnElite() {
   e.spd *= G.mods.eliteSpd; // v21.2 원진살
   e.et = 2;
   toast(_t('엘리트 {n} 출현', {n: EN[id].n}), 'red');
+  return e;
+}
+/* v0.72 어려움은 본편 제4막부터 한 단계 더 맵다(사용자 승인. 설계 docs/superpowers/specs/2026-12-27-hard-late-design.md):
+   받는 피해에 G.mods.late를 더 곱하고(damagePlayer), 막 보스가 모습을 바꿀 때마다 엘리트를 하나 불러낸다.
+   원정 · 설화 · 끝없는 밤 · 숨은 막은 그대로다 */
+const LATE_ST = 3, // 제4막
+  LATE_WAIT = 2.2; // 변신이 끝나고 엘리트가 오기까지(초): 새 모습의 이름과 말을 읽을 틈
+const lateOn = () => G.mods.late > 1 && G.mode === 'normal' && !G.loop && !G.hid && G.stage >= LATE_ST;
+/* 변신이 끝날 때 하나를 적어 두면(morphTick) bossAI가 때를 보아 부른다. 필살기 도중에는 미룬다(필살기의 이름을 덮지 않게) */
+function lateNote(e) {
+  if (e.mid || !lateOn()) return;
+  e.calls = (e.calls || 0) + 1;
+  e.callT = LATE_WAIT;
+}
+function lateCall(e, dt) {
+  if (e.ulting || (e.callT -= dt) > 0) return;
+  e.calls--;
+  e.callT = 1; // 단숨에 두 번 변신했으면 하나 더
+  const q = spawnElite();
+  toast(_t('{who:이} 엘리트 {n:을} 불러냈다', {who: bnm(e), n: EN[q.kind].n}), 'red');
 }
 
 /* ======================= bosses ======================= */
@@ -1269,6 +1289,7 @@ function spawnBoss(id, isMid) {
 const bnm = e => e.taleN || EN[e.bossKind].n;
 function bossAI(e, dt) {
   const D = e.def;
+  if (e.calls) lateCall(e, dt); // v0.72
   const next = phaseNext(e); // v0.30 필살기 도중에도 끊고 변신한다
   if (next && e.hp / e.maxHp <= next.at) {
     phase2Start(e); // v0.26 2단계 · v0.28 3단계
@@ -2886,6 +2907,7 @@ function damagePlayer(dmg) {
     Math.round(
       (dmg - P.armor - (jb ? 5 : 0)) *
         G.mods.dmgIn *
+        (lateOn() ? G.mods.late : 1) * // v0.72 어려움의 제4막부터
         (G.dkC === 'frail' ? 1.25 : 1) *
         (1 - P.dmgRed) *
         (G.ps ? psGuard() : 1) *
