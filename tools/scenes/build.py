@@ -4,7 +4,7 @@
   - pixelcore: https://github.com/xikhar/pixelcore (MIT, 0.3.0 = 8c77ab4). 엔진은 이 저장소에도 게임에도 넣지 않는다.
   - 필요한 것: node 22, 크롬(playwright), numpy · scipy · Pillow. 한 장에 10~20초.
 그리는 순서: 빛만 계산한 그림(prelut) → 거기서 색 84가지 안팎을 고름 → 그 색으로 다시 그림 → 색 표가 있는 PNG로 줄임(색은 그대로)."""
-import sys, json, re, io, base64, shutil, subprocess, tempfile, pathlib
+import sys, os, json, re, io, base64, shutil, subprocess, tempfile, pathlib
 import numpy as np
 from PIL import Image
 from scipy.cluster.vq import kmeans2
@@ -44,23 +44,31 @@ def write(D):
     if miss: raise SystemExit(f'빠진 그림 {miss}')
     DATA.write_text("/* 막 이야기의 배경 그림 23장(200×200칸 PNG). tools/scenes/build.py 가 만든다. 손으로 고치지 않는다 */\nconst SCENE_PNG = {\n" + ',\n'.join(f"  '{k}': '{D[k]}'" for k in KEYS) + '\n};\n', encoding='utf8')
 
+class Studio:
+    """pixelcore 작업 폴더를 임시로 차리고 장면을 한 장씩 그린다(build_ui.py도 쓴다)"""
+    def __init__(s, repo, port=8197):
+        s.S = pathlib.Path(repo).resolve() / 'skills' / 'pixelcore'; s.port = port; s.W = pathlib.Path(tempfile.mkdtemp()) / 'work'
+    def __enter__(s):
+        subprocess.run(['node', s.S / 'scripts/new-project.mjs', s.W, '--kind', 'still', '--size', '200x200'], check=True, stdout=subprocess.DEVNULL)
+        for f in [*HERE.glob('*.js'), HERE / 'sprites.json']: shutil.copy(f, s.W)
+        s.srv = subprocess.Popen(['node', s.S / 'scripts/serve.mjs', '--port', str(s.port)], cwd=s.W, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return s
+    def __exit__(s, *_): s.srv.terminate(); s.srv.wait(); shutil.rmtree(s.W.parent, ignore_errors=True)
+    def shot(s, k, view, out):
+        r = subprocess.run(['node', s.S / 'scripts/shot.mjs', f'index.html?s={k}', '--out', out, '--view', view, '--t', '0'], cwd=s.W, env={**os.environ, 'PX_PORT': str(s.port)}, capture_output=True, text=True)
+        if not (s.W / out).exists(): raise SystemExit(f'{k} 그리기 실패\n' + (r.stdout + r.stderr)[-1500:])
+        return s.W / out
+    def draw(s, k, more, n=84):
+        """빛만 계산한 그림에서 색을 골라 그 색으로 다시 그린 PNG의 자리"""
+        (s.W / f'pal_{k}.json').write_text(json.dumps(sorted(set(palette(s.shot(k, 'prelut', f'{k}_light.png'), n) + more)))); return s.shot(k, 'final', f'{k}.png')
+
 def main():
     if len(sys.argv) < 2: raise SystemExit(__doc__)
-    S = pathlib.Path(sys.argv[1]).resolve() / 'skills' / 'pixelcore'; want = sys.argv[2:] or KEYS; D = read(); port = 8197
+    want = sys.argv[2:] or KEYS; D = read()
     if [k for k in want if k not in KEYS]: raise SystemExit(f'모르는 이름표. 쓸 수 있는 것: {" ".join(KEYS)}')
-    W = pathlib.Path(tempfile.mkdtemp()) / 'work'
-    subprocess.run(['node', S / 'scripts/new-project.mjs', W, '--kind', 'still', '--size', '200x200'], check=True, stdout=subprocess.DEVNULL)
-    for f in [*HERE.glob('*.js'), HERE / 'sprites.json']: shutil.copy(f, W)
-    srv = subprocess.Popen(['node', S / 'scripts/serve.mjs', '--port', str(port)], cwd=W, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    def shot(k, view, out):
-        r = subprocess.run(['node', S / 'scripts/shot.mjs', f'index.html?s={k}', '--out', out, '--view', view, '--t', '0'], cwd=W, env={**__import__('os').environ, 'PX_PORT': str(port)}, capture_output=True, text=True)
-        if not (W / out).exists(): raise SystemExit(f'{k} 그리기 실패\n' + (r.stdout + r.stderr)[-1500:])
-    try:
+    with Studio(sys.argv[1]) as st:
         for k in want:
-            shot(k, 'prelut', f'{k}_light.png'); (W / f'pal_{k}.json').write_text(json.dumps(sorted(set(palette(W / f'{k}_light.png') + FIRE + MORE.get(k, MOON)))))
-            shot(k, 'final', f'{k}.png'); D[k] = pack(W / f'{k}.png'); print(k, len(D[k]) * 3 // 4, '바이트', flush=True)
+            D[k] = pack(st.draw(k, FIRE + MORE.get(k, MOON))); print(k, len(D[k]) * 3 // 4, '바이트', flush=True)
             if all(q in D for q in KEYS): write(D)   # 도중에 멈춰도 그린 것은 남는다
-    finally: srv.terminate(); srv.wait(); shutil.rmtree(W.parent, ignore_errors=True)
     write(D); print('→', DATA.relative_to(HERE.parents[1]))
 
 if __name__ == '__main__': main()

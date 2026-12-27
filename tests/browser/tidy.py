@@ -65,7 +65,7 @@ with sync_playwright() as p:
             if one: ok(r['more'] <= SLACK, f"{at}: 한 장에 안 들어감(+{r['more']})")
         ok(len(set(H)) == 1, f'{at}: 카드 높이가 바뀜 {H}')
         for x in g.evaluate(GAPS, '#title'): fails.append(f'{at}: 너무 붙은 단추 {x}')
-        moon = g.evaluate("()=>{const m=titleMoon(W,H,typeof titleTop==='number'?titleTop*W/innerWidth:0),k=innerWidth/W,b=document.getElementById('setBtn').getBoundingClientRect(),x=Math.max(b.left,Math.min(m.x*k,b.right)),y=Math.max(b.top,Math.min(m.y*k,b.bottom));return innerWidth<innerHeight?Math.round(m.r*k-Math.hypot(m.x*k-x,m.y*k-y)):-9}")
+        moon = g.evaluate("()=>{titleSkip=false;drawTitleBg();const m=titleMoonAt,k=innerWidth/W,b=document.getElementById('setBtn').getBoundingClientRect(),x=Math.max(b.left,Math.min(m.x*k,b.right)),y=Math.max(b.top,Math.min(m.y*k,b.bottom));return innerWidth<innerHeight?Math.round(m.r*k-Math.hypot(m.x*k-x,m.y*k-y)):-9}")
         ok(moon <= 6, f'{at}: 「설정」 단추가 달을 {moon}점 덮음')
         return R
     for loc in ('ko-KR', 'en-US'):

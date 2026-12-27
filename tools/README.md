@@ -12,6 +12,8 @@
 | 명령 | 하는 일 |
 |---|---|
 | `python3 tools/scenes/build.py <pixelcore 저장소> [이름표 …]` | 이야기 창의 배경 그림 23장을 다시 그려 `src/js/09c1_scene_data.js`를 만든다(이름표를 적으면 그 그림만). 장면은 `scenes/scenes.js`의 표에서 찾고, 필요한 것은 도구 머리말에 있다 |
+| `python3 tools/scenes/build_ui.py <pixelcore 저장소>` | 시작 화면(PC · 휴대폰)과 선술집의 그림을 다시 그려 `src/js/12h_title_data.js`와 `10a0_tavern_data.js`를 만든다. 구름과 안개의 띠도 여기서 만든다. 1분쯤 |
+| `python3 tools/promo.py frames … · film …` | 홍보 영상 10초(한국어 · 영어)와 대표 그림을 `docs/assets/promo/`에 만든다. 장면은 `scenes/film.js`, 소리는 게임의 배경음과 효과음(`promo_sfx.test.js`가 꺼낸다). 장면 100장에 25분쯤, 묶는 데 1분쯤 |
 | `python3 tests/browser/scene_pics.py <그림 폴더> <글꼴 도우미 폴더> [wk]` | 23장이 진짜 화면에 뜨는지, 글 종이가 덜 덮는지 여섯 크기 × 두 언어로 재고 표로 모은다. 끝에 `wk`를 붙이면 사파리 엔진 |
 
 ## 카드 뉴스
