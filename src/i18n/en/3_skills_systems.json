@@ -774,7 +774,7 @@
  "신속": "Swiftness",
  "재사용 대기 −35%.": "Cooldown −35%.",
  "쉬움": "Easy",
- "괴물 체력 −30%, 받는 피해 −30%. 보스는 정해진 순서대로 기술을 쓰고 기술 사이 쉬는 틈이 길다. 모습을 바꾼 보스의 새 기술은 예고가 더 길다. 중간 보스가 있는 동안 엘리트가 나오지 않는다. 엘리트 −30%. 조력자가 더 자주 온다. 출정 뒤 실링 −30%.": "Monster health −30%, damage taken −30%. Bosses use their arts in a set order and rest longer between them. Once a boss has changed form, its new arts give a longer warning. No elites appear while a lieutenant is present. Elites −30%. Your ally comes more often. Shillings after each night −30%.",
+ "괴물 체력 −30%, 엘리트 −30%, 받는 피해 −30%. 보스는 기술을 차례대로 쓰고 오래 쉬며, 변신 뒤의 새 기술은 예고도 길다. 중간 보스와 엘리트는 함께 나오지 않는다. 조력자가 자주 온다. 출정 뒤 실링 −30%.": "Monster health −30%, elites −30%, damage taken −30%. Bosses use their arts in a set order, rest longer and, once changed, give a longer warning. No elites appear alongside a lieutenant. Your ally comes more often. Shillings after each night −30%.",
  "보통": "Normal",
  "어려움": "Hard",
  "출정": "The Night",

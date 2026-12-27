@@ -18,6 +18,13 @@
     const h = $('#helpBody') ? $('#helpBody').innerHTML : '';
     for (const w of ['WASD', '10·20·30·40·50', '점성술 천막', '선술집', '붉은']) ok(h.includes(w), '도움말 첫 장에 없음: ' + w);
   }
+  // v0.74 자리가 모자라면 난이도 설명부터 숨는다. 쉬움의 글이 어려움보다 길면 쉬움을 고를 때만 설명이 사라진다(실제 줄 수는 tidy.py가 잰다)
+  {
+    const E = I18N.en || {},
+      q = [DIFFS.easy.d, DIFFS.hard.d];
+    ok(q[0].length <= q[1].length, `쉬움의 설명 ${q[0].length}자가 어려움 ${q[1].length}자보다 김`);
+    ok(E[q[0]] && E[q[1]] && E[q[0]].length <= E[q[1]].length, `영어: 쉬움의 설명 ${(E[q[0]] || '').length}자가 어려움 ${(E[q[1]] || '').length}자보다 김`);
+  }
   // 2. 얼굴 여섯
   const has = n => typeof n === 'function',
     ready = has(typeof titleFaces === 'undefined' ? 0 : titleFaces) && has(typeof pickFace === 'undefined' ? 0 : pickFace);
