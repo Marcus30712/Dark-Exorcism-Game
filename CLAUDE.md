@@ -11,6 +11,16 @@
 - 「복사」 단추는 `copyText(글상자, 글, 됐을 때, 안 됐을 때)` 하나를 쓴다(v0.59, `05_meta_save.js`).
 - 규칙·수치는 조선퇴마록 v22.8과 같게 유지한다(`professor` 시험이 지킨다). 밸런스를 바꾸려면 먼저 사용자에게 묻는다. 승인된 예외(v0.38 실링): 떨어질 확률 0.875%·나무통 실링 24.5%(v0.46에 30% 더 줄임), 돈주머니 +10%, 미끼 +15%, 처치 보너스 150마리마다, 수련장 값 2배, 천칭자리 0.5실링(v0.40) (`economy` 시험이 지킨다).
 - 예외(v0.7~, 사용자 승인): 강적의 **공격 모양**은 종마다 따로 만든다(막 보스 `src/js/07b_boss_kits.js`, 중간 보스 `07c_mid_kits.js`, 엘리트 `08c_elite_kits.js`, 그림 `07a_boss_art.js`, 초안 `docs/attack-draft.md`). 체력·피해량 숫자는 여전히 그대로.
+- 난이도마다 더해지는 강적의 기술(v0.69, 설계 `docs/superpowers/specs/2026-12-27-difficulty-moves-design.md`): 엘리트 스물 · 중간 보스 열 · 막 보스 열이 보통에서는 하나, 어려움에서는 둘을 더 쓴다. 표 `NEWM[괴물] = [보통부터, 어려움에서만]`, 한 줄은 `nmT(이름, 피하는 법, 걸리는 시간, f(e, P), 걸음 배율, 변신한 뒤 길어지는 시간)`. 틀 `src/js/08e_new_moves.js`, 그림 `08f`, 엘리트 `08g`, 중간 보스 `08h`, 막 보스 `08i`. 이 판에서 쓰는 수는 `G.mods.moves`(0 · 1 · 2).
+  - **쉬움은 v0.68과 똑같아야 한다**(같은 씨앗의 싸움 결과까지). 엔진의 고리는 모두 `nmHas(e)`나 `e.nm` 뒤에 둔다.
+  - `f`는 시작할 때 한 번 불려 할 일을 적어 둔다: `nmAt`(몇 초 뒤) · `nmRun`(그동안 장면마다) / 경고 `nmC`·`nmL`·`nmBar`·`nmFlood` / 탄 `nmShot`·`nmRing` / 장판 `nmZone` / 물건 `nmProp` / 몸 `nmHop`·`nmDash`·`nmBack` / 끌림 `nmPull` · 바람 `nmWind`. 적어 둔 것은 괴물이 들고 있어 쓰러지면 사라지고, 변신이나 필살기가 끊으면 `nmCut`이 거둔다. 되풀이는 `nmBeats(e, n)`(변신한 보스는 한 박자 더).
+  - 보스의 차례는 `nmPick`(변신 직후엔 그 모습의 기술 → 꼭 보여 줄 새 기술 `e.open` → 이 모습에서 아직 안 쓴 것), 필살기가 새 기술을 기다리는 한계는 `nmWait`. 「약속한 새 기술을 다 본다 · 한 싸움에서 보는 가짓수가 v0.68보다 많다 · 필살기의 이름과 차례가 v0.68과 같다」를 함께 맞춘 것이라, 차례나 새 기술의 길이를 고치면 `SHOW=1 node tests/harness.js index.html tests/unit/new_moves_seen.test.js`(실제 길이의 싸움)로 본다. 처음 모습의 새 기술은 옛 기술만큼 짧아야 한다(평균 2초 남짓). 길면 옛 기술을 밀어내 「더한」 것이 아니게 된다.
+  - 「가만히 있어야 사는」 기술은 그동안 보스도 거의 서 있게 한다(`mv` 0.25, 앞에 `nmBack`).
+  - 피해는 지금 값만(예고 `bdmg()`·엘리트 0.8배, 탄 기본값, 장판 지금 값), 무적과 숨김은 쓰지 않는다. 예고는 0.7초 이상(예외는 `new_moves` 시험의 `SHORT`). 몸에서 뻗는 기술은 `nmBack`으로 거리를 벌린 뒤에 쓴다.
+  - 새 기술의 줄은 `flat`이라 **그려진 네모 그대로** 맞는다. 옛 줄은 양 끝이 둥글게 맞는다(조선판 규칙이라 그대로 둔다). 안전한 칸을 남기는 넓은 띠에는 꼭 `flat`을 붙인다(`safe_spot` 시험). 온 바닥 경고 `flood`는 `safe`의 둥근 자리만 안전하고, 그늘이 안전하면 `shade`.
+  - 두 줄이 직각으로 만나는 십자, 다섯 꼭짓점의 별이 되지 않게 한다. 느낌표와 붉은 빛은 이어진 경고에 하나만(`nmMark`).
+  - 이름과 피하는 법은 이 표에만 둔다(도감 · 안내서 · 원정 카드가 읽는다). 영어는 `src/i18n/en/8_new_moves.json`. 기술 안에서 `sfx('k_…')`를 부르면 `SFX_KNOCK_NEW`(05i)에 적는다(`new_moves_text` 시험).
+  - 고치면 `ONLY=<괴물> SHOW=1 node tests/harness.js index.html tests/unit/new_moves.test.js`(가만히 선 사람 · 걷는 사람 · 피하는 사람이 맞는 수)와 `python3 tests/browser/new_moves.py <그림 폴더> <괴물> [너비x높이]`(네 장면씩). 세기는 `tools/foe_strength.js`로 앞 판과 견준다: 새 기술이 보통보다 순하면 어려움이 오히려 쉬워진다.
 - 퇴마사는 조선판 직업을 하나씩 옮긴다(의사 `04c_doctor.js` ← 의원, 사냥꾼 `04d_hunter.js` ← 상인, 묘지기 `04e_gravedigger.js` ← 장수, `tools/port_<직업>.py`). 규칙이 같은지는 `tests/fixtures/<직업>_rules.json`과 견준다. 직업 표 밖의 표(`SEAL_OFF`·`AWK_STATIC`·`AWK_NONE`)에도 이름표가 있다(`job_tables` 시험).
 - 사진사(v0.48)는 `src/js/04g_photographer.js` ← 무당(`tools/port_photographer.py`). 이 파일은 `04f_exorcists.js`보다 뒤에 읽히므로 차림의 몸 이름표(`look.b`)를 파일 끝에서 직접 붙인다. 도는 건판·렌즈 탄·삼각대의 그림은 `13_render.js`에서 조선판 이름표(`talisman`·`knife`·`flag`)로 그린다.
 - 곡마단 곡예사(v0.48)는 `src/js/04h_acrobat.js` ← 기생(`tools/port_acrobat.py`). 굴렁쇠 탄·저글링 칼·색종이 자리는 `13_render.js`에서 조선판 이름표(`note`·`blade`·`petal`)로 그린다. 탄 `knife`는 출처(`p.src`)가 사진사의 렌즈면 렌즈, 아니면 던지는 칼로 그린다.

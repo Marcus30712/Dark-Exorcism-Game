@@ -604,9 +604,17 @@ function vfxLights(cx, cy) {
     };
   add(P.x, P.y - 6, 78, '255,200,130', 0.16, 'hero');
   {
-    const nn = vfxNight();
-    for (const w of G.warns)
-      if (!w.friendly) add(w.x, w.y, (w.r || 14) * 1.25 + 14, '255,80,60', 0.3 + nn * 1.1, 'warn');
+    const nn = vfxNight(),
+      many = Math.min(1, 6 / G.warns.filter(w => w.nm && w.r).length);
+    for (const w of G.warns) {
+      if (w.friendly) continue;
+      if (w.kind === 'flood') {
+        if (!w.shade) for (const s of w.safe) add(...nmSpot(s), s.r * 1.6, '255,230,170', 0.5, 'warn'); // v0.69 안전한 자리가 밝다
+      } else if (!w.nm) add(w.x, w.y, (w.r || 14) * 1.25 + 14, '255,80,60', 0.3 + nn * 1.1, 'warn');
+      else if (w.kind !== 'line') add(w.x, w.y, w.r * 1.15 + 7, '255,80,60', (0.3 + nn * 1.1) * many, 'warn');
+      else if (nmMark(w)) add(w.x, w.y, Math.min(40, w.w + 12), '255,80,60', 0.2 + nn * 0.6, 'warn');
+      // v0.69 새 기술은 작은 원이 여럿이거나 줄이 한곳에서 뻗는다: 빛이 겹쳐 그림과 빈틈을 덮지 않게 제 크기만큼만, 이어진 줄에는 하나만
+    }
   } // 경고 장판은 밤이 깊을수록 세게 빛난다(vfx_read)
   for (const e of G.enemies)
     if (!e.dead && (e.boss || e.mid || e.elite)) add(e.x, e.y - 8, 30, '255,120,90', 0.2, 'foe');

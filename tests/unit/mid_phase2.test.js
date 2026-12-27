@@ -20,7 +20,7 @@ for(const id in P2T){const D=BOSS[id],[drop,add,ult]=P2T[id],T3=!!D.p3,M1=T3?0.7
   e.hp=e.maxHp*M1;tick(1);ok(!!G.morph,id+' 50%에서 변신 시작');ok(!G.ebul.length&&!G.warns.length&&!G.ezones.length,id+' 탄·예고·장판이 사라짐');
   const t0=G.time,x0=e.x,px=G.P.x;keys.ArrowRight=1;tick(80);ok(G.time===t0&&e.x===x0&&G.P.x===px&&e.hp===e.maxHp*M1,id+' 변신하는 동안 서로 멈춤');keys.ArrowRight=0;let e1='';try{render();}catch(x){e1=x.message;}ok(!e1,id+' 변신 그리기 '+e1);
   tick(14);ok(!G.morph&&e.p2===1,id+' 1.5초 뒤 끝남');
-  ok(e.skills.join()===D.skills.filter(k=>!drop.includes(k)).concat(add).join(),id+' 기술 교체 '+e.skills);
+  ok(e.skills.join()===D.skills.filter(k=>!drop.includes(k)).concat(id+'_n1',add).join(),id+' 기술 교체 '+e.skills); // v0.69 보통의 새 기술 하나는 변신한 뒤에도 남는다
   ok(e.sc===sc&&e.r===r&&e.maxHp===mh&&e.spd===sp&&e.dmg===dm,id+' 크기·체력·빠르기·피해 그대로');
   tick(200);ok(!G.morph,id+' 두 번 변신하지 않음');
   e.act=null;e.cd=99;e.hp=e.maxHp*U2;tick(1);ok(e.act===ult,id+' 25%는 2페이즈 필살기 ('+e.act+')');try{render();}catch(x){ok(false,id+' '+x.message);}}
