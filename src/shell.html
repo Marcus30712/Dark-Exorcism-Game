@@ -176,6 +176,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .withbg .eyebrow{text-shadow:0 1px 0 #000,0 0 8px #000}
 .withbg .sheet{background:#efe4c8cc}
 #story.withbg .sheet{margin-top:calc(min(100vw,560px)*.33)}
+@media (min-width:600px){#story.withbg .sheet{margin-top:clamp(185px,calc(100vh - 385px),280px)}html[lang="en"] #story.withbg .sheet{margin-top:clamp(185px,calc(100vh - 398px),280px)}} /* v0.70 넓은 창: 글(349점, 영어는 362점까지)을 빼고 남는 높이만큼 그림을 보인다. 넉넉하면 139줄까지 */
 #scene.withbg .sheet{margin-top:4px}
 .sheet{background:var(--paper);color:var(--coal);padding:18px;box-shadow:4px 4px 0 #00000055;display:flex;flex-direction:column;gap:10px}
 .hubgoals{text-align:center;margin:4px 0 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}

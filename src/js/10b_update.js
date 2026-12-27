@@ -3,14 +3,12 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '난이도마다 강적의 싸우는 방법이 달라집니다. 엘리트와 보스 마흔이 보통에서는 새 기술을 하나씩, 어려움에서는 둘씩 더 씁니다. 모두 여든 가지입니다. 쉬움은 지금 그대로이고, 체력과 피해 숫자도 그대로입니다',
-  '「밝은 자리로 피하라」는 필살기에서 그 자리에 서 있어도 맞던 고장을 고쳤습니다(악몽 · 밤의 백작 · 해를 쫓는 늑대). 쉬움에서도 고쳐졌습니다',
-  '새 기술의 이름과 피하는 법은 퇴마 수첩의 괴물 도감에 있습니다. 어려움의 보스는 이제 다른 보스의 기술을 빌리지 않고 제 기술만 씁니다'
+  '막마다의 이야기 그림을 모두 새로 그렸습니다. 막의 시작과 끝, 결말, 「끝없는 밤」까지 스물세 장입니다. 가스등과 등대, 촛불의 빛이 벽과 바다에 비칩니다',
+  '글과 싸움, 난이도는 그대로입니다'
 ];
 const WHATS_NEW_EN = [
-  'Your strongest foes now fight differently by difficulty. Forty elites and bosses each gain one new art on Normal and two on Hard, eighty in all. Easy is as it was, and so are the numbers for health and damage',
-  'Some deadly arts send you to a bright place for safety, yet struck you even there (Nightmare, the Count of the Night, the Sun-Chasing Wolf). That is mended, on Easy as well',
-  'The name of each new art, and how to escape it, is in the Bestiary in the Casebook. Bosses on Hard no longer borrow the arts of others and use only their own'
+  'Every story picture has been painted anew: the opening and close of each act, the ending and the Endless Night, twenty-three in all. Gaslight, candle and lighthouse now fall upon wall and sea',
+  'The words, the fighting and the difficulty are as they were'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
