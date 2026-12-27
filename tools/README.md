@@ -7,6 +7,13 @@
 | `i18n_wrap.js` · `i18n_extract.py` · `i18n_todo.py` | 조선판에서 온 번역 작업용(영어판은 쓰지 않음) |
 | `reskin_*.py` · `reskin_lib.py` | 조선퇴마록 내용을 서양판 짝으로 바꾼 기록(한 번 쓴 도구 · 어떤 이름이 무엇의 짝인지 여기 있음) |
 
+## 막 이야기의 그림 (v0.70)
+
+| 명령 | 하는 일 |
+|---|---|
+| `python3 tools/scenes/build.py <pixelcore 저장소> [이름표 …]` | 이야기 창의 배경 그림 23장을 다시 그려 `src/js/09c1_scene_data.js`를 만든다(이름표를 적으면 그 그림만). 장면은 `scenes/scenes.js`의 표에서 찾고, 필요한 것은 도구 머리말에 있다 |
+| `python3 tests/browser/scene_pics.py <그림 폴더> <글꼴 도우미 폴더> [wk]` | 23장이 진짜 화면에 뜨는지, 글 종이가 덜 덮는지 여섯 크기 × 두 언어로 재고 표로 모은다. 끝에 `wk`를 붙이면 사파리 엔진 |
+
 ## 카드 뉴스
 
 | 명령 | 하는 일 |
