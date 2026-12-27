@@ -505,7 +505,7 @@ Object.assign(ZDECO, {
    새 괴물 장판의 색이 재질과 어긋나 보이면 kind를 주고 EZMAT_FIX에 적는다. */
 const EZMAT_FIX = {fire: 'ember', miasma: 'poison'},
   // 색만 읽으면 어긋나는 것. 푸른색은 모두 얼음이 되므로 물길(바다뱀)과 푸른 불(스프링힐드 잭)을 따로 적는다
-  EZMAT_COL = {'#3a7ab0': 'water', '#2a6aff': 'blaze'},
+  EZMAT_COL = {'#3a7ab0': 'water', '#2a6aff': 'blaze', '#e8a83a': 'water', '#c8a83a': 'water'}, // 꿀과 기름은 걸쭉한 물(v0.69)
   // 경고도 마찬가지. 강적·엘리트의 기술을 모두 돌려 둥근 경고의 색을 뽑고 이름과 맞지 않는 것만 골랐다(v0.50)
   WMAT_COL = {
     '#8fe8ff': 'spark', '#aef0ff': 'spark', '#7ac8ff': 'spark', '#d8faff': 'spark', // 푸른 벼락
@@ -608,7 +608,7 @@ function drawEZoneLook(z) {
     });
     b.globalAlpha = f;
     zPut(low, z.x, z.y);
-    if (z.r >= 18) emblem('boss', z.x, z.y - z.r * 0.75, f * 0.8);
+    if (z.r >= 18 && !z.nm) emblem('boss', z.x, z.y - z.r * 0.75, f * 0.8);
     b.globalAlpha = 1;
     return true;
   }
@@ -639,7 +639,7 @@ function drawEZoneLook(z) {
   zPut(base, z.x, z.y, g);
   b.globalAlpha = 0.95 * f;
   zPut(mkRing(), z.x, z.y);
-  if (z.r >= 18) emblem('boss', z.x, z.y - z.r * 0.75, f * 0.8); // 느낌표는 가운데를 가리지 않게 위쪽 가장자리에
+  if (z.r >= 18 && !z.nm) emblem('boss', z.x, z.y - z.r * 0.75, f * 0.8); // 느낌표는 가운데를 가리지 않게 위쪽 가장자리에(이어 깔리는 새 기술의 장판에는 붙이지 않는다)
   EZDECO[key](z, {r, ry, f, g, age, sd, n: ezoneBudget(), c, small});
   b.globalAlpha = 1;
   return true;
@@ -831,7 +831,7 @@ Object.assign(EZDECO, {
 const SCAR_MAX = 24,
   SCAR_LIFE = 2;
 function pushScar(w) {
-  if (w.friendly || (w.kind !== 'line' && w.dmg === 0)) return; // 피해가 없는 둥근 경고는 행동을 알리는 표시일 뿐이라 터진 것이 없다
+  if (w.friendly || w.clean || w.kind === 'flood' || (w.kind !== 'line' && w.dmg === 0)) return; // 피해가 없는 둥근 경고는 행동을 알리는 표시일 뿐이라 터진 것이 없다
   const S = G.scars || (G.scars = []);
   if (w.kind === 'line') S.push({kind: 'line', x: w.x, y: w.y, a: w.a, len: w.len, w: w.w, col: w.col || '#ff3a2a', t0: G.time});
   else S.push({x: w.x, y: w.y, r: w.r, mat: warnMat(w), col: w.col || '#ff3a2a', t0: G.time});
@@ -946,6 +946,7 @@ function drawWarnLook(w) {
     col = w.friendly ? w.col || W_GOLD : w.col || '#ff3a2a',
     c = zPlainCols(col);
   if (w.kind === 'line') return drawWarnLine(w, k, blink, col, c);
+  if (w.kind === 'flood') return drawWarnFlood(w, k, blink, col, c);
   const zr = zKr(w.r),
     zy = zr * 0.75,
     ry = w.r * 0.75,
@@ -969,7 +970,7 @@ function drawWarnLook(w) {
     zEllipse(w.x, w.y, Math.max(0.5, w.r * k - 0.5));
     b.stroke();
   }
-  if (!LOW && !w.friendly && w.r >= 10) WDECO[warnMat(w)](w, {k, r: w.r, ry, c, sd: zSeed(w), f: 1, n: G.warns.length > 10 ? 0.5 : 1});
+  if (!LOW && !w.friendly && w.r >= 10) WDECO[warnMat(w)](w, {k, r: w.r, ry, c, sd: w.follow ? 7 : zSeed(w), f: 1, n: G.warns.length > 10 ? 0.5 : 1});
   b.globalAlpha = blink ? 1 : 0.92;
   zPut(ring, w.x, w.y);
   if (w.friendly) {
@@ -990,7 +991,54 @@ function drawWarnLook(w) {
         chev(w.x + Math.cos(a) * (w.r + d), w.y + Math.sin(a) * (ry + d), a + Math.PI, l);
       }
     }
-    if (w.r >= 14) emblem(w.src || 'boss', w.x, w.y - ry, 0.9); // 느낌표는 위쪽 가장자리에
+    if (w.r >= 14 && nmMark(w)) emblem(w.src || 'boss', w.x, w.y - ry, 0.9); // 느낌표는 위쪽 가장자리에
+  }
+  b.globalAlpha = 1;
+  return true;
+}
+/* 온 바닥 경고(v0.69): 바닥이 모두 물들고 안전한 자리만 밝게 빈다. 조여 오는 테가 그 자리의 가장자리에 닿으면 터진다.
+   빈 자리는 진짜 안전한 원보다 위아래가 좁게(0.75배) 그린다: 보이는 자리 안에 서면 반드시 산다 */
+function drawWarnFlood(w, k, blink, col, c) {
+  const S = w.safe.map(s => [...nmSpot(s), s.r]);
+  b.fillStyle = col;
+  b.globalAlpha = (blink ? 0.3 : 0.2) + 0.16 * k;
+  b.beginPath();
+  if (w.r > 300) b.rect(w.x - 640, w.y - 640, 1280, 1280);
+  else b.arc(w.x, w.y, w.r, 0, TAU);
+  for (const [x, y, r] of S) {
+    b.moveTo(x + r, y);
+    b.ellipse(x, y, r, r * 0.75, 0, 0, TAU);
+  }
+  b.fill('evenodd');
+  if (!LOW) {
+    // 바닥을 훑는 재와 불티: 안전한 자리에는 들어가지 않는다
+    const sd = zSeed(w);
+    b.fillStyle = c[4];
+    for (let i = 0; i < 70; i++) {
+      const t = (G.time * 0.7 + hash(i, sd)) % 1,
+        x = G.P.x + (hash(i, sd + 1) - 0.5) * W * 1.1 + t * 14,
+        y = G.P.y + (hash(i, sd + 2) - 0.5) * H * 1.1 - t * 10;
+      if (!floodHit(w, x, y, 0)) continue;
+      b.globalAlpha = (1 - t) * (0.35 + 0.4 * k);
+      b.fillRect(R(x), R(y), 2, 1);
+    }
+  }
+  for (const [x, y, r] of S) {
+    b.globalAlpha = w.shade ? 0.4 : 0.16 + 0.06 * Math.sin(G.time * 6);
+    b.fillStyle = w.shade ? '#1a1430' : '#fff2c0'; // 그늘이면 어둡게
+    zEllipse(x, y, r);
+    b.fill();
+    const q = r * (1 + (1 - k) * 1.8); // 남은 시간
+    b.globalAlpha = 0.85;
+    zSolidRing(x, y, q, q * 0.75, c[4]);
+    b.globalAlpha = 1;
+    zSolidRing(x, y, r, r * 0.75, blink ? '#ffffff' : '#ffe9a8');
+    zSolidRing(x, y, r - 1, r * 0.75 - 1, blink ? '#ffffff' : '#ffe9a8');
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + Math.PI / 4,
+        d = 5 + (1 - ((G.time * 1.6) % 1)) * 5;
+      chev(x + Math.cos(a) * (r + d), y + Math.sin(a) * (r * 0.75 + d), a + Math.PI, '#fff6d0');
+    }
   }
   b.globalAlpha = 1;
   return true;
@@ -1038,7 +1086,7 @@ function drawWarnLine(w, k, blink, col, c) {
   b.globalAlpha = 0.9;
   const sp = (G.time * 60) % 24;
   for (let d = sp; d < w.len; d += 24) chev(w.x + Math.cos(w.a) * d, w.y + Math.sin(w.a) * d, w.a, W_BLINK);
-  if (w.src === 'boss') emblem('boss', w.x + Math.cos(w.a) * 14, w.y + Math.sin(w.a) * 14 - w.w / 2 - 6, 0.9);
+  if (w.src === 'boss' && nmMark(w)) emblem('boss', w.x + Math.cos(w.a) * 14, w.y + Math.sin(w.a) * 14 - w.w / 2 - 6, 0.9);
   b.globalAlpha = 1;
   return true;
 }

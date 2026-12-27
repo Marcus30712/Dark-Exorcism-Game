@@ -3,7 +3,7 @@ meta.set.story=false;
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
 const ids=STAGES.map(s=>s.elite);
 ok(typeof ELITE1==='object','ELITE1 표');
-const mkE=id=>{newGame('professor',[],0,'normal','normal',3);G.queue.length=0;show(null);G.stage=STAGES.findIndex(s=>s.elite===id||s.elite2===id);G.enemies.length=0;
+const mkE=(id,diff='normal')=>{newGame('professor',[],0,diff,'normal',3);G.queue.length=0;show(null);G.stage=STAGES.findIndex(s=>s.elite===id||s.elite2===id);G.enemies.length=0;
  const e=spawnEnemy(id,G.P.x+80,G.P.y-10);e.elite=true;e.hp=e.maxHp=e.maxHp*10;G.warns.length=0;G.ebul.length=0;G.ezones.length=0;G.P.hp=G.P.maxHp=1e9;return e;};
 const settle=()=>{for(let i=0;i<120;i++){for(const w of G.warns){w.t-=1/60;if(w.t<=0&&!w.dead){w.dead=true;resolveWarn(w);}}G.warns=G.warns.filter(w=>!w.dead);}};
 const sigs={};
@@ -22,8 +22,8 @@ if(typeof ELITE1==='object')for(const id of ids){
  }catch(x){fails.push(id+' 오류: '+x.message);}
  sigs[id]=sig.join(' ');ok(sig.join(' ')!=='0c0l8b0z 0c0l8b0z 0c0l8b0z',id+': 예전 공통 공격(탄 8발)과 다름');}
 ok(new Set(Object.values(sigs)).size>=8,'공격 모양이 서로 다른 엘리트 8종 이상 ('+new Set(Object.values(sigs)).size+'): '+JSON.stringify(sigs));
-// 실제 판에서 3.5초마다 쓴다
-{const e=mkE('geolgwi');let n=0;const f0=ELITE1&&ELITE1.geolgwi;if(f0){ELITE1.geolgwi=(a,b)=>{n++;return f0(a,b);};e.et=2;
+// 실제 판에서 3.5초마다 쓴다(새 기술이 없는 쉬움에서. 보통과 어려움에서 번갈아 쓰는 것은 new_moves_rules가 본다, v0.69)
+{const e=mkE('geolgwi','easy');let n=0;const f0=ELITE1&&ELITE1.geolgwi;if(f0){ELITE1.geolgwi=(a,b)=>{n++;return f0(a,b);};e.et=2;
  for(let i=0;i<60*12;i++){G.P.iframe=9;e.hp=e.maxHp;e.x=G.P.x+80;if(modal)show(null);G.queue.length=0;update(1/60);}ELITE1.geolgwi=f0;ok(n===3,'12초에 세 번(2초 뒤 첫 공격, 그 뒤 3.5초마다) ('+n+')');}}
 // 조선판 흔적
 for(const id in ELITE_RAGE)ok(!/흑룡|불칼|원한|남은 머리|대통/.test(ELITE_RAGE[id].d),'성난 행동 설명 '+id+': '+ELITE_RAGE[id].d);

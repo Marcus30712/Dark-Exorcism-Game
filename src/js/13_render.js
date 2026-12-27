@@ -1316,6 +1316,7 @@ function render() {
     vy1 = cy + H + 60;
   // v0.9 싸움터 장식(알·흙 상자): 괴물보다 먼저 그려 그 아래에 깔린다
   if (G.bkProps) for (const p of G.bkProps) if (!p.own.dead) drawSpr(ESPR[p.spr], p.x, p.y, false, false, p.sc);
+  drawNmProps(false); // v0.69 새 기술의 물건
   if (!LOW) {
     b.fillStyle = 'rgba(0,0,0,0.35)';
     b.beginPath();
@@ -1996,6 +1997,7 @@ function render() {
   //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
   for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
+  drawNmProps(true); // v0.69 빛나는 물건은 어둠 위에
   /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
   for (const f of G.fx)
     if (f.t === 'runner' && !(f.wait > 0)) drawSpr(ESPR[f.spr], f.x, f.y + 4 * (f.sc || 1), RUN_RIGHT.has(f.spr) ? f.vx < 0 : f.vx > 0, false, f.sc || 1);

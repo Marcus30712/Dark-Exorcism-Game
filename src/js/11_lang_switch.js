@@ -43,6 +43,7 @@ const L10N_TABLES = () => ({
   CARDS,
   HYUNG,
   ELITE_RAGE,
+  NEWM,
   STAGES,
   PATHS,
   TEMPER,

@@ -146,6 +146,40 @@
     else ok(dots(B) >= dots(A) + 15, `물건에 튄 피 ${dots(B) - dots(A)}점`);
   }
   meta.set.gore = 'on';
+
+  // 7. v0.69 새 기술의 물건(어둠 아래 · 위)과 온 바닥 경고
+  start(0);
+  const foe = put('geolgwi', 70, 0, {elite: true}),
+    shown = (q, id) => Object.values(ESPR[id]).some(c => q.set.has(c)),
+    P9 = [['nm_grave', {}], ['nm_key', {up: 1}]];
+  ok(!shown(shot(), 'nm_grave'), '세우기 전에는 물건이 없음');
+  for (const [id, o] of P9) Object.assign(nmProp(foe, id, G.P.x + 20, G.P.y + 10, {life: 9, ...o}), {life: 8});
+  for (const [id] of P9) ok(shown(shot(), id), `새 기술의 물건 ${id}이 그려지지 않음`);
+  foe.dead = true;
+  for (const [id] of P9) ok(!shown(shot(), id), `쓰러진 괴물의 물건 ${id}이 남아 그려짐`);
+  start(0);
+  G.warns.length = 0;
+  const X9 = G.P.x + 40,
+    Y9 = G.P.y + 12,
+    el0 = b.ellipse,
+    fi0 = b.fill;
+  let holes = [],
+    last9 = [];
+  warn({kind: 'flood', x: G.P.x, y: G.P.y, r: 460, safe: [{x: X9, y: Y9, r: 22}], t: 1, dmg: 5, nm: 1, col: '#ff8a2a'});
+  shot();
+  b.ellipse = (x, y, r1, r2) => last9.push([x, y, r1, r2]);
+  b.fill = rule => {
+    if (rule === 'evenodd') holes = holes.concat(last9);
+    last9 = [];
+  };
+  render();
+  b.ellipse = el0;
+  b.fill = fi0;
+  ok(holes.length === 1 && holes[0][0] === X9 && holes[0][1] === Y9, `온 바닥 경고에 비운 자리 ${JSON.stringify(holes)}`);
+  // 그려진 빈 자리의 끝(가로)은 맞지 않는 자리의 끝과 같고, 그 바깥은 맞는다
+  const hit9 = d => floodHit(G.warns[0], X9 + d, Y9, 0),
+    rx = holes.length ? holes[0][2] : 0;
+  ok(rx > 0 && !hit9(rx - 0.5) && hit9(rx + 0.5) && holes[0][3] <= rx, `그려진 빈 자리 ${rx} · 맞지 않는 자리와 어긋남`);
   if (fails.length) {
     console.log('FAIL gore_draw\n  ' + [...new Set(fails)].slice(0, 40).join('\n  '));
     process.exitCode = 1;

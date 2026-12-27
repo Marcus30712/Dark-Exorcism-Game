@@ -2228,7 +2228,7 @@ function renderCodex() {
               .map(id => {
                 const e = EN[id],
                   m = meta.seen[id];
-                return `<div class="${m ? '' : 'unk'}"><img src="${big(ESPR[id].n, 3)}" alt=""><p style="margin:0;min-width:0"><b>${m ? e.n : '???'}</b><span>${cat[e.c]}${m ? _t(' · 퇴치 {k}', {k: m.k}) : ''}</span><span>${m ? e.d : _t('아직 만나지 못했다.')}</span>${m && e.src ? `<span class="src">${_t('출처: {s}', {s: e.src})}</span>` : ''}${m && ELITE_RAGE[id] ? `<span class="rage">${_t('성나면: {d}', {d: ELITE_RAGE[id].d})}</span>` : ''}</p></div>`;
+                return `<div class="${m ? '' : 'unk'}"><img src="${big(ESPR[id].n, 3)}" alt=""><p style="margin:0;min-width:0"><b>${m ? e.n : '???'}</b><span>${cat[e.c]}${m ? _t(' · 퇴치 {k}', {k: m.k}) : ''}</span><span>${m ? e.d : _t('아직 만나지 못했다.')}</span>${m && e.src ? `<span class="src">${_t('출처: {s}', {s: e.src})}</span>` : ''}${m && ELITE_RAGE[id] ? `<span class="rage">${_t('성나면: {d}', {d: ELITE_RAGE[id].d})}</span>` : ''}${m ? nmLines(id) : ''}</p></div>`;
               })
               .join('')}</div>`
         ).join('')
@@ -2648,10 +2648,27 @@ function helpImgs() {
   H.shrine = sn(60, 60, () => drawShrine({x: 34, y: 54, prog: 0, need: 1}), 64); // v17.5 서낭나무·할머니가 들어가게 넓힘
   H.ob = sn(24, 24, () => drawOb(STAGES[0].ob, 12, 18, 7), 32);
   // 장판과 경고: 아이콘과 느낌표가 위쪽 가장자리에 서므로 칸의 위를 넉넉히 둔다. 칸은 3:2(안내서의 그림 자리와 같은 비율)
-  H.zone = sn(48, 32, () => drawZone({x: 24, y: 19, r: 14, life: 7.5, max: 8, kind: 'pool', src: 'toxpool', col: '#7a3aa0'}), 96); // 의사의 독물 웅덩이
+  H.zone = sn(
+    48,
+    32,
+    () => drawZone({x: 24, y: 19, r: 14, life: 7.5, max: 8, kind: 'pool', src: 'toxpool', col: '#7a3aa0'}),
+    96
+  ); // 의사의 독물 웅덩이
   H.ezone = sn(48, 32, () => drawEZoneLook({x: 24, y: 16, r: 16, life: 2, max: 3, dmg: 1, col: '#ff7a2a'}), 96); // 증기 인간의 쇳물
   H.warn = sn(48, 32, () => drawWarn({x: 24, y: 19, r: 14, t: 0.5, max: 1.2, col: '#ff5a3a', src: 'boss'}), 96);
-  H.line = sn(48, 32, () => drawWarn({kind: 'line', x: 2, y: 20, a: 0, len: 44, w: 12, t: 0.6, max: 1.2, col: '#ff5a3a', src: 'boss'}), 96);
+  H.line = sn(
+    48,
+    32,
+    () => drawWarn({kind: 'line', x: 2, y: 20, a: 0, len: 44, w: 12, t: 0.6, max: 1.2, col: '#ff5a3a', src: 'boss'}),
+    96
+  );
+  H.flood = sn(
+    48,
+    32,
+    () =>
+      drawWarn({kind: 'flood', x: 24, y: 16, r: 460, safe: [{x: 24, y: 17, r: 13}], t: 0.7, max: 1.2, col: '#ff5a3a'}),
+    96
+  ); // 온 바닥 경고(v0.69)
   H.tele = sn(
     24,
     24,
@@ -2709,7 +2726,13 @@ function renderHelp() {
               '<b>또렷한 원과 위쪽 ! 표식</b>은 보스나 괴물의 공격 예고다. 가운데에서 커지는 밝은 속이 테에 닿으면 터지고, 직전에는 테가 깜빡인다. 터진 뒤에 남는 금과 그을음은 <b>자국</b>일 뿐이라 밟아도 괜찮다.'
             )
           ) +
-          rw(I.line, _t('띠 모양 경고는 돌진·광선 경로다. 화살표(>)가 가리키는 방향으로 온다.'))
+          rw(I.line, _t('띠 모양 경고는 돌진·광선 경로다. 화살표(>)가 가리키는 방향으로 온다.')) +
+          rw(
+            I.flood,
+            _t(
+              '온 바닥이 물들면 <b>밝은 테를 두른 자리</b>만 안전하다. 바깥에서 조여 오는 테가 그 자리에 닿으면 터진다. 빛이 온 방을 덮을 때는 그늘진 자리로 들어간다.'
+            )
+          )
       ) +
       hcard(
         _t('조작'),
@@ -3319,7 +3342,10 @@ function renderHelp() {
         _t(
           '괴물 이름과 유래는 공개 자료를 따랐고 일부는 게임에서 지었다(괴물 도감에 출처 표기). 게임 속 행동은 놀이에 맞게 지어냈다.'
         ),
-        _t('중간 보스와 막 보스는 아래 기술을 섞어 쓴다. 어려움에서는 다른 보스의 기술 두 가지가 무작위로 더해진다.'),
+        _t('중간 보스와 막 보스는 아래 기술을 섞어 쓴다.'),
+        _t(
+          '난이도가 오르면 엘리트와 보스마다 기술이 는다. 보통에서는 하나, 어려움에서는 둘이다. 보스는 그 기술로 싸움을 열고, 변신한 뒤에는 한 박자 더 이어 간다. 피하는 법은 퇴마 수첩의 괴물 도감에 있다.'
+        ),
         _t(
           '막 보스는 체력 {a}%와 {b}%에서 모습과 기술이 바뀐다. 필살기는 단계마다 한 번, 체력 85%·60%·25%에서 쓴다. 중간 보스는 50%에서 한 번 바뀐다. 변신할 때는 1.5초 동안 서로 멈추고 화면의 탄이 사라진다.',
           {
@@ -3338,6 +3364,8 @@ function renderHelp() {
         B = BOSS[s.boss];
       const nm = id => (meta.seen[id] ? EN[id].n : '???');
       const sk = d => d.skills.map(k => BSK[k].label).join(', ');
+      const nmAct = (q, i) =>
+        [q.elite, q.elite2, q.mid, q.boss].map(id => `${nm(id)} ${qt(NEWM[id][i].n)}`).join(' · ');
       h += hcard(
         actT(s),
         _t(
@@ -3364,7 +3392,11 @@ function renderHelp() {
                 u: q.ults[0].n
               })
             )
-            .join('')
+            .join('') +
+          _t('<p><b>보통부터 더해지는 기술</b> {a}<br><b>어려움에서 하나 더</b> {b}</p>', {
+            a: nmAct(s, 0),
+            b: nmAct(s, 1)
+          })
       );
     });
     h += _t('<p class="credit">아직 만나지 못한 괴물은 ???로 표시된다.</p>');

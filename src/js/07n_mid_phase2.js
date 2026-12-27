@@ -153,7 +153,7 @@ function m2Grid(cx, cy, n, gap, r, t, col, ok) {
       if (ok(x, y, i, j)) warn({x, y, r, t, dmg: bdmg(), col});
     }
 }
-const m2Rect = (x0, y0, x1, y1, t, col) => bkLine(x0, (y0 + y1) / 2, 0, x1 - x0, y1 - y0, t, bdmg(), col);
+const m2Rect = (x0, y0, x1, y1, t, col) => bkLine(x0, (y0 + y1) / 2, 0, x1 - x0, y1 - y0, t, bdmg(), col, 1);
 Object.assign(BSK, {
   /* ── 푸른 불의 잭 ── */
   firePillars: p2Rep('불기둥 행렬', 2, 1.5, 0.9, 1, (e, i) => {
@@ -465,7 +465,7 @@ Object.assign(BSK, {
       if (q === C.q) continue;
       const sx = q === 0 || q === 3 ? 1 : -1,
         sy = q < 2 ? 1 : -1;
-      bkLine(C.x, C.y + sy * 65, sx > 0 ? 0 : Math.PI, 175, 126, p2t(1.15), bdmg(), '#ff6418');
+      bkLine(C.x, C.y + sy * 65, sx > 0 ? 0 : Math.PI, 175, 126, p2t(1.15), bdmg(), '#ff6418', 1);
     }
   }, () => toast(_t('방이 네 조각으로 탄다. 타지 않는 조각으로'), 'red')),
 

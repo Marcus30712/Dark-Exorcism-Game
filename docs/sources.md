@@ -205,6 +205,33 @@
 
 막마다의 시체와 폐허(제1막의 뒤집힌 마차, 제6막의 역병 수레, 제7막의 밧줄로 이어진 등반대 등)는 그 막의 배경에 맞추어 지어낸 장면이고, 실제 사건이나 실제 인물을 그린 것이 아닙니다.
 
+## 난이도마다 더해지는 기술 (v0.69) — 이야기에서 가져온 장면
+
+강적 마흔의 새 기술 여든 가운데 아래는 원작이나 기록에 있는 장면에서 가져왔습니다. 확인한 것은 2026-12-27 검색 결과의 발췌문까지이고, 움직임과 숫자는 모두 게임에서 지었습니다. 이 표에 없는 기술은 괴물의 설명에서 착안해 **게임에서 지은 것**입니다.
+
+| 기술 | 장면 | 자료 |
+|---|---|---|
+| 사슬 찬 유령 「열쇠와 자물쇠」 | 유령의 사슬은 금고 · 열쇠 · 자물쇠 · 장부로 되어 있다 | 『크리스마스 캐럴』(1843) https://en.wikipedia.org/wiki/Jacob_Marley |
+| 스프링힐드 잭 「벗어 던진 외투」 | 겉옷을 벗어 던지고 푸르고 흰 불을 뿜었고, 외투를 두고 달아났다는 1838년 기사 | https://archive.spectator.co.uk/article/24th-february-1838/7/at-the-marlborough-street-office-on-saturday-samue |
+| 흡혈 귀부인 「낡은 초상화」 · 「두 개의 바늘」 | 1698년의 초상화, 바늘 두 개가 깊이 박히는 듯한 느낌 | 『카르밀라』(1872) https://www.gutenberg.org/ebooks/10007 |
+| 인형극 흥행사 「악어 인형」 | 거리 인형극의 악어 | https://www.londonmuseum.org.uk/collections/london-stories/brief-history-punch-judy-puppet-shows/ |
+| 저주받은 멧돼지 「빗살」 · 「면도칼과 가위」 | 멧돼지의 두 귀 사이에 빗과 면도칼과 가위가 있다 | 「킬후흐와 올웬」 https://en.wikipedia.org/wiki/Twrch_Trwyth |
+| 흰 고래 「되돌아오는 작살」 | 고래의 몸에 뒤틀린 채 박힌 작살들, 끌고 다니는 작살 줄 | 『모비 딕』(1851) https://etc.usf.edu/lit2go/42/moby-dick/816/chapter-135-the-chase-third-day/ |
+| 체인질링 「피리 소리」 · 「달걀 껍데기」 | 피리를 불면 모두 춤추게 되는 바꿔친 아이, 달걀 껍데기로 술을 빚는 이야기 | 크로커(1825) https://sacred-texts.com/neu/celt/flat/flat05.htm · https://sacred-texts.com/neu/celt/flat/flat06.htm |
+| 떠도는 망자 「관 속의 종」 | 산 채로 묻힐까 두려워 관에 단 종 | https://australian.museum/about/history/exhibitions/death-the-last-taboo/safety-coffins/ |
+| 떠도는 망자 「시체 길의 촛불」 | 장례 행렬이 갈 길을 미리 지나간다는 불빛 | 『영국의 고블린』(1880) https://www.gutenberg.org/ebooks/34704 |
+| 붉은 죽음 「빈 수의」 · 「멎은 춤」 | 텅 빈 수의, 시계가 울리면 춤이 멎는 무도회 | 「붉은 죽음의 가면」(1842) https://www.gutenberg.org/ebooks/1064 |
+| 뤼베찰 「순무 인형」 | 순무로 만든 사람들이 순무와 함께 시든다 | 무제우스 『독일 민담』 https://en.wikipedia.org/wiki/R%C3%BCbezahl |
+| 이름 없는 피조물 「개썰매」 · 「통나무 굴리기」 | 개들이 끄는 썰매로 얼음을 건너고, 밤마다 몰래 땔나무를 모아 주었다 | 『프랑켄슈타인』(1818) https://romantic-circles.org/Editions/Article/plot-summary-novel-based-1818-text |
+| 산의 왕 「빨라지는 춤」 | 산의 왕의 궁전 장면에 붙은 곡(1875)은 점점 빨라진다. 곡은 쓰지 않았다 | https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King |
+| 가브리엘의 사냥개 「기러기 떼」 | 밤하늘의 개 짖는 소리는 기러기 떼의 울음이라는 풀이 | https://pantheon.org/articles/g/gabriels_hounds.html |
+| 큰소용돌이 「떠도는 통」 | 물통에 몸을 묶어 소용돌이에서 살아 나온다 | 「큰소용돌이에 빨려들어」(1841) https://en.wikipedia.org/wiki/A_Descent_into_the_Maelstr%C3%B6m |
+| 저절로 불붙은 사내 「누런 기름」 · 「분필 글자」 | 창턱의 걸쭉하고 누런 기름, 벽에 글자를 한 자씩 쓰고 지우는 버릇 | 『황폐한 집』(1853) https://www.gutenberg.org/ebooks/1023 |
+| 어릿광대 「여덟 원숭이」 | 사슬로 묶여 둥글게 선 여덟 원숭이 차림. 「흔들리는 샹들리에」는 게임 속 각색(이야기에서는 샹들리에를 떼어 놓는다) | 「절름발이 개구리」(1849) https://en.wikisource.org/wiki/Hop-Frog |
+| 밤의 백작 「푸른 불꽃」 · 「쥐 떼」 | 성으로 가는 밤길의 푸른 불꽃, 낡은 예배당을 메운 쥐 떼 | 『드라큘라』(1897) https://www.gutenberg.org/ebooks/345 |
+
+확인하지 못해 「게임에서 지음」으로 둔 것: 앙쿠의 수레에 돌이 실려 있다는 말, 하이드 씨의 깨진 거울과 뒷문, 록의 코끼리와 알, 푸카의 승마, 램턴 벌레의 우물과 토막.
+
 ## 쓰지 않은 것
 
 - 소설 속 고유 인물 이름은 「하이드 씨」만 씁니다(작품 이름이 곧 출처 표기). 드라큘라 백작·카르밀라 같은 이름은 쓰지 않고 「밤의 백작」「흡혈 귀부인」으로 둡니다.

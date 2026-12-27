@@ -205,6 +205,7 @@ function newGame(cid, card, curse, diff = 'normal', mode = 'normal', seed) {
       bossOrder: false,
       bossCd: 1,
       borrow: 0,
+      moves: 0, // v0.69 강적이 더 쓰는 새 기술의 수(08e)
       eliteWithMid: false,
       jw50: 45,
       jw20: 90,
@@ -841,7 +842,10 @@ function rushRound() {
         name: EN[id].n,
         desc: _t('{d} 기술: {p}{p2}. 체력 ×{hp}{p3}.', {
           d: EN[id].d,
-          p: D.skills.map(k => BSK[k].label).join(', '),
+          p: D.skills
+            .map(k => BSK[k].label)
+            .concat(nmNames(id, G.mods.moves))
+            .join(', '), // v0.69 이 난이도의 새 기술까지
           p2: g.borrow ? _t(' + 빌린 기술 {borrow}', {borrow: g.borrow}) : '',
           hp: g.hp,
           p3: g.ult ? _t(' · 필살기 한 번 더') : ''

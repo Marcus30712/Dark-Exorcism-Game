@@ -1,8 +1,8 @@
 /* v0.7 막 보스 10종 고유 공격 (docs/superpowers/specs/2026-12-22-boss-kits-design.md)
    종마다 출처의 장면에서 가져온 기술을 쓴다. 숫자는 그대로: 예고 피해는 bdmg(), 탄은 ebul 기본 피해,
    피해 장판은 독안개와 같은 값(6 + 막 × 3). 새 무적·숨김은 없다. 옛 기술은 중간 보스가 계속 쓴다. */
-const bkLine = (x, y, a, len, w, t, dmg, col) =>
-  warn(Object.assign({kind: 'line', x, y, a, len, w, t, dmg}, col ? {col} : {}));
+const bkLine = (x, y, a, len, w, t, dmg, col, flat) =>
+  warn(Object.assign({kind: 'line', x, y, a, len, w, t, dmg}, col ? {col} : {}, flat ? {flat} : {})); // flat: 끝까지 네모(lineHit)
 const bkRun = (e, a, sp, dt) => {
   e.x += Math.cos(a) * sp * dt;
   e.y += Math.sin(a) * sp * dt;

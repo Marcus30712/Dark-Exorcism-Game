@@ -123,10 +123,10 @@ const p3Turn = (label, times, n, step, rest, len, w, dy, col, plan) => ({
 /* 화면을 넓은 띠 넷으로 덮고 (x,y) 둘레의 네모만 남긴다. S = 네모의 반지름, lit = 안전한 자리의 불빛 */
 function p3Safe(x, y, S, t, col, lit) {
   const L = W * 2;
-  bkLine(x - L / 2, y - S - H / 2, 0, L, H, t, bdmg(), col);
-  bkLine(x - L / 2, y + S + H / 2, 0, L, H, t, bdmg(), col);
-  bkLine(x - S, y, Math.PI, W, S * 2, t, bdmg(), col);
-  bkLine(x + S, y, 0, W, S * 2, t, bdmg(), col);
+  bkLine(x - L / 2, y - S - H / 2, 0, L, H, t, bdmg(), col, 1);
+  bkLine(x - L / 2, y + S + H / 2, 0, L, H, t, bdmg(), col, 1);
+  bkLine(x - S, y, Math.PI, W, S * 2, t, bdmg(), col, 1);
+  bkLine(x + S, y, 0, W, S * 2, t, bdmg(), col, 1);
   for (let q = 0; q < 4; q++) G.fx.push({t: 'ring', x, y, r: 24 - q * 5, maxR: 28, col: lit, life: t, max: t});
 }
 Object.assign(BSK, {

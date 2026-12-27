@@ -1241,6 +1241,7 @@ function spawnBoss(id, isMid) {
     const pool = BORROW.filter(k => !e.skills.includes(k));
     for (let i = 0; i < G.mods.borrow && pool.length; i++) e.skills.push(pool.splice((rand() * pool.length) | 0, 1)[0]);
   }
+  nmBossIn(e); // v0.69 난이도별 새 기술
   if (id === 'imugi') {
     e.segs = [];
     for (let i = 0; i < 14; i++) e.segs.push({x: e.x, y: e.y});
@@ -1273,8 +1274,9 @@ function bossAI(e, dt) {
     phase2Start(e); // v0.26 2단계 · v0.28 3단계
     return;
   }
-  if (e.ults.length && e.hp / e.maxHp <= e.ults[0] && !e.ulting) {
+  if (e.ults.length && e.hp / e.maxHp <= e.ults[0] && !e.ulting && !nmWait(e, next)) {
     e.ults.shift();
+    nmCut(e); // v0.69
     G.pull = null;
     if (e.inv) {
       e.inv = false;
@@ -1310,7 +1312,9 @@ function bossAI(e, dt) {
   }
   e.cd -= dt;
   if (e.cd <= 0) {
-    if (e.first) {
+    if (e.open) {
+      e.act = nmPick(e); // v0.69 새 기술을 쓰는 보스(보통 · 어려움)
+    } else if (e.first) {
       e.act = e.first;
       e.first = null;
     } else if (G.mods.bossOrder) {
@@ -1435,6 +1439,8 @@ function update(dt) {
       if (P.trail.length > 3) P.trail.pop();
     }
   } else if (P.trail) P.trail.length = 0;
+  if (G.pull && G.pull.nm && G.pull.nm.dead) G.pull = null; // v0.69 끌던 괴물이 쓰러짐
+  if (G.wind && G.wind.nm && G.wind.nm.dead) G.wind = null;
   if (!G.pull && G.tide) {
     const s = G.tide.src;
     if (s.dead || s.frz > 0) {
@@ -1806,6 +1812,17 @@ function update(dt) {
     checkTasks();
   }
 }
+/* v0.69 줄 경고가 (x, y)의 몸(반지름 r)에 닿는가. 본디 양 끝이 둥글다(조선판과 같음).
+   flat을 적은 줄은 그려진 네모 그대로 잰다: 넓은 띠로 안전한 칸을 남기는 기술은 둥근 끝이 그 칸을 덮어 버린다 */
+function lineHit(w, x, y, r) {
+  const c = Math.cos(w.a),
+    s = Math.sin(w.a);
+  if (!w.flat) return segDist(x, y, w.x, w.y, w.x + c * w.len, w.y + s * w.len) < w.w / 2 + r;
+  const dx = x - w.x,
+    dy = y - w.y,
+    u = dx * c + dy * s;
+  return Math.hypot(Math.max(0, -u, u - w.len), Math.max(0, Math.abs(dy * c - dx * s) - w.w / 2)) < r;
+}
 function resolveWarn(w) {
   const P = G.P;
   if (w.friendly) {
@@ -1821,15 +1838,21 @@ function resolveWarn(w) {
   }
   sfxBurst(w); // v0.60
   let hit = false;
-  if (w.kind === 'line')
-    hit = segDist(P.x, P.y - 3, w.x, w.y, w.x + Math.cos(w.a) * w.len, w.y + Math.sin(w.a) * w.len) < w.w / 2 + P.r;
+  if (w.kind === 'line') hit = lineHit(w, P.x, P.y - 3, P.r);
+  else if (w.kind === 'flood') hit = floodHit(w, P.x, P.y, P.r); // v0.69 온 바닥
   else hit = (P.x - w.x) ** 2 + (P.y - w.y) ** 2 < (w.r + P.r) ** 2;
   if (w.dmg && hit && P.iframe <= 0) {
     if (w.own) damageFrom(w.own, w.dmg);
     else damagePlayer(w.dmg);
   } // v21.2 엘리트 성난 행동의 경고는 그 엘리트 몫
   if (w.on2) w.on2(w); // v21.2 경고가 끝나면 남는 것(여귀 독 안개)
-  if (w.kind !== 'line') {
+  if (w.kind === 'flood') {
+    for (const s of w.safe) {
+      const [x, y] = nmSpot(s);
+      G.fx.push({t: 'ring', x, y, r: s.r, maxR: s.r + 70, col: w.col, life: 0.35, max: 0.35});
+    }
+    G.shake = Math.max(G.shake, 3);
+  } else if (w.kind !== 'line') {
     G.fx.push({t: 'ring', x: w.x, y: w.y, r: 3, maxR: w.r, col: w.col, life: 0.25, max: 0.25});
     particle(w.x, w.y, w.col, 6, 60, 0.35);
   } else if (w.dmg) G.fx.push({t: 'beam', x: w.x, y: w.y, a: w.a, len: w.len, w: w.w, col: w.col, life: 0.2, max: 0.2});
@@ -2044,6 +2067,7 @@ function updEnemies(dt, P) {
     e.slow -= dt;
     e.frz -= dt;
     e.bob += dt * 6;
+    if (e.nmP) nmAge(e, dt); // v0.69 새 기술이 세운 물건
     if (e.dotT > 0) {
       e.dotT -= dt;
       e.dotTick -= dt;
@@ -2178,6 +2202,7 @@ function updEnemies(dt, P) {
           const r = ELITE_AI[ai](e, dt, P, vx, vy);
           if (e.dead) continue;
           eliteRage(e, dt, P); // v21.2 성난 행동
+          nmElite2(e, dt, P); // v0.69 새 기술
           if (r) {
             vx = r[0];
             vy = r[1];
@@ -2185,11 +2210,22 @@ function updEnemies(dt, P) {
         }
       } else {
         e.et -= dt;
-        if (e.et <= 0) {
+        if (e.et <= 0 && !e.nm && !(e.frz > 0 && nmNext(e))) { // v0.69 언 동안에는 새 기술을 시작하지 않는다
           e.et = 3.5;
-          if (ELITE1[e.kind]) ELITE1[e.kind](e, P); // v0.10 종마다 다른 공격
+          const k = nmTurn(e); // v0.69 지금까지의 공격과 새 기술을 차례로
+          if (k) e.et = Math.max(3.5, nmGo(e, NEWM[e.kind][k - 1]) + 0.5);
+          else if (ELITE1[e.kind]) ELITE1[e.kind](e, P); // v0.10 종마다 다른 공격
           else ringB(e, 8, 55, rand());
         }
+      }
+      if (e.nm) {
+        const mv = e.nm.m.mv;
+        if (mv !== undefined) {
+          vx *= mv;
+          vy *= mv;
+        }
+        if (e.frz > 0) nmLoose(e); // 언 동안에는 하던 기술도 멎는다
+        else nmStep(e, dt);
       }
     }
     e.vx = vx;

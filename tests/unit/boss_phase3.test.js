@@ -24,13 +24,13 @@ for(const id in P3T){const D=BOSS[id],[add,ult]=P3T[id];
   for(const h of [0.86,0.85,0.71,0.7,0.61,0.6,0.41,0.4,0.26,0.25])S(h);
   ok(seen.join()===[D.ults[0].sk,'변신',D.p2.ults[0].sk,'변신',ult].join(),id+' 차례 '+seen);
   ok([e.sc,e.r,e.maxHp,e.spd,e.dmg].join()===keep,id+' 크기·체력·빠르기·피해 그대로');ok(e.p2===2,id+' 3단계');
-  ok(e.skills.join()===D.p2.add.concat(add).join(),id+' 3단계 기술 '+e.skills);}
+  ok(e.skills.join()===[id+'_n1'].concat(D.p2.add,add).join(),id+' 3단계 기술 '+e.skills);} // v0.69 보통의 새 기술 하나는 끝까지 남는다
  // 2) 변신 직후 새 기술부터
  for(const [h,L] of [[0.7,D.p2.add],[0.4,add]]){const e=fight(id);e.ults=[];if(h<0.5){e.hp=e.maxHp*0.7;tick(95);e.act=null;}e.hp=e.maxHp*h;tick(95);e.act=null;for(let i=0;i<200&&!e.act;i++)tick(1);ok(L.includes(e.act),id+' '+h+' 변신 뒤 첫 기술 '+e.act);}
  // 3) 단숨에 10%: 두 번 변신하고, 밀린 필살기는 쌓이지 않음
  {const e=fight(id);e.hp=e.maxHp*0.1;let m=0,u=[],on=0,a0=null;for(let i=0;i<60*25;i++){e.hp=e.maxHp*0.1;tick(1);if(G.morph&&!on)m++;on=!!G.morph;if(e.ulting&&a0!==e.act)u.push(e.act);a0=e.ulting?e.act:null;}ok(m===2&&u.join()===ult,id+' 단숨에: 변신 '+m+' 필살 '+u);}
  // 4) 빌린 기술은 남고, 중간 보스는 그대로
- {const e=fight(id,{mods:{borrow:1}}),b0=e.skills[e.skills.length-1];e.ults=[];e.hp=e.maxHp*0.2;tick(200);ok(e.p2===2&&e.skills.includes(b0)&&e.skills.length===5,id+' 빌린 기술 '+e.skills);}
+ {const e=fight(id,{mods:{borrow:1}}),b0=e.skills[e.skills.length-2];e.ults=[];e.hp=e.maxHp*0.2;tick(200);ok(BORROW.includes(b0)&&e.p2===2&&e.skills.includes(b0)&&e.skills.includes(id+'_n1')&&e.skills.length===6,id+' 빌린 기술 '+e.skills);}
  {const e=fight(id,{mid:1});e.hp=e.maxHp*0.2;tick(5);ok(!G.morph&&!e.p2,id+' 중간 보스');}
  // 5) 새 기술
  for(const k of [...add,ult]){const S=BSK[k];if(!S){ok(false,k+' 없음');continue;}

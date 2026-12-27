@@ -256,6 +256,7 @@ function phase2Start(e) {
   bkBeastOff(e);
   b4BoxOff();
   e.act = null;
+  nmMorph(e); // v0.69
   e.ulting = false;
   e.inv = e.hidden = false;
   G.pull = null;

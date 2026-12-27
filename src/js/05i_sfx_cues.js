@@ -214,6 +214,24 @@ const SFX_KNOCK = {
   saja: ['k_creak'],
   geuseunde: ['k_scream', 'v_jangsan+']
 };
+/* 난이도에 따라 더해지는 기술(v0.69)이 부르는 박자. 쉬움에서는 만들지 않는다 */
+const SFX_KNOCK_NEW = {
+  gaekgwi: ['k_grind'],
+  juktong: ['k_snap'],
+  beomnam: ['k_snap'],
+  yeogwi: ['k_clock'],
+  cheongu: ['k_flap'],
+  yeongno: ['k_tick'],
+  geumdwaeji: ['k_snap'],
+  geodaeha: ['k_snap'],
+  yeoksin: ['k_clock'],
+  dokchief: ['k_snap', 'k_creak'],
+  gangcheol: ['k_tick'],
+  eoduk: ['k_rumble'],
+  bulgasari: ['k_grind'],
+  jiha: ['k_tick'],
+  samdu: ['k_snap']
+};
 /* 펫의 기술: 공격 a · 거들기 h · 큰 기술 u */
 const SFX_PET = {
   tiger: {a: 'p_bite', h: 'p_bark', u: 'p_howl'},
@@ -240,6 +258,7 @@ function sfxMore(add) {
     for (const k of SFX_KNOCK[id] || []) add(k, 2);
     if (id === 'bulgasari') add('b_steam', 2), add('b_steam+', 1);
   }
+  if (G.mods.moves) for (const id of new Set([s.elite, s.elite2, s.mid, s.boss, ...(G.mode === 'rush' && G.rushIds || []), G.boss && G.boss.bossKind])) for (const k of SFX_KNOCK_NEW[id] || []) add(k, 2);
   for (const b of new Set(Object.values(SFX_BURST))) add(b, 2), add(b + '+', 1);
   add('b_dash', 2);
   add('b_shot', 2);
@@ -251,7 +270,7 @@ function sfxMore(add) {
 function sfxBurst(w) {
   if (!SX.live || !w.dmg) return;
   const line = w.kind === 'line',
-    x = line ? w.x + (Math.cos(w.a) * w.len) / 2 : w.x;
+    x = line ? w.x + (Math.cos(w.a) * w.len) / 2 : w.kind === 'flood' ? G.P.x : w.x;
   if (!line && (Math.abs(x - G.P.x) > W / 2 + 40 || Math.abs(w.y - G.P.y) > H / 2 + 40)) return;
   const who = G.boss ? G.boss.bossKind : '',
     id = w.fx === 'bolt' ? 'b_bolt' : w.col === SFX_STEAM ? 'b_steam' : SFX_HUE[who + w.col] || SFX_HUE[w.col] || SFX_BURST[warnMat(w)];

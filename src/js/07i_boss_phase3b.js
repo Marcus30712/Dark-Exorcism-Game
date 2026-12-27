@@ -193,7 +193,7 @@ Object.assign(BSK, {
       }
       for (let q = 0; q < 4; q++) {
         const a = e.da + (q + (i % 2) / 2) * (TAU / 4);
-        for (const o of [-0.26, 0, 0.26]) bkLine(e.gd.x + Math.cos(a) * 14, e.gd.y + Math.sin(a) * 14, a + o, 250, 46, p2t(1.2), bdmg(), '#94a0ac');
+        for (const o of [-0.26, 0, 0.26]) bkLine(e.gd.x + Math.cos(a) * 14, e.gd.y + Math.sin(a) * 14, a + o, 250, 46, p2t(1.2), bdmg(), '#94a0ac', 1);
         for (const d of [60, 110, 160]) bkRise('bk_ice', e.gd.x + Math.cos(a) * d, e.gd.y + Math.sin(a) * d, p2t(1.2));
       }
       G.shake = Math.max(G.shake, 4);
@@ -248,7 +248,7 @@ Object.assign(BSK, {
         if (k === q) continue;
         const sx = k & 1 ? 1 : -1,
           sy = k & 2 ? 1 : -1;
-        bkLine(x + sx * 2, y + sy * 82, sx > 0 ? 0 : Math.PI, 220, 160, t, bdmg(), '#7ac8ff');
+        bkLine(x + sx * 2, y + sy * 82, sx > 0 ? 0 : Math.PI, 220, 160, t, bdmg(), '#7ac8ff', 1);
         for (let j = 0; j < 2; j++) warn({x: x + sx * (45 + j * 60), y: y + sy * (45 + j * 50), r: 18, t, dmg: bdmg(), col: '#aef0ff', fx: 'bolt'});
       }
       sfx('k_flap', e.x);

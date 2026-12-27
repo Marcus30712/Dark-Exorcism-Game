@@ -18,7 +18,7 @@ function pickEliteId() {
 } // 설화 출정은 막의 짜임을 바꾸지 않게 기존 엘리트(검토 지적)
 function eliteFrame(e) {
   if (!ESPR2[e.spr2 || e.kind]) return 0;
-  if (e.eact || (BIGEL.has(e.kind) && e.cs)) return 2; // v0.48 덤비기 앞·덤비는 중
+  if (e.eact || e.nm || (BIGEL.has(e.kind) && e.cs)) return 2; // v0.48 덤비기 앞·덤비는 중
   return Math.floor(((G && G.time) || 0) / 0.25) % 2;
 }
 
