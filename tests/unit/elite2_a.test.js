@@ -12,8 +12,9 @@ if(EN.gaekgwi&&typeof playerMoveMul==='function'){
  e.x=G.P.x+14;e.y=G.P.y;const P=G.P;P.iframe=0;let warned=false,clungAt=-1;
  run(1.5,i=>{P.iframe=0;if(G.warns.length)warned=true;if(clungAt<0&&playerMoveMul()<0.99)clungAt=i/60;});
  ok(warned,'붙기 전 경고');ok(clungAt>0,'붙음 → 느려짐');ok(Math.abs(playerMoveMul()-0.65)<1e-9,'이동 0.65: '+playerMoveMul());
- run(3.2,()=>{P.iframe=0;});ok(Math.abs(playerMoveMul()-1)<1e-9,'3초 뒤 1: '+playerMoveMul());
- const d0=Math.hypot(e.x-P.x,e.y-P.y);run(1.5,()=>{P.iframe=0;});ok(Math.hypot(e.x-P.x,e.y-P.y)>d0+8,'떨어진 뒤 물러남');
+ // 물러난 거리는 떨어진 그 순간부터 잰다(v0.71까지는 다 물러난 뒤부터 재어 일곱 번에 한 번쯤 잘못 실패했다. 400판에서 가장 적게 물러난 것이 24.9)
+ let let0=-1;const gap=()=>Math.hypot(e.x-P.x,e.y-P.y);run(3.2,()=>{P.iframe=0;if(let0<0&&playerMoveMul()>0.99)let0=gap();});ok(Math.abs(playerMoveMul()-1)<1e-9,'3초 뒤 1: '+playerMoveMul());
+ run(1.5,()=>{P.iframe=0;});ok(let0>=0&&gap()>let0+20,'떨어진 뒤 물러남 '+let0.toFixed(1)+' → '+gap().toFixed(1));
  e.x=P.x+10;e.y=P.y;let re=false;run(2.5,()=>{P.iframe=0;if(playerMoveMul()<0.99)re=true;});ok(!re,'6초 안에는 다시 안 붙음');
  // 무적이면 안 붙음
  set(0);spawnElite();const e2=G.enemies.find(x=>x.elite);e2.x=G.P.x+10;e2.y=G.P.y;let any=false;run(2,()=>{G.P.iframe=5;if(playerMoveMul()<0.99)any=true;});ok(!any,'무적이면 안 붙음');
