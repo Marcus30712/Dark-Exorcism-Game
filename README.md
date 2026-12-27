@@ -5,10 +5,10 @@
 <p align="center"><a href="https://marcus30712.github.io/Dark-Exorcism-Game/docs/assets/promo/dark-exorcism-ko.mp4"><img src="docs/assets/promo/dark-exorcism-ko.png" alt="홍보 그림: 가스등 켜진 런던 골목의 신사 뒤로 털이 거친 괴물의 그림자가 일어선다. 누르면 10초 영상이 열린다" width="100%"></a></p>
 <p align="center">그림을 누르면 10초 영상이 열립니다 · <a href="https://marcus30712.github.io/Dark-Exorcism-Game/docs/assets/promo/dark-exorcism-en.mp4">English trailer</a></p>
 
-<p align="center"><img src="docs/img/card-01-v0.72.png" alt="카드 1: 가스등이 꺼지면 괴물이 몰려온다 — 2막 보스전 화면" width="100%"></p>
-<p align="center"><img src="docs/img/card-02-v0.72.png" alt="카드 2: 밤을 건너는 퇴마사 여섯과 마지막 전직의 실존 인물 열둘 — 전직 72 · 무기 32" width="49%"> <img src="docs/img/card-03-v0.72.png" alt="카드 3: 런던 골목에서 백작의 성까지 — 막 10 · 괴물 68 · 이름난 강적 40(보스·중간 보스·엘리트)" width="49%"></p>
-<p align="center"><img src="docs/img/card-04-v0.72.png" alt="카드 4: 문 너머의 숨은 막 셋 — 유령 열차·가면무도회·유령 사진 찍기 화면, 배경음 24곡" width="100%"></p>
-<p align="center"><img src="docs/img/card-05-v0.72.png" alt="카드 5: 고를 때마다 다른 판이 된다 — 별자리의 가호 12 · 타로 카드 11 · 과업 130, 자라는 펫" width="49%"> <img src="docs/img/card-06-v0.72.png" alt="카드 6: 옛 괴담을 수첩에 적다 — 저작권이 끝난 19세기 문학에서" width="49%"></p>
+<p align="center"><img src="docs/img/card-01-v0.73.png" alt="카드 1: 가스등이 꺼지면 괴물이 몰려온다 — 2막 보스전 화면" width="100%"></p>
+<p align="center"><img src="docs/img/card-02-v0.73.png" alt="카드 2: 밤을 건너는 퇴마사 여섯과 마지막 전직의 실존 인물 열둘 — 전직 72 · 무기 32" width="49%"> <img src="docs/img/card-03-v0.73.png" alt="카드 3: 런던 골목에서 백작의 성까지 — 막 10 · 괴물 68 · 이름난 강적 40(보스·중간 보스·엘리트)" width="49%"></p>
+<p align="center"><img src="docs/img/card-04-v0.73.png" alt="카드 4: 문 너머의 숨은 막 셋 — 유령 열차·가면무도회·유령 사진 찍기 화면, 배경음 24곡" width="100%"></p>
+<p align="center"><img src="docs/img/card-05-v0.73.png" alt="카드 5: 고를 때마다 다른 판이 된다 — 별자리의 가호 12 · 타로 카드 11 · 과업 130, 자라는 펫" width="49%"> <img src="docs/img/card-06-v0.73.png" alt="카드 6: 옛 괴담을 수첩에 적다 — 저작권이 끝난 19세기 문학에서" width="49%"></p>
 
 19세기 고딕 호러를 무대로 한 **도트 그래픽 로그라이크 웹게임**입니다. 공격은 자동이고, 레벨업 때마다 무기와 유물을 골라 열 개의 막을 버팁니다.
 

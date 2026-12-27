@@ -363,7 +363,7 @@ html[lang="en"] .eyebrow{letter-spacing:.2em}
 .lnk[aria-expanded="true"]::after{margin-bottom:-1px;transform:rotate(225deg)}
 .oneline .codebox{padding:6px 12px 12px}
 .tfoot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-@media (min-width:600px){#title{position:relative;isolation:isolate}#title::before{content:"";position:absolute;inset:-24px -44px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,#0a080e96 52px,#0a080e96 calc(100% - 52px),transparent);-webkit-mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent)}} /* v0.71 넓은 화면: 글 뒤만 부드럽게 어둡게 */
+@media (min-width:600px){#title{background:#0a080e96;box-shadow:0 0 20px 18px #0a080e96}} /* v0.71 넓은 화면: 글 뒤만 부드럽게 어둡게. v0.73 상자 밖은 그림자로만 번진다: 그림자는 넘침으로 세지 않는다(음수 inset으로 붙인 조각은 세어져, 자리가 있는데도 설명이 숨고 옆으로 밀렸다) */
 #title .tfoot{background:#0a080ec0;box-shadow:0 0 0 5px #0a080ec0} /* v0.71 새 배경의 돌길 위에서도 읽히게 */
 .tfoot .coinline{min-width:0;font:12px/1.5 var(--f-body);color:var(--dim);text-align:left}
 .tfoot .ver{white-space:nowrap}

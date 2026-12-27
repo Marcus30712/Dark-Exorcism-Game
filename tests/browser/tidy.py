@@ -3,6 +3,7 @@
   python3 tests/browser/tidy.py [그림 둘 곳] [글꼴 도우미가 있는 곳]
   1) 시작 화면: 여러 크기 × 두 언어 × 여러 상황에서 「출정 준비」가 첫 화면 안, 알림이 없으면 한 장에 다 들어감, 넘침과 잘린 글 없음, 누르는 것 높이 30 이상 · 이웃과 6 이상
      (작은 휴대폰부터 큰 아이폰·PC까지. 홈 화면 앱은 위아래 안전 여백만큼 좁아진다. 여유가 있는 화면에서는 소개 글과 난이도 설명이 보여야 한다)
+     v0.73 옆으로 밀리지 않음 · 줄이는 것(f1~f3)은 글 상자가 정말 넘칠 때만: 상자 밖으로 삐져나온 장식까지 넘침으로 세면 자리가 있는데도 설명이 사라진다(v0.71). 세 난이도 모두
   2) 퇴마사를 바꿔도 카드 높이가 그대로, 잠긴 얼굴을 본 채로 다른 창에 갔다 와도 고른 퇴마사로 돌아옴
   3) 설정: 열여섯을 하나씩 눌러 값이 저장되고, 다시 켜도 눌린 모습이 그대로, 끝까지 내려도 「돌아가기」가 보임, 정지에서 열면 정지로 돌아감"""
 import sys, pathlib
@@ -14,7 +15,10 @@ SLACK = 0 if real else 24  # 화면 글꼴을 못 받으면 넓은 대신 글꼴
 game = (pathlib.Path(__file__).resolve().parents[2] / 'index.html').as_uri()
 SIZES = ((360, 640), (390, 664), (390, 844), (1280, 720))
 # 소개 글을 넣을지 말지 애매한 높이(아이폰 프로 맥스의 사파리, 갤럭시, 작은 노트북)와 홈 화면 앱(위 · 아래 안전 여백)
-MORE = ((430, 740, 0, 0), (428, 746, 0, 0), (440, 763, 0, 0), (360, 740, 0, 0), (412, 765, 0, 0), (1366, 768, 0, 0), (1536, 742, 0, 0), (390, 844, 47, 34), (393, 852, 59, 34), (375, 812, 50, 34), (430, 932, 59, 34))
+MORE = ((430, 740, 0, 0), (428, 746, 0, 0), (440, 763, 0, 0), (360, 740, 0, 0), (412, 765, 0, 0), (1366, 768, 0, 0), (1536, 742, 0, 0), (1280, 800, 0, 0), (1024, 768, 0, 0), (600, 960, 0, 0), (640, 900, 0, 0), (390, 844, 47, 34), (393, 852, 59, 34), (375, 812, 50, 34), (430, 932, 59, 34))
+# 한국어로 소개 글과 난이도 설명이 함께 보여야 하는 크기(휴대폰 · 노트북 · 태블릿). 쉬움은 세 줄, 어려움은 두 줄이라 낮은 노트북에서는 정말로 모자란다
+DIFF3 = ('easy', 'normal', 'hard')
+ROOMY = {(390, 844): DIFF3, (1280, 800): DIFF3, (600, 960): DIFF3, (640, 900): DIFF3, (1366, 768): DIFF3[1:], (1024, 768): DIFF3[1:], (1536, 742): ('normal',)}
 CIDS = ('professor', 'doctor', 'hunter', 'gravedigger', 'photographer', 'acrobat')
 OPEN = "meta.unl=[...new Set(meta.unl.concat(Object.keys(CHARS).map(c=>'char:'+c)))];meta.coins=123456;meta.best={stage:9,kills:123456,win:true,loop:3};meta.done=TASKS.map(t=>t.id);"
 UPD = "document.getElementById('updText').textContent=_t('새 판이 나왔습니다: {ver} (지금 {GAME_VER})',{ver:'v0.99.9',GAME_VER});document.getElementById('updBar').hidden=false;"
@@ -38,6 +42,9 @@ SEE = """()=>{const v=e=>{if(!e.offsetParent)return false;const r=e.getBoundingC
  const X=[...T.querySelectorAll('.cc.on h3,.cc.on p,.cc.on .path,#startBtn,.tile,.updbar,#updText,.tfoot p,.faces,.oneline')].filter(v);if(X.length<11)bad.push('잘린 글을 볼 칸을 못 찾음 '+X.length);
  for(const e of X)if(e.scrollWidth>e.clientWidth+1)bad.push('잘린 글 '+(e.id||e.className||e.tagName)+' '+e.scrollWidth+'>'+e.clientWidth);
  const u=document.getElementById('updText');if(v(u)&&u.getClientRects().length>1||v(u)&&u.offsetHeight>26)bad.push('새 판 알림이 두 줄 '+u.offsetHeight);
+ if(o.scrollWidth>o.clientWidth)bad.push('옆으로 밀림 '+(o.scrollWidth-o.clientWidth));
+ const f=['f1','f2','f3'].filter(k=>T.classList.contains(k)).pop(),cs=getComputedStyle(o),cp=document.getElementById('codePane');
+ if(f){T.classList.remove(f);const need=T.offsetHeight+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)-(cp.hidden?0:cp.offsetHeight);T.classList.add(f);if(need<=o.clientHeight)bad.push('자리가 있는데 줄임 '+f+' ('+need+' ≤ '+o.clientHeight+')')}
  const b=document.getElementById('startBtn').getBoundingClientRect();
  return {bad:[...new Set(bad)],lede:v(T.querySelector('.lede')),desc:v(T.querySelector('.diffdesc')),start:Math.round(b.bottom),h:innerHeight,more:o.scrollHeight-o.clientHeight,card:Math.round(document.getElementById('charCard').getBoundingClientRect().height)}}"""
 SET = {'setVol': 'vol', 'setBgm': 'bgm', 'setLang': 'lang', 'setStory': 'story', 'setNums': 'nums', 'setJoy': 'joy', 'setScale': 'scale', 'setEnt': 'ent', 'setGore': 'gore', 'setVfx': 'vfx',
@@ -68,16 +75,24 @@ with sync_playwright() as p:
         moon = g.evaluate("()=>{titleSkip=false;drawTitleBg();const m=titleMoonAt,k=innerWidth/W,b=document.getElementById('setBtn').getBoundingClientRect(),x=Math.max(b.left,Math.min(m.x*k,b.right)),y=Math.max(b.top,Math.min(m.y*k,b.bottom));return innerWidth<innerHeight?Math.round(m.r*k-Math.hypot(m.x*k-x,m.y*k-y)):-9}")
         ok(moon <= 6, f'{at}: 「설정」 단추가 달을 {moon}점 덮음')
         return R
+    def diffs(g, at, loc, w, h):
+        for d in DIFF3:
+            g.evaluate("d=>{saveRescue='';document.getElementById('updBar').hidden=true;prep.diff=d;renderTitle();show('title')}", d); g.wait_for_timeout(40); r = g.evaluate(SEE)
+            for b in r['bad']: fails.append(f'{at} {d}: {b}')
+            if loc == 'ko-KR' and d in ROOMY.get((w, h), ()): ok(r['lede'] and r['desc'], f'{at} {d}: 자리가 넉넉한데 소개 글이나 난이도 설명이 없음')
     for loc in ('ko-KR', 'en-US'):
         for w, h in SIZES:
             for name, js, one in CASES:
                 c, g = page(br, loc, w, h); at = f'{loc[:2]} {w}×{h} {name}'
                 g.evaluate('()=>{' + js + 'renderTitle();show("title")}'); g.wait_for_timeout(80); r = title(g, at, one)
                 if h == 844 and one: ok(r['lede'] and r['desc'], f'{at}: 자리가 넉넉한데 소개 글이나 난이도 설명이 없음')
-                g.screenshot(path=str(out / f"title_{loc[:2]}_{w}x{h}_{CASES.index((name, js, one))}.png")); c.close()
+                g.screenshot(path=str(out / f"title_{loc[:2]}_{w}x{h}_{CASES.index((name, js, one))}.png"))
+                if not js: diffs(g, at, loc, w, h)
+                c.close()
         for w, h, up, dn in MORE:
             c, g = page(br, loc, w, h); at = f'{loc[:2]} {w}×{h}' + (f'(앱 {up}/{dn})' if up else '')
             if up: c.new_cdp_session(g).send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': up, 'bottom': dn}}); g.wait_for_timeout(60)
+            if not up: diffs(g, at, loc, w, h)  # 처음 켠 사람의 화면에서
             for name, js, one in CASES:
                 g.evaluate('()=>{' + "saveRescue='';document.getElementById('updBar').hidden=true;" + js + 'renderTitle();show("title")}'); g.wait_for_timeout(50); title(g, f'{at} {name}', one, ('professor', 'acrobat'))
             # 알림이 뒤늦게 뜨거나 화면을 돌려도 다시 맞춘다

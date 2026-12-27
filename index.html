@@ -363,7 +363,7 @@ html[lang="en"] .eyebrow{letter-spacing:.2em}
 .lnk[aria-expanded="true"]::after{margin-bottom:-1px;transform:rotate(225deg)}
 .oneline .codebox{padding:6px 12px 12px}
 .tfoot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-@media (min-width:600px){#title{position:relative;isolation:isolate}#title::before{content:"";position:absolute;inset:-24px -44px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,#0a080e96 52px,#0a080e96 calc(100% - 52px),transparent);-webkit-mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent)}} /* v0.71 넓은 화면: 글 뒤만 부드럽게 어둡게 */
+@media (min-width:600px){#title{background:#0a080e96;box-shadow:0 0 20px 18px #0a080e96}} /* v0.71 넓은 화면: 글 뒤만 부드럽게 어둡게. v0.73 상자 밖은 그림자로만 번진다: 그림자는 넘침으로 세지 않는다(음수 inset으로 붙인 조각은 세어져, 자리가 있는데도 설명이 숨고 옆으로 밀렸다) */
 #title .tfoot{background:#0a080ec0;box-shadow:0 0 0 5px #0a080ec0} /* v0.71 새 배경의 돌길 위에서도 읽히게 */
 .tfoot .coinline{min-width:0;font:12px/1.5 var(--f-body);color:var(--dim);text-align:left}
 .tfoot .ver{white-space:nowrap}
@@ -1445,7 +1445,7 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
       </div>
     </div>
     <div class="oneline" id="fullBox" hidden><div class="ol"><span>완전판 · 제1막~제10막</span><em>코드가 확인되었습니다</em></div></div>
-    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag">v0.72</p></div>
+    <div class="tfoot"><p class="coinline" id="titleCoins"></p><p class="ver" id="verTag">v0.73</p></div>
   </section>
 
   <section class="screen" id="prep" hidden>
@@ -10887,7 +10887,7 @@ function saveImportUndo() {
 /* ======================= 멈춤 기록 (v17.3) =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
-const GAME_VER = 'v0.72',
+const GAME_VER = 'v0.73',
   DIAG_KEY = 'dark-exorcism-diag',
   DIAG_MAX = 20;
 let DIAG = {log: [], hb: null};
@@ -36560,14 +36560,14 @@ function showTavHost() {
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '어려움이 제4막부터 더 매워집니다. 받는 피해가 +25%에서 +100%로 늘고, 막 보스가 모습을 바꿀 때마다 엘리트를 하나 불러냅니다',
-  '제1막부터 제3막까지와 쉬움 · 보통, 원정과 끝없는 밤은 지금 그대로입니다. 공격을 피할 틈과 괴물의 체력, 실링도 그대로입니다',
-  '앞선 두 판(v0.70 · v0.71)에서는 막마다의 이야기 그림과 시작 화면, 선술집의 그림을 새로 그렸습니다'
+  '노트북 화면에서 사라졌던 난이도 설명과 소개 글이 시작 화면에 다시 보입니다',
+  '작은 태블릿이나 좁힌 창에서 시작 화면이 옆으로 밀리지 않습니다',
+  '바로 앞 판(v0.72)에서는 어려움이 제4막부터 더 매워졌습니다. 받는 피해가 +100%로 늘고, 막 보스가 모습을 바꿀 때마다 엘리트를 하나 불러냅니다'
 ];
 const WHATS_NEW_EN = [
-  'Hard grows harsher from Act IV. Damage taken rises from +25% to +100%, and each time an act boss changes form it calls an elite to its side',
-  'Acts I to III, Easy and Normal, the Hunt and the Endless Night are as they were. So are the time you have to dodge, the health of monsters and the shillings you earn',
-  'The two versions before (v0.70 and v0.71) brought newly painted story pictures, title screen and tavern'
+  'The difficulty notes and the introduction, which had vanished on laptop screens, are back on the title screen',
+  'The title screen no longer slides sideways on small tablets and in narrow windows',
+  'In the version just before (v0.72) Hard grew harsher from Act IV: damage taken rises to +100%, and each time an act boss changes form it calls an elite to its side'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
