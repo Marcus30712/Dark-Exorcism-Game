@@ -3,6 +3,11 @@
    시작 화면: 얼굴 여섯(#chars) + 보고 있는 퇴마사 카드 한 장(#charCard) + 그림 단추 넷(#titleMenu)
    설정: 탭 넷(#setTabs → #pane-*). 값은 지금까지처럼 <select>와 체크 칸이 들고, 나란한 단추는 그 위에 입힌 모습이다 */
 
+/* ── 아이폰의 홈 화면 앱(v0.75) ──
+   navigator.standalone은 iOS에만 있다. iOS 26부터 이런 앱은 맨 위(상태 표시줄 아래로 36점까지)를 흐리게 덮고, 화면을 상태 표시줄만큼 짧게 잡아 맨 아래에 빈 띠를 남긴다.
+   이 이름표를 본 모양 규칙이 글을 흐린 띠 아래로 내리고(--sat) 페이지를 화면만큼 늘린다(src/shell.html 「v0.75」) */
+if (navigator.standalone === true) document.documentElement.classList.add('iosapp');
+
 /* ── 시작 화면 ── */
 let titleView = null; // 카드에 보이는 퇴마사(잠긴 것도 됨). null이면 고른 퇴마사. 다른 창에 가면 show()가 비운다
 function titleFaces() {
@@ -56,7 +61,7 @@ addEventListener('resize', fitTitle);
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitTitle); // 글꼴이 늦게 오면 글 높이가 바뀐다
 /* v0.67 상태창 · 결과 · 클럽 · 기록관(v0.68부터 멈춤 창)도 한 장에 담는다: 넘칠 때만 f1 → f2 → …를 차례로 붙인다(무엇을 줄이는지는 shell.html의 v0.67 · v0.68 묶음).
    고를 수 있는 글을 모두 겹쳐 놓고(.all) 가장 긴 것으로 잰다 → 다른 것을 골라도 줄었다 늘었다 하지 않는다. 높이를 정해 둔 창(넓은 화면의 상태창과 기록관)은 맨 끝의 단추가 창 밖으로 밀려나는지도 본다 */
-const FIT_WIN = {status: 3, over: 3, hub: 3, arch: 3, pause: 2};
+const FIT_WIN = {status: 3, over: 3, hub: 3, arch: 3, pause: 2, pick: 2}; // pick은 바꾸는 창(v0.75)일 때만 줄어든다
 function fitWin(id) {
   const n = FIT_WIN[id],
     S = $('#' + id),

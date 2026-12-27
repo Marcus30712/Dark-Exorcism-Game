@@ -1,0 +1,21 @@
+// v0.75 괴물 도감의 차례: 막마다 일반 → 엘리트 → 중간 보스 → 막 보스. 표에 적힌 차례대로 늘어놓아 갈래가 섞여 있었다
+const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
+{
+  const CAT = ['n', 'e', 'm', 'b'], NAME = {n: '일반', e: '엘리트', m: '중간 보스', b: '막 보스'};
+  for (const id of DOGAM_IDS) meta.seen[id] = {k: 3}; // 모두 만난 사람
+  openCodex('title'); codexTab = 'dogam'; renderCodex();
+  const html = $('#codexBody').innerHTML, acts = html.split('<h3>').slice(1); let all = 0;
+  ok(acts.length === STAGES.length, `막의 수 ${acts.length}`);
+  acts.forEach((h, i) => {
+    // 화면에 나온 차례 그대로: 이름과 그 아래의 갈래
+    const L = [...h.matchAll(/<b>([^<]+)<\/b><span>([^<·]+)/g)].map(m => [m[1], CAT.find(c => NAME[c] === m[2].trim())]), want = DOGAM_IDS.filter(id => EN[id].st === i + 1); all += L.length;
+    ok(L.length === want.length && want.every(id => L.filter(x => x[0] === EN[id].n).length === 1), `제${i + 1}막: 빠지거나 겹친 괴물 (${L.length} / ${want.length})`);
+    ok(L.every((x, k) => !k || CAT.indexOf(x[1]) >= CAT.indexOf(L[k - 1][1])), `제${i + 1}막의 차례가 섞임: ${L.map(x => NAME[x[1]] || '?').join(' · ')}`);
+    // 같은 갈래 안에서는 표의 차례 그대로
+    for (const c of CAT) { const a = L.filter(x => x[1] === c).map(x => x[0]), b = want.filter(id => EN[id].c === c).map(id => EN[id].n); ok(a.join() === b.join(), `제${i + 1}막 ${NAME[c]}: ${a} (표 ${b})`); }
+    ok(L.length && L[L.length - 1][1] === 'b' && L[0][1] === 'n', `제${i + 1}막: 처음은 일반, 끝은 막 보스여야 함`);
+  });
+  ok(all === DOGAM_IDS.length, `도감에 나온 괴물 ${all} / ${DOGAM_IDS.length}`);
+}
+console.log(fails.length ? `FAIL dogam_order (${fails.length})\n  ` + fails.join('\n  ') : 'PASS dogam_order');
+if (fails.length) process.exitCode = 1;

@@ -13,4 +13,9 @@ let n=0;for(const k in SRC){n++;const base=k.includes('|')?k.slice(0,k.indexOf('
  if(HAN.test(base))fails.push('한자: '+base.slice(0,60)+' ['+SRC[k]+']');
  const m=base.match(RE);if(m)fails.push('「'+m[0]+'」: '+base.slice(0,70)+' ['+String(SRC[k]).slice(0,24)+']');}
 if(n<1500)fails.push('원문 수가 너무 적음 '+n);
+// v0.75 창 맨 위의 영어 꼬리표(「SMITH」 …)는 _t()를 거치지 않아 위의 목록에 없다: 유물상 창에 「BOPAE」(보패)가 v0.1부터 남아 있었다. 빌드에서 대문자 영어로만 된 글을 모두 모아 로마자로 적은 조선 낱말을 찾는다
+{const LAB=new Set([...fs.readFileSync(process.argv[2],'utf8').matchAll(/(?<=['"`>])[A-Z][A-Z &·.'’-]{2,40}(?=['"`<$])/g)].map(m=>m[0].trim())),
+ ROMA=/\b(bopae|jumak|mudang|dokk?aebi|gumiho|imugi|toema\w*|joseon|hanyang|seonbi|yangban|[gk]isaeng|baekjeong|uiwon|sangin|jangsu|bujeok|hyunggwae|gilgwae|jeoseung|saja|seonghwang|sans[h]?in|sams[h]?in|jangseung|sinseon|eosa|mapae|yeopjeon|makgeolli|gukbap|bottari|chilseong|cheongnyong|baekho|jujak|hyeonmu|hwando|gwishin|gwisin|byeongja|sinsu|madang)\b/i;
+for(const t of ['SMITH','CROSSROADS','TREASURE'])if(!LAB.has(t))fails.push('영어 꼬리표를 모으지 못함: '+t);
+for(const t of LAB)if(ROMA.test(t))fails.push('로마자로 남은 조선 낱말: '+t);}
 if(fails.length){console.log('FAIL no_joseon ('+fails.length+'/'+n+')\n  '+fails.slice(0,400).join('\n  '));process.exitCode=1;}else console.log('PASS no_joseon ('+n+'개 글)');

@@ -530,18 +530,24 @@ function claimPath(cb) {
 
 /* ---- 공용 선택 화면 ---- */
 let pickFns = [];
-function openPick(eye, title, lede, cards) {
+/* trade를 넘기면(빈 글이라도) 바꾸는 창이다(v0.75 유물상 · 대장장이): 레벨업 카드와 같은 틀에 진화 짝까지 적고, trade는 설명 아래의 금색 한 줄 */
+function openPick(eye, title, lede, cards, trade) {
+  const sw = trade != null;
   $('#pickEye').textContent = eye;
   $('#pickTitle').textContent = title;
   $('#pickLede').textContent = lede;
+  $('#pickNote').textContent = trade || '';
+  $('#pickNote').hidden = !trade;
+  $('#pick').classList.toggle('trade', sw);
   const box = $('#pickCards');
+  box.className = 'cards' + (sw ? ' n' + (cards.length - 1) : ''); // 「그만두기」를 뺀 수
   box.innerHTML = '';
   pickFns = [];
   cards.forEach((c, i) => {
     const bt = document.createElement('button');
-    bt.className = 'card';
+    bt.className = 'card' + ['pair', 'need', 'stop'].filter(k => c[k]).map(k => ' ' + k).join('');
     bt.id = 'pick' + i;
-    bt.innerHTML = `<span class="ic">${c.ic}</span><div class="cm"><span class="badge ${c.bc || ''}">${c.badge}</span><b>${c.name}</b><p>${c.desc}</p></div><kbd>${i + 1}</kbd>`;
+    bt.innerHTML = sw ? cardHTML(c, i) : `<span class="ic">${c.ic}</span><div class="cm"><span class="badge ${c.bc || ''}">${c.badge}</span><b>${c.name}</b><p>${c.desc}</p></div><kbd>${i + 1}</kbd>`;
     const f = () => sfxPicked(c.f);
     bt.onclick = f;
     pickFns.push(f);

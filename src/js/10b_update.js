@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '「쉬움」의 설명을 짧게 줄여, 화면이 낮은 노트북의 시작 화면에서도 보입니다. 쉬움의 규칙은 그대로입니다',
-  '바로 앞 판(v0.73)에서는 노트북에서 사라졌던 난이도 설명과 소개 글을 되살리고, 좁은 창에서 시작 화면이 옆으로 밀리지 않게 했습니다',
-  '그 앞 판(v0.72)에서는 어려움이 제4막부터 더 매워졌습니다. 받는 피해가 +100%로 늘고, 막 보스가 모습을 바꿀 때마다 엘리트를 하나 불러냅니다'
+  '유물상과 대장장이에서 무엇을 내려놓아도 되는지, 새로 받을 것이 지금 가진 것과 짝이 맞는지 보입니다. 짝이 될 것이 남아 있으면 셋 가운데 하나는 꼭 그것입니다',
+  '아이폰의 홈 화면 앱에서 글이 맨 위의 흐린 띠 아래에서 시작하고, 게임이 화면 맨 아래까지 차도록 했습니다',
+  '괴물 도감이 막마다 일반, 엘리트, 중간 보스, 막 보스 순서로 놓입니다'
 ];
 const WHATS_NEW_EN = [
-  'The note on Easy is shorter, so it now shows on the title screen of low laptop displays as well. The rules of Easy are as they were',
-  'The version just before (v0.73) brought back the difficulty notes and the introduction that had vanished on laptops, and stopped the title screen sliding sideways in narrow windows',
-  'In the one before that (v0.72) Hard grew harsher from Act IV: damage taken rises to +100%, and each time an act boss changes form it calls an elite to its side'
+  'The relic dealer and the blacksmith now show what is safe to lay down and what matches the things you hold. As long as a match remains, one of the three always matches',
+  'In the iPhone home-screen app, text now starts below the blurred strip at the top, and the game is made to reach the very bottom of the screen',
+  'The bestiary now runs, act by act, from common monsters to elites, the lieutenant and the act boss'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

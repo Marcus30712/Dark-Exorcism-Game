@@ -35,7 +35,12 @@
   --f-body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-pix:"Silkscreen",ui-monospace,monospace;
   color-scheme:dark;
+  --blur:0px;--sat:calc(env(safe-area-inset-top,0px) + var(--blur)); /* v0.75 화면 위에서 비울 만큼 = 상태 표시줄 + 흐린 띠. 위쪽 여백은 env()가 아니라 이것으로 쓴다 */
 }
+/* v0.75 아이폰의 홈 화면 앱(이름표는 10c_tidy.js). ① iOS가 화면을 상태 표시줄만큼 짧게 잡아 맨 아래에 빈 띠가 남는다 → 페이지가 화면만큼 길면 다 내준다. 상태 표시줄이 불투명하면(위 여백 0) 100lvh가 화면보다 길게 나오므로 둘 중 작은 쪽
+   ② iOS 26부터 상태 표시줄 아래로 36점까지 흐리게 덮는다(게임이 끌 수 없다. 사용자의 아이폰 402×874 사진에서 97점까지) → 글을 그 아래로. 판 번호는 알 수 없어 iOS 26에서 생긴 기능(스크롤 따라가는 움직임)이 있는지로 가른다. 아이폰은 눕히면 위 여백이 0이라 저절로 0이 된다(아이패드는 눕혀도 상태 표시줄이 있어 그만큼 비운다). 시험 ios_app.py */
+html.iosapp{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
+@supports (animation-timeline:scroll()){html.iosapp{--blur:min(36px,env(safe-area-inset-top,0px))}}
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
 img{max-width:100%}
@@ -45,7 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;word-break:keep-all;overflow-wrap
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px 0;pointer-events:none;display:flex;flex-direction:column;gap:6px}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(var(--sat) + 6px) 16px 0;pointer-events:none;display:flex;flex-direction:column;gap:6px}
 .xpbar{position:relative;height:12px;background:#0b090e;border:1px solid var(--line)}
 .xpbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#2f7d6b,#6fd3c1)}
 .xpbar span{position:absolute;right:6px;top:-1px;font:10px/14px var(--f-pix);color:var(--paper)}
@@ -101,7 +106,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #task{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center}
 #task div{background:var(--paper);color:var(--coal);padding:6px 12px;font-size:13px;box-shadow:3px 3px 0 #00000066;animation:tst 3s forwards;white-space:nowrap}
 #task div b{color:#7a2a1e;font-family:var(--f-disp);font-weight:400;font-size:15px}
-#ach{position:fixed;top:calc(env(safe-area-inset-top,0px) + 44px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:30;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(300px,calc(100vw - 20px))}
+#ach{position:fixed;top:calc(var(--sat) + 44px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:30;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(300px,calc(100vw - 20px))}
 .achv{display:flex;gap:10px;align-items:center;background:linear-gradient(#1e1820,#141016);border:1px solid #e0b048;box-shadow:0 0 0 1px #0a080c,3px 3px 0 #00000088;padding:8px 10px;color:var(--paper);animation:achv 2.5s steps(20) forwards}
 .achv img{width:48px;height:48px;image-rendering:pixelated;flex:none}
 .achv div{min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -112,7 +117,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @keyframes achv{0%{opacity:0;transform:translateX(24px)}6%{opacity:1;transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateX(24px)}}
 @keyframes tst{0%{opacity:0;transform:translateY(8px) scale(1.06)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 
-#overlay{position:fixed;inset:0;background:rgba(10,8,14,.74);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding-block:max(24px,env(safe-area-inset-top,0px));padding-inline:16px}
+#overlay{position:fixed;inset:0;background:rgba(10,8,14,.74);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding-block:max(24px,var(--sat)) max(24px,env(safe-area-inset-bottom,0px));padding-inline:16px}
 /* v0.12 시작 화면에서는 뒤의 밤 풍경이 비쳐 보이게 덮개를 옅게(위는 더 옅게, 글이 많은 아래는 조금 짙게) */
 #overlay:has(#title:not([hidden])){background:linear-gradient(rgba(10,8,14,.3),rgba(10,8,14,.4) 30%,rgba(10,8,14,.56) 60%,rgba(10,8,14,.6))}
 .screen{width:100%;max-width:920px;margin-block:auto;display:flex;flex-direction:column;gap:18px;padding-block:12px}
@@ -313,7 +318,7 @@ html[lang="en"] .eyebrow{letter-spacing:.2em}
 /* ── v0.57 시작 화면 한 장 · 설정 네 묶음 (움직임은 10c_tidy.js) ── */
 #title,#settings{max-width:560px;gap:10px;padding-block:0}
 #settings{margin-block:0 auto}
-#overlay:has(#title:not([hidden])),#overlay:has(#settings:not([hidden])){padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+#overlay:has(#title:not([hidden])),#overlay:has(#settings:not([hidden])){padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px))}
 .ttop{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tlinks{display:flex;gap:6px;margin-left:auto}
 .tlink{height:34px;padding:0 13px;border:1px solid #4a4258;background:#14101cd0;color:var(--paper);font:15px var(--f-disp)}
@@ -442,7 +447,7 @@ html[lang="en"] .tile{font-size:13.5px}
 /* ── v0.63 선술집 한 화면 ──
    휴대폰: 그림은 남는 높이만큼만(긴 화면에서는 크게, 짧은 화면에서는 띠). 「길 떠나기」는 늘 화면 아래에 붙어 있다
    넓은 화면: 왼쪽에 그림 · 제목 · 「길 떠나기」, 오른쪽에 물건. 낮은 화면(눕힌 휴대폰)에서는 물건을 두 줄로 세운다 */
-#overlay:has(#tavern:not([hidden])){background:rgba(10,8,14,.9);padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+#overlay:has(#tavern:not([hidden])){background:rgba(10,8,14,.9);padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px))}
 #tavern{gap:8px;padding-block:0;min-height:100%;margin-block:0;justify-content:center}
 #tavern .tavhost{flex:1 1 78px;min-height:78px;max-height:min(49vw,200px);overflow:hidden;container-type:size}
 #tavern .tavhost img{display:block;position:absolute;inset:0;height:100%;object-fit:cover;object-position:0 27%}/* 늘어난 칸의 높이를 %로 읽지 못하는 사파리에서도 칸에 꼭 맞게(그냥 두면 얼굴 아래가 잘린다) */
@@ -510,7 +515,7 @@ html[lang="en"] .tile{font-size:13.5px}
 /* ── v0.64 출정 준비 한 화면 ──
    여섯 칸(.ptabs)에 지금 고른 것을 적고, 칸을 누르면 고르는 곳(.ppane)만 바뀐다. 「출정」은 늘 보인다
    휴대폰: 위에 칸, 가운데에 고르는 곳, 아래에 붙은 「출정」. 넓은 화면과 눕힌 휴대폰: 왼쪽에 칸과 「출정」, 오른쪽에 고르는 곳 */
-#overlay:has(#prep:not([hidden])){background:rgba(10,8,14,.8);padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+#overlay:has(#prep:not([hidden])){background:rgba(10,8,14,.8);padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px))}
 #overlay:has(#prep:not([hidden])),#overlay:has(#tavern:not([hidden])){padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}/* 눕힌 아이폰에서 카메라가 있는 옆자리로 글이 들어가지 않게 */
 #prep{gap:7px;padding-block:0;min-height:100%;margin-block:0}
 #prep h2{font-size:23px;line-height:1.15}
@@ -631,7 +636,7 @@ html[lang="en"] #prep h2{display:none}/* 영어 제목은 이 너비에서 두 �
    수련장: 제목과 실링 한 줄 · 탭 둘 · 공통 수련은 한 줄에 두 길과 값(.up3, 붉은 테가 고른 길) · 아래에 붙은 「돌아가기」. 눕힌 휴대폰에서는 「돌아가기」까지 맨 위 한 줄 */
 #overlay:has(#petpick:not([hidden])){background:rgba(10,8,14,.9)}
 #overlay:has(#shop:not([hidden])){background:rgba(10,8,14,.8)}
-#overlay:has(#petpick:not([hidden])),#overlay:has(#shop:not([hidden])){padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#overlay:has(#petpick:not([hidden])),#overlay:has(#shop:not([hidden])){padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 #petpick,#shop{gap:8px;padding-block:0;min-height:100%;margin-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 끝의 둘: 아이폰을 눕히면 사파리가 글자를 저절로 키우는 것을 막는다 */
 #petpick h2,#shop h2{font-size:23px;line-height:1.15}
 .psub{margin:0;font-size:13px;line-height:1.45;color:var(--dim)}
@@ -768,7 +773,7 @@ html[lang="en"] #shop .psg b{font-size:clamp(11px,1.65vw,13px)}
 /* ── v0.66 레벨업 · 전직 한 화면 ──
    레벨업: 휴대폰은 납작한 카드(그림 | 이름과 꼬리표 / 효과 / 진화 짝)를 쌓고, 단추 셋은 카드가 바뀌어도 늘 화면 아래 같은 자리다. 넓은 화면은 카드를 나란히(.n3~.n5) 세운다. 눕힌 휴대폰은 둘씩(셋이나 다섯이면 셋씩) 놓고 단추를 제목 줄로 올린다
    전직: 첫 전직은 두 길의 카드. 둘째부터는 새 직업의 알림판(점선, 누르는 것이 아님)과 고를 수련 셋(넓은 화면과 눕힌 휴대폰에서는 나란히) */
-#overlay:has(#levelup:not([hidden])),#overlay:has(#adv:not([hidden])){background:linear-gradient(rgba(10,8,14,.96) 140px,rgba(10,8,14,.84) 220px);padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#overlay:has(#levelup:not([hidden])),#overlay:has(#adv:not([hidden])){background:linear-gradient(rgba(10,8,14,.96) calc(140px + var(--blur)),rgba(10,8,14,.84) calc(220px + var(--blur)));padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 #levelup,#adv{gap:8px;padding-block:0;min-height:100%;margin-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lvhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:auto}
 .lvhead h2{font-size:23px;line-height:1.15;text-align:left}
@@ -930,7 +935,7 @@ button.adv:hover{background:#fff6e2}
    넘치면 fitWin(10c_tidy.js)이 f1 → f2 → f3을 차례로 붙인다. 고를 수 있는 글 가운데 가장 긴 것으로 재므로 무엇을 골라도 줄인 정도가 같다 */
 #overlay:has(#status:not([hidden])),#overlay:has(#over:not([hidden])){background:rgba(10,8,14,.94)}
 #overlay:has(#hub:not([hidden])),#overlay:has(#arch:not([hidden])){background:rgba(10,8,14,.86)}
-#overlay:has(#status:not([hidden])),#overlay:has(#over:not([hidden])),#overlay:has(#hub:not([hidden])),#overlay:has(#arch:not([hidden])){padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#overlay:has(#status:not([hidden])),#overlay:has(#over:not([hidden])),#overlay:has(#hub:not([hidden])),#overlay:has(#arch:not([hidden])){padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 #status,#over,#hub,#arch{gap:8px;padding-block:0;min-height:100%;margin-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #hub h2,#arch h2{font-size:23px;line-height:1.15}
 #hub .shead,#arch .shead{align-items:center}
@@ -1325,7 +1330,7 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 /* ── v0.68 멈춤 창 한 화면 ──
    표는 결과 창과 같은 모양(runHTML). 휴대폰은 「계속」이 맨 아래, 싸움 화면의 「정지」가 있던 자리라 그 자리를 다시 누르면 이어진다(틀에는 「계속」이 먼저 있고 order로 내린다. PC에서는 틀의 차례대로 왼쪽 첫 단추). 나머지 넷은 그 위에 한 줄.
    「출정 포기」는 두 글을 겹쳐 두고 되묻는 동안(.sure)만 바꿔 보인다 → 단추의 크기가 그대로다. 넘치면 fitWin이 f1 → f2 */
-#overlay:has(#pause:not([hidden])){background:rgba(10,8,14,.9);padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#overlay:has(#pause:not([hidden])){background:rgba(10,8,14,.9);padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 #pause{gap:10px;padding-block:0;min-height:100%;margin-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #pause h2{font-size:24px;line-height:1.2}
 #pause .big3 .l{font-size:13px;line-height:25px}
@@ -1382,6 +1387,74 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 #pause .psub{display:flex;gap:10px}
 #pause .psub .btn{min-width:108px;padding-inline:12px;font-size:18px;white-space:nowrap}
 }
+/* ── v0.75 유물상 · 대장장이의 바꾸는 창(#pick.trade) ──
+   카드는 레벨업과 같은 틀(그림 | 이름과 꼬리표 / 효과 / 진화 짝, 10_ui.js의 cardHTML)이고, 「그만두기」는 늘 맨 끝의 납작한 카드다. 꼬리표의 색: 붉은 것은 내려놓으면 진화를 잃음(.need), 초록은 내려놓아도 됨(.free), 금색은 지금 가진 것과 짝(.pair)
+   제목 뒤로 싸움 화면의 글자가 비치지 않게, 싸움 중에 뜨는 창들의 배경을 선술집처럼 짙게(위쪽은 더 짙게) 덮는다. 창을 더하면 trade_fit.py의 BACK에도 */
+#overlay:has(:is(#pick,#bless,#chest,#help,#codex):not([hidden])){background:linear-gradient(rgba(10,8,14,.97) calc(130px + var(--sat)),rgba(10,8,14,.9) calc(220px + var(--sat)))}
+#pick .pknote{margin:0;color:var(--gold);font-size:14px;line-height:1.5;text-align:center;text-wrap:balance}
+#pick.trade .evo.need .et,#pick.trade .evo.free .et{padding:0 6px;background:#9c1f26;color:#fff;font-size:11px;line-height:18px;white-space:nowrap}
+#pick.trade .evo.free .et{background:#2f6b5a}
+#pick.trade .evo.need em{color:#8a1a1a}
+#pick.trade .card.need{box-shadow:inset 0 0 0 3px #9c1f26,4px 4px 0 #00000055}
+#overlay:has(#pick.trade:not([hidden])){padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#pick.trade{gap:7px;padding-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#pick.trade h2{font-size:25px;line-height:1.2}
+#pick.trade .lede{font-size:14px}
+#pick.trade .cards{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:3px}
+#pick.trade .card{display:grid;grid-template:"ic nb" auto "ic desc" auto "evo evo" auto/40px minmax(0,1fr);gap:2px 10px;align-items:start;align-content:start;padding:10px 12px}
+#pick.trade .ic{grid-area:ic}
+#pick.trade .badge{align-self:auto}
+#pick.trade .card p{grid-area:desc;font-size:13.5px;line-height:1.4}
+#pick.trade .stop{padding-block:8px}
+#pick.trade kbd{display:none}
+#pick.trade .evo .et{grid-row:1/4}/* 짝은 많아야 세 줄이다(레벨업의 1/9는 빈 줄 틈이 아래에 남는다) */
+@media (min-width:720px) and (min-height:521px){/* PC와 태블릿: 바꿀 것을 나란히, 그만두기는 아래 가운데 */
+#pick.trade{gap:12px;max-width:980px}
+#pick.trade h2{font-size:32px}
+#pick.trade :is(.lede,.pknote){font-size:15px}
+#pick.trade .cards{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;gap:12px;margin-top:6px}
+#pick.trade .n1{grid-template-columns:minmax(0,330px)}
+#pick.trade .n2{grid-template-columns:repeat(2,minmax(0,330px))}
+#pick.trade .n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pick.trade .card{grid-template:"ic nb" auto "desc desc" auto "evo evo" auto/44px minmax(0,1fr);gap:0 11px;padding:15px 16px 30px}
+#pick.trade .card p{margin-top:9px;font-size:14px}
+#pick.trade .stop{grid-column:1/-1;justify-self:center;width:min(360px,100%);grid-template:"ic nb" auto "ic desc" auto/40px minmax(0,1fr);gap:0 11px;padding:10px 40px 10px 14px}
+#pick.trade .stop .nb{min-height:0}
+#pick.trade .stop p{margin-top:1px;font-size:13px}
+#pick.trade .evo .et{grid-row:auto}
+#pick.trade kbd{display:block}
+}
+@media (min-width:900px) and (min-height:521px){#pick.trade .n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:560px) and (max-height:520px){/* 눕힌 휴대폰: 제목은 왼쪽, 그만두기는 그 오른쪽 위. 바꿀 것은 둘씩(셋이면 넓을 때 셋) */
+#pick.trade{position:relative;gap:2px}
+#pick.trade .eyebrow{display:none}
+#pick.trade :is(h2,.lede,.pknote){margin-right:180px;text-align:left}
+#pick.trade h2{font-size:21px}
+#pick.trade .lede,#pick.trade .pknote{font-size:13px;line-height:1.35}
+#pick.trade .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+#pick.trade .card{padding:6px 11px}
+#pick.trade .stop{position:absolute;top:0;right:0;width:170px;align-items:center;grid-template:"ic nb" auto/26px minmax(0,1fr);padding:6px 10px}/* 제목 줄보다 낮아야 아래 카드의 이름을 가리지 않는다 */
+#pick.trade .stop .nm{font-size:18px}
+#pick.trade .stop .ic{width:26px;height:26px;font-size:15px}
+#pick.trade .stop .seal{width:22px;height:22px;font-size:14px}
+#pick.trade .stop p{display:none}
+#pick.trade .n1{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:800px) and (max-height:520px){#pick.trade .n3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 넘칠 때만(fitWin): f1 꼬리표 줄을 빼고 촘촘히 · f2 「그만두기」의 설명도 빼고 글을 조금 작게 */
+#pick.trade.f1 .eyebrow{display:none}
+#pick.trade.f1{gap:3px}
+#pick.trade.f1 h2{font-size:21px;line-height:1.12}
+#pick.trade.f1 :is(.lede,.pknote){font-size:13px;line-height:1.35}
+#pick.trade.f1 .cards{gap:5px;margin-top:2px}
+#pick.trade.f1 .card{padding-top:6px;padding-bottom:6px}
+#pick.trade.f1 .evo{margin-top:3px;padding-top:3px;line-height:1.36}
+#pick.trade.f2 .stop p{display:none}
+#pick.trade.f2 .stop{align-items:center;grid-template:"ic nb" auto/26px minmax(0,1fr);padding-block:7px}
+#pick.trade.f2 .stop .ic{width:26px;height:26px;font-size:15px}
+#pick.trade.f2 .stop .seal{width:22px;height:22px;font-size:14px}
+#pick.trade.f2 .card p{font-size:12.5px;line-height:1.28}
+#pick.trade.f2 .card .nm{font-size:18px;line-height:1.12}
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -1493,6 +1566,7 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
     <div class="eyebrow" id="pickEye"></div>
     <h2 id="pickTitle"></h2>
     <p class="lede" id="pickLede"></p>
+    <p class="pknote" id="pickNote" hidden></p>
     <div class="cards" id="pickCards"></div>
   </section>
 
