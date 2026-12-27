@@ -16,9 +16,9 @@ game = (pathlib.Path(__file__).resolve().parents[2] / 'index.html').as_uri()
 SIZES = ((360, 640), (390, 664), (390, 844), (1280, 720))
 # 소개 글을 넣을지 말지 애매한 높이(아이폰 프로 맥스의 사파리, 갤럭시, 작은 노트북)와 홈 화면 앱(위 · 아래 안전 여백)
 MORE = ((430, 740, 0, 0), (428, 746, 0, 0), (440, 763, 0, 0), (360, 740, 0, 0), (412, 765, 0, 0), (1366, 768, 0, 0), (1536, 742, 0, 0), (1280, 800, 0, 0), (1024, 768, 0, 0), (600, 960, 0, 0), (640, 900, 0, 0), (390, 844, 47, 34), (393, 852, 59, 34), (375, 812, 50, 34), (430, 932, 59, 34))
-# 한국어로 소개 글과 난이도 설명이 함께 보여야 하는 크기(휴대폰 · 노트북 · 태블릿). 쉬움은 세 줄, 어려움은 두 줄이라 낮은 노트북에서는 정말로 모자란다
+# 한국어로 소개 글과 난이도 설명이 함께 보여야 하는 크기(휴대폰 · 노트북 · 태블릿). 1536×742에는 두 줄인 쉬움과 어려움의 설명이 정말로 안 들어간다
 DIFF3 = ('easy', 'normal', 'hard')
-ROOMY = {(390, 844): DIFF3, (1280, 800): DIFF3, (600, 960): DIFF3, (640, 900): DIFF3, (1366, 768): DIFF3[1:], (1024, 768): DIFF3[1:], (1536, 742): ('normal',)}
+ROOMY = {(390, 844): DIFF3, (1280, 800): DIFF3, (600, 960): DIFF3, (640, 900): DIFF3, (1366, 768): DIFF3, (1024, 768): DIFF3, (1536, 742): ('normal',)}
 CIDS = ('professor', 'doctor', 'hunter', 'gravedigger', 'photographer', 'acrobat')
 OPEN = "meta.unl=[...new Set(meta.unl.concat(Object.keys(CHARS).map(c=>'char:'+c)))];meta.coins=123456;meta.best={stage:9,kills:123456,win:true,loop:3};meta.done=TASKS.map(t=>t.id);"
 UPD = "document.getElementById('updText').textContent=_t('새 판이 나왔습니다: {ver} (지금 {GAME_VER})',{ver:'v0.99.9',GAME_VER});document.getElementById('updBar').hidden=false;"
@@ -76,10 +76,13 @@ with sync_playwright() as p:
         ok(moon <= 6, f'{at}: 「설정」 단추가 달을 {moon}점 덮음')
         return R
     def diffs(g, at, loc, w, h):
+        D = {}
         for d in DIFF3:
             g.evaluate("d=>{saveRescue='';document.getElementById('updBar').hidden=true;prep.diff=d;renderTitle();show('title')}", d); g.wait_for_timeout(40); r = g.evaluate(SEE)
             for b in r['bad']: fails.append(f'{at} {d}: {b}')
+            D[d] = r['desc']
             if loc == 'ko-KR' and d in ROOMY.get((w, h), ()): ok(r['lede'] and r['desc'], f'{at} {d}: 자리가 넉넉한데 소개 글이나 난이도 설명이 없음')
+        ok(D['easy'] or not D['hard'], f'{at}: 어려움의 설명은 보이는데 쉬움의 설명은 없음')  # v0.74 쉬움의 글이 더 길면 쉬움만 사라진다
     for loc in ('ko-KR', 'en-US'):
         for w, h in SIZES:
             for name, js, one in CASES:

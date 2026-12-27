@@ -364,6 +364,7 @@ html[lang="en"] .eyebrow{letter-spacing:.2em}
 .oneline .codebox{padding:6px 12px 12px}
 .tfoot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 @media (min-width:600px){#title{background:#0a080e96;box-shadow:0 0 20px 18px #0a080e96}} /* v0.71 넓은 화면: 글 뒤만 부드럽게 어둡게. v0.73 상자 밖은 그림자로만 번진다: 그림자는 넘침으로 세지 않는다(음수 inset으로 붙인 조각은 세어져, 자리가 있는데도 설명이 숨고 옆으로 밀렸다) */
+@media (max-width:599.98px){#title .diffdesc{background:#0a080eb3;box-shadow:0 0 8px 5px #0a080eb3}} /* v0.74 휴대폰: 난이도 설명이 배경의 시계나 불 켜진 창 위에 놓여도 읽히게 */
 #title .tfoot{background:#0a080ec0;box-shadow:0 0 0 5px #0a080ec0} /* v0.71 새 배경의 돌길 위에서도 읽히게 */
 .tfoot .coinline{min-width:0;font:12px/1.5 var(--f-body);color:var(--dim);text-align:left}
 .tfoot .ver{white-space:nowrap}
