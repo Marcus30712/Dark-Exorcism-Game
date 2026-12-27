@@ -9,7 +9,7 @@
   - 언어를 바꿀 수 있는 화면(시작 화면·설정)에 코드가 나중에 넣는 안내 글은 `el.textContent = _t(…)`가 아니라 **`l10nSay(el, () => _t(…))`**로 넣는다(v0.59, `11_lang_switch.js`). 그래야 언어를 바꿀 때 다시 써진다. 화면을 통째로 다시 그리는 자리(`renderTitle`·`openSettings`)는 그대로 두면 된다. 시험 `lang_said`, 브라우저 `lang_flip.py`.
 - 줄바꿈(v0.59): `src/shell.html`의 `html,body`에 `word-break:keep-all;overflow-wrap:break-word`를 두어 게임 전체가 띄어쓴 곳에서만 줄을 바꾼다. 새 창에 따로 적지 않는다. `overflow-wrap:anywhere`는 좁은 칸에서 영어 낱말을 자르므로 쓰지 않는다. `lang_en.py`가 95 화면과 싸움 화면의 막 이름에서 잘린 낱말을 잰다(두 언어).
 - 「복사」 단추는 `copyText(글상자, 글, 됐을 때, 안 됐을 때)` 하나를 쓴다(v0.59, `05_meta_save.js`).
-- 규칙·수치는 조선퇴마록 v22.8과 같게 유지한다(`professor` 시험이 지킨다). 밸런스를 바꾸려면 먼저 사용자에게 묻는다. 승인된 예외(v0.38 실링): 떨어질 확률 0.875%·나무통 실링 24.5%(v0.46에 30% 더 줄임), 돈주머니 +10%, 미끼 +15%, 처치 보너스 150마리마다, 수련장 값 2배, 천칭자리 0.5실링(v0.40) (`economy` 시험이 지킨다).
+- 규칙·수치는 조선퇴마록 v22.8과 같게 유지한다(`professor` 시험이 지킨다). 밸런스를 바꾸려면 먼저 사용자에게 묻는다. 승인된 예외(v0.38 실링): 떨어질 확률 0.875%·나무통 실링 24.5%(v0.46에 30% 더 줄임), 돈주머니 +10%, 미끼 +15%, 처치 보너스 150마리마다, 수련장 값 2배, 천칭자리 0.5실링(v0.40) (`economy` 시험이 지킨다), 유물상 · 대장장이의 셋 가운데 하나는 짝이 맞음(v0.75, `swap_mates`).
 - 예외(v0.7~, 사용자 승인): 강적의 **공격 모양**은 종마다 따로 만든다(막 보스 `src/js/07b_boss_kits.js`, 중간 보스 `07c_mid_kits.js`, 엘리트 `08c_elite_kits.js`, 그림 `07a_boss_art.js`, 초안 `docs/attack-draft.md`). 체력·피해량 숫자는 여전히 그대로.
 - 난이도마다 더해지는 강적의 기술(v0.69, 설계 `docs/superpowers/specs/2026-12-27-difficulty-moves-design.md`): 엘리트 스물 · 중간 보스 열 · 막 보스 열이 보통에서는 하나, 어려움에서는 둘을 더 쓴다. 표 `NEWM[괴물] = [보통부터, 어려움에서만]`, 한 줄은 `nmT(이름, 피하는 법, 걸리는 시간, f(e, P), 걸음 배율, 변신한 뒤 길어지는 시간)`. 틀 `src/js/08e_new_moves.js`, 그림 `08f`, 엘리트 `08g`, 중간 보스 `08h`, 막 보스 `08i`. 이 판에서 쓰는 수는 `G.mods.moves`(0 · 1 · 2).
   - **쉬움은 v0.68과 똑같아야 한다**(같은 씨앗의 싸움 결과까지). 엔진의 고리는 모두 `nmHas(e)`나 `e.nm` 뒤에 둔다.
@@ -78,6 +78,11 @@
   - 멈춤 창과 상태창의 「계속」 아래에는 싸움 화면의 단추가 있다. 닫힌 뒤 0.35초는 그 단추들이 눌리지 않는다(`.hudbtns.arming`, `show()`). 브라우저 시험에서 창을 닫고 바로 그 단추를 누를 때는 0.4초를 기다린다.
   - 「출정 포기」는 두 번 눌러야 끝난다(`quitAsk`, `QUIT_MS` 3초). 두 글은 틀에 겹쳐 두고 `.sure`로 바꿔 보인다(언어를 바꾸면 함께 바뀌고 단추의 크기가 그대로다).
   - 고치면 위의 `windows_fit.py` · `windows_wk.py` · `same_ui.py pause …`와 단위 시험 `pause_window`.
+- 유물상 · 대장장이의 바꾸는 창(v0.75, 설계 `docs/superpowers/specs/2026-12-28-trade-pairs-design.md`): `openSwap` → `openPick(…, trade)`(다섯째 값을 넘기면 `#pick.trade`). 카드의 틀은 레벨업과 같은 `cardHTML`. 내려놓을 것의 표시는 `swapMark`, 들어올 것의 짝은 `swapPair`, 짝이 맞는지는 `swapFits`, 짝 보장은 `swapSure`, 기다리는 것은 `swapWait`(`10_ui.js`). 진화 조건을 바꾸면 이것들과 `evoState`를 함께 본다.
+  - 창 맨 위의 영어 꼬리표(`openPick`의 첫 값, `.eyebrow`)는 `_t()`를 거치지 않는다. 새로 적으면 `no_joseon`의 로마자 목록이 본다.
+  - 싸움 중에 뜨는 창을 더하면 `#overlay:has(…)`의 짙은 배경에도 넣는다(기본 74%는 위쪽의 싸움 글자가 비친다). 고치면 `python3 tests/browser/trade_fit.py <그림 폴더> <글꼴 도우미 폴더> [너비x높이 …]`(5분쯤)와 사파리 엔진의 `trade_wk.py`.
+- 아이폰의 홈 화면 앱(v0.75): **화면 위쪽의 여백은 `env(safe-area-inset-top)`가 아니라 `var(--sat)`로 쓴다**(상태 표시줄 + iOS 26의 흐린 띠 36점 `--blur`). 이름표 `html.iosapp`은 `10c_tidy.js`가 `navigator.standalone`으로 붙이고, `min-height`가 맨 아래의 빈 띠를 없앤다. 고치면 `python3 tests/browser/ios_app.py <그림 폴더> <글꼴 도우미 폴더>`. 창 시험의 「앱 세움」 크기(`prep_fit.py`의 `SAFE`)도 흐린 띠까지 비운 값이다. `apple-mobile-web-app-status-bar-style`은 앱을 추가할 때만 읽히므로 바꿔도 이미 깐 사람에게는 닿지 않는다(다시 깔면 기록이 사라질 수 있다).
+- 괴물 도감의 차례는 `dogamOf`(일반 → 엘리트 → 중간 보스 → 막 보스, v0.75, `dogam_order` 시험).
 - 선술집(v0.63, 설계 `docs/superpowers/specs/2026-12-26-tavern-one-screen-design.md`)은 **한 화면**이다. 틀은 `src/shell.html`의 `#tavern`, 모양은 모양 규칙 끝의 「v0.63」 묶음, 글은 `10_ui.js`의 `openTavern()`.
   - 휴대폰(세움): 그림(`.tavhost`)이 남는 높이만큼만 차지한다(`flex:1`, 78~200점). 줄을 더하면 그림이 그만큼 줄어든다. 「길 떠나기」(`.tavgo`)는 넘칠 때도 아래에 붙어 있다. 720점부터는 그림 · 제목 · 「길 떠나기」가 왼쪽, 물건이 오른쪽. 높이 520점 이하(눕힌 휴대폰)는 물건을 두 줄로 세우고, 너비 800점이 안 되면 그림을 뺀다.
   - 안내는 쓰이는 자리에 둔다: 다음 막과 회복은 단추 안(`#tavNext`), 남은 실링은 가진 실링 옆. 떠날 때의 회복량을 바꾸면 이 글도 바꾼다(`tavern_text` 시험이 견준다).

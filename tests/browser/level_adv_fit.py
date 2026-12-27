@@ -51,12 +51,13 @@ def judge(t, L, w, h, lang, cap, safe=None):
         if T: rows.setdefault(r['want'] if wide(w, h) else 0, []).append((r['name'], T))
         one = r['full'] <= 1.004
         lap = [(a, b) for a in P for b in T if a[0] < b[2] - 1 and a[2] > b[0] + 1 and a[1] < b[3] + 2 and a[3] > b[1] - 2] if one or w >= 560 else []  # 세운 휴대폰에서 카드가 넘칠 때만 아래에 붙은 단추가 카드 위에 얹힌다
+        lap += [(a, b) for i, a in enumerate(P) for b in P[i + 1:] if a[0] < b[2] - 1 and a[2] > b[0] + 1 and a[1] < b[3] - 1 and a[3] > b[1] + 1]  # 고를 카드끼리(v0.75: 눕힌 휴대폰에서 「그만두기」가 옆 카드의 이름을 가렸다)
         see = lambda B: all(b[0] >= -.5 and b[1] >= -.5 and b[2] <= w + .5 and b[3] <= h + .5 for b in B)
         out += [f"{t} {r['name']}: {m}" for bad, m in ((r['full'] > c, f"화면 {r['full']:.3f}장 (기준 {c:.3f})"), (len(P) != r['want'], f"고를 것이 {len(P)}개 (있어야 할 수 {r['want']})"), (one and not see(P), f'고를 것이 처음 화면에 다 보이지 않음 {P}'), (T and (len(T) != 3 or not see(T)), f'단추 셋이 처음 화면에 보이지 않음 {T}'), (k in ('lv', 'l5') and P and abs(min(b[0] for b in P) + max(b[2] for b in P) - r['box'][0] - r['box'][2]) > 4, f"카드가 가운데에 있지 않음 {P} {r['box']}"), (lap, f'단추가 카드를 가리거나 붙음 {lap[:1]}'),
             (r['bad'], f"글 {r['bad']}"), (r['wide'] > 0, f"가로로 {r['wide']} 넘침"), (r['top'] != 0, f"맨 위에서 열리지 않음 {r['top']}"), (r['small'] < 10, f"너무 작은 글 {r['small']}"), (r['tap'] < (32 if h <= 520 else 38), f"누르기 작은 단추 {r['tap']:.1f}"), (r.get('pair', 'true,false,true,false') != 'true,false,true,false', f"진화 짝 표시 {r.get('pair')}")) if bad]
         if safe:
             it, ir, ib, il = safe; A = P + T
-            if not (r['box'][0] >= il - .5 and r['box'][2] <= w - ir + .5 and min(x[1] for x in A) >= it - .5 and max(x[3] for x in (A if one else T)) <= h - ib + 1.5): out.append(f"{t} {r['name']}: 카메라나 아래 막대 자리로 들어감 {r['box']}")
+            if not (r['box'][0] >= il - .5 and r['box'][2] <= w - ir + .5 and min(x[1] for x in A) >= it - .5 and max((x[3] for x in (A if one else T)), default=0) <= h - ib + 1.5): out.append(f"{t} {r['name']}: 카메라나 아래 막대 자리로 들어감 {r['box']}")
     # 단추 셋. 휴대폰: 무엇이 나와도 꼭 제자리. 넓은 화면: 고를 수가 같은 동안(한 판 안에서는 같다) 어느 둘 사이에서도 누르던 점이 같은 단추 안
     for k, V in rows.items():
         for i in range(3):

@@ -14,7 +14,7 @@ CAP = {(360, 640): {('en', 'all', 'pae'): 1.03}, (667, 375): {('ko', 'all', 'pae
   ('en', 'new', 'diff'): 1.17, ('en', 'new', 'curse'): 1.09, ('en', 'new', 'pae'): 1.13, ('en', 'all', 'diff'): 1.19, ('en', 'all', 'curse'): 1.08, ('en', 'all', 'ks'): 1.05, ('en', 'all', 'pae'): 1.31, ('en', 'all', 'hyung'): 1.2}}
 # 카메라 자리(안전 여백)가 있는 아이폰: 이름, 너비, 높이, (위, 오른쪽, 아래, 왼쪽). 모두 한 장이고, 글이 그 자리로 들어가지 않는다
 SAFE = [('14 사파리 눕힘', 844, 340, (0, 47, 21, 47)), ('15 Pro 사파리 눕힘', 852, 343, (0, 59, 21, 59)), ('15 Pro Max 사파리 눕힘', 932, 380, (0, 59, 21, 59)), ('14 앱 눕힘', 844, 390, (0, 47, 21, 47)), ('15 Pro 앱 눕힘', 852, 393, (0, 59, 21, 59)),
- ('14 앱 세움', 390, 844, (47, 0, 34, 0)), ('15 Pro 앱 세움', 393, 852, (59, 0, 34, 0)), ('13 mini 앱 세움', 375, 812, (50, 0, 34, 0))]
+ ('14 앱 세움', 390, 844, (83, 0, 34, 0)), ('15 Pro 앱 세움', 393, 852, (95, 0, 34, 0)), ('16 Pro 앱 세움', 402, 874, (98, 0, 34, 0)), ('13 mini 앱 세움', 375, 812, (86, 0, 34, 0))]  # 세운 앱의 위 = 상태 표시줄 + iOS 26의 흐린 띠 36점(v0.75, ios_app.py)
 # 처음 하는 사람(new) · 다 열고 글이 가장 긴 것들을 고른 사람(all)
 SET = """k=>{meta.set.story=false;selChar='professor';meta.hub.ks=null;Object.assign(prep,{cards:[],hyung:[],curse:0,diff:'normal',mode:'normal'});
  if(k==='all'){fullOn=()=>true;meta.unl=[...new Set([...meta.unl,...Object.keys(CARDS).map(c=>'card:'+c)])];meta.curseMax=10;meta.stats.clears=1;for(const id in NPCS)meta.hub.aff[id]=3;

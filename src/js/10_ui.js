@@ -771,6 +771,9 @@ function openLevel(regen = true) {
   show('levelup');
   if (regen) sfx('w_level');
 }
+/* 이름과 꼬리표 · 효과 · 진화 짝을 나누어 담는 카드(v0.66 레벨업). 바꾸는 창(v0.75)도 쓴다 */
+const cardHTML = (o, i) =>
+  `<span class="ic">${o.ic}</span><span class="nb"><b class="nm${/→|.{25}/.test(o.name) ? ' lng' : ''}">${hyBr(o.name)}</b>${o.badge ? `<span class="badge ${o.bc}">${o.badge}</span>` : ''}</span><p>${o.desc}</p>${o.evo || ''}<kbd>${i + 1}</kbd>`;
 function renderLevel() {
   const box = $('#luCards');
   box.innerHTML = '';
@@ -783,7 +786,7 @@ function renderLevel() {
     const bt = document.createElement('button');
     bt.className = 'card' + (o.pair ? ' pair' : '');
     bt.id = 'opt' + i;
-    bt.innerHTML = `<span class="ic">${o.ic}</span><span class="nb"><b class="nm${/→|.{25}/.test(o.name) ? ' lng' : ''}">${hyBr(o.name)}</b><span class="badge ${o.bc}">${o.badge}</span></span><p>${o.desc}</p>${o.evo || ''}<kbd>${i + 1}</kbd>`;
+    bt.innerHTML = cardHTML(o, i);
     bt.onclick = () => pickOpt(i);
     box.appendChild(bt);
   });
@@ -1272,7 +1275,7 @@ function swapInW(drop) {
   }
   const out = [];
   while (out.length < 3 && c.length) out.push(c.splice((rand() * c.length) | 0, 1)[0]);
-  return out;
+  return swapSure(true, out, c);
 }
 const swapLvW = w => Math.max(1, (w.evo ? 5 : w.lv) - 1);
 /* 바꾸면 사라지는 것(진화·합공·인장·담금질·한계 돌파) */
@@ -1299,7 +1302,7 @@ function swapInP(dropId) {
     c = Object.keys(PD).filter(id => id !== dropId && jobOk(PD[id]) && !B.has(id) && !G.passives[id]),
     out = [];
   while (out.length < 3 && c.length) out.push(c.splice((rand() * c.length) | 0, 1)[0]);
-  return out;
+  return swapSure(false, out, c);
 }
 function doSwapP(dropId, id) {
   const lv = Math.max(1, G.passives[dropId] - 1);
@@ -1308,13 +1311,76 @@ function doSwapP(dropId, id) {
   G.rs.swaps = (G.rs.swaps || 0) + 1;
   recompute();
 }
+/* ---- v0.75 바꾸는 창의 진화 짝: 무엇을 내려놓아도 되고, 무엇이 지금 가진 것과 맞는지(설계 docs/superpowers/specs/2026-12-28-trade-pairs-design.md) ----
+   칸 넷이 다 차면 레벨업에는 새 유물과 새 무기가 나오지 않는다. 그래서 여기서 고르는 것이 사실상 마지막인데, 레벨업 카드에는 있는 짝이 이 창에는 없었다 */
+// 이 유물과 짝인, 지금 든 무기. 합공에 들어간 둘도 본다(둘 다 이미 진화한 것이다)
+const mateWs = id => wAll().filter(w => WD[w.id].type === 'w' && !WD[w.id].fuse && WD[w.id].evo === id);
+// 들어올 것이 지금 가진 것과 짝인가: 유물은 아직 진화하지 않은 무기의 짝일 때, 무기는 짝 유물을 가졌을 때
+const swapFits = (isW, id) => (isW ? (G.passives[WD[id].evo] || 0) > 0 : mateWs(id).some(w => !w.evo));
+/* 짝 보장(사용자 승인 예외): 셋 가운데 하나는 꼭 짝이 맞는다. 맞는 것이 남아 있지 않으면 뽑은 그대로. rest = 뽑고 남은 것 */
+function swapSure(isW, out, rest) {
+  if (out.some(id => swapFits(isW, id))) return out;
+  const c = rest.filter(id => swapFits(isW, id));
+  if (c.length) out[(rand() * out.length) | 0] = c[(rand() * c.length) | 0];
+  return out;
+}
+const evoBox = (kind, tag, rows, end) =>
+  `<span class="evo${kind && ' ' + kind}"><span class="et">${tag}</span>${rows.map(r => `<span class="er">${r}</span>`).join('')}${end ? `<em>${end}</em>` : ''}</span>`;
+const doneRow = w => `${epH(w.id, WD[w.id].name, true)} — ${_t('이미 진화했다')}`;
+/* 내려놓을 것에 붙는 표시. need 붉음 = 내려놓으면 진화를 잃는다 · free 초록 = 잃는 것이 없다 · 그 사이(짝은 없지만 인장 같은 것이 사라짐)는 빛깔 없이. 뜻은 색이 아니라 글로도 적는다 */
+function swapMark(isW, x) {
+  const mark = (kind, ...a) => ({need: kind === 'need', evo: evoBox(kind, ...a)}),
+    free = _t('내려놓아도 됨');
+  if (isW) {
+    const loss = swapLoss(x),
+      gone = loss && _t('바꾸면 사라짐: {l}', {l: loss}),
+      d = WD[x.id];
+    if (x.evo) return mark('need', _t('진화한 무기'), [gone]);
+    const own = (G.passives[d.evo] || 0) > 0,
+      row = `${epH(d.evo, PD[d.evo].name, own)} <i class="${own ? 'y' : 'n'}">${own ? _t('보유') : _t('없음|짝')}</i> → <b>${d.evoName}</b>`;
+    return own ? mark('need', _t('진화할 수 있음'), [row], gone) : mark(gone ? '' : 'free', gone ? _t('짝 없음') : free, [row], gone);
+  }
+  const L = mateWs(x),
+    wait = L.filter(w => !w.evo);
+  if (wait.length)
+    return mark(
+      'need',
+      _t('진화에 필요'),
+      wait.map(w => `${epH(w.id, wName(w), true, w.lv)} LV ${w.lv} → <b>${WD[w.id].evoName}</b>`),
+      _t('내려놓으면 진화할 수 없다')
+    );
+  if (L.length) return mark('free', free, L.map(doneRow));
+  const far = (evoState({k: 'pup', id: x}) || {rows: []}).rows;
+  return mark('free', free, far.length ? far.map(r => `${epH(r.wid, WD[r.wid].name, false)} — ${_t('지금 없는 무기의 짝')}`) : [_t('지금 든 무기와 짝이 아니다')]);
+}
+/* 들어올 것에 붙는 짝: 레벨업 카드와 같은 표시. 거기서는 비워 두는 두 경우(이미 진화한 무기의 짝 · 짝이 없음)도 여기서는 적는다 */
+function swapPair(isW, id) {
+  const L = isW ? [] : mateWs(id);
+  return (
+    evoHTML({k: isW ? 'wnew' : 'pnew', id}) ||
+    (L.length ? evoBox('', _t('진화 짝'), L.map(doneRow)) : evoBox('', _t('짝 없음'), [_t('지금 든 무기와 짝이 아니다')]))
+  );
+}
+/* 짝을 기다리는 것 → [이름, 찾을 것]. 유물상에서는 짝 유물이 아직 없는 무기, 대장장이에서는 짝인 무기가 하나도 없는 유물. 봉인한 것은 나오지 않으므로 뺀다 */
+function swapWait(isW) {
+  const B = G.banned;
+  if (!isW)
+    return G.weapons
+      .filter(w => WD[w.id].type === 'w' && !w.evo && !G.passives[WD[w.id].evo] && !B.has(WD[w.id].evo))
+      .map(w => [wName(w), PD[WD[w.id].evo].name]);
+  return Object.keys(G.passives)
+    .filter(id => G.passives[id] > 0 && !mateWs(id).length)
+    .map(id => [PD[id].name, (evoState({k: 'pup', id}) || {rows: []}).rows.filter(r => !B.has(r.wid)).map(r => WD[r.wid].name).join(' · ')])
+    .filter(r => r[1]);
+}
 /* 선술집에서 고르기 두 번 — 마지막에 고르면 값을 내고(tavBuy), 「그만두기」면 실링 그대로 back() */
 function openSwap(it, back) {
   const isW = it.swap === 'w',
+    eye = isW ? 'SMITH' : 'RELICS',
     stop = {
       ic: '<span class="seal" style="background:#4a3a30">‖</span>',
-      badge: _t('그만두기'),
-      bc: 'door',
+      badge: '',
+      stop: true,
       name: _t('그만두기'),
       desc: _t('실링을 내지 않고 선술집으로 돌아간다.'),
       f: back
@@ -1324,7 +1390,7 @@ function openSwap(it, back) {
     const ins = isW ? swapInW(drop) : swapInP(drop),
       lv = isW ? swapLvW(drop) : Math.max(1, G.passives[drop] - 1);
     openPick(
-      isW ? 'SMITH' : 'BOPAE',
+      eye,
       isW ? _t('{n} 대신 들 무기', {n: wName(drop)}) : _t('{n} 대신 찰 유물', {n: PD[drop].name}),
       _t('들어올 것은 Lv {lv}로 받는다. 값 {p}실링.', {lv, p: price}),
       [
@@ -1334,10 +1400,12 @@ function openSwap(it, back) {
             nm = isW ? wName({id, lv: l2}) : D.name;
           return {
             ic: isW ? wIconHTML({id, lv: l2}) : iconHTML(id),
-            badge: _t('Lv {lv}', {lv: l2}),
+            badge: 'LV ' + l2,
             bc: 'new',
             name: nm,
             desc: isW ? D.desc[0] : D.desc, // 무기는 무엇을 하는지(첫 줄)
+            pair: swapFits(isW, id),
+            evo: swapPair(isW, id),
             f: () => {
               if (!tavBuy(it)) return back();
               isW ? doSwapW(drop, id) : doSwapP(drop, id);
@@ -1348,31 +1416,38 @@ function openSwap(it, back) {
           };
         }),
         stop
-      ]
+      ],
+      // 짝 보장이 있으므로 셋에 없으면 정말 없는 것이다
+      ins.some(id => swapFits(isW, id)) ? '' : isW ? _t('지금 찬 유물과 짝이 될 무기는 더 남아 있지 않다.') : _t('지금 든 무기와 짝이 될 유물은 더 남아 있지 않다.')
     );
   };
+  const full = isW ? G.weapons.filter(w => WD[w.id].type === 'w').length >= W_SLOTS : Object.keys(G.passives).length >= P_SLOTS,
+    wait = swapWait(isW)
+      .map(r => r.join(' → '))
+      .join(', ');
   openPick(
-    isW ? 'SMITH' : 'BOPAE',
+    eye,
     isW ? _t('대장장이 · 내려놓을 무기') : _t('유물상 · 내려놓을 유물'),
     isW
-      ? _t('내려놓은 무기 자리에 다른 무기를 들인다. 시작 무기와 직업 기술은 바꿀 수 없다.')
-      : _t('내려놓은 유물 자리에 다른 유물을 찬다.'),
+      ? full
+        ? _t('무기 칸이 다 차서 레벨업에는 새 무기가 나오지 않는다. 시작 무기와 직업 기술은 바꿀 수 없다.')
+        : _t('내려놓은 무기 자리에 다른 무기를 들인다. 시작 무기와 직업 기술은 바꿀 수 없다.')
+      : full
+        ? _t('유물 칸이 다 차서 레벨업에는 새 유물이 나오지 않는다.')
+        : _t('내려놓은 유물 자리에 다른 유물을 찬다.'),
     [
-      ...(isW ? swapOutW() : swapOutP()).map(x => {
-        const loss = isW ? swapLoss(x) : '';
-        return {
-          ic: isW ? wIconHTML(x) : iconHTML(x),
-          badge: isW ? (x.evo ? '★' : 'Lv ' + x.lv) : 'Lv ' + G.passives[x],
-          bc: '',
-          name: isW ? wName(x) : PD[x].name,
-          desc: loss
-            ? _t('바꾸면 사라짐: {l}', {l: loss})
-            : _t('Lv {lv}로 바뀐다.', {lv: isW ? swapLvW(x) : Math.max(1, G.passives[x] - 1)}),
-          f: () => second(x)
-        };
-      }),
+      ...(isW ? swapOutW() : swapOutP()).map(x => ({
+        ic: isW ? wIconHTML(x) : iconHTML(x),
+        badge: isW ? (x.evo ? '★' : 'LV ' + x.lv) : 'LV ' + G.passives[x],
+        bc: '',
+        name: isW ? wName(x) : PD[x].name,
+        desc: isW ? (WD[x.id].fuse ? WD[x.id].fuse.d : x.evo ? WD[x.id].evoDesc : WD[x.id].desc[0]) : PD[x].desc,
+        ...swapMark(isW, x),
+        f: () => second(x)
+      })),
       stop
-    ]
+    ],
+    wait && (isW ? _t('짝을 기다리는 유물: {l}', {l: wait}) : _t('짝을 기다리는 무기: {l}', {l: wait}))
   );
 }
 function tavPrice(it) {
@@ -2163,6 +2238,8 @@ function openCodex(from) {
   renderCodex();
   show('codex');
 }
+/* 도감의 차례(v0.75): 막마다 일반 → 엘리트 → 중간 보스 → 막 보스. 같은 갈래 안에서는 표에 적힌 차례 */
+const dogamOf = st => ['n', 'e', 'm', 'b'].flatMap(c => DOGAM_IDS.filter(id => EN[id].st === st && EN[id].c === c));
 function renderCodex() {
   $('#tabTask').setAttribute('aria-selected', codexTab === 'task');
   $('#tabDogam').setAttribute('aria-selected', codexTab === 'dogam');
@@ -2224,7 +2301,7 @@ function renderCodex() {
       {
         p: STAGES.map(
           (s, i) =>
-            `<h3>${actT(s)}</h3><div class="dgrid">${DOGAM_IDS.filter(id => EN[id].st === i + 1)
+            `<h3>${actT(s)}</h3><div class="dgrid">${dogamOf(i + 1)
               .map(id => {
                 const e = EN[id],
                   m = meta.seen[id];
@@ -2834,7 +2911,7 @@ function renderHelp() {
       r(
         I.gukbap,
         _t(
-          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 밀랍·물리기 패, {p3}행상의 짐 꾸러미(무작위 강화), 별빛 물(별자리의 가호), 대장장이·유물상(바꾸기), 인장 장인을 만난다. 스튜와 브랜디는 늘 있고, 나머지는 막마다 셋씩 바뀐다. 같은 물건은 살수록 비싸진다.',
+          '막 사이 선술집에서 이번 출정의 실링으로 스튜(회복), {p}브랜디(다음 막 공격력 +20%), {p2}카드 한 벌·봉인 밀랍·물리기 패, {p3}행상의 짐 꾸러미(무작위 강화), 별빛 물(별자리의 가호), 대장장이·유물상(바꾸기. 짝이 될 것이 남아 있으면 셋 가운데 하나는 꼭 그것이다), 인장 장인을 만난다. 스튜와 브랜디는 늘 있고, 나머지는 막마다 셋씩 바뀐다. 같은 물건은 살수록 비싸진다.',
           {p: inl(I.makgeolli), p2: inl(I.santong), p3: inl(I.bottari)}
         )
       ) +
@@ -2897,7 +2974,7 @@ function renderHelp() {
           }
         ) +
         _t(
-          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#9a6a10">✹</span></span><div><p><b>진화 성장 · 숙련 · 한계 돌파</b></p><p>무기 칸은 넷, 유물 칸도 넷이다. 진화·합공 무기는 진화 Lv 1~5로 더 자라고(레벨마다 피해 +10%, 3·5에 재사용 −5%), 직업 기술은 Lv 5 뒤 숙련 1~3(단계마다 피해 +10%, 숙련 3에 재사용 −10%)을 더 쌓는다. 진화 Lv·숙련이 한 단계 오를 때마다 몸도 단련되어 최대 체력 +6, 초당 회복 +0.075. 합공 무기는 두 무기 중 높은 진화 Lv를 이어받는다. 다 키운 무기·기술만 Lv 50부터(또는 더 올릴 것이 없을 때) 「한계 돌파」가 나온다. 돌파마다 피해 +5%, 5번마다 범위 +10%. 막을 평정할 때 받는 보물 상자는 강화 둘이다.</p></div></div>'
+          '<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:#9a6a10">✹</span></span><div><p><b>진화 성장 · 숙련 · 한계 돌파</b></p><p>무기 칸은 넷, 유물 칸도 넷이다. 칸이 다 차면 레벨업에 새 무기와 새 유물은 나오지 않는다. 진화·합공 무기는 진화 Lv 1~5로 더 자라고(레벨마다 피해 +10%, 3·5에 재사용 −5%), 직업 기술은 Lv 5 뒤 숙련 1~3(단계마다 피해 +10%, 숙련 3에 재사용 −10%)을 더 쌓는다. 진화 Lv·숙련이 한 단계 오를 때마다 몸도 단련되어 최대 체력 +6, 초당 회복 +0.075. 합공 무기는 두 무기 중 높은 진화 Lv를 이어받는다. 다 키운 무기·기술만 Lv 50부터(또는 더 올릴 것이 없을 때) 「한계 돌파」가 나온다. 돌파마다 피해 +5%, 5번마다 범위 +10%. 막을 평정할 때 받는 보물 상자는 강화 둘이다.</p></div></div>'
         )
     );
     for (const id in CHARS) {
