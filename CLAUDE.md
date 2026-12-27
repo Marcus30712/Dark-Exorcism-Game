@@ -102,6 +102,10 @@
 - 퇴마사 그림은 `src/js/04f_exorcists.js`(26×28칸, 직업별 몸 + 모자 + 든 물건). 차림 표(`look`)의 `hat`·`item`·색을 읽는다. 조력자·클럽 식구는 `01_sprites.js`의 옛 틀. 기술·별자리 아이콘은 `01c_icons.js`.
 - 조력자 여섯과 탈것은 `src/js/07e_helpers.js`(도움의 때·세기는 예전 마술사 값 그대로). 바다뱀·악몽·록·밤의 백작의 그림과 기술은 `src/js/07d_boss_four.js`.
 - 막 이야기 창의 배경 그림 23장(v0.70, 설계 `docs/superpowers/specs/2026-12-27-story-pictures-design.md`)은 완성된 PNG로 `src/js/09c1_scene_data.js`의 `SCENE_PNG`에 있다(`'0s'` = 1막 시작, `'0e'` = 1막 끝, `n1`~`n3` = 끝없는 밤). **이 파일은 손으로 고치지 않는다**: `tools/scenes/`의 장면을 고치고 `python3 tools/scenes/build.py <pixelcore 저장소> [이름표 …]` → `python3 build.py`. 중요한 것은 40~130줄에 두고, 고치면 `python3 tests/browser/scene_pics.py <그림 폴더> <글꼴 도우미 폴더>`(사파리 엔진은 끝에 `wk`)로 가려지는 것이 없는지 표를 본다.
+- 시작 화면의 배경(v0.71, 설계 `docs/superpowers/specs/2026-12-27-title-tavern-promo-design.md`)은 `src/js/12i_title_bg.js`: 하늘 · 달 · 구름 · 안개는 게임이 그리고, 도시와 성은 `12h_title_data.js`의 PNG다. 선술집의 그림은 `10a0_tavern_data.js`. **두 자료 파일은 손으로 고치지 않는다**: `tools/scenes/title.js`·`tavern.js` → `python3 tools/scenes/build_ui.py <pixelcore 저장소>` → `python3 build.py`.
+  - 그림은 반으로 나눠 화면의 양 끝에 붙인다(`titleParts`). 돌길과 울타리는 7칸마다 되풀이되어야 이음매가 없다. 휴대폰 그림에서 밝은 것(시계)은 글이 없는 왼쪽 끝에 둔다.
+  - 배경이나 시작 화면의 글을 고치면 `python3 tests/browser/title_read.py <그림 폴더> <@fontsource 폴더>`(글과 배경의 대비)와 `title_perf.py [앞 판]`(그리는 시간).
+  - 홍보 영상 `docs/assets/promo/`는 `tools/promo.py`가 만든다. 영상은 게임에 넣지 않는다.
 - 싸움터의 퇴마사는 `PX8`로 80% 크기를 다시 칠한 그림(v0.24).
 - 끝없는 밤의 규칙은 `src/js/06b_night_rules.js`의 `NIGHT` 표(고른 것은 `G.night`). 막 길이는 `STAGE_T`가 아니라 `stageLen()`으로 읽는다(조급한 밤). 2~4바퀴 이야기는 `NIGHT_STORY`, 배경은 `SCENE_PNG.n1~n3`.
 - 보스 2페이즈는 `src/js/07f_boss_phase2.js`(표 `BOSS[id].p2`, 그림 `BIG[id]`, 변신 `G.morph`, 새 기술의 예고 시간은 `p2t()`로 감싼다). 6~10막은 `07g_boss_phase2b.js`. 3단계(체력 70·40%는 `PHASE_AT`, 단계별 초당 피해 상한은 `PHASE_CAP`, v0.30)는 표 `BOSS[id].p3`·그림 `BIG[id].p3`, 1~5막은 `07h_boss_phase3.js`(v0.28), 6~10막은 `07i_boss_phase3b.js`(v0.29). `e.p2`는 변신한 횟수(0·1·2), 지금 표는 `phaseNow(e)`. 막 보스 열은 모두 큰 그림이라 「2배」 설정에서도 1배로 그린다.

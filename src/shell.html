@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 #overlay{position:fixed;inset:0;background:rgba(10,8,14,.74);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding-block:max(24px,env(safe-area-inset-top,0px));padding-inline:16px}
 /* v0.12 시작 화면에서는 뒤의 밤 풍경이 비쳐 보이게 덮개를 옅게(위는 더 옅게, 글이 많은 아래는 조금 짙게) */
-#overlay:has(#title:not([hidden])){background:linear-gradient(rgba(10,8,14,.18),rgba(10,8,14,.42) 55%,rgba(10,8,14,.6))}
+#overlay:has(#title:not([hidden])){background:linear-gradient(rgba(10,8,14,.3),rgba(10,8,14,.4) 30%,rgba(10,8,14,.56) 60%,rgba(10,8,14,.6))}
 .screen{width:100%;max-width:920px;margin-block:auto;display:flex;flex-direction:column;gap:18px;padding-block:12px}
 .screen h1,.screen h2{font-family:var(--f-disp);font-weight:400;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;margin:0;text-align:center}
 .screen h1{font-size:clamp(44px,10vw,84px);letter-spacing:.06em;color:var(--paper);line-height:1}
@@ -362,6 +362,8 @@ html[lang="en"] .eyebrow{letter-spacing:.2em}
 .lnk[aria-expanded="true"]::after{margin-bottom:-1px;transform:rotate(225deg)}
 .oneline .codebox{padding:6px 12px 12px}
 .tfoot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+@media (min-width:600px){#title{position:relative;isolation:isolate}#title::before{content:"";position:absolute;inset:-24px -44px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,#0a080e96 52px,#0a080e96 calc(100% - 52px),transparent);-webkit-mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent)}} /* v0.71 넓은 화면: 글 뒤만 부드럽게 어둡게 */
+#title .tfoot{background:#0a080ec0;box-shadow:0 0 0 5px #0a080ec0} /* v0.71 새 배경의 돌길 위에서도 읽히게 */
 .tfoot .coinline{min-width:0;font:12px/1.5 var(--f-body);color:var(--dim);text-align:left}
 .tfoot .ver{white-space:nowrap}
 /* 내려도 따라오는 머리. 붙는 자리는 덮개의 안쪽 여백(아이폰 상태 막대만큼) 아래라, 그 위로 비치는 내용은 ::before로 가린다 */

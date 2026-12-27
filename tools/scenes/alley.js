@@ -28,8 +28,12 @@ export function alley({W,H,k,vx,vy,inner,g=.43,manX,lampX,deadX,pose=1,film=fals
  };
  // 벽에 비친 '다른 것': 굽은 등, 내민 머리, 치켜든 갈퀴손. 좌표는 200칸 그림 기준
  const beast=(p)=>{const L=(a,b)=>a+(b-a)*p,caps=[],C=(x0,y0,x1,y1,r0,r1)=>caps.push([x0,y0,x1,y1,r0,r1]);
+  if(film){ // 큰 화면에서는 몸이 네모난 덩어리로 보여, 솟은 등에서 허리로 좁아지고 엉덩이가 처지게 하고 뒷팔을 따로 늘어뜨린다
+   C(L(182,177),L(100,64),L(188,186),L(118,92),L(13,16),L(14,17));C(L(188,186),L(118,92),L(190,188),L(150,132),15,12);C(190,150,186,176,14,17);C(L(180,172),L(98,60),L(190,186),L(96,56),L(10,11),12);
+   C(L(192,196),L(104,74),L(200,208),L(128,108),7,5);C(L(200,208),L(128,108),L(200,204),L(150,138),5,3.4);for(const a of[-3,0,3])C(L(200,204)+a*.6,L(150,138),L(200,204)+a*1.5,L(158,149),1.7,.3)}
+  else{
   C(L(188,186),L(104,68),190,170,L(15,20),22);            // 몸통
-  C(L(182,179),L(98,64),L(192,190),L(100,62),L(13,15),16); // 굽은 등
+  C(L(182,179),L(98,64),L(192,190),L(100,62),L(13,15),16);} // 굽은 등
   C(L(172,171),L(98,58),L(163,162),L(100,63),6,5.5);        // 목
   C(L(162,160.5),L(97,60),L(159,157),L(101,66),7,5);        // 머리와 턱
   C(L(160,158),L(92,54),L(156,152),L(94,57),2.2,1.4);       // 툭 튀어나온 이마
@@ -38,7 +42,8 @@ export function alley({W,H,k,vx,vy,inner,g=.43,manX,lampX,deadX,pose=1,film=fals
   C(L(178,176),L(112,82),L(166,158),L(128,101),7,5);C(L(166,158),L(128,101),hx,hy+3,4.6,2.8);C(hx,hy+2,hx,hy-1,3.6,3.4); // 든 팔
   [[-2.7,9],[-2.1,12],[-1.55,13],[-1.0,11]].forEach(([a,l])=>C(hx,hy,hx+Math.cos(a)*l*L(.5,1),hy+Math.sin(a)*l*L(.5,1),1.9,.35));
   return {caps,eyes:[[L(157,154),L(97,60.5)],[L(161.5,159),L(97,60.5)]]}};
- const inCaps=(K,x,y)=>K.some(([a,b,c,d,r,s])=>{const X=c-a,Y=d-b,t=Math.max(0,Math.min(1,((x-a)*X+(y-b)*Y)/(X*X+Y*Y||1))),q=r+(s-r)*t;return (x-a-X*t)**2+(y-b-Y*t)**2<=q*q});
+ const fur=(x,y)=>film?Math.max(0,1-Math.abs(((y+x*.35)/4.6%1+1)%1-.35)*2.4)*2.3*(.5+hash(Math.floor((y+x*.35)/4.6),3)):0; // 삐죽한 털끝
+ const inCaps=(K,x,y)=>K.some(([a,b,c,d,r,s])=>{if(r>9){const f=fur(x,y);r+=f;s+=f}const X=c-a,Y=d-b,t=Math.max(0,Math.min(1,((x-a)*X+(y-b)*Y)/(X*X+Y*Y||1))),q=r+(s-r)*t;return (x-a-X*t)**2+(y-b-Y*t)**2<=q*q});
  const T=(P)=>P.map(([x,y])=>[manX+(x-101*1)*k,(y-139)*k+manFoot]); 
  const manFoot=foot+11*k*(film?1.2:1);
  return {foot,manFoot,

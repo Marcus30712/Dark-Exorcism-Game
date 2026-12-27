@@ -32,6 +32,8 @@ function charCard(on) {
 }
 /* 시작 화면을 한 장에 담는다: 넘칠 때만 한 단계씩 줄인다. f1 난이도 설명을 뺌 → f2 소개 글도 뺌 → f3 간격과 단추를 촘촘히(shell.html의 v0.57 묶음).
    화면 높이로 어림하지 않고 실제로 잰다: 안전 여백 · 글꼴 · 언어 · 알림에 따라 필요한 높이가 저마다 다르다. 펴 둔 코드 칸은 세지 않는다 */
+let titleEdge = 0; // 제목 글자의 오른쪽 끝
+let titleGap = 0; // 그 단추 위의 빈 높이
 let titleTop = 0; // 윗줄 단추의 아래 끝(화면 점). 배경의 달이 그 아래에 놓인다(titleMoon)
 function fitTitle() {
   const T = $('#title'),
@@ -43,7 +45,12 @@ function fitTitle() {
     for (let i = 1; i <= 3; i++) T.classList.toggle('f' + i, i <= k);
     if (o.scrollHeight - (pane.hidden ? 0 : pane.offsetHeight) <= o.clientHeight) break;
   }
-  if (bt.getBoundingClientRect) titleTop = bt.getBoundingClientRect().bottom + (o.scrollTop || 0) || 0;
+  if (bt.getBoundingClientRect) {
+    titleTop = bt.getBoundingClientRect().bottom + (o.scrollTop || 0) || 0;
+    const q = [...T.querySelectorAll('h1 span')].find(e => e.offsetWidth);
+    titleEdge = q ? q.getBoundingClientRect().right : 0;
+    titleGap = bt.getBoundingClientRect().top + (o.scrollTop || 0) || 0;
+  }
 }
 addEventListener('resize', fitTitle);
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitTitle); // 글꼴이 늦게 오면 글 높이가 바뀐다
