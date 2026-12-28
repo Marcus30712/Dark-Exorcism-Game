@@ -9,7 +9,7 @@ const HL = {
   touch: 0.1,
   back: 3,
   sec: 10,
-  cap: 0.09,
+  cap: 0.12, // 드러난 채로 8초 남짓이면 몰아낸다
   cd: 2.6,
   cd2: 2,
   wave: 0.55,
