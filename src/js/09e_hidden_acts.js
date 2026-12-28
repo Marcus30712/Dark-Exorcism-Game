@@ -70,6 +70,7 @@ function hidStart(k, next) {
   sfx('x_in');
 }
 function hidClear() {
+  for (const e of G.enemies) e.dead = true; // 겨눈 것을 붙들고 있는 기술(의사의 넋 …)이 사라진 괴물을 뒤늦게 때리지 않게
   G.enemies.length = 0;
   G.ebul.length = 0;
   G.warns = [];

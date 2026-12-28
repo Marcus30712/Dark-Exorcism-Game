@@ -134,7 +134,13 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   }
   if (e.mark > G.time) dmg *= 1.5;
   dmg = Math.max(1, Math.round(dmg * rnd(0.9, 1.1)));
-  if (e.boss && !e.prop) {
+  if (e.side) {
+    dmg = sideTub(e, dmg);
+    if (dmg <= 0) {
+      e.flash = 0.04;
+      return;
+    }
+  } else if (e.boss && !e.prop) {
     // v22.1 견습(출처 ap:)은 퇴마사와 따로 초당 상한을 가진다(퇴마사 상한 × apBossCapF)
     const ap = !!(HSRC && HSRC.startsWith('ap:')),
       kT = ap ? 'capApT' : 'capT',
@@ -184,7 +190,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
       t: 'num',
       x: e.x + vrnd(-2, 2),
       y: e.y - e.r - 2,
-      v: dmg,
+      v: e.side ? Math.max(1, R(dmg)) : dmg,
       life: 0.5,
       max: 0.5,
       big: crit || dmg >= 80,

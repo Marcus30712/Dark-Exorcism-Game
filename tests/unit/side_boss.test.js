@@ -19,10 +19,14 @@
     { set(); G.bossDps = undefined; ok(sideHp(24) >= BOSS_HP[1] * 0.12 && isFinite(sideHp(24)), '기록이 없을 때 ' + sideHp(24)); }
 
     // 2. 한 번 맞을 때 적어도 0.5%, 1초에 7%까지, 장치는 한도 밖
-    { const e = enter(); e.hp = e.maxHp = 10000; hurt(e, 1, 0, 0, 0, true); ok(10000 - e.hp >= 44 && 10000 - e.hp <= 56, '약하게 맞아도 0.5% ' + (10000 - e.hp)); }
-    { const e = enter(); e.hp = e.maxHp = 10000; for (let i = 0; i < 58; i++) { hurt(e, 1e9, 0, 0, 0, true); G.time += 1 / 60; } ok(Math.abs(10000 - e.hp - 700) <= 2, '1초에 7%까지 ' + (10000 - e.hp)); const h = e.hp; sideLose(e, 0.18); sideLose(e, 0.18); ok(Math.abs(h - e.hp - 3600) < 2, '장치 두 번은 36% ' + (h - e.hp)); ok(!e.dead, '아직 살아 있음'); }
+    { const e = enter(); e.hp = e.maxHp = 10000; e.tub = 1e9; hurt(e, 1, 0, 0, 0, true); ok(10000 - e.hp >= 44 && 10000 - e.hp <= 56, '약하게 맞아도 0.5% ' + (10000 - e.hp)); }
+    { const e = enter(); e.hp = e.maxHp = 10000; e.tub = 0; for (let i = 0; i < 61; i++) { hurt(e, 1e9, 0, 0, 0, true); G.time += 1 / 60; } ok(Math.abs(10000 - e.hp - 700) <= 8, '1초에 7%까지 ' + (10000 - e.hp)); const h = e.hp; sideLose(e, 0.18); sideLose(e, 0.18); ok(Math.abs(h - e.hp - 3600) < 2, '장치 두 번은 36% ' + (h - e.hp)); ok(!e.dead, '아직 살아 있음'); }
+    // 2-2. 한도는 통처럼 차오른다: 쉴 새 없이 때리든 드문드문 크게 때리든 같은 시간에 같은 만큼. 체력이 아주 적어도 잘려 나가지 않는다(약한 퇴마사가 손해 보지 않게)
+    { const lose = (every, max, cap, sec = 24) => { const e = enter(); e.hp = e.maxHp = max; e.cap = cap; e.tub = undefined; const t0 = G.time; G.hid.t = 1; let n = 0; for (let i = 0; i < sec * 60; i++) { G.time = t0 + i / 60; if (i % every === 0) hurt(e, 1e9, 0, 0, 0, true); } return (max - e.hp) / max / sec; };
+      const a = lose(1, 1e6, 0.03), b2 = lose(45, 1e6, 0.03), c = lose(105, 1e6, 0.03), d = lose(20, 111, 0.03); for (const [n, v] of [['쉴 새 없이', a], ['0.75초마다', b2], ['1.75초마다', c], ['체력이 111일 때', d]]) ok(Math.abs(v - 0.03) < 0.0025, `${n}: 1초에 ${(v * 100).toFixed(2)}% (3%여야 함)`);
+      const e = enter(); e.hp = e.maxHp = 1e6; e.cap = 0.03; e.tub = undefined; G.hid.t = 1; hurt(e, 1e9, 0, 0, 0, true); G.time += 30; const w = e.hp; hurt(e, 1e9, 0, 0, 0, true); ok(w - e.hp <= 1e6 * 0.0601, '오래 쉬었다 때려도 2초 치까지 ' + ((w - e.hp) / 1e6).toFixed(3)); }
     // 3. 20초가 지나면 받는 피해가 커짐
-    { const e = enter(); const hit = t => { e.hp = e.maxHp = 1e6; e.capT = -9; G.hid.t = t; let s = 0; for (let i = 0; i < 40; i++) { const h = e.hp; e.capT = -9; hurt(e, 8000, 0, 0, 0, true); s += h - e.hp; } return s / 40; }; const a = hit(10), b2 = hit(20), c = hit(40); ok(Math.abs(b2 / a - 1) < 0.1 && Math.abs(c / a - 3) < 0.3, `10초 ${a | 0} · 20초 ${b2 | 0} · 40초 ${c | 0} (세 배)`); }
+    { const e = enter(); const hit = t => { e.hp = e.maxHp = 1e6; G.hid.t = t; let s = 0; for (let i = 0; i < 40; i++) { const h = e.hp; e.tub = 1e9; hurt(e, 8000, 0, 0, 0, true); s += h - e.hp; } return s / 40; }; const a = hit(10), b2 = hit(20), c = hit(40); ok(Math.abs(b2 / a - 1) < 0.1 && Math.abs(c / a - 3) < 0.3, `10초 ${a | 0} · 20초 ${b2 | 0} · 40초 ${c | 0} (세 배)`); }
 
     // 4. 쓰러짐: 방을 이길 뿐, 막이 끝나거나 상자가 떨어지지 않음
     { const e = enter(), n = G.items.length, rs = JSON.stringify([G.rs.mids, G.rs.boss_zzb, G.rs.elites]); G.dawnT = undefined; sideLose(e, 2); ok(e.dead && G.hid.done === 'win', '쓰러뜨리면 이김 ' + G.hid.done); ok(G.items.length === n && G.boss === null && JSON.stringify([G.rs.mids, G.rs.boss_zzb, G.rs.elites]) === rs && G.clearT === undefined, '상자 · 막 보스의 기록 · 막 끝 없음'); ok(G.rs.seen.zzb && G.rs.seen.zzb.k === 1, '도감에 쓰러뜨린 수'); step(200); ok(!G.hid && G._next === 1, '문을 나와 가던 길로'); ok(!G.enemies.length && !G.ebul.length && !(G.warns || []).length && !(G.ezones || []).length, '나온 뒤 남은 것이 없음'); }
@@ -38,6 +42,8 @@
     // 8. 궁극 오의 여섯과 성좌의 부름을 써도 막이 끝나거나 멈추지 않음
     for (const hero in CHARS) { const e = enter(hero, 4); e.hp = e.maxHp = 1e7; G.P.iframe = 99; const h0 = e.hp; castUlt(); step(120); ok(G.hid && G.hid.done === null && !G.over && G.stage === 4 && G.boss === null, hero + '의 궁극 오의 뒤'); ok(e.hp >= h0 * (1 - 0.07 * 3.2), hero + '의 궁극 오의도 한도 안 ' + (1 - e.hp / h0).toFixed(3)); }
     { const e = enter(); e.hp = e.maxHp = 1e7; G.P.iframe = 99; G.call = 100; castCall(); step(120); ok(G.hid && G.hid.done === null, '성좌의 부름 뒤'); }
+    // 9. 앞 방에서 사라진 보스를 뒤늦게 때려도(겨눈 것을 붙들고 있는 넋 · 표식이 있다) 다음 방이 끝나지 않음
+    { newGame('doctor', null, 0, 'normal', 'normal', 7); show(null); G.queue.length = 0; G.stage = 8; G.bossDone = true; hidStart('village', () => {}); const old = G.enemies.filter(e => e.side); villageLose(G.hid, 2); ok(G.hid.done === 'win' && old.length === 2 && old.every(e => e.dead), '방이 끝나면 쌍둥이 둘 다 쓰러진 것'); for (let i = 0; i < 300 && G.hid; i++) { G.queue.length = 0; if (modal) show(null); update(1 / 60); } hidStart('village', () => {}); for (const e of old) hurt(e, 1e9, 0, 0, 0, true); ok(G.hid.done === null, '사라진 쌍둥이를 때렸더니 다음 방이 끝남 ' + G.hid.done); G.hid = null; }
     delete HID.zz; delete EN.zzb; DOGAM_IDS.splice(DOGAM_IDS.indexOf('zzb'), 1);
   }
   if (fails.length) { console.log('FAIL side_boss (' + fails.length + ')\n  ' + fails.slice(0, 30).join('\n  ')); process.exitCode = 1; } else console.log('PASS side_boss');

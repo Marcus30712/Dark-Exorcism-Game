@@ -4,15 +4,20 @@
    내가 먼저 닿으면 꿈이 돌아가고 쌍둥이의 체력이 줄고, 쌍둥이가 먹으면 체력을 되찾고 빨라진다. 둘은 체력 하나(h.pool)를 함께 쓴다 */
 const VG = {
   B: [[-78, -86], [74, -92], [86, 64], [-82, 72], [2, 146]], // 침대 다섯의 발치
-  every: 0.85, // 나비가 날아오르는 틈
+  every: 1.2, // 나비가 날아오르는 틈
   most: 14,
   life: 14,
-  catch: 0.045, // 내가 잡으면 줄어드는 체력
-  eat: 0.025, // 쌍둥이가 먹으면 되찾는 체력
+  catch: 0.03, // 내가 잡으면 줄어드는 체력
+  eat: 0.012, // 쌍둥이가 먹으면 되찾는 체력
   fast: 0.04, // 먹을 때마다 빨라지는 몫(40%까지)
   touch: 14, // 내가 잡는 거리
   near: 32, // 이 안에서는 나비가 나에게 살짝 끌려온다
-  sec: 26
+  sec: 26,
+  cap: 0.022, // 1초에 깎일 수 있는 몫(둘을 합쳐). 무기만으로는 오래 걸린다. 나비가 지름길
+  cd: 2.2, // 공격을 마치고 쉬는 시간(난이도의 G.mods.bossCd를 곱함)
+  ring: 0.45, // 이어 퍼지는 탄의 틈
+  shot: 66,
+  pass: 0.85 // 이어 스쳐 가는 틈
 };
 const villageFast = h => 1 + Math.min(0.4, h.fed * VG.fast);
 const villageTwins = () => G.enemies.filter(e => e.side && !e.dead);
@@ -21,23 +26,19 @@ function villageStart(h) {
   h.fn = 0.6;
   h.fed = h.got = 0;
   h.ac = 3; // 다음 공격까지
+  h.q = []; // 차례를 기다리는 것(스쳐 가기)
   h.turn = 2;
-  h.boss = sideSpawn('twins', -62, -40, VG.sec, {fly: 1, g: 1, pose: 0});
-  sideSpawn('twins', 62, -40, VG.sec, {fly: 1, g: 0, pose: 0, vk: 0.75}); // 낮은 목소리(사도 아래)
+  h.boss = sideSpawn('twins', -62, -40, VG.sec, {cap: VG.cap, fly: 1, g: 1, pose: 0});
+  sideSpawn('twins', 62, -40, VG.sec, {cap: VG.cap, fly: 1, g: 0, pose: 0, vk: 0.75}); // 낮은 목소리(사도 아래)
   h.pool = h.boss.maxHp;
+  h.pot = {maxHp: h.boss.maxHp, cap: VG.cap};
 }
-/* 함께 쓰는 체력: 저마다 맞은 만큼을 모아 줄이고 둘을 같게 맞춘다. 한도(1초에 7%)도 둘을 합쳐 잰다 */
+/* 함께 쓰는 체력: 저마다 맞은 만큼을 모아 줄이고 둘을 같게 맞춘다. 1초의 한도도 둘을 합쳐 잰다(h.pot은 sideTub의 통) */
 function villageSync(h) {
   const T = villageTwins();
   let lost = 0;
   for (const e of T) lost += h.pool - e.hp;
-  if (G.time - (h.capT ?? -9) >= 1) {
-    h.capT = G.time;
-    h.capD = 0;
-  }
-  lost = Math.min(lost, h.boss.maxHp * SIDE_CAP - h.capD);
-  h.capD += lost;
-  h.pool -= lost;
+  h.pool -= sideTub(h.pot, lost);
   for (const e of T) e.hp = h.pool;
   if (h.pool <= 0 && T[0]) kill(T[0]);
 }
@@ -104,63 +105,65 @@ function villageStep(h, dt) {
     if (f.t > VG.life) f.out = 1;
   }
   h.F = h.F.filter(f => !f.out);
-  // 공격: 3.4초마다 셋을 돌려 쓴다
+  // 공격 셋을 돌려 쓴다. 앞의 것이 다 끝난 뒤에 쉬는 시간을 센다
+  for (const q of h.q.splice(0)) {
+    if ((q.t -= dt) > 0) h.q.push(q);
+    else q.f();
+  }
+  if (h.q.length || T.some(e => e.dash || e.at > 0)) return;
   h.ac -= dt;
-  if (h.ac <= 0 && T.length === 2 && !T.some(e => e.dash || e.at > 0)) {
-    h.ac = 3.4;
+  if (h.ac <= 0 && T.length === 2) {
+    h.ac = VG.cd * G.mods.bossCd;
     h.turn = (h.turn + 1) % 3;
     VG_ACT[h.turn](h, T);
     sfxBoss(T[h.turn % 2], 'act');
   }
 }
+/* 공격 셋. 난이도마다 수가 다르다(sideN: 쉬움 0 · 보통 1 · 어려움 2) */
 const VG_ACT = [
-  // 졸음 가루: 나와 그 곁에 셋. 터진 자리는 잠깐 발이 느려진다
+  // 졸음 가루: 나와 그 둘레에 셋(다섯 · 일곱). 터진 자리는 잠깐 발이 느려진다
   () => {
     const P = G.P,
-      a = rand() * TAU;
-    for (let i = 0; i < 3; i++) {
-      const d = i ? 44 : 0,
-        q = a + i * 2.1;
-      warn({x: P.x + Math.cos(q) * d, y: P.y + Math.sin(q) * d * 0.8, r: 24, t: 0.9 + i * 0.12, dmg: bdmg(), col: '#a88ae0', on2: w => G.ezones.push({x: w.x, y: w.y, r: 23, life: 2.4, max: 2.4, slow: 1, col: '#8a7ac8'})});
+      a = rand() * TAU,
+      n = 2 + 2 * sideN();
+    for (let i = 0; i <= n; i++) {
+      const d = i ? (n > 4 ? 62 : 46) : 0, // 여섯이 둘러쌀 때는 사이로 빠져나갈 틈이 나게 멀리
+        q = a + (i * TAU) / n + (n === 2 ? i * 0.5 : 0);
+      warn({x: P.x + Math.cos(q) * d, y: P.y + Math.sin(q) * d * 0.85, r: 24, t: 0.9 + i * 0.12, dmg: bdmg(), col: '#a88ae0', nm: 1, on2: w => G.ezones.push({x: w.x, y: w.y, r: 23, life: 2.4, max: 2.4, slow: 1, col: '#c0a4f0', nm: 1})});
     }
   },
-  // 눈 무늬: 둘이 멈춰 날개의 눈을 뜬 뒤 둥글게 여덟 발씩
+  // 눈 무늬: 둘이 멈춰 날개의 눈을 뜬 뒤 둥글게 여덟 발씩. 이어 퍼지는 것은 앞의 것 사이로 나온다
   (h, T) => {
     for (const e of T) {
       warn({x: e.x, y: e.y - 20, r: 22, t: 0.9, dmg: 0, col: e.g ? '#ff8ad8' : '#8a9cff'});
-      e.pose = 1;
-      e.at = 0.9;
-      e.fire = () => ringB({x: e.x, y: e.y - 20}, 8, 60, rand() * TAU);
+      const a = rand() * TAU,
+        L = [];
+      for (let k = 0; k <= sideN(); k++) L.push([0.9 + k * VG.ring, () => ringB({x: e.x, y: e.y - 20}, 8, VG.shot, a + (k * TAU) / 16)]);
+      sideAct(e, 0.91 + sideN() * VG.ring, L);
     }
   },
-  // 자리 바꿈: 둘 사이의 줄. 그 위를 서로 가로지른다
+  // 스쳐 가기: 하나씩 번갈아, 나를 지나 반대쪽까지 줄을 그으며 날아간다. 줄은 한 번에 하나만 보인다
   (h, T) => {
-    const [a, c] = T,
-      q = Math.atan2(c.y - a.y, c.x - a.x),
-      len = Math.hypot(c.x - a.x, c.y - a.y);
-    warn({kind: 'line', x: a.x, y: a.y - 8, a: q, len: Math.max(40, len), w: 24, t: 0.9, dmg: bdmg(), col: '#c86ad0', flat: 1});
-    for (const [e, o] of [[a, c], [c, a]]) {
-      const x = o.x,
-        y = o.y;
-      e.pose = 1;
-      e.at = 0.9;
-      e.fire = () => (e.dash = {x, y, t: 0.7});
-    }
+    for (let k = 0; k < 2 + sideN(); k++)
+      h.q.push({t: k * VG.pass, f: () => {
+        const e = T[k % 2],
+          P = G.P,
+          {hw, hh} = HID.village;
+        if (e.dead) return;
+        const y0 = e.y - 8,
+          a = Math.atan2(P.y - y0, P.x - e.x),
+          // 나를 지나 70점 더, 벽까지만
+          far = Math.min(Math.hypot(P.x - e.x, P.y - y0) + 70, ...[[Math.cos(a), e.x, hw], [Math.sin(a), y0, hh]].map(([c, p, w]) => (Math.abs(c) < 0.01 ? 1e9 : (Math.sign(c) * w - p) / c))),
+          len = Math.max(50, far);
+        warn({kind: 'line', x: e.x, y: y0, a, len, w: 26, t: 0.8, dmg: bdmg(), col: '#c86ad0', flat: 1});
+        sideAct(e, 0.8, [[0.79, () => (e.dash = {x: e.x + Math.cos(a) * len, y: y0 + Math.sin(a) * len + 8, t: 0.8})]]);
+      }});
   }
 ];
 function villageFoe(h, e, dt) {
   const P = G.P,
     s = e.spd * villageFast(h);
-  if (e.at > 0) {
-    e.at -= dt;
-    if (e.at <= 0) {
-      const f = e.fire;
-      e.fire = null;
-      e.pose = 0;
-      if (f) f();
-    }
-    return [0, 0];
-  }
+  if (sideActing(e, dt)) return [0, 0];
   if (e.dash) {
     const dx = e.dash.x - e.x,
       dy = e.dash.y - e.y,
@@ -169,7 +172,7 @@ function villageFoe(h, e, dt) {
       e.dash = null;
       return [0, 0];
     }
-    const v = Math.min(330, d / dt);
+    const v = Math.min(360, d / dt);
     return [(dx / d) * v, (dy / d) * v];
   }
   // 저마다 다른 나비를 쫓는다
@@ -253,9 +256,9 @@ sideDef(
     d: '인큐버스와 서큐버스. 잠든 사람의 가슴에 앉아 꿈을 꺼내 먹는다. 둘은 목숨 하나를 나누어 쓴다.',
     src: '유럽 설화의 인큐버스와 서큐버스, 카조트 『사랑에 빠진 악마』(1772)',
     sk: [
-      {n: '졸음 가루', d: '둥근 자리 셋에서 벗어난다. 가루가 남은 자리는 발이 느려진다.'},
+      {n: '졸음 가루', d: '둥근 자리들에서 벗어난다. 가루가 남은 자리는 발이 느려진다.'},
       {n: '눈 무늬', d: '날개의 눈이 뜨이면 멀어졌다가 탄 사이로 빠진다.'},
-      {n: '자리 바꿈', d: '둘 사이의 줄에서 비켜선다.'}
+      {n: '스쳐 가기', d: '하나씩 나를 지나 날아간다. 줄 밖으로 비켜선다.'}
     ]
   },
   VGA.twin[1]

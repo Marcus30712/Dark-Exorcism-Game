@@ -3,7 +3,8 @@
    방 보스는 boss: true에 side(이름표)를 더한 괴물이다. 「얼지 않음 · 밀리지 않음」 같은 보스의 약속은 그대로 받고,
    보스의 기술 차례(bossAI)와 막이 끝나는 고리(bossDown)만 side에서 갈라진다(07_world_spawn.js의 hurt · kill · updEnemies).
    방이 갖출 것: h.boss(위쪽 막대에 보일 보스) · HID[k].foe(h, e, dt) → [vx, vy] 걸음과 공격 · fell(h, e) 쓰러지는 모습 */
-const SIDE_CAP = 0.07, // 1초에 깎일 수 있는 체력의 몫(중간 보스는 10%, 막 보스는 6%)
+const SIDE_CAP = 0.07, // 1초에 깎일 수 있는 체력의 몫(중간 보스는 10%, 막 보스는 6%). 방마다 e.cap으로 따로 정한다
+  SIDE_TUB = 2, // 그 몫이 몇 초 치까지 쌓이는가
   SIDE_MIN = 0.005, // 한 번 맞을 때 적어도
   SIDE_SOFT = 20; // 이 초가 지나면 받는 피해가 10초마다 한 배씩 커진다: 아무리 약해도 1분 안에 끝이 나게
 /* 보스 하나를 표에 올린다. art = [장면1, 장면2, 공격하는 모습…] */
@@ -25,6 +26,16 @@ function sideSpawn(id, x, y, sec, o) {
   e.dmg = (15 + G.stage * 6) * 0.8; // 몸에 닿으면 중간 보스만큼
   return e;
 }
+/* 1초에 깎일 수 있는 몫은 통에 물이 차듯 쌓인다(2초 치까지): 쉴 새 없이 때리는 무기도 드문드문 크게 때리는 무기도 같은 시간이 걸린다.
+   막 보스처럼 1초마다 새로 세고 소수를 버리면, 드물게 때리거나 체력이 적을 때(제1막의 의사) 절반까지 손해를 본다 */
+function sideTub(e, dmg) {
+  const per = e.maxHp * (e.cap || SIDE_CAP);
+  e.tub = Math.min(per * SIDE_TUB, (e.tub || 0) + per * (G.time - (e.tubT ?? G.time)));
+  e.tubT = G.time;
+  dmg = Math.min(dmg, e.tub);
+  e.tub -= dmg;
+  return dmg;
+}
 /* 장치(뚜껑문 · 나비 …)로 체력의 f를 깎는다. 한도와 상관없다 */
 function sideLose(e, f) {
   if (e.dead) return;
@@ -40,6 +51,30 @@ function sideDown(e) {
   if (HID[h.k].fell) HID[h.k].fell(h, e);
   sfxBoss(e, 'end');
   hidEnd(true);
+}
+/* 공격 한 벌: sec초 동안 멈춰 서서 L = [[몇 초 뒤, 할 일], …]을 차례로 한다. 몇 번을 잇는지는 난이도를 따른다: sideN() = 쉬움 0 · 보통 1 · 어려움 2 */
+const sideN = () => G.mods.moves || 0;
+function sideAct(e, sec, L) {
+  e.at = sec;
+  e.pose = 1;
+  e.q = L.map(([t, f]) => ({t, f}));
+}
+/* 하던 공격을 거둔다(문에 빠졌을 때) */
+function sideCut(e) {
+  e.at = e.pose = 0;
+  e.q = [];
+  G.warns = G.warns.filter(w => w.sb !== e);
+}
+/* 공격하는 동안이면 true */
+function sideActing(e, dt) {
+  if (!(e.at > 0)) return false;
+  e.at -= dt;
+  for (const q of e.q.splice(0)) {
+    if ((q.t -= dt) > 0) e.q.push(q);
+    else q.f();
+  }
+  if (e.at <= 0) e.pose = 0;
+  return true;
 }
 /* 한 걸음: 걸음과 공격은 방이 정하고, 방 밖으로는 나가지 않는다 */
 function sideStep(e, dt) {

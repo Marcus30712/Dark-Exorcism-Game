@@ -6,8 +6,8 @@
   meta.set.story = false; meta.set.shake = false;
   if (typeof HID.barber === 'undefined' || !EN.barber) ok(false, '방 HID.barber와 보스 EN.barber');
   else {
-    const set = (seed = 7, hero = 'professor', keep) => { newGame(hero, null, 0, 'normal', 'normal', seed); show(null); G.queue.length = 0; if (!keep) G.weapons.length = 0; G.stage = 0; G.bossDone = true; G.st = 120; G.P.regen = 0; G.P.shieldCd = 0; };
-    const enter = (seed, hero, keep, dps) => { set(seed, hero, keep); G.bossDps = dps || 40; hidStart('barber', () => { G._next = 1; }); G.P.iframe = 0; return G.hid; };
+    const set = (seed = 7, hero = 'professor', keep, diff = 'normal') => { newGame(hero, null, 0, diff, 'normal', seed); show(null); G.queue.length = 0; if (!keep) G.weapons.length = 0; G.stage = 0; G.bossDone = true; G.st = 120; G.P.regen = 0; G.P.shieldCd = 0; };
+    const enter = (seed, hero, keep, dps, diff) => { set(seed, hero, keep, diff); G.bossDps = dps || 40; hidStart('barber', () => { G._next = 1; }); G.P.iframe = 0; return G.hid; };
     const step = (n = 1, f) => { for (let i = 0; i < n && G.hid; i++) { if (f) f(i); G.queue.length = 0; if (modal) show(null); update(1 / 60); } };
     const calm = h => { h.sp = 1e9; G.enemies = G.enemies.filter(e => e.boss); h.boss.cd = 1e9; };
 
@@ -23,8 +23,30 @@
     { const h = enter(), e = h.boss; calm(h); G.P.x = 0; G.P.y = 140; G.P.iframe = 9; const t = h.T[0]; h.tn = 99; e.x = t.x; e.y = t.y; t.s = 2; t.t = 0.5; const w = e.hp; step(); ok(Math.abs(w - e.hp - e.maxHp * 0.18) < 1 && e.hidden && e.inv, `빠지면 18% ${((w - e.hp) / e.maxHp).toFixed(3)} · 숨음 ${e.hidden}`); const w2 = e.hp; hurt(e, 1e9, 0, 0, 0, true); ok(e.hp === w2, '아래에 있는 동안은 맞지 않음'); let n = 0; step(200, () => { calm(h); if (e.hidden) n++; }); ok(!e.hidden && !e.inv && Math.abs(n / 60 - 1.4) < 0.06, '아래에 있던 시간 ' + (n / 60).toFixed(2)); ok(h.hid !== 1 && Math.hypot(e.x - t.x, e.y - t.y) > 20, '다른 문으로 올라옴'); }
     // 5. 나: 최대 체력의 20%, 다른 닫힌 문 곁으로, 다시 바로 빠지지 않음
     { const h = enter(), P = G.P, e = h.boss; calm(h); h.tn = 99; e.x = 0; e.y = -140; e.spd = 0; const t = h.T[3]; P.hp = P.maxHp; P.x = t.x; P.y = t.y; t.s = 2; t.t = 1.2; step(); ok(Math.abs(P.maxHp - P.hp - P.maxHp * 0.2) < 1, '내가 빠지면 20% ' + ((P.maxHp - P.hp) / P.maxHp).toFixed(3)); ok(!h.T.some(q => q.s && bbOn(q, P.x, P.y)), '열린 문 위로 올라오지 않음'); const w = P.hp; step(60, () => calm(h)); ok(P.hp === w, '곧바로 또 다치지 않음'); }
-    // 6. 공격 셋: 예고 0.7초 이상, 셋을 돌려 씀, 탄은 셋(절반 아래는 다섯)
-    { const h = enter(), e = h.boss, W2 = new Set(), K = new Set(); let shots = 0, s0 = 0; const w0 = warn; warn = o => { W2.add(o.t); K.add(o.kind === 'line' ? (o.dmg ? '의자' : '칼') : '띠'); w0(o); }; h.tn = 1e9; step(60 * 11, () => { h.sp = 1e9; h.tn = 1e9; G.enemies = G.enemies.filter(q => q.boss); G.P.iframe = 9; G.P.x = 60; G.P.y = 120; if (G.ebul.length > s0) shots = Math.max(shots, G.ebul.length - s0); s0 = G.ebul.length; }); ok([...K].sort().join() === '띠,의자,칼', '공격 셋 ' + [...K]); ok(Math.min(...W2) >= 0.7, '예고 ' + [...W2]); ok(shots === 3, '면도칼 셋 ' + shots); e.hp = e.maxHp * 0.4; shots = 0; s0 = G.ebul.length; step(60 * 9, () => { h.sp = 1e9; h.tn = 1e9; G.enemies = G.enemies.filter(q => q.boss); G.P.iframe = 9; G.P.x = 60; G.P.y = 120; if (G.ebul.length > s0) shots = Math.max(shots, G.ebul.length - s0); s0 = G.ebul.length; }); ok(shots === 5, '체력이 절반 아래면 다섯 ' + shots); warn = w0; }
+    // 6. 공격 셋: 난이도마다 잇는 수가 다르고(쉬움 1 · 보통 2 · 어려움 3) 쉬는 틈도 막 보스처럼 난이도를 따른다. 한 번마다 0.7초 넘게 예고하고, 의자 줄 둘이 십자로 겹치지 않는다
+    { const gap = {}; for (const [diff, W2] of [['easy', 1], ['normal', 2], ['hard', 3]]) for (const low of [0, 1]) {
+      const h = enter(5, 'professor', false, 40, diff), e = h.boss, w0 = warn, A = []; let cross = 0, was = 0, fan = 0; const b0 = ebul; ebul = (...q) => { fan++; b0(...q); };
+      warn = o => { A.length && A[A.length - 1].w.push(o); w0(o); };
+      step(60 * 40, () => { h.sp = h.tn = 1e9; h.t = 5; e.hp = e.maxHp * (low ? 0.4 : 0.9); G.enemies = G.enemies.filter(q => q.boss); G.P.iframe = 9; G.P.x = Math.cos(G.time) * 60; G.P.y = 60 + Math.sin(G.time) * 60; });
+      A.length = 0; was = 0;
+      step(60 * 60, () => { h.sp = h.tn = 1e9; h.t = 5; e.hp = e.maxHp * (low ? 0.4 : 0.9); G.enemies = G.enemies.filter(q => q.boss); G.P.iframe = 9; G.P.x = Math.cos(G.time) * 60; G.P.y = 60 + Math.sin(G.time) * 60;
+        const l = G.warns.filter(w => w.kind === 'line' && w.dmg); for (const a of l) for (const c of l) if (a !== c && Math.abs(Math.cos(a.a - c.a)) < 0.34) cross++;
+        if (e.at > 0 && !(was > 0)) A.push({t: G.time, k: e.turn, w: [], n: []}); was = e.at; if (fan && A.length) A[A.length - 1].n.push(fan); fan = 0; });
+      warn = w0;
+      ebul = b0;
+      // 「시작」은 예고가 먼저 나간 다음 걸음에 보인다 → 예고는 앞의 것에 적히므로 G.time으로 다시 나눈다
+      const all = A.flatMap(q => q.w); const R2 = {0: [], 1: [], 2: []};
+      for (const q of A) R2[q.k].push(q);
+      const nm = `${diff}${low ? ' 절반 아래' : ''}`;
+      ok(all.length && Math.min(...all.map(w => w.t)) >= 0.7, `${nm}: 예고 ${Math.min(...all.map(w => w.t))}`);
+      ok(R2[0].slice(1, -1).length > 3 && R2[0].slice(1, -1).every(q => q.n.length === W2 && q.n.every(n => n === (low ? 7 : 5))), `${nm}: 면도칼은 ${low ? 7 : 5}자루씩 ${W2}번 ${JSON.stringify(R2[0].slice(1, 4).map(q => q.n))}`);
+      const cir = all.filter(w => w.kind !== 'line').length / Math.max(1, R2[1].length); ok(Math.abs(cir - W2) < 0.5, `${nm}: 숫돌띠는 ${W2}번 ${cir.toFixed(2)}`);
+      const ch = all.filter(w => w.kind === 'line' && w.dmg).length / Math.max(1, R2[2].length); ok(W2 === 1 ? Math.abs(ch - 1) < 0.15 : ch > 1.2 && ch < W2 + 0.1, `${nm}: 의자 ${ch.toFixed(2)}`);
+      ok(!cross, `${nm}: 의자 줄이 직각으로 겹침 ${cross}`);
+      gap[nm] = (A[A.length - 1].t - A[0].t) / (A.length - 1); }
+      ok(gap.easy > gap.normal && gap['easy 절반 아래'] < gap.easy && gap['hard 절반 아래'] < gap.hard, '공격과 공격 사이 ' + JSON.stringify(gap)); if (process.env.SHOW) console.log(JSON.stringify(gap)); }
+    // 6-2. 숫돌띠는 휘두를수록 멀리 닿는다: 첫 번은 코앞, 다음은 내 쪽으로
+    { const h = enter(5, 'professor', false, 40, 'hard'), e = h.boss, D = [], w0 = warn; warn = o => { if (o.kind !== 'line') D.push(Math.hypot(o.x - e.x, o.y - e.y)); w0(o); }; e.x = 0; e.y = -60; e.cd = 0; e.turn = 0; h.tn = 1e9; step(100, () => { h.sp = 1e9; G.P.iframe = 9; G.P.x = 0; G.P.y = 60; }); warn = w0; ok(D.length === 3 && D[0] < 40 && D[1] > D[0] + 12 && D[2] > D[1] + 12, '숫돌띠가 닿는 거리 ' + D.map(d => d.toFixed(0))); }
     // 7. 꾀는 사람 > 도는 사람 > 가만히 선 사람. 체력은 그 사람이 한 마리에게 내는 피해로 맞추고, 졸개 없이 장치만 본다(졸개까지의 세기는 tools/side_bot.js)
     const dpsOf = hero => { const h = enter(3, hero, true); const e = h.boss, h0 = hurt; let s = 0; hurt = (o, d, ...a) => { if (o === e) { s += d; e.hp = e.maxHp; } h0(o, d, ...a); e.hp = e.maxHp; }; step(60 * 12, () => { h.sp = 1e9; h.tn = 1e9; h.t = 1; G.enemies = G.enemies.filter(q => q.boss); e.cd = 1e9; G.P.iframe = 9; G.P.x = 0; G.P.y = 40; }); hurt = h0; return Math.max(5, s / 12); }; // 한 마리에게 내는 피해의 초당 값(적어도 0.5% 규칙은 빼고)
     const play = (f, seed, dps, hero) => { const h = enter(seed, hero, true, dps); spReset(); G.P.hp = G.P.maxHp; let t = 0; step(60 * 61, () => { if (!h.done) { h.sp = 1e9; t = h.t; f(h); } }); return [h.done, +t.toFixed(1)]; };

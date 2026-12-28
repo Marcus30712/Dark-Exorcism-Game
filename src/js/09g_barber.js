@@ -15,15 +15,24 @@ const BB = {
   lose: 0.18, // 이발사가 빠지면 잃는 체력
   me: 0.2, // 내가 빠지면 잃는 체력(최대 체력)
   down: 1.4, // 이발사가 아래에 있는 시간
-  sec: 24 // 보스의 체력(sideHp)
+  sec: 24, // 보스의 체력(sideHp)
+  cap: 0.022, // 1초에 깎일 수 있는 몫: 무기만으로는 40초 넘게 걸린다. 문에 빠뜨리는 것이 지름길
+  cd: 1.9, // 공격을 마치고 쉬는 시간(난이도의 G.mods.bossCd를 곱함) · 체력이 절반 아래일 때
+  cd2: 1.4,
+  fan: 0.27, // 면도칼 사이의 벌어짐과 빠르기
+  fly: 128,
+  wave: 0.5, // 이어 던지는 면도칼 · 이어 휘두르는 띠 · 이어 차는 의자의 틈
+  strop: 0.45,
+  kick: 0.55
 };
 const bbOn = (t, x, y, k = 1) => Math.abs(x - t.x) < BB.w * k && Math.abs(y - t.y) < BB.h * k;
 function barberStart(h) {
-  h.T = BB.T.map(([x, y]) => ({x, y, s: 0, t: 0, c: 0})); // s 0 닫힘 · 1 떨림 · 2 열림, c 의자가 없는 동안
+  h.T = BB.T.map(([x, y]) => ({x, y, s: 0, t: 0, c: 0, sh: 0})); // s 0 닫힘 · 1 떨림 · 2 열림, c 의자가 없는 동안, sh 의자가 들썩이는 동안(곧 걷어찬다)
   h.tn = 2.2;
   h.last = null;
   h.D = []; // 떨어지는 것의 그림
-  h.boss = sideSpawn('barber', -30, -HID.barber.hh + 34, BB.sec, {cd: 1.6, turn: 2, at: 0, pose: 0});
+  h.ch = []; // 미끄러지는 의자
+  h.boss = sideSpawn('barber', -30, -HID.barber.hh + 34, BB.sec, {cap: BB.cap, cd: 1.6, turn: 2, at: 0, pose: 0});
 }
 /* 다음에 열릴 문: 넷에 셋은 이발사에게 가장 가까운 것(꾈 수 있게), 나머지는 아무것이나. 잇달아 같은 것은 없다 */
 function barberDoor(h) {
@@ -49,9 +58,7 @@ function barberDrop(h, t) {
   if (!e.dead && !e.hidden && bbOn(t, e.x, e.y, BB.big)) {
     bbFall(h, t, BIG.barber.p1[0], e.vx < 0);
     sfx('x_fall', t.x);
-    e.at = e.pose = 0;
-    e.fire = null;
-    G.warns = G.warns.filter(w => w.sb !== e);
+    sideCut(e);
     if (meta.set.shake) G.shake = 4;
     toast(_t('이발사가 제 문에 빠졌다'), 'big');
     sideLose(e, BB.lose);
@@ -100,6 +107,7 @@ function barberStep(h, dt) {
   if (e.hidden && (e.down -= dt) <= 0) barberUp(h, e);
   for (const t of h.T) {
     t.c = Math.max(0, t.c - dt);
+    t.sh = Math.max(0, t.sh - dt);
     if (!t.s) continue;
     t.t -= dt;
     if (t.s === 1) {
@@ -113,62 +121,74 @@ function barberStep(h, dt) {
     if (t.t <= 0) t.s = 0;
   }
 }
-/* 공격 셋. 모두 멈춰 서서 0.7초 넘게 예고한 뒤에 나간다 */
+/* 공격 셋. 모두 멈춰 서서 0.7초 넘게 예고한 뒤에 나간다. 난이도마다 잇는 수가 다르다: 쉬움 한 번 · 보통 두 번 · 어려움 세 번 */
 const BB_ACT = [
-  // 면도칼 셋(체력이 절반 아래면 다섯): 치켜든 동안 날아올 줄이 가늘게 보인다
+  // 면도칼 셋(체력이 절반 아래면 다섯): 치켜든 동안 날아올 줄이 가늘게 보인다. 이어 던지는 것은 칼과 칼 사이가 나를 본다
   (h, e) => {
-    const a = angTo({x: e.x, y: e.y - 14}, G.P),
-      n = e.hp < e.maxHp / 2 ? 2 : 1,
-      A = [];
-    for (let i = -n; i <= n; i++) A.push(a + i * 0.3);
-    for (const q of A) warn({kind: 'line', x: e.x, y: e.y - 14, a: q, len: 150, w: 5, t: 0.75, dmg: 0, col: '#dfe6ee', sb: e});
-    e.pose = 1;
-    e.at = 0.75;
-    e.fire = () => {
-      sfx('x_blade', e.x);
-      for (const q of A) ebul(e.x + Math.cos(q) * 12, e.y - 14 + Math.sin(q) * 10, q, 112, {spr: 'sd_razor0', rz: 1});
-    };
+    const n = e.hp < e.maxHp / 2 ? 3 : 2,
+      L = [];
+    for (let k = 0; k <= sideN(); k++) {
+      const A = [];
+      L.push(
+        [k * BB.wave, () => {
+          const a = angTo({x: e.x, y: e.y - 14}, G.P) + (k % 2 ? BB.fan / 2 : 0);
+          for (let i = -n; i <= n; i++) A.push(a + i * BB.fan);
+          for (const q of A) warn({kind: 'line', x: e.x, y: e.y - 14, a: q, len: 150, w: 5, t: 0.75, dmg: 0, col: '#dfe6ee', sb: e, nm: 1}); // nm: 이어진 경고는 느낌표를 하나만(nmMark)
+        }],
+        [k * BB.wave + 0.75, () => {
+          sfx('x_blade', e.x);
+          for (const q of A) ebul(e.x + Math.cos(q) * 12, e.y - 14 + Math.sin(q) * 10, q, BB.fly, {spr: 'sd_razor0', rz: 1});
+        }]
+      );
+    }
+    sideAct(e, sideN() * BB.wave + 0.76, L);
   },
-  // 가죽 숫돌띠: 코앞을 후려친다
+  // 가죽 숫돌띠: 코앞을 후려친다. 이어 휘두르면 더 멀리, 내 쪽으로 닿는다
   (h, e) => {
-    const a = angTo(e, G.P);
-    warn({x: e.x + Math.cos(a) * 26, y: e.y - 4 + Math.sin(a) * 22, r: 31, t: 0.8, dmg: bdmg(), col: '#c8794a', fx: 'slam', sb: e});
-    e.pose = 1;
-    e.at = 0.8;
-    e.fire = null;
+    const L = [];
+    for (let k = 0; k <= sideN(); k++)
+      L.push([k * BB.strop, () => {
+        const P = G.P,
+          a = angTo(e, P),
+          d = k ? clamp(Math.hypot(P.x - e.x, P.y - e.y), 26 + k * 16, 34 + k * 34) : 26,
+          x = e.x + Math.cos(a) * d,
+          y = e.y - 4 + Math.sin(a) * d * 0.85;
+        warn({x, y, r: 34, t: 0.8, dmg: bdmg(), col: '#c8794a', fx: 'slam', sb: e, on2: () => (h.st = {x0: e.x + (x > e.x ? 9 : -9), y0: e.y - 20, x, y, t0: G.time})});
+      }]);
+    sideAct(e, sideN() * BB.strop + 0.8, L);
   },
-  // 걷어찬 의자: 닫힌 문 하나의 의자가 내 쪽으로 미끄러진다
+  // 걷어찬 의자: 닫힌 문의 의자가 내 쪽으로 미끄러진다. 이어 차는 것은 앞의 줄과 직각으로 만나지 않는 문에서
   (h, e) => {
-    const P = G.P,
-      l = h.T.filter(t => !t.s && !t.c && Math.hypot(t.x - P.x, t.y - P.y) > 40),
-      t = l.sort((a, c) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(c.x - e.x, c.y - e.y))[0];
-    if (!t) return BB_ACT[1](h, e);
-    const a = Math.atan2(P.y - t.y, P.x - t.x);
-    warn({kind: 'line', x: t.x, y: t.y, a, len: 170, w: 20, t: 0.85, dmg: bdmg(), col: '#d8584a', flat: 1, sb: e, on2: () => ((h.ch = {x: t.x, y: t.y, a, t0: G.time}), sfx('x_chair', t.x))});
-    t.c = 3.2;
-    t.sh = G.time; // 의자가 들썩인다
-    e.pose = 1;
-    e.at = 0.85;
-    e.fire = null;
+    const pick = b0 => {
+        const P = G.P;
+        return h.T.filter(t => !t.s && !t.c && !t.sh && Math.hypot(t.x - P.x, t.y - P.y) > 40)
+          .map(t => [t, Math.atan2(P.y - t.y, P.x - t.x), Math.hypot(t.x - e.x, t.y - e.y)])
+          .filter(q => b0 === null || Math.abs(Math.cos(q[1] - b0)) > 0.4)
+          .sort((a, c) => a[2] - c[2])[0];
+      },
+      kick = b0 => {
+        const q = pick(b0);
+        if (!q) return b0;
+        const [t, a] = q;
+        warn({kind: 'line', x: t.x, y: t.y, a, len: 180, w: 24, t: 0.85, dmg: bdmg(), col: '#d8584a', flat: 1, sb: e, on2: () => (h.ch.push({x: t.x, y: t.y, a, t0: G.time}), (t.c = 2.4), sfx('x_chair', t.x))});
+        t.sh = 0.85;
+        return a;
+      };
+    let last = null;
+    if (!pick(null)) return BB_ACT[1](h, e);
+    const L = [];
+    for (let k = 0; k <= sideN(); k++) L.push([k * BB.kick, () => (last = kick(last))]);
+    sideAct(e, sideN() * BB.kick + 0.85, L);
   }
 ];
 function barberFoe(h, e, dt) {
   if (e.hidden) return [0, 0];
   const P = G.P;
-  if (e.at > 0) {
-    e.at -= dt;
-    if (e.at <= 0) {
-      const f = e.fire;
-      e.fire = null;
-      e.pose = 0;
-      if (f) f();
-    }
-    return [0, 0];
-  }
+  if (sideActing(e, dt)) return [0, 0];
   // 곁의 문이 떠는 동안에는 새 공격을 시작하지 않는다: 나만 보고 걸어온다(꾈 수 있게)
   if (!h.T.some(t => t.s === 1 && Math.hypot(t.x - e.x, t.y - e.y) < 100)) e.cd -= dt;
   if (e.cd <= 0) {
-    e.cd = e.hp < e.maxHp / 2 ? 2.2 : 2.6;
+    e.cd = (e.hp < e.maxHp / 2 ? BB.cd2 : BB.cd) * G.mods.bossCd;
     e.turn = (e.turn + 1) % 3;
     BB_ACT[e.turn](h, e);
     sfxBoss(e, 'act');
@@ -248,7 +268,7 @@ sideDef(
     src: '『진주 목걸이』(1846~47, 런던의 싸구려 연재소설)의 뚜껑문 위 회전의자',
     sk: [
       {n: '면도칼 세례', d: '두 손을 치켜들면 옆으로 비켜 칼과 칼 사이로 빠진다.'},
-      {n: '가죽 숫돌띠', d: '코앞을 후려친다. 한 걸음 물러난다.'},
+      {n: '가죽 숫돌띠', d: '코앞부터 후려치고, 이어 휘두를수록 멀리 닿는다. 옆으로 비켜선다.'},
       {n: '걷어찬 의자', d: '의자 하나가 줄을 따라 미끄러진다. 줄 밖으로 나간다.'}
     ]
   },
@@ -374,7 +394,7 @@ function barberHatch(h, t) {
   shadow(x, y + 8, 11);
   b.save();
   b.translate(R(x + shake), R(y + 9));
-  if (w && !LOW) b.rotate(Math.sin(G.time * 40) * 0.09);
+  if ((w || t.sh > 0) && !LOW) b.rotate(Math.sin(G.time * 40) * (t.sh > 0 ? 0.16 : 0.09));
   b.drawImage(s.n, -s.w / 2 - (s.pad || 0), -s.hgt - (s.pad || 0));
   b.restore();
 }
@@ -382,12 +402,29 @@ function barberDraw(h) {
   for (const x of [-90, 90]) drawSpr(BBA.pole, x, 10 - HID.barber.hh, false, false, 1);
   for (const t of h.T) if (!t.s) barberHatch(h, t);
   for (const t of h.T) if (t.s) barberHatch(h, t);
+  // 후려친 숫돌띠
+  if (h.st && G.time - h.st.t0 < 0.16) {
+    const {x0, y0, x, y, t0} = h.st,
+      k = (G.time - t0) / 0.16;
+    b.save();
+    b.globalAlpha = 1 - k * k;
+    b.lineCap = 'round';
+    for (const [w, c] of [[7, '#2c1a12'], [4, '#8a4f2c'], [1.5, '#d89a60']]) {
+      b.strokeStyle = c;
+      b.lineWidth = w;
+      b.beginPath();
+      b.moveTo(x0, y0);
+      b.quadraticCurveTo((x0 + x) / 2 + (y - y0) * 0.3 * (1 - k), (y0 + y) / 2 - (x - x0) * 0.3 * (1 - k), x, y);
+      b.stroke();
+    }
+    b.restore();
+  }
   // 걷어찬 의자
-  if (h.ch) {
-    const k = (G.time - h.ch.t0) / 0.35;
+  for (const q of h.ch) {
+    const k = (G.time - q.t0) / 0.35;
     if (k < 1) {
-      const x = h.ch.x + Math.cos(h.ch.a) * 170 * k,
-        y = h.ch.y + Math.sin(h.ch.a) * 170 * k,
+      const x = q.x + Math.cos(q.a) * 180 * k,
+        y = q.y + Math.sin(q.a) * 180 * k,
         s = BBA.chair;
       shadow(x, y + 4, 10);
       b.save();
