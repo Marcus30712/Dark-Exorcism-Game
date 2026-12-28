@@ -31,6 +31,7 @@ const fsU=require('fs');const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};
    const T=toasts;T.length=0;localStorage.setItem('dark-exorcism-upd',GAME_VER);updWelcome();ok(T.some(t=>t.includes(GAME_VER)&&/기록은 그대로/.test(t)),'새 판으로 열리면 기록이 그대로라고 알려 줌 ('+T.join('|')+')');ok(localStorage.getItem('dark-exorcism-upd')===null,'한 번만');
    T.length=0;localStorage.setItem('dark-exorcism-upd','v98.0');UPD.later=null;updWelcome();ok(T.some(t=>/잠시 뒤/.test(t))&&UPD.later==='v98.0','아직 옛 판이 열리면 그렇게 알리고 팝업을 되풀이하지 않음');}
   ok(JSON.stringify(JSON.parse(fsU.readFileSync('version.json','utf8')).note)===JSON.stringify(WHATS_NEW)&&WHATS_NEW.length>0&&WHATS_NEW.length<4,'version.json 에 바뀐 점이 실림');
+  {const en=JSON.parse(fsU.readFileSync('version.json','utf8')).note_en;ok(JSON.stringify(en)===JSON.stringify(WHATS_NEW_EN)&&en.length===WHATS_NEW.length,'영어로 바뀐 점도 게임 속 글과 똑같이 실림(글 속의 작은따옴표에서 잘리지 않음): '+JSON.stringify(en).slice(0,160));}
   serve('v0.0');bar.hidden=true;await checkUpdate();ok(bar.hidden===true,'더 낮은 판 번호는 무시');
   globalThis.fetch=()=>Promise.reject(new Error('offline'));bar.hidden=true;toasts.length=0;await checkUpdate();ok(bar.hidden===true&&toasts.length===0,'인터넷이 없으면 조용히 넘어감');
   await checkUpdate(true);ok(toasts.some(t=>/확인하지 못/.test(t)),'직접 확인했는데 인터넷이 없으면 그렇게 알려 줌');
