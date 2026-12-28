@@ -1,4 +1,5 @@
-// v0.42 숨은 막: 3·6·9막 선술집 뒤 「들어간다/지나친다」 → 유령 열차·가면무도회·뒤집힌 저택. 이기면 가호 하나와 체력 가득, 져도 손해 없이 다음 막
+// v0.42 숨은 막(v0.77 곁가지 막): 선술집 뒤 「들어간다/지나친다」 → 유령 열차 · 가면무도회 · 뒤집힌 저택의 규칙. 이기면 상과 체력 가득, 져도 손해 없이 다음 막
+// v0.77: 저택이 9막 뒤에서 5막 뒤로 옮겨 읽는 자리와 이름만 바꿨다(문 · 상 · 체험판은 side_frame 시험)
 // @include tests/lib/tale_helpers.js
 const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);};meta.set.story=false;
 if(typeof HID==='undefined'){console.log('FAIL hidden_acts\n  HID 없음');process.exitCode=1;}else{
@@ -7,9 +8,10 @@ const tick=(sec,f)=>{for(let i=0;i<sec*60;i++){if(!G.hid)return;if(f&&f(i)===fal
 const safe=()=>{G.P.iframe=9;G.enemies.length=0;G.ebul.length=0;};
 const enter=st=>{go(st);$('#tavGo').onclick();ok(modal==='pick'&&pickFns.length===2,(st+1)+'막 뒤 고르는 창 ('+modal+')');pickFns[0]();};
 // 1. 문이 열리는 때
-for(let st=0;st<9;st++){go(st);$('#tavGo').onclick();const h=/숨은 막/.test($('#pickEye').textContent);ok(h===[2,5,8].includes(st),(st+1)+'막 뒤 숨은 막 '+h);}
+for(let st=0;st<9;st++){go(st);$('#tavGo').onclick();const h=/곁가지 막/.test($('#pickEye').textContent);ok(h===Object.values(HID).some(q=>q.at===st),(st+1)+'막 뒤 곁가지 막 '+h);}
+ok(HID.train.at===2&&HID.house.at===4&&HID.ball.at===5,'세 방의 자리');
 go(2);$('#tavGo').onclick();pickFns[1]();ok(!G.hid&&modal==='pick'&&/갈림길/.test($('#pickTitle').textContent),'지나치면 갈림길로 ('+$('#pickTitle').textContent+')');
-go(8);$('#tavGo').onclick();pickFns[1]();ok(G.stage===9,'9막 뒤 지나치면 10막');
+go(8);if(hidAt(8)){$('#tavGo').onclick();pickFns[1]();ok(G.stage===9,'9막 뒤 지나치면 10막');}
 go(2);G.loop=1;$('#tavGo').onclick();ok(/갈림길/.test($('#pickTitle').textContent),'끝없는 밤 2바퀴째에는 없음');
 {const f=fullOn;fullOn=()=>false;go(2);hidGate(()=>{ok(true);G._g=1;});ok(G._g===1&&!G.hid,'체험판에는 없음');fullOn=f;}
 // 2. 들어갈 때와 나올 때: 자리·상자·체력
@@ -29,7 +31,7 @@ enter(5);ok(G.hid.k==='ball','가면무도회');{const seen=new Set();for(let r=
  const f=h.C.find(c=>c.fake);tick(3,()=>{safe();G.P.x=f.x;G.P.y=f.y;return h.found===r;});ok(h.found===r+1,'찾음 '+h.found);tick(1.2,safe);}ok(seen.size===3,'단서 셋이 서로 다름 '+[...seen]);ok(!G.hid||G.hid.done==='win','셋을 찾으면 이김');}
 enter(5);tick(61,()=>{safe();G.P.x=0;G.P.y=0;return !G.hid.done;});ok(G.hid.done==='lose','시간이 다 되면 놓침');
 // 6. 뒤집힌 저택: 열쇠 셋 → 문
-enter(8);ok(G.hid.k==='house','뒤집힌 저택');{const h=G.hid;ok(h.K.length===3&&h.K.every(k=>Math.hypot(k.x,k.y)>=110),'열쇠 셋이 떨어져 있음');for(let i=0;i<3;i++)for(let j=0;j<i;j++)ok(Math.hypot(h.K[i].x-h.K[j].x,h.K[i].y-h.K[j].y)>=110,'열쇠끼리 떨어짐');G.P.x=h.door.x;G.P.y=h.door.y;tick(.2,safe);ok(!h.done,'열쇠 없이는 문이 안 열림');for(const k of h.K){G.P.x=k.x;G.P.y=k.y;tick(.1,safe);}ok(h.found===3,'열쇠 셋');G.P.x=h.door.x;G.P.y=h.door.y;tick(.2,safe);ok(h.done==='win','문으로 나가면 이김');tick(5,safe);ok(modal==='bless','가호');blessPick[0]();ok(G.stage===9,'10막으로 ('+G.stage+')');}
+enter(4);ok(G.hid.k==='house','뒤집힌 저택');{const h=G.hid;ok(h.K.length===3&&h.K.every(k=>Math.hypot(k.x,k.y)>=110),'열쇠 셋이 떨어져 있음');for(let i=0;i<3;i++)for(let j=0;j<i;j++)ok(Math.hypot(h.K[i].x-h.K[j].x,h.K[i].y-h.K[j].y)>=110,'열쇠끼리 떨어짐');G.P.x=h.door.x;G.P.y=h.door.y;tick(.2,safe);ok(!h.done,'열쇠 없이는 문이 안 열림');for(const k of h.K){G.P.x=k.x;G.P.y=k.y;tick(.1,safe);}ok(h.found===3,'열쇠 셋');G.P.x=h.door.x;G.P.y=h.door.y;tick(.2,safe);ok(h.done==='win','문으로 나가면 이김');{const c=G.coins;tick(5,safe);ok(modal==='pick'&&/갈림길/.test($('#pickTitle').textContent)&&G.coins===c+10,'5막 뒤는 가호 대신 실링 10, 곧장 갈림길 ('+modal+' '+(G.coins-c)+')');}pickFns[0]();ok(G.stage===5,'6막으로 ('+G.stage+')');}
 // 7. 배경음
 ok(bgmWanted({G:{hid:{k:'ball'},stage:5},vol:60}).id==='h02'&&bgmAhead('h02',true)==='s07','숨은 막 곡과 그다음 곡');
 if(fails.length){console.log('FAIL hidden_acts ('+fails.length+')\n  '+fails.slice(0,25).join('\n  '));process.exitCode=1;}else console.log('PASS hidden_acts');}

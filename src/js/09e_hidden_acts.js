@@ -1,6 +1,11 @@
-/* ======================= v0.42 숨은 막 =======================
-   3·6·9막 선술집을 떠날 때 문이 열린다(첫 바퀴만, 완전판, 원정 제외). 1분짜리 방 셋: 유령 열차 · 가면무도회 · 뒤집힌 저택.
-   이기면 가호 하나와 체력 가득, 놓치거나 쓰러져도 들어올 때 체력으로 다음 막. 지금 방은 G.hid. 방 가운데가 (0,0)이고 나오면 원래 자리로 */
+/* ======================= 곁가지 막 (v0.42 숨은 막 → v0.77) =======================
+   설계: docs/superpowers/specs/2026-12-28-side-acts-design.md
+   막마다 선술집을 떠날 때 문이 열린다(첫 바퀴의 본편만. 체험판에서는 trial인 방만). 한 방 1분.
+   이기면 체력 가득에 3 · 6 · 9막 뒤는 별자리의 가호, 나머지는 실링. 놓치거나 쓰러져도 들어올 때 체력으로 다음 막.
+   지금 방은 G.hid. 방 가운데가 (0,0)이고 나오면 원래 자리로.
+   이 파일은 틀(문 · 시계 · 상 · 들어가고 나오기)과 처음 세 방(유령 열차 · 가면무도회 · 뒤집힌 저택). 새 방은 파일 하나씩(09g…), 방 보스의 공통은 09f.
+   방 하나 = HID[k]: at 몇째 막 뒤(0부터) · hw · hh 넓이의 반 · end 시간이 다 되면(win 버티면 이김, lose 밀려남) ·
+     start(h) · step(h, dt) 규칙 · ground(h, cx, cy, t) 바닥 · draw(h, f) 물건 · light(h, cx, cy) 위에 덮는 것 · edge(h, cx, cy) 화면 가장자리 · hud(h) 위쪽 글 · mobs 졸개 */
 const HIDA = (()=>{const L='#0c0810';
 const dance=(cw,c2,hair,k)=>[0,1].map(f=>{const c=new P2X(46,58,.62,6),j=f?1.5:0; // 가면 쓴 한 쌍
  c.p([[20,24],[33,22],[36,40],[42+j,55],[14-j,55],[18,38]],cw).p([[21,25],[26,24],[25,40],[21-j,54],[15-j,54],[19,38]],c2).l(16-j,52,41+j,52,'#f0e4c8',1.4).e(21,8,33,21,'#f0d4bc').e(19,3,34,14,hair).r(21,12,12,4,k?'#e0b048':'#f0e4c8').r(23,13,2,2,'#1a1210').r(29,13,2,2,'#1a1210').p([[33,12],[39,5],[37,14]],k?'#e0b048':'#c8506a');
@@ -14,22 +19,35 @@ const key=(()=>{const c=new P2X(26,30,.62,4),G='#e0b048',G2='#fff0a0';c.e(6,0,20
 const door=(()=>{const c=new P2X(44,58,.62,4);c.p([[4,58],[4,16],[12,4],[22,0],[32,4],[40,16],[40,58]],'#2a2030').p([[8,58],[8,18],[14,8],[22,4],[30,8],[36,18],[36,58]],'#6a3a28').r(21,6,2,52,'#3a2018').e(26,32,31,37,'#e0b048').r(11,24,8,12,'#8a5238').r(25,18,8,10,'#8a5238').r(11,42,8,12,'#8a5238').r(25,42,8,12,'#8a5238');return c.c.spr(L);})();
 return{D,chand,chair,table,key,door};})();
 const HID = {
-  train: {n: '유령 열차', g: '♜', at: 2, bgm: 'h01', d: '달리는 객차 지붕에서 1분을 버틴다. 낮은 굴다리가 다가오면 뚫린 곳으로 피한다.', lede: '고갯길 아래 폐역에 불 켜진 열차가 서 있습니다. 차장이 손짓합니다. 「표는 필요 없습니다. 내리실 수만 있다면요.」', tip: '굴다리의 뚫린 곳으로 피하라', win: '새벽 역에 내렸다', hw: 116, hh: 150},
-  ball: {n: '가면무도회', g: '♛', at: 5, bgm: 'h02', d: '춤추는 손님들 사이에서 가짜 셋을 찾는다. 다가가 잠시 서 있으면 지목한다. 틀리면 괴물이 몰려온다.', lede: '빈집이어야 할 저택에서 왈츠가 흘러나옵니다. 문지기가 가면을 건넵니다. 「손님 가운데 몇 분은 초대받지 않으셨습니다.」', tip: '', win: '가면이 모두 벗겨졌다', hw: 165, hh: 210},
-  house: {n: '뒤집힌 저택', g: '⚿', at: 8, bgm: 'h03', d: '불 꺼진 저택에서 열쇠 셋을 찾아 문으로 나간다. 등불 둘레만 보인다.', lede: '문을 열자 샹들리에가 바닥에서 솟아 있습니다. 천장을 딛고 선 것은 이쪽입니다. 등 뒤에서 문이 잠겼습니다.', tip: '', win: '문이 열리고 땅이 제자리로 돌아왔다', hw: 270, hh: 290}
+  train: {n: '유령 열차', g: '♜', at: 2, bgm: 'h01', d: '달리는 객차 지붕에서 1분을 버틴다. 낮은 굴다리가 다가오면 뚫린 곳으로 피한다.', lede: '고갯길 아래 폐역에 불 켜진 열차가 서 있습니다. 차장이 손짓합니다. 「표는 필요 없습니다. 내리실 수만 있다면요.」', tip: '굴다리의 뚫린 곳으로 피하라', win: '새벽 역에 내렸다', hw: 116, hh: 150,
+    end: 'win', mobs: ['gwihwa', 'mongdal'], step: hidTrain, ground: hidTrainGround, light: (h, cx, cy) => { for (const w of h.bridges) hidBridge(w, cx, cy); }, hud: () => HID.train.tip},
+  ball: {n: '가면무도회', g: '♛', at: 5, bgm: 'h02', d: '춤추는 손님들 사이에서 가짜 셋을 찾는다. 다가가 잠시 서 있으면 지목한다. 틀리면 괴물이 몰려온다.', lede: '빈집이어야 할 저택에서 왈츠가 흘러나옵니다. 문지기가 가면을 건넵니다. 「손님 가운데 몇 분은 초대받지 않으셨습니다.」', tip: '', win: '가면이 모두 벗겨졌다', hw: 165, hh: 210,
+    end: 'lose', start: hidBallStart, step: hidBall, ground: hidBallGround, draw: hidBallDraw, hud: h => _t('{c} · {p} / 3', {c: HID_CLUE[h.clue], p: h.found})},
+  house: {n: '뒤집힌 저택', g: '⚿', at: 4, bgm: 'h03', d: '불 꺼진 저택에서 열쇠 셋을 찾아 문으로 나간다. 등불 둘레만 보인다.', lede: '문을 열자 샹들리에가 바닥에서 솟아 있습니다. 천장을 딛고 선 것은 이쪽입니다. 등 뒤에서 문이 잠겼습니다.', tip: '', win: '문이 열리고 땅이 제자리로 돌아왔다', hw: 270, hh: 290,
+    end: 'lose', start: hidRooms, step: hidHouse, ground: hidHouseGround, draw: hidHouseDraw, light: hidHouseLight, edge: hidHouseEdge, hud: h => (h.found < 3 ? _t('열쇠를 찾아라 · {p} / 3', {p: h.found}) : _t('문으로 나가라'))}
 };
 const HID_T = 60;
 /* 무도회의 단서: 가짜 한 쌍만 다르다 */
 const HID_CLUE = {shade: '그림자가 없는 손님', turn: '거꾸로 도는 손님', eye: '눈이 붉은 손님', still: '춤추지 않는 손님'};
 const HID_SAY = ['왜 그리 쳐다보시나요?', '한 곡 추시겠습니까?', '좋은 밤이지요.', '가면이 잘 어울리십니다.'];
 
+/* 몇째 막(0부터) 뒤의 방 */
+const hidAt = st => Object.keys(HID).find(k => HID[k].at === st);
+/* 지금 그 문이 열리는가: 본편의 첫 바퀴, 완전판이거나 체험판에도 여는 방 */
+function hidOpen(st) {
+  const k = hidAt(st);
+  return k && G.mode === 'normal' && !G.loop && (fullOn() || HID[k].trial) ? k : null;
+}
+/* 이기고 받는 것(체력 가득은 늘). 3 · 6 · 9막 뒤만 가호다: 레벨이나 가호를 열 방에서 모두 주면 본편에서 잃는 체력이 19~22% 줄어든다(v0.77, 로봇으로 잼. 사용자 승인) */
+const hidReward = at => (at % 3 === 2 ? {bless: 1, coins: 0} : {bless: 0, coins: at === 9 ? 20 : 10});
+const hidPrize = k => (hidReward(HID[k].at).bless ? _t('별자리의 가호 하나') : _t('{p}실링', {p: hidReward(HID[k].at).coins}));
 /* 선술집을 떠날 때: 문이 있으면 고르는 창, 없으면 그대로 next */
 function hidGate(next) {
-  const k = Object.keys(HID).find(id => HID[id].at === G.stage);
-  if (!k || G.mode !== 'normal' || G.loop || !fullOn()) return next();
+  const k = hidOpen(G.stage);
+  if (!k) return next();
   const E = HID[k];
-  openPick(_t('숨은 막'), E.n, E.lede, [
-    {ic: `<span class="seal" style="background:#4a2a6a">${E.g}</span>`, badge: _t('1분 · 별자리의 가호 하나'), bc: 'hard', name: _t('들어간다'), desc: E.d + _t(' 이기면 가호 하나와 체력 회복, 실패해도 손해는 없다.'), f: () => hidStart(k, next)},
+  openPick(_t('곁가지 막'), E.n, E.lede, [
+    {ic: `<span class="seal" style="background:#4a2a6a">${E.g}</span>`, badge: _t('1분 · {p}', {p: hidPrize(k)}), bc: 'hard', name: _t('들어간다'), desc: E.d + _t(' 이기면 체력을 모두 회복하고 {p:을} 받는다. 실패해도 손해는 없다.', {p: hidPrize(k)}), f: () => hidStart(k, next)},
     {ic: '<span class="seal" style="background:#2f6b5a">→</span>', badge: _t('곧장 다음 막으로'), bc: 'door', name: _t('지나친다'), desc: _t('문을 닫고 가던 길을 간다.'), f: next}
   ]);
   bgmLoad(E.bgm);
@@ -45,14 +63,10 @@ function hidStart(k, next) {
   P.x = P.y = 0;
   P.iframe = 1.5;
   if (P.trail) P.trail.length = 0;
-  if (k === 'ball') {
-    h.clues = Object.keys(HID_CLUE).sort(() => rand() - 0.5).slice(0, 3);
-    hidDance();
-  }
-  if (k === 'house') hidRooms();
+  if (HID[k].start) HID[k].start(h);
   show(null);
   $('#stageName').textContent = HID[k].n;
-  toastBig(_t('숨은 막'), HID[k].n, 3);
+  toastBig(_t('곁가지 막'), HID[k].n, 3);
   sfx('x_in');
 }
 function hidClear() {
@@ -80,14 +94,14 @@ function hidEnd(win) {
   if (win) {
     G.rs.hid = (G.rs.hid || 0) + 1;
     G.rs['hid_' + h.k] = (G.rs['hid_' + h.k] || 0) + 1;
-    toastBig(HID[h.k].win, _t('별자리의 가호 · 체력 회복'), 2.2);
+    toastBig(HID[h.k].win, _t('{p} · 체력 회복', {p: hidPrize(h.k)}), 2.2);
     sfx('e_win', undefined, true);
   } else {
     toastBig(HID[h.k].n, _t('문밖으로 밀려났다'), 2.2);
     sfx('x_out');
   }
 }
-/* 방을 나선다: 원래 자리와 물건을 돌려놓고, 이겼으면 가호를 고른 뒤 가던 길로 */
+/* 방을 나선다: 원래 자리와 물건을 돌려놓고, 이겼으면 상을 받고 가던 길로 */
 function hidLeave() {
   const h = G.hid,
     P = G.P;
@@ -101,7 +115,9 @@ function hidLeave() {
   P.hp = h.done === 'win' ? P.maxHp : Math.min(P.maxHp, h.hp0);
   P.iframe = 1;
   G.hid = null;
-  if (h.done === 'win') {
+  const rw = h.done === 'win' ? hidReward(HID[h.k].at) : {bless: 0, coins: 0};
+  G.coins += rw.coins;
+  if (rw.bless) {
     G.afterBless = h.next;
     openBless(_t('{n}의 답례', {n: HID[h.k].n}));
   } else h.next();
@@ -120,7 +136,7 @@ function hidHurt(f) {
 function hidMob(x, y) {
   if (G.enemies.length >= 45) return;
   const s = curStg(),
-    l = G.hid.k === 'train' ? ['gwihwa', 'mongdal'] : s.early.concat(s.late);
+    l = HID[G.hid.k].mobs || s.early.concat(s.late);
   spawnEnemy(l[(rand() * l.length) | 0], x, y);
 }
 function updHid(dt) {
@@ -137,10 +153,8 @@ function updHid(dt) {
   }
   h.t += dt;
   h.sp -= dt;
-  if (h.k === 'train') hidTrain(h, dt);
-  else if (h.k === 'ball') hidBall(h, dt);
-  else hidHouse(h, dt);
-  if (!h.done && h.t >= HID_T) hidEnd(h.k === 'train');
+  E.step(h, dt);
+  if (!h.done && h.t >= HID_T) hidEnd(E.end === 'win');
 }
 /* ── 유령 열차 ── */
 const HB = {gap: 32, up: 34, down: 8}; // 뚫린 곳 반폭, 다리 두께
@@ -170,6 +184,10 @@ function hidTrain(h, dt) {
   h.bridges = h.bridges.filter(w => w.y < P.y + H / 2 + 80);
 }
 /* ── 가면무도회 ── */
+function hidBallStart(h) {
+  h.clues = Object.keys(HID_CLUE).sort(() => rand() - 0.5).slice(0, 3);
+  hidDance();
+}
 function hidDance() {
   const h = G.hid;
   h.clue = h.clues[h.found];
@@ -304,199 +322,202 @@ function hidGlow(x, y, r, c, a) {
 }
 /* 바닥(화면 좌표). drawGround 대신 */
 function hidGround(cx, cy) {
-  const h = G.hid,
-    t = LOW ? 0 : G.time;
-  if (h.k === 'train') {
-    const m = -cx,
-      hw = HID.train.hw + 8,
-      run = t * 260,
-      mod = (v, n) => ((v % n) + n) % n;
-    hidF('#0c1220', 0, 0, W, H);
-    const side = Math.max(W / 2, 200) - hw;
-    for (let i = 0; i < 46; i++) {
-      const s = i % 2 ? -1 : 1;
-      hidF(i % 3 ? '#142036' : '#1c2c44', m + s * (hw + 24 + hash(i, 1) * side), mod(hash(i, 2) * H + run * (1 + hash(i, 4)), H + 80) - 70, 2, 20 + hash(i, 3) * 50);
-    }
-    for (let i = 0; i < 14; i++) {
-      const s = i % 2 ? -1 : 1,
-        x = R(m + s * (hw + 34 + hash(i, 5) * side)),
-        y = R(mod(hash(i, 6) * H + run * 0.8, H + 60) - 30);
-      b.fillStyle = '#0a1a1c';
-      b.beginPath();
-      b.moveTo(x, y - 20);
-      b.lineTo(x - 9, y + 12);
-      b.lineTo(x + 9, y + 12);
-      b.fill();
-      b.fillStyle = '#163034';
-      b.beginPath();
-      b.moveTo(x, y - 20);
-      b.lineTo(x - 9, y + 12);
-      b.lineTo(x - 2, y + 12);
-      b.fill();
-    }
-    for (const s of [-1, 1]) {
-      for (let y = mod(run, 16) - 16; y < H; y += 16) hidF('#3a2c24', m + s * (hw + 12) - 8, y, 16, 5);
-      hidF('#5a6070', m + s * (hw + 12) - 2, 0, 4, H);
-    }
-    const L = 340; // 객차 하나와 이음매
-    for (let i = Math.floor((cy + 170) / L) - 1; i * L - 170 < cy + H; i++) {
-      const y0 = i * L - 170 - cy,
-        y1 = y0 + L - 20;
-      if (y1 < -20) continue;
-      hidF('#17121c', m - 10, y1, 20, 20);
-      hidF('#5a6070', m - 3, y1, 6, 20);
-      hidF('#08060a', m - hw - 5, y0, hw * 2 + 10, y1 - y0 + 6);
-      hidF('#4a1a22', m - hw - 3, y0, hw * 2 + 6, y1 - y0);
-      hidF('#6a2630', m - hw, y0 + 2, hw * 2, y1 - y0 - 6);
-      hidF('#7c3038', m - hw * 0.72, y0 + 2, hw * 1.44, y1 - y0 - 6);
-      for (let y = y0 + 8; y < y1 - 8; y += 22) {
-        hidF('#4a1a22', m - hw, y, hw * 2, 1);
-        for (let x = -hw + 5; x < hw; x += 12) hidF('#a85a50', m + x, y + 3, 1, 1);
-      }
-      for (const x of [m - hw - 3, m + hw + 1]) hidF('#c89838', x, y0, 2, y1 - y0);
-      hidF('#2a1218', m - hw - 3, y1 - 6, hw * 2 + 6, 6);
-      hidF('#c89838', m - hw - 3, y1 - 7, hw * 2 + 6, 1);
-      for (const q of [0.25, 0.75]) {
-        const y = y0 + (y1 - y0) * q;
-        hidF('#2a1218', m - 13, y, 26, 16);
-        hidF('#8fb8c8', m - 11, y + 2, 22, 12);
-        hidF('#ffe08a', m - 10, y + 3, 20, 10);
-        hidF('#2a1218', m - 1, y + 2, 2, 12);
-        hidGlow(m, y + 8, 34, '255,216,96', 0.28);
-      }
-    }
-  } else if (h.k === 'ball') {
-    const T = 20,
-      E = HID.ball,
-      hw = E.hw + 12,
-      hh = E.hh + 14;
-    hidF('#140c14', 0, 0, W, H);
-    for (let y = Math.floor(-hh / T); y * T < hh; y++)
-      for (let x = Math.floor(-hw / T); x * T < hw; x++) {
-        const px = x * T - cx,
-          py = y * T - cy,
-          o = (x + y) & 1;
-        if (px < -T || py < -T || px > W || py > H) continue;
-        hidF(o ? '#3a2a34' : '#6a5650', px, py, T, T);
-        hidF(o ? '#463440' : '#7a665c', px, py, T, 1);
-        if (!o) hidF('#58463f', px + 9, py + 9, 2, 2);
-      }
-    b.strokeStyle = '#c89838';
-    for (const [k, w] of [[0, 2], [8, 1]]) {
-      b.lineWidth = w;
-      b.beginPath();
-      b.ellipse(-cx, -cy, E.hw - 4 - k, E.hh - 4 - k, 0, 0, TAU);
-      b.stroke();
-    }
-    for (const [x, y] of [[-90, -110], [100, -40], [-30, 130]]) hidGlow(x - cx, y - cy, 74, '255,200,110', 0.3);
-    for (const s of [-1, 1]) {
-      const x = s < 0 ? -hw - 24 - cx : hw - cx;
-      hidF('#4a1420', x, -hh - cy, 24, hh * 2);
-      for (let i = 0; i < 5; i++) hidF('#7a2434', x + 2 + i * 5, -hh - cy, 2, hh * 2);
-      hidF('#c89838', s < 0 ? x + 24 : x - 1, -hh - cy, 1, hh * 2);
-    }
-    hidF('#140c14', -hw - 24 - cx, hh - cy, hw * 2 + 48, 24);
-    hidF('#4a1420', -hw - 24 - cx, hh - cy, hw * 2 + 48, 12);
-    hidF('#c89838', -hw - 24 - cx, hh - cy, hw * 2 + 48, 1);
-    hidF('#4a1420', -hw - 24 - cx, -hh - 16 - cy, hw * 2 + 48, 16);
-    hidF('#c89838', -hw - 24 - cx, -hh - 2 - cy, hw * 2 + 48, 1);
-  } else {
-    const E = HID.house,
-      hw = E.hw + 14,
-      hh = E.hh + 14;
-    hidF('#0c0810', 0, 0, W, H);
-    hidF('#2c2230', -hw - cx, -hh - cy, hw * 2, hh * 2);
-    for (let y = -hh; y < hh; y += 14) {
-      const py = y - cy;
-      if (py < -14 || py > H) continue;
-      if (((y + hh) / 14) & 1) hidF('#33283a', -hw - cx, py, hw * 2, 13);
-      hidF('#1c1420', -hw - cx, py + 13, hw * 2, 1);
-      for (let i = 0; i < 6; i++) hidF('#1c1420', -hw + hash(y, i) * hw * 2 - cx, py, 1, 13);
-    }
-    b.strokeStyle = '#5a4030';
-    b.lineWidth = 4;
-    b.strokeRect(-hw - cx, -hh - cy, hw * 2, hh * 2);
+  HID[G.hid.k].ground(G.hid, cx, cy, LOW ? 0 : G.time);
+}
+function hidTrainGround(h, cx, cy, t) {
+  const m = -cx,
+    hw = HID.train.hw + 8,
+    run = t * 260,
+    mod = (v, n) => ((v % n) + n) % n;
+  hidF('#0c1220', 0, 0, W, H);
+  const side = Math.max(W / 2, 200) - hw;
+  for (let i = 0; i < 46; i++) {
+    const s = i % 2 ? -1 : 1;
+    hidF(i % 3 ? '#142036' : '#1c2c44', m + s * (hw + 24 + hash(i, 1) * side), mod(hash(i, 2) * H + run * (1 + hash(i, 4)), H + 80) - 70, 2, 20 + hash(i, 3) * 50);
   }
+  for (let i = 0; i < 14; i++) {
+    const s = i % 2 ? -1 : 1,
+      x = R(m + s * (hw + 34 + hash(i, 5) * side)),
+      y = R(mod(hash(i, 6) * H + run * 0.8, H + 60) - 30);
+    b.fillStyle = '#0a1a1c';
+    b.beginPath();
+    b.moveTo(x, y - 20);
+    b.lineTo(x - 9, y + 12);
+    b.lineTo(x + 9, y + 12);
+    b.fill();
+    b.fillStyle = '#163034';
+    b.beginPath();
+    b.moveTo(x, y - 20);
+    b.lineTo(x - 9, y + 12);
+    b.lineTo(x - 2, y + 12);
+    b.fill();
+  }
+  for (const s of [-1, 1]) {
+    for (let y = mod(run, 16) - 16; y < H; y += 16) hidF('#3a2c24', m + s * (hw + 12) - 8, y, 16, 5);
+    hidF('#5a6070', m + s * (hw + 12) - 2, 0, 4, H);
+  }
+  const L = 340; // 객차 하나와 이음매
+  for (let i = Math.floor((cy + 170) / L) - 1; i * L - 170 < cy + H; i++) {
+    const y0 = i * L - 170 - cy,
+      y1 = y0 + L - 20;
+    if (y1 < -20) continue;
+    hidF('#17121c', m - 10, y1, 20, 20);
+    hidF('#5a6070', m - 3, y1, 6, 20);
+    hidF('#08060a', m - hw - 5, y0, hw * 2 + 10, y1 - y0 + 6);
+    hidF('#4a1a22', m - hw - 3, y0, hw * 2 + 6, y1 - y0);
+    hidF('#6a2630', m - hw, y0 + 2, hw * 2, y1 - y0 - 6);
+    hidF('#7c3038', m - hw * 0.72, y0 + 2, hw * 1.44, y1 - y0 - 6);
+    for (let y = y0 + 8; y < y1 - 8; y += 22) {
+      hidF('#4a1a22', m - hw, y, hw * 2, 1);
+      for (let x = -hw + 5; x < hw; x += 12) hidF('#a85a50', m + x, y + 3, 1, 1);
+    }
+    for (const x of [m - hw - 3, m + hw + 1]) hidF('#c89838', x, y0, 2, y1 - y0);
+    hidF('#2a1218', m - hw - 3, y1 - 6, hw * 2 + 6, 6);
+    hidF('#c89838', m - hw - 3, y1 - 7, hw * 2 + 6, 1);
+    for (const q of [0.25, 0.75]) {
+      const y = y0 + (y1 - y0) * q;
+      hidF('#2a1218', m - 13, y, 26, 16);
+      hidF('#8fb8c8', m - 11, y + 2, 22, 12);
+      hidF('#ffe08a', m - 10, y + 3, 20, 10);
+      hidF('#2a1218', m - 1, y + 2, 2, 12);
+      hidGlow(m, y + 8, 34, '255,216,96', 0.28);
+    }
+  }
+}
+function hidBallGround(h, cx, cy) {
+  const T = 20,
+    E = HID.ball,
+    hw = E.hw + 12,
+    hh = E.hh + 14;
+  hidF('#140c14', 0, 0, W, H);
+  for (let y = Math.floor(-hh / T); y * T < hh; y++)
+    for (let x = Math.floor(-hw / T); x * T < hw; x++) {
+      const px = x * T - cx,
+        py = y * T - cy,
+        o = (x + y) & 1;
+      if (px < -T || py < -T || px > W || py > H) continue;
+      hidF(o ? '#3a2a34' : '#6a5650', px, py, T, T);
+      hidF(o ? '#463440' : '#7a665c', px, py, T, 1);
+      if (!o) hidF('#58463f', px + 9, py + 9, 2, 2);
+    }
+  b.strokeStyle = '#c89838';
+  for (const [k, w] of [[0, 2], [8, 1]]) {
+    b.lineWidth = w;
+    b.beginPath();
+    b.ellipse(-cx, -cy, E.hw - 4 - k, E.hh - 4 - k, 0, 0, TAU);
+    b.stroke();
+  }
+  for (const [x, y] of [[-90, -110], [100, -40], [-30, 130]]) hidGlow(x - cx, y - cy, 74, '255,200,110', 0.3);
+  for (const s of [-1, 1]) {
+    const x = s < 0 ? -hw - 24 - cx : hw - cx;
+    hidF('#4a1420', x, -hh - cy, 24, hh * 2);
+    for (let i = 0; i < 5; i++) hidF('#7a2434', x + 2 + i * 5, -hh - cy, 2, hh * 2);
+    hidF('#c89838', s < 0 ? x + 24 : x - 1, -hh - cy, 1, hh * 2);
+  }
+  hidF('#140c14', -hw - 24 - cx, hh - cy, hw * 2 + 48, 24);
+  hidF('#4a1420', -hw - 24 - cx, hh - cy, hw * 2 + 48, 12);
+  hidF('#c89838', -hw - 24 - cx, hh - cy, hw * 2 + 48, 1);
+  hidF('#4a1420', -hw - 24 - cx, -hh - 16 - cy, hw * 2 + 48, 16);
+  hidF('#c89838', -hw - 24 - cx, -hh - 2 - cy, hw * 2 + 48, 1);
+}
+function hidHouseGround(h, cx, cy) {
+  const E = HID.house,
+    hw = E.hw + 14,
+    hh = E.hh + 14;
+  hidF('#0c0810', 0, 0, W, H);
+  hidF('#2c2230', -hw - cx, -hh - cy, hw * 2, hh * 2);
+  for (let y = -hh; y < hh; y += 14) {
+    const py = y - cy;
+    if (py < -14 || py > H) continue;
+    if (((y + hh) / 14) & 1) hidF('#33283a', -hw - cx, py, hw * 2, 13);
+    hidF('#1c1420', -hw - cx, py + 13, hw * 2, 1);
+    for (let i = 0; i < 6; i++) hidF('#1c1420', -hw + hash(y, i) * hw * 2 - cx, py, 1, 13);
+  }
+  b.strokeStyle = '#5a4030';
+  b.lineWidth = 4;
+  b.strokeRect(-hw - cx, -hh - cy, hw * 2, hh * 2);
 }
 /* 땅 위 물건(게임 좌표, 괴물보다 아래) */
 function drawHid() {
-  const h = G.hid,
-    f = LOW ? 0 : Math.floor(G.time * 3);
-  if (h.k === 'ball') {
-    for (const c of [...h.C].sort((a, d) => a.y - d.y)) {
-      const x = R(c.x),
-        y = R(c.y),
-        still = c.fake && h.clue === 'still';
-      if (!(c.fake && h.clue === 'shade')) {
-        b.fillStyle = 'rgba(0,0,0,.5)';
-        b.beginPath();
-        b.ellipse(x, y, 16, 5, 0, 0, TAU);
-        b.fill();
-      }
-      const w = still ? 0 : (f + c.k) & 1,
-        flip = still ? false : Math.sin(G.time * 0.9 + c.ph) > 0;
-      drawSpr(HIDA.D[c.k][w], x, y, flip, false, 1, c.bad ? 0.35 : 1);
-      if (c.fake && h.clue === 'eye' && !LOW ? Math.sin(G.time * 4) > -0.6 : c.fake && h.clue === 'eye') {
-        const s = flip ? -1 : 1;
-        hidGlow(x + s * 3, y - 27, 9, '255,40,40', 0.55);
-        hidF('#ff3030', x + (s > 0 ? 1 : -6), y - 28, 2, 2);
-        hidF('#ff3030', x + (s > 0 ? 5 : -2), y - 28, 2, 2);
-      }
-      if (c.p > 0 && !c.bad) {
-        b.strokeStyle = '#e0b048';
-        b.lineWidth = 2;
-        b.beginPath();
-        b.arc(x, y - 17, 23, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, c.p / 1.5));
-        b.stroke();
-        if (c.say) BUBQ.push({x: x - RCX, y: y - 42 - RCY, txt: c.say, col: '#b080e0', a: 1});
-      }
+  const E = HID[G.hid.k];
+  if (E.draw) E.draw(G.hid, LOW ? 0 : Math.floor(G.time * 3));
+}
+function hidBallDraw(h, f) {
+  for (const c of [...h.C].sort((a, d) => a.y - d.y)) {
+    const x = R(c.x),
+      y = R(c.y),
+      still = c.fake && h.clue === 'still';
+    if (!(c.fake && h.clue === 'shade')) {
+      b.fillStyle = 'rgba(0,0,0,.5)';
+      b.beginPath();
+      b.ellipse(x, y, 16, 5, 0, 0, TAU);
+      b.fill();
     }
-  } else if (h.k === 'house') {
-    for (const o of h.F) {
-      shadow(o.x, o.y, o.k === 'chair' ? 9 : 16);
-      drawSpr(HIDA[o.k], o.x, o.y, false, false, 1);
+    const w = still ? 0 : (f + c.k) & 1,
+      flip = still ? false : Math.sin(G.time * 0.9 + c.ph) > 0;
+    drawSpr(HIDA.D[c.k][w], x, y, flip, false, 1, c.bad ? 0.35 : 1);
+    if (c.fake && h.clue === 'eye' && !LOW ? Math.sin(G.time * 4) > -0.6 : c.fake && h.clue === 'eye') {
+      const s = flip ? -1 : 1;
+      hidGlow(x + s * 3, y - 27, 9, '255,40,40', 0.55);
+      hidF('#ff3030', x + (s > 0 ? 1 : -6), y - 28, 2, 2);
+      hidF('#ff3030', x + (s > 0 ? 5 : -2), y - 28, 2, 2);
     }
-    shadow(h.door.x, h.door.y, 14);
-    drawSpr(HIDA.door, h.door.x, h.door.y, false, false, 1);
-    for (const k of h.K) if (!k.got) drawSpr(HIDA.key, k.x, k.y + (LOW ? 0 : Math.sin(G.time * 3 + k.x) * 2), false, false, 1);
+    if (c.p > 0 && !c.bad) {
+      b.strokeStyle = '#e0b048';
+      b.lineWidth = 2;
+      b.beginPath();
+      b.arc(x, y - 17, 23, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, c.p / 1.5));
+      b.stroke();
+      if (c.say) BUBQ.push({x: x - RCX, y: y - 42 - RCY, txt: c.say, col: '#b080e0', a: 1});
+    }
   }
+}
+function hidHouseDraw(h) {
+  for (const o of h.F) {
+    shadow(o.x, o.y, o.k === 'chair' ? 9 : 16);
+    drawSpr(HIDA[o.k], o.x, o.y, false, false, 1);
+  }
+  shadow(h.door.x, h.door.y, 14);
+  drawSpr(HIDA.door, h.door.x, h.door.y, false, false, 1);
+  for (const k of h.K) if (!k.got) drawSpr(HIDA.key, k.x, k.y + (LOW ? 0 : Math.sin(G.time * 3 + k.x) * 2), false, false, 1);
 }
 /* 괴물과 퇴마사 위(화면 좌표). vfxLight 대신: 굴다리 · 저택의 어둠 */
 function hidLight(cx, cy) {
-  const h = G.hid,
-    P = G.P;
+  const E = HID[G.hid.k];
+  if (!E.light) return;
   b.save();
   const hk = buf.width > W ? 2 : 1;
   b.setTransform(hk, 0, 0, hk, 0, 0);
-  if (h.k === 'train') for (const w of h.bridges) hidBridge(w, cx, cy);
-  else if (h.k === 'house') {
-    const x = P.x - cx,
-      y = P.y - 8 - cy,
-      g = b.createRadialGradient(x, y, 38, x, y, 112);
-    g.addColorStop(0, 'rgba(6,4,12,0)');
-    g.addColorStop(0.6, 'rgba(6,4,12,.55)');
-    g.addColorStop(1, 'rgba(6,4,12,.96)');
-    b.fillStyle = g;
-    b.fillRect(0, 0, W, H);
-    for (const e of G.enemies) {
-      const d = Math.hypot(e.x - P.x, e.y - P.y);
-      if (d < 84) continue;
-      const X = R(e.x - cx),
-        Y = R(e.y - 8 - cy);
-      hidF('#ff5a4a', X - 4, Y, 3, 2);
-      hidF('#ff5a4a', X + 2, Y, 3, 2);
-      hidF('#ffd0a0', X - 3, Y, 1, 1);
-      hidF('#ffd0a0', X + 3, Y, 1, 1);
-    }
-    for (const k of h.K)
-      if (!k.got) {
-        const d = Math.hypot(k.x - P.x, k.y - P.y),
-          a = clamp((190 - d) / 90, 0, 1) * (LOW ? 0.6 : 0.45 + 0.25 * Math.sin(G.time * 5));
-        if (a > 0) hidGlow(k.x - cx, k.y - 8 - cy, 24, '255,224,120', a);
-      }
-    if (h.found === 3) hidGlow(h.door.x - cx, h.door.y - 18 - cy, 46, '255,224,120', 0.6);
-  }
+  E.light(G.hid, cx, cy);
   b.restore();
+}
+function hidHouseLight(h, cx, cy) {
+  const P = G.P,
+    x = P.x - cx,
+    y = P.y - 8 - cy,
+    g = b.createRadialGradient(x, y, 38, x, y, 112);
+  g.addColorStop(0, 'rgba(6,4,12,0)');
+  g.addColorStop(0.6, 'rgba(6,4,12,.55)');
+  g.addColorStop(1, 'rgba(6,4,12,.96)');
+  b.fillStyle = g;
+  b.fillRect(0, 0, W, H);
+  for (const e of G.enemies) {
+    const d = Math.hypot(e.x - P.x, e.y - P.y);
+    if (d < 84) continue;
+    const X = R(e.x - cx),
+      Y = R(e.y - 8 - cy);
+    hidF('#ff5a4a', X - 4, Y, 3, 2);
+    hidF('#ff5a4a', X + 2, Y, 3, 2);
+    hidF('#ffd0a0', X - 3, Y, 1, 1);
+    hidF('#ffd0a0', X + 3, Y, 1, 1);
+  }
+  for (const k of h.K)
+    if (!k.got) {
+      const d = Math.hypot(k.x - P.x, k.y - P.y),
+        a = clamp((190 - d) / 90, 0, 1) * (LOW ? 0.6 : 0.45 + 0.25 * Math.sin(G.time * 5));
+      if (a > 0) hidGlow(k.x - cx, k.y - 8 - cy, 24, '255,224,120', a);
+    }
+  if (h.found === 3) hidGlow(h.door.x - cx, h.door.y - 18 - cy, 46, '255,224,120', 0.6);
 }
 function hidBridge(w, cx, cy) {
   const y = R(w.y - cy),
@@ -544,8 +565,11 @@ function hidBridge(w, cx, cy) {
 const P2H = y => G.P.y - RCY - y + 6;
 function drawHidEdge(cx, cy) {
   const h = G.hid,
-    P = G.P;
-  if (h.k !== 'house' || h.done) return;
+    E = HID[h.k];
+  if (E.edge && !h.done) E.edge(h, cx, cy);
+}
+function hidHouseEdge(h, cx, cy) {
+  const P = G.P;
   if (h.found === 3) return edgeArrow(h.door.x, h.door.y - 18, cx, cy, '#ffe08a');
   if (h.lost < 10) return; // 열 초 동안 못 찾으면 가장 가까운 열쇠 쪽을 알려 준다
   const k = h.K.filter(q => !q.got).sort((a, d) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(d.x - P.x, d.y - P.y))[0];
@@ -555,7 +579,7 @@ function drawHidEdge(cx, cy) {
 function hidHud(el) {
   const h = G.hid,
     s = Math.max(0, Math.ceil(HID_T - h.t)),
-    a = h.k === 'train' ? HID.train.tip : h.k === 'ball' ? _t('{c} · {p} / 3', {c: HID_CLUE[h.clue], p: h.found}) : h.found < 3 ? _t('열쇠를 찾아라 · {p} / 3', {p: h.found}) : _t('문으로 나가라'),
+    a = HID[h.k].hud(h),
     t = `${a} <b>${_t('{s}초', {s})}</b>`;
   el.hidden = !!h.done;
   if (el._h !== t) el.innerHTML = el._h = t;

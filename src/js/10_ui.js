@@ -367,7 +367,7 @@ function mergeRun() {
     'hid_house'
   ])
     st[k] = (st[k] || 0) + (rs[k] || 0);
-  st.hid = Math.max(st.hid || 0, rs.hid || 0); // v0.44 한 출정에서 통과한 숨은 막
+  st.hid = Math.max(st.hid || 0, rs.hid || 0); // v0.44 한 출정에서 통과한 곁가지 막
   st.comboMax = Math.max(st.comboMax || 0, rs.comboMax || 0);
   for (const k in rs) if (k.startsWith('boss_')) st[k] = (st[k] || 0) + rs[k];
   if (G.mode !== 'tale') st.maxStage = Math.max(st.maxStage || 0, G.stage + 1);
@@ -2856,7 +2856,7 @@ function renderHelp() {
         ) +
         r(
           I.hidden,
-          _t('<b>숨은 막</b>: 3막·6막·9막을 끝내고 선술집을 떠나면 문이 열린다(첫 바퀴, 완전판). 1분 안에 해내면 별자리의 가호 하나와 체력 회복. 실패하거나 쓰러져도 들어올 때 체력으로 다음 막에 간다.')
+          _t('<b>곁가지 막</b>: {p:을} 끝내고 선술집을 떠나면 옆으로 난 문이 열린다(첫 바퀴. 체험판에서는 제1막 뒤만). 들어갈지는 고른다. 1분 안에 해내면 체력을 모두 회복하고, 제3막 · 제6막 · 제9막 뒤에는 별자리의 가호 하나를, 나머지에서는 실링을 받는다. 실패하거나 쓰러져도 들어올 때 체력으로 다음 막에 간다.', {p: STAGES.filter((_, i) => hidAt(i)).map(g => g.sub).join(' · ')})
         ) +
         r(I.pot, _t('<b>나무통</b>: 아무 공격에나 깨진다. 빵, 실링, 행운 주머니, 큰 구슬이 나온다.')) +
         r(I.tteok, _t('<b>빵</b>은 체력 회복, {p}<b>행운 주머니</b>는 화면의 구슬을 모두 끌어온다.', {p: inl(I.pouch)})) +
@@ -3375,7 +3375,7 @@ function renderHelp() {
             `<div class="hrow"><span class="ic"><span class="seal" style="width:32px;height:32px;font-size:16px;background:${k === 'easy' ? '#2f6b5a' : k === 'hard' ? '#7a2018' : '#3a5f9e'}">${DIFFS[k].n[0]}</span></span><div><p><b>${DIFFS[k].n}</b> · ${DIFFS[k].d}</p></div></div>`
         )
         .join('') + _t('<p>모든 난이도에서 막 보스는 중간 보스를 토벌한 뒤에 나타난다.</p>') +
-        _t('<p>어려움에서는 중간 보스도 필살기를 쓰고, 엘리트를 거느리고 나온다. 제4막부터 더해지는 것은 원정과 끝없는 밤, 숨은 막에는 없다.</p>')
+        _t('<p>어려움에서는 중간 보스도 필살기를 쓰고, 엘리트를 거느리고 나온다. 제4막부터 더해지는 것은 원정과 끝없는 밤, 곁가지 막에는 없다.</p>')
     );
     h += hcard(
       _t('타로 카드'),
@@ -3594,7 +3594,7 @@ $('#chestOk').onclick = () => {
   show(null);
   if (cb) cb();
 };
-$('#tavGo').onclick = () => hidGate(openPath); // v0.42 3·6·9막 뒤에는 숨은 막의 문이 먼저
+$('#tavGo').onclick = () => hidGate(openPath); // v0.42 곁가지 막의 문이 있으면 먼저
 $('#resumeBtn').onclick = () => show(null);
 $('#quitBtn').onclick = () => {
   if (!quitAt) return quitAsk(true);
