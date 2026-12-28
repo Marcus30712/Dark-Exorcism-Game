@@ -187,6 +187,13 @@ sideDef(
   DNA.doll
 );
 BIG.dancer.of = e => (e.hp < e.maxHp / 2 ? DNA.low : DNA.doll);
+/* 도감의 카드에는 둘레의 빈 칸을 덜고 세운다: 낮은 그림 칸(800×600)에서도 두 배로 보이게. 처음 볼 때 한 번 그린다 */
+BIG.dancer.card = () => {
+  if (DNA.card) return DNA.card;
+  const s = DNA.doll[0],
+    n = vfxCanvas(52, 84, x => x.drawImage(s.n, -12, -3));
+  return (DNA.card = {...s, n});
+};
 Object.assign(HID.ball, {
   boss: 'dancer',
   foe: dancerFoe,
