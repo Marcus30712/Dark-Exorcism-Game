@@ -168,7 +168,9 @@ const HLA = (() => {
   const glass = (s, solid) => {
     const w = s.n.width,
       h = s.n.height,
-      d = s.n.getContext('2d').getImageData(0, 0, w, h).data,
+      q0 = s.n.getContext('2d').getImageData(0, 0, w, h);
+    if (!q0 || !q0.data) return {...s}; // 화면 없는 시험 틀
+    const d = q0.data,
       m = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 40,
       n = vfxCanvas(w, h, x => {
         for (let j = 0; j < h; j++)

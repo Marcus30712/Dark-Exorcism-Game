@@ -2,7 +2,7 @@
 {
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
   const S = Object.values(HID).filter(h => h.boss).map(h => h.boss);
-  ok(S.length >= 2 && S.includes('barber') && S.includes('twins'), '방마다 보스의 이름표(HID[k].boss) ' + S);
+  ok(S.length === 5 && ['barber', 'twins', 'signal', 'horla', 'dancer'].every(id => S.includes(id)), '방마다 보스의 이름표(HID[k].boss) ' + S); // v0.78 예전 세 방에도
   ok(DOGAM_IDS.length === 68 + S.length, '도감 ' + DOGAM_IDS.length);
   for (const id of S) {
     const e = EN[id], st = Object.values(HID).find(h => h.boss === id).at + 1;
@@ -12,6 +12,8 @@
     ok(BIG[id] && BIG[id].p1.length >= 3, id + '의 그림');
     if (id === 'twins') ok(BIG.twins.of && BIG.twins.of({g: 0}) !== BIG.twins.of({g: 1}) && dgSpr('twins').w > BIG.twins.p1[0].w * 1.5, '쌍둥이의 카드에는 둘이 함께');
   }
+  ok(BIG.horla.of && dgSpr('horla') !== BIG.horla.p1[0], '오를라의 카드는 비치는 몸으로');
+  { const a = BIG.dancer.of({hp: 9, maxHp: 10}), c = BIG.dancer.of({hp: 4, maxHp: 10}); ok(a !== c && c.length === 3, '무희는 절반 아래에서 모습이 다름'); }
   // 카드: 방의 이름은 어디로 가면 만나는지 알려 주므로 늘 보인다(막의 이름처럼). 만난 뒤에는 이름 · 어디 · 설명 · 기술 셋 · 출처, 만나기 전에는 아무것도
   for (const k in meta.seen) delete meta.seen[k];
   for (const id of S) {
@@ -29,8 +31,8 @@
     const keep = [meta.seen, meta.done, meta.coins, G], old = DOGAM_IDS.filter(id => EN[id].c !== 's'), see = ids => Object.fromEntries(ids.map(id => [id, {s: 1, k: 1}])); G = null;
     // 68종 때 이미 이룬 저장: 그대로 이룬 것이고 상도 다시 받지 않는다
     meta.seen = see(old); meta.done = TASKS.map(x => x.id); meta.coins = 0; checkTasks(); ok(meta.done.filter(x => x === 'dogam58').length === 1 && meta.coins === 0, '이미 이룬 저장은 그대로');
-    // 68종을 다 만났지만 아직 못 이룬 저장: 새 둘을 만나야 이룬다
-    meta.done = TASKS.map(x => x.id).filter(x => x !== 'dogam58'); checkTasks(); ok(!meta.done.includes('dogam58') && V('codex') === DOGAM_IDS.length - 2, '새 둘을 만나기 전에는 못 이룸 ' + V('codex'));
+    // 68종을 다 만났지만 아직 못 이룬 저장: 곁가지 보스까지 만나야 이룬다
+    meta.done = TASKS.map(x => x.id).filter(x => x !== 'dogam58'); checkTasks(); ok(!meta.done.includes('dogam58') && V('codex') === DOGAM_IDS.length - S.length, '곁가지 보스를 만나기 전에는 못 이룸 ' + V('codex'));
     meta.seen = see(DOGAM_IDS); checkTasks(); ok(meta.done.includes('dogam58') && meta.coins === 300, '다 만나면 이룸 ' + meta.coins);
     [meta.seen, meta.done, meta.coins, G] = keep; }
   if (fails.length) { console.log('FAIL side_codex (' + fails.length + ')\n  ' + fails.slice(0, 30).join('\n  ')); process.exitCode = 1; } else console.log('PASS side_codex');

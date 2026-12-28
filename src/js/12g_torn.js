@@ -9,7 +9,7 @@ const TN_TEAR = {steamman: 'metal', trollking: 'stone', maggot: 'soft', leech: '
     ...['geolgwi', 'yeongno', 'daein', 'juktong', 'beomnam', 'samdugumi', 'gobthief', 'gravedead'], // 구울·가면 쓴 손님·뤼베찰·흥행사·늑대 띠의 사내·도굴꾼·고블린 도둑·무덤에서 나온 자
     ...['yagwang', 'baekdusan', 'jigwi', 'jangjamari', 'dokchief', 'gangcheol'], // 스프링힐드 잭·이름 없는 피조물·불붙은 사내·어릿광대·하이드 씨·폭풍 사냥꾼
     'gildal', // 푸카: 바로 서서 걷는 모습
-    ...['barber', 'twins'] // v0.77 곁가지 막의 이발사 · 쌍둥이
+    ...['barber', 'twins', 'signal', 'horla', 'dancer'] // 곁가지 막의 이발사 · 쌍둥이(v0.77) · 신호수 · 오를라 · 무희(v0.78)
   ]),
   /* 변신하며 사람 모습이 되는(이던) 강적: 부서져도 되는 모습(e.p2)만 적는다.
      늑대인간의 첫 모습은 바지를 입은 사람, 멧돼지의 두 번째는 가죽을 뚫고 일어선 사람, 악몽의 마지막은 팔이 있는 악령 */
