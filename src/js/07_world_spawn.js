@@ -115,6 +115,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   if (e.dead || e.inv) return;
   const P = G.P;
   let crit = false;
+  if (e.side) dmg = Math.max(dmg, e.maxHp * SIDE_MIN) * (1 + Math.max(0, G.hid ? G.hid.t - SIDE_SOFT : 0) / 10); // v0.77 곁가지 막의 보스(09f)
   if (e.evt) dmg = Math.max(dmg, e.maxHp * 0.03); // v0.44 도둑: 약하게 여러 번 때리는 직업(의사)도 잡을 수 있게
   if (e.wetT > 0 && e.kind === 'hwama') dmg *= 1.5; // v19.5 드므 곁의 화마
   if (e.prop) {
@@ -286,6 +287,10 @@ function kill(e) {
     if (e.vr === 'venom') G.ezones.push({x: e.x, y: e.y, r: 14, life: 3, max: 3, dmg: 4 + G.stage * 2, col: '#7fe07f'});
   }
   if (G.ps && (e.boss || e.elite)) psSnap(); // v0.51 찰나의 섬광
+  if (e.side) {
+    sideDown(e); // v0.77
+    return;
+  }
   if (e.boss) {
     bossDown(e);
     return;
@@ -1250,7 +1255,8 @@ function spawnBoss(id, isMid) {
     act: null,
     last: null,
     ults,
-    ultI: 0
+    ultI: 0,
+    t0: G.time
   });
   e.hp = e.maxHp = hp;
   e.ai = null;
@@ -1367,6 +1373,7 @@ function bossDown(e) {
     return;
   }
   bossTalk(e, 'end'); // v0.33
+  G.bossDps = e.maxHp / clamp(G.time - (e.t0 || 0), 15, 120); // v0.77 곁가지 막 보스의 체력을 여기에 맞춘다
   G.boss = null;
   G.bossDone = true;
   $('#bossbar').hidden = true;
@@ -2129,7 +2136,12 @@ function updEnemies(dt, P) {
       continue;
     }
     let mv = 1;
-    if (e.boss) {
+    if (e.side) {
+      CUR_SRC = 'boss';
+      sideStep(e, dt); // v0.77
+      CUR_SRC = null;
+      if (e.dead || e.hidden || !G.hid || G.hid.done) continue;
+    } else if (e.boss) {
       CUR_SRC = 'boss';
       bossAI(e, dt);
       CUR_SRC = null;
@@ -2144,7 +2156,8 @@ function updEnemies(dt, P) {
     if (e.frz > 0) spd = 0;
     let vx = (dx / d) * spd,
       vy = (dy / d) * spd;
-    if (e.evt) [vx, vy] = evMove(e, dx, dy, d, spd); // v0.41 도둑은 달아나고, v0.46 현상수배 괴물은 맴돌다 달려든다
+    if (e.side) vx = vy = 0; // 벌써 걸었다
+    else if (e.evt) [vx, vy] = evMove(e, dx, dy, d, spd); // v0.41 도둑은 달아나고, v0.46 현상수배 괴물은 맴돌다 달려든다
     else if (spd > 0)
       switch (e.ai) {
         case 'zig': {
@@ -2249,7 +2262,7 @@ function updEnemies(dt, P) {
         else nmStep(e, dt);
       }
     }
-    e.vx = vx;
+    if (!e.side) e.vx = vx;
     e.x += (vx + e.kx) * dt;
     e.y += (vy + e.ky) * dt;
     const kd = Math.max(0, 1 - 9 * dt);
@@ -2295,7 +2308,7 @@ function updEnemies(dt, P) {
       e.x = P.x + Math.cos(a) * R0;
       e.y = P.y + Math.sin(a) * R0;
     }
-    if (e.boss && !e.act && (Math.abs(e.x - P.x) > W || Math.abs(e.y - P.y) > H)) {
+    if (e.boss && !e.side && !e.act && (Math.abs(e.x - P.x) > W || Math.abs(e.y - P.y) > H)) {
       const a = rand() * TAU;
       e.x = P.x + Math.cos(a) * W * 0.6;
       e.y = P.y + Math.sin(a) * H * 0.6;
@@ -2928,7 +2941,7 @@ function damagePlayer(dmg) {
   if (meta.set.shake) G.shake = 2;
   sfx('ouch'); // v0.60 퍽
   if (P.hp <= 0 && G.hid) {
-    hidEnd(false); // v0.42 숨은 막에서는 쓰러져도 끝나지 않는다
+    hidFall(); // v0.42 곁가지 막에서는 쓰러져도 끝나지 않는다
     return;
   }
   if (P.hp <= 0) {

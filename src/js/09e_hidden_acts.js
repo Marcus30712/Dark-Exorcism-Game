@@ -131,7 +131,7 @@ function hidHurt(f) {
   P.hitT = 0.18;
   if (meta.set.shake) G.shake = 4;
   sfx('ouch');
-  if (P.hp <= 0) hidEnd(false);
+  if (P.hp <= 0) hidFall();
 }
 function hidMob(x, y) {
   if (G.enemies.length >= 45) return;
@@ -151,10 +151,11 @@ function updHid(dt) {
     if ((h.dt -= dt) <= 0 && !G.queue.length) hidLeave();
     return;
   }
+  if (h.out) return hidEnd(false);
   h.t += dt;
   h.sp -= dt;
   E.step(h, dt);
-  if (!h.done && h.t >= HID_T) hidEnd(E.end === 'win');
+  if (!h.done && h.t >= HID_T + (h.boss ? dt : 0)) hidEnd(E.end === 'win'); // 보스가 있는 방은 한 걸음 더: 끝나는 걸음에 쓰러뜨려도 이긴 것
 }
 /* ── 유령 열차 ── */
 const HB = {gap: 32, up: 34, down: 8}; // 뚫린 곳 반폭, 다리 두께

@@ -2164,7 +2164,7 @@ function hud() {
       box.innerHTML = '<i id="bossfill"></i>' + marks;
     }
     $('#bossfill').style.width = clamp(bt.hp / bt.maxHp, 0, 1) * 100 + '%';
-  } else bb.hidden = true;
+  } else if (!sideBar(bb)) bb.hidden = true;
   evHud();
 }
 
