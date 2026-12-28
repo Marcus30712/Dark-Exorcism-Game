@@ -36,3 +36,10 @@ function spBarber(h, react, every) {
 }
 /* 장치를 모르고 도는 사람(경고는 피한다) */
 function spRound(h, react, every) { const a = h.t * 0.6; spWalk({x: Math.cos(a) * 30, y: Math.sin(a) * HID[h.k].hh * 0.78}, react, every); }
+/* 잠든 마을: 쌍둥이보다 먼저 닿을 수 있는 나비로 간다. 없으면 가장 가까운 나비 */
+function spVillage(h, react, every) {
+  const P = G.P, T = G.enemies.filter(e => e.side && !e.dead), d = (a, b2) => Math.hypot(a.x - b2.x, a.y - b2.y);
+  let g = null, best = 1e9;
+  for (const f of h.F) { const me = d(f, P), her = Math.min(...T.map(e => d(f, e)), 999), c = me + (me > her * 1.4 ? 80 : 0) - Math.min(her, 80) * 0.2; if (c < best) { best = c; g = f; } }
+  spWalk(g || {x: 0, y: 30}, react, every, null, 7);
+}

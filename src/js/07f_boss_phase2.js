@@ -239,7 +239,7 @@ ESPR.bk_maw = BIG.imugi.p2[0];
    v0.29까지는 필살기가 끝나기를 기다리는 사이 체력이 계속 깎여 3단계가 1~3초 만에 끝났다 */
 const PHASE_AT = [0.7, 0.4],
   PHASE_CAP = [BOSS_CAP, 0.04, 0.03];
-const bossCap = e => (e.side ? SIDE_CAP * (e.capK || 1) : e.mid ? (e.p2 ? 0.06 : MID_CAP) : PHASE_CAP[e.p2 || 0]);
+const bossCap = e => (e.side ? SIDE_CAP : e.mid ? (e.p2 ? 0.06 : MID_CAP) : PHASE_CAP[e.p2 || 0]);
 /* v0.28 다음 모습과 그때의 체력. e.p2 = 지금까지 변신한 횟수(0·1·2). 3단계 표가 없으면 50%에 한 번 */
 function phaseNext(e) {
   const D = e.def,
@@ -322,7 +322,7 @@ function drawBig(e) {
     fl = e.flash > 0 || (M && Math.floor(M.t * 14) % 2 === 0),
     beast = e.form0 && S.beast,
     f = Math.floor(G.time * (beast || (e.mid && e.act) || e.act === 'skyRide' || e.act === 'trample' || e.act === 'nightGallop' ? 9 : e.p2 ? 4 : 2.6)) % 2,
-    s = e.pose ? S.p1[1 + e.pose] : (beast || (e.p2 === 2 ? S.p3 : e.p2 ? S.p2 : S.p1))[f], // pose: 곁가지 막 보스의 공격하는 모습(v0.77)
+    s = e.side ? (S.of ? S.of(e) : S.p1)[e.pose ? 1 + e.pose : f] : (beast || (e.p2 === 2 ? S.p3 : e.p2 ? S.p2 : S.p1))[f], // v0.77 곁가지 막의 보스: pose는 공격하는 모습, of는 이름표 하나에 그림이 둘인 것(쌍둥이)
     sh = M ? vrnd(-1.5, 1.5) : 0;
   if (e.kind === 'samdu') {
     // 록은 내려다본 그림: 머리가 퇴마사 쪽을 본다
