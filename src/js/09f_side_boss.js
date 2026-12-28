@@ -46,7 +46,7 @@ function sideStep(e, dt) {
     v = E.foe(G.hid, e, dt),
     k = e.slow > 0 ? 0.6 : 1;
   if (e.dead || !G.hid) return;
-  e.vx = v[0];
+  e.vx = v[0] || (G.P.x - e.x) * 1e-3; // 멈춰 있을 때는 나를 본다
   e.x = clamp(e.x + v[0] * k * dt, -E.hw, E.hw);
   e.y = clamp(e.y + v[1] * k * dt, -E.hh, E.hh);
 }
@@ -75,3 +75,33 @@ function sideBar(bb) {
   $('#bossfill').style.width = clamp(e.hp / e.maxHp, 0, 1) * 100 + '%';
   return true;
 }
+/* ── 그림: 바닥은 한 번만 그려 두고 붙인다 ── */
+const SIDE_BG = {};
+/* 방의 바닥과 벽. f(F, x)가 게임 좌표 그대로(F(색, x, y, 너비, 높이)) 그린다. 왼쪽 위가 (x0, y0) */
+function sideBg(k, x0, y0, w, h, cx, cy, f) {
+  const c =
+    SIDE_BG[k] ||
+    (SIDE_BG[k] = vfxCanvas(w, h, x => {
+      x.translate(-x0, -y0);
+      f((col, a, d, e, g) => ((x.fillStyle = col), x.fillRect(Math.round(a), Math.round(d), Math.round(e), Math.round(g))), x);
+    }));
+  b.drawImage(c, R(x0 - cx), R(y0 - cy));
+}
+/* 방 밖: 무늬 한 칸(T×T)을 화면 가득 깐다. 넓은 화면에서 방 둘레가 빈 검정으로 남지 않게 */
+function sideOut(k, T, cx, cy, f) {
+  const c = SIDE_BG[k] || (SIDE_BG[k] = vfxCanvas(T, T, x => f((col, a, d, e, g) => ((x.fillStyle = col), x.fillRect(a, d, e, g)), x))),
+    m = v => ((v % T) + T) % T;
+  for (let y = -m(R(cy)); y < H; y += T) for (let x = -m(R(cx)); x < W; x += T) b.drawImage(c, x, y);
+}
+/* 화면 둘레를 어둡게: 가운데 r0까지는 밝고, r1(또는 화면 끝)로 갈수록 어둡다 */
+function sideDim(r0, r1, col, a) {
+  const x = W / 2,
+    y = H * 0.46,
+    g = b.createRadialGradient(x, y, r0, x, y, Math.max(r1, Math.hypot(W, H) * 0.56));
+  g.addColorStop(0, `rgba(${col},0)`);
+  g.addColorStop(1, `rgba(${col},${a})`);
+  b.fillStyle = g;
+  b.fillRect(0, 0, W, H);
+}
+/* 좌우를 뒤집은 그림(그림은 모두 오른쪽을 본다) */
+const sideFlip = s => ({...s, n: s.f, f: s.n, h: s.hf, hf: s.h});

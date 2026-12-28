@@ -322,7 +322,7 @@ function drawBig(e) {
     fl = e.flash > 0 || (M && Math.floor(M.t * 14) % 2 === 0),
     beast = e.form0 && S.beast,
     f = Math.floor(G.time * (beast || (e.mid && e.act) || e.act === 'skyRide' || e.act === 'trample' || e.act === 'nightGallop' ? 9 : e.p2 ? 4 : 2.6)) % 2,
-    s = (beast || (e.p2 === 2 ? S.p3 : e.p2 ? S.p2 : S.p1))[f],
+    s = e.pose ? S.p1[1 + e.pose] : (beast || (e.p2 === 2 ? S.p3 : e.p2 ? S.p2 : S.p1))[f], // pose: 곁가지 막 보스의 공격하는 모습(v0.77)
     sh = M ? vrnd(-1.5, 1.5) : 0;
   if (e.kind === 'samdu') {
     // 록은 내려다본 그림: 머리가 퇴마사 쪽을 본다
