@@ -136,10 +136,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   dmg = Math.max(1, Math.round(dmg * rnd(0.9, 1.1)));
   if (e.side) {
     dmg = sideTub(e, dmg);
-    if (dmg <= 0) {
-      e.flash = 0.04;
-      return;
-    }
+    if (dmg <= 0) return;
   } else if (e.boss && !e.prop) {
     // v22.1 견습(출처 ap:)은 퇴마사와 따로 초당 상한을 가진다(퇴마사 상한 × apBossCapF)
     const ap = !!(HSRC && HSRC.startsWith('ap:')),
@@ -168,7 +165,10 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     }
   }
   e.hp -= dmg;
-  e.flash = 0.08;
+  if (!e.side || G.time >= (e.flT || 0)) {
+    e.flash = 0.08;
+    if (e.side) e.flT = G.time + 0.4; // v0.77 방 보스는 쉴 새 없이 맞는다: 그때마다 번쩍이면 모습이 보이지 않는다
+  }
   if (kb && !e.boss) {
     const dx = e.x - fx,
       dy = e.y - fy,

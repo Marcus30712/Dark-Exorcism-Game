@@ -42,6 +42,8 @@
     // 8. 궁극 오의 여섯과 성좌의 부름을 써도 막이 끝나거나 멈추지 않음
     for (const hero in CHARS) { const e = enter(hero, 4); e.hp = e.maxHp = 1e7; G.P.iframe = 99; const h0 = e.hp; castUlt(); step(120); ok(G.hid && G.hid.done === null && !G.over && G.stage === 4 && G.boss === null, hero + '의 궁극 오의 뒤'); ok(e.hp >= h0 * (1 - 0.07 * 3.2), hero + '의 궁극 오의도 한도 안 ' + (1 - e.hp / h0).toFixed(3)); }
     { const e = enter(); e.hp = e.maxHp = 1e7; G.P.iframe = 99; G.call = 100; castCall(); step(120); ok(G.hid && G.hid.done === null, '성좌의 부름 뒤'); }
+    // 8-2. 쉴 새 없이 맞아도 모습이 보인다: 하얗게 번쩍이는 것은 넷에 하나까지. 장치로 크게 깎일 때는 늘 번쩍인다
+    { const e = enter(); e.hp = e.maxHp = 1e7; let on = 0, n = 0; for (let i = 0; i < 240; i++) { for (let q = 0; q < 3; q++) hurt(e, 50, 0, 0, 0, true); e.flash -= 1 / 60; G.time += 1 / 60; n++; if (e.flash > 0) on++; } ok(on > 5 && on / n <= 0.25, `하얗게 보이는 몫 ${(on / n).toFixed(2)}`); e.flash = 0; sideLose(e, 0.01); ok(e.flash > 0.1, '장치로 깎이면 번쩍임'); }
     // 9. 앞 방에서 사라진 보스를 뒤늦게 때려도(겨눈 것을 붙들고 있는 넋 · 표식이 있다) 다음 방이 끝나지 않음
     { newGame('doctor', null, 0, 'normal', 'normal', 7); show(null); G.queue.length = 0; G.stage = 8; G.bossDone = true; hidStart('village', () => {}); const old = G.enemies.filter(e => e.side); villageLose(G.hid, 2); ok(G.hid.done === 'win' && old.length === 2 && old.every(e => e.dead), '방이 끝나면 쌍둥이 둘 다 쓰러진 것'); for (let i = 0; i < 300 && G.hid; i++) { G.queue.length = 0; if (modal) show(null); update(1 / 60); } hidStart('village', () => {}); for (const e of old) hurt(e, 1e9, 0, 0, 0, true); ok(G.hid.done === null, '사라진 쌍둥이를 때렸더니 다음 방이 끝남 ' + G.hid.done); G.hid = null; }
     delete HID.zz; delete EN.zzb; DOGAM_IDS.splice(DOGAM_IDS.indexOf('zzb'), 1);
