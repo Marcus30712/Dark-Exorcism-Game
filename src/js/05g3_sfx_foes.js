@@ -5,7 +5,7 @@ function sfxFoes(M, B, K) {
   'use strict';
   const {TAU, env, hump, path, Sf} = M,
     {tick, flame, boom, hits, strokes, T} = B.kit,
-    {MEOW, BIGDOG, GROWL, HOWL, WHINNY, SQUAWK, SCREAM, CRY, GROAN, BOAR, SQUEAL, CATHISS, LOWLAUGH, LADY, flat, brass, organ, chime, box, steam, bell, mouth, moan, breath, laugh, hoot, squeaks, boing, slam, clack, ticktock, clang, swish, whoosh, glass, rubble, soil, bubbles, splash, vent, arc, thunder, rumble} = K;
+    {MEOW, BIGDOG, GROWL, HOWL, WHINNY, SQUAWK, SCREAM, CRY, GROAN, BOAR, SQUEAL, CATHISS, LOWLAUGH, LADY, flat, brass, organ, chime, box, steam, bell, mouth, moan, breath, laugh, hoot, squeaks, boing, slam, clack, ticktock, clang, blade, swish, whoosh, glass, rubble, soil, flap, bubbles, splash, vent, arc, thunder, rumble} = K;
   const of3 = s => [1, 0.95, 1.05][s % 3];
   /* 마른 굴대가 끼이익 울고, 바퀴살이 덜컥인다 */
   const axle = (x, at, d, v, k, seed) => {
@@ -105,6 +105,62 @@ function sfxFoes(M, B, K) {
       laugh(x, big ? 0.5 : 0.24, 1, 1.32 * of3(s), big ? 9 : 5, s + 3, 0.125);
       if (big) brass(brass(x, 0, 311, 0.16, 0.5, {a: 0.02, r: 0.04}), 0.2, 233, 0.24, 0.5, {a: 0.02, r: 0.06});
       return x.room(0.22, 0.8, 0.45, 0.3).done(0.08);
+    },
+    /* ── 곁가지 막의 보스(v0.77) ── 음은 그 방의 곡(h04 나단조 · h05 바단조)에 맞추었다 */
+    /* 회전의자 이발사: 가위를 짤깍이며 휘파람을 분다. 큰 것은 숫돌띠에 면도칼을 쓱싹쓱싹 간 뒤에 */
+    v_barber: (s, big) => {
+      const x = new Sf(big ? 2.4 : 1.05, s),
+        snip = (at, v, k) => blade(blade(x, at, 0.7 * v, 1.12 * k, 0.03), at + 0.05, v, 0.96 * k, 0.05).noise({at: at + 0.05, d: 0.02, e: env(0.0004, 0.001, 0.004), f: 3300, q: 0.8, v: 1.2 * v}),
+        // 휘파람: 음을 끊지 않고 미끄러지듯 잇고, 입김을 많이 섞는다(또렷한 음만 남기면 전화벨이 된다)
+        whistle = (at, L, v) => {
+          let d = 0;
+          const P = [];
+          for (const [f, q] of L) {
+            P.push([d, f * 0.985], [d + 0.035, f], [d + q * 0.75, f * 1.004]);
+            d += q;
+          }
+          P.push([d, L[L.length - 1][0] * 0.9]);
+          const F = path(P),
+            e = t => flat(d, 0.04, 0.1)(t) * (0.75 + 0.25 * Math.sin(TAU * 5.5 * t + 1));
+          x.tone({at, d, e, f: F, vib: 0.012, vf: 6.1, v: 0.5 * v}).noise({at, d, e, f: F, q: 14, v: 2.2 * v}).noise({at, d, e, f: t => F(t) * 2, q: 6, v: 0.35 * v}).noise({at, d, e, type: 'hp', f: 3000, q: 0.7, v: 0.16 * v});
+        },
+        FS = 1479.98,
+        G = 1567.98,
+        E = 1318.51,
+        D = 1174.66,
+        B5 = 987.77;
+      if (!big) {
+        snip(0, 1, of3(s));
+        snip(0.13, 0.9, 1.06 * of3(s));
+        whistle(0.28, [[[FS, 0.22], [D, 0.36]], [[G, 0.22], [E, 0.36]], [[E, 0.22], [B5, 0.36]]][s % 3], 1);
+        return x.room(0.26, 0.9, 0.4, 0.25).done(0.08);
+      }
+      for (let i = 0; i < 4; i++) x.noise({at: i * 0.19, d: 0.2, e: hump(0.2, 0.62), f: path([[0, i % 2 ? 1900 : 800], [0.2, i % 2 ? 900 : 2100]]), q: 1.2, v: 1.5}).noise({at: i * 0.19, d: 0.2, e: hump(0.2, 0.7), type: 'hp', f: 3800, q: 0.7, v: 0.5});
+      snip(0.8, 1, 1);
+      whistle(0.96, [[FS, 0.17], [G, 0.17], [FS, 0.17], [D, 0.17], [B5, 0.46]], 1.1);
+      snip(2.04, 0.8, 1.05);
+      return x.room(0.28, 1.1, 0.35, 0.3).done(0.12);
+    },
+    /* 꿈을 먹는 쌍둥이: 「쉬이」 하고 재우며 두 목소리가 겹쳐 자장가를 부른다. 둘 가운데 누구인지는 높이로 나뉜다(09h의 vk) */
+    v_twins: (s, big) => {
+      const x = new Sf(big ? 2.6 : 1.3, s),
+        hush = (at, d, v) => x.noise({at, d, e: hump(d, 0.4), f: path([[0, 3000], [d * 0.4, 4300], [d, 3400]]), q: 1.6, v: 1.3 * v}).noise({at, d, e: hump(d, 0.45), type: 'hp', f: 5200, q: 0.7, v: 0.35 * v}),
+        sing = (at, d, f, v, i) => mouth(x, {...LADY, d, r0: 0.975, rm: 1.005, r1: 0.96, at: 0.12, vib: 0.02, br: 0.24, F1a: 700, F1b: 760, F1c: 560, F2a: 1180, F2b: 1220, F2c: 980}, at, v, f / LADY.f0, s * 3 + i);
+      hush(0, big ? 0.5 : 0.36, 0.9);
+      if (!big) {
+        const [a, b] = [[415.3, 349.23], [466.16, 349.23], [392, 311.13]][s % 3];
+        sing(0.24, 0.85, a, 0.9, 1);
+        sing(0.28, 0.85, b, 0.8, 2);
+        return x.room(0.36, 1.3, 0.3).done(0.14);
+      }
+      flap(x, 0.3, 0.35, 1.3, 0.12);
+      flap(x, 0.47, 0.3, 1.45, 0.12);
+      // 높이 오르거나 크게 미끄러지면 사이렌으로 들린다: 낮은 두 화음만 천천히
+      sing(0.36, 1.05, 415.3, 0.9, 1);
+      sing(0.4, 1.05, 349.23, 0.8, 2);
+      sing(1.26, 1.05, 466.16, 0.9, 3);
+      sing(1.3, 1.05, 349.23, 0.8, 4);
+      return x.room(0.38, 1.5, 0.3).done(0.18);
     },
     /* ── 막 보스 ── */
     /* 하이드 씨: 지팡이로 돌바닥을 딱딱, 낮은 웃음 */

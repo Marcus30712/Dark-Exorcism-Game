@@ -97,6 +97,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #toast{position:fixed;left:0;right:0;top:26%;padding:0 12px;pointer-events:none;text-align:center;font-family:var(--f-disp);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 #toast div{width:fit-content;max-width:100%;margin:0 auto;animation:tst 2.2s forwards;font-size:20px;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
 #toast.over{z-index:45}
+#toast.low{top:max(26%,calc(178px + var(--sat,0px)))}/* v0.77 곁가지 막의 보스와 싸우는 동안: 할 일과 체력 막대 아래로 */
 #toast.over div{background:rgba(18,12,20,.94);border:1px solid var(--gold);padding:10px 18px;box-sizing:border-box}
 #toast div.big{font-size:clamp(26px,6vw,44px);color:var(--gold)}
 #toast div.red{color:#ff8a75}
@@ -1461,7 +1462,7 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 .dg-a{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
 .dg-a button{height:38px;padding:0;border:1px solid var(--line);background:#12121c;color:#c9bea8;font:17px var(--f-disp)}
 .dg-a [aria-pressed="true"]{border-color:var(--gold);background:var(--gold);color:#1a1410}
-.dg-r{display:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dg-r{display:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .dg-r.on{display:grid}
 .dg-r>span{display:none}
 .dg-t{position:relative;display:grid;place-items:center;height:54px;min-width:0;padding:0;border:1px solid var(--line);background:#1d1c2a}
@@ -1530,12 +1531,15 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 .dg,#codex.f1 .dg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;min-height:0}
 .dg-a,.dg-p,.dg-n{display:none}
 .dg-l,#codex.f1 .dg-l{display:grid;grid-auto-rows:minmax(0,1fr);gap:4px}
-.dg-r,.dg-r.on{display:grid;grid-template-columns:136px repeat(7,50px);gap:5px}
+.dg-r,.dg-r.on{display:grid;grid-template-columns:136px repeat(8,var(--dgT));gap:4px;--dgT:43px}/* 막마다 여덟까지(v0.77 곁가지 보스). 좁은 PC에서는 카드의 너비를 지키려고 칸을 줄인다 */
 .dg-r>span{display:flex;flex-direction:column;justify-content:center;min-width:0;font:400 15px/1.2 var(--f-disp);color:#cfc4ac}
 .dg-r small{font:12px/1.2 var(--f-body);color:var(--gold)}
-html[lang="en"] .dg-r{grid-template-columns:178px repeat(7,50px)}
+html[lang="en"] .dg-r{grid-template-columns:178px repeat(8,var(--dgT))}
 html[lang="en"] .dg-r>span{white-space:nowrap}
 .dg-t,#codex.f1 .dg-t{height:auto}
+}
+@media (min-width:1400px) and (min-height:860px){/* 창의 너비는 1000점에서 멎으므로, 낮은 화면에서 칸까지 키우면 카드의 글이 길어져 그림이 납작해진다 */
+.dg-r,.dg-r.on{--dgT:50px;gap:5px}
 }
 @media (min-width:960px) and (min-height:581px) and (max-height:680px){/* 낮은 PC 화면: 제목 · 탭 · 센 수를 한 줄에 두어 그만큼 그림을 키운다 */
 #codex{display:grid;grid-template:"h t s" auto "b b b" minmax(0,1fr) "g g g" auto/auto auto minmax(0,1fr);gap:12px 18px;align-items:center}

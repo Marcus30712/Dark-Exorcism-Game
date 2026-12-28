@@ -134,6 +134,8 @@ Object.assign(SFX_LV, {
   v_saja: [-26.5, -24.5],
   v_geuseunde: [-26.5, -24.5],
   v_jwclone: [-27, -25],
+  v_barber: [-27, -24.5], // v0.77 곁가지 막의 보스
+  v_twins: [-27, -24.5],
   morph: [-22],
   fall: [-22],
   /* 경고가 터짐: [보통, 넓은 자리] */
@@ -279,7 +281,7 @@ function sfxBurst(w) {
 /* 보스의 목소리. how: act 기술을 시작함(짧게) · in 나타남 · ult 필살기 · cry 제 울음이나 새 모습 · end 쓰러짐(모두 길게) · morph 변신. 모습이 바뀔수록 낮아진다 */
 function sfxBoss(e, how) {
   const v = 'v_' + e.bossKind,
-    r = [1, 0.93, 0.87][e.p2 || 0];
+    r = [1, 0.93, 0.87][e.p2 || 0] * (e.vk || 1); // vk: 쌍둥이처럼 목소리 하나를 나눠 쓸 때의 높이
   if (!SX.live || !SFX_LV[v]) return;
   if (how === 'morph') return void sfx('morph', e.x);
   if (how === 'act') return void sfx(v, e.x, false, false, r);

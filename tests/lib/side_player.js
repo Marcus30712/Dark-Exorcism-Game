@@ -1,0 +1,45 @@
+// 곁가지 막을 사람처럼 하는 로봇의 걸음(v0.77). 가고 싶은 곳 g로 가되, react초 전부터 보인 경고 · 탄 · 장판, 가까운 괴물, 방의 장치(risk)를 피한다.
+// 걷는 것은 진짜 조이스틱(joy)이라 이동 속도 · 느려짐이 그대로 걸린다. dodge_bot.js를 먼저 include한다
+let spPlan = 0, spV = [0, 0];
+function spReset() { spPlan = 0; spV = [0, 0]; joy = null; }
+function spWalk(g, react = 0.35, every = 6, risk = null, keen = 4) {
+  const P = G.P, sp = 62 * P.spd * (P.slowT > 0 ? 0.6 : 1), E = HID[G.hid.k];
+  if (--spPlan <= 0) {
+    spPlan = every;
+    const S = dbSee(G.time, react), dg = g ? Math.hypot(g.x - P.x, g.y - P.y) : 0, gx = dg > 3 ? (g.x - P.x) / dg : 0, gy = dg > 3 ? (g.y - P.y) / dg : 0;
+    const L = S.L.filter(w => w.dmg), M = G.enemies.filter(e => !(e.dead || e.inv || e.hidden) && Math.hypot(e.x - P.x, e.y - P.y) < (e.boss ? 90 : 60));
+    let best = null;
+    for (let q = 0; q <= 16; q++)
+      for (const T of q ? [0.15, 0.35, 0.7] : [0]) {
+        const a = (q / 16) * TAU, at = t => [clamp(P.x + Math.cos(a) * sp * Math.min(t, T), -E.hw, E.hw), clamp(P.y + Math.sin(a) * sp * Math.min(t, T), -E.hh, E.hh)];
+        let c = q ? -(Math.cos(a) * gx + Math.sin(a) * gy) * keen * Math.min(1, T * 2) * Math.min(1, dg / 12) : dg > 10 ? 0.4 : 0;
+        for (const w of L) { const [x, y] = at(Math.max(0, w.t)), m = dbEdge(w, x, y); c += m < 0 ? 100 + Math.min(20, -m) * 0.5 : m < 5 ? 5 - m : 0; }
+        for (const b2 of S.B)
+          for (let t = 0.05; t < 0.9; t += 0.07) { const [x, y] = at(t), d = Math.hypot(b2.x + b2.vx * t - x, b2.y + b2.vy * t - y + 3) - b2.r - P.r + 1; if (d < 0) { c += 60 * (1.2 - t); break; } if (d < 4) c += (4 - d) * 0.6; }
+        for (const z of S.Z) for (let t = 0; t < 0.8; t += 0.25) { const [x, y] = at(t); if ((x - z.x) ** 2 + (y - z.y) ** 2 < (z.r + 2) ** 2) c += z.slow ? 2 : 20; }
+        for (const e of M) for (const t of [0.15, 0.4, 0.7]) { const [x, y] = at(t), D = Math.hypot(P.x - e.x, P.y - e.y) || 1, k = Math.min(1, ((e.spd || 30) * t) / D), d = Math.hypot(x - (e.x + (P.x - e.x) * k * 0.8), y - (e.y + (P.y - e.y) * k * 0.8)) - e.r - P.r; c += d < 0 ? 26 * (1.2 - t) : d < 10 ? (10 - d) * 0.5 : 0; }
+        if (risk) for (const t of [0.1, 0.35, 0.7]) c += risk(...at(t), t);
+        if (!best || c < best[0]) best = [c, q ? Math.cos(a) : 0, q ? Math.sin(a) : 0];
+      }
+    spV = [best[1], best[2]];
+  }
+  joy = spV[0] || spV[1] ? {active: true, ox: 0, oy: 0, x: spV[0] * 30, y: spV[1] * 30} : null;
+}
+/* 이발소: 이발사가 지날 문의 건너편에 선다. 열리는 문이 없으면 이발사와 문 하나를 사이에 두고 돈다 */
+function spBarber(h, react, every) {
+  const P = G.P, e = h.boss, risk = (x, y, t) => { let c = 0; for (const q of h.T) if (q.s && bbOn(q, x, y, 1.15) && (q.s === 2 || q.t < t + 0.35)) c += 45; return c; };
+  const o = h.T.filter(q => q.s).sort((a, c) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(c.x - e.x, c.y - e.y))[0];
+  let g;
+  if (o && !e.hidden) { const a = Math.atan2(o.y - e.y, o.x - e.x); g = {x: clamp(o.x + Math.cos(a) * 46, -110, 110), y: clamp(o.y + Math.sin(a) * 42, -166, 166)}; }
+  else { const a = h.t * 0.6; g = {x: Math.cos(a) * 26, y: Math.sin(a) * 120}; }
+  spWalk(g, react, every, risk);
+}
+/* 장치를 모르고 도는 사람(경고는 피한다) */
+function spRound(h, react, every) { const a = h.t * 0.6; spWalk({x: Math.cos(a) * 30, y: Math.sin(a) * HID[h.k].hh * 0.78}, react, every); }
+/* 잠든 마을: 쌍둥이보다 먼저 닿을 수 있는 나비로 간다. 없으면 가장 가까운 나비 */
+function spVillage(h, react, every) {
+  const P = G.P, T = G.enemies.filter(e => e.side && !e.dead), d = (a, b2) => Math.hypot(a.x - b2.x, a.y - b2.y);
+  let g = null, best = 1e9;
+  for (const f of h.F) { const me = d(f, P), her = Math.min(...T.map(e => d(f, e)), 999), c = me + (me > her * 1.4 ? 80 : 0) - Math.min(her, 80) * 0.2; if (c < best) { best = c; g = f; } }
+  spWalk(g || {x: 0, y: 30}, react, every, null, 7);
+}

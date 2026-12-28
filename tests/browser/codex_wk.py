@@ -30,4 +30,4 @@ for lang, loc in (('ko', 'ko-KR'), ('en', 'en-US')):
         for n, k, id_ in SHOTS: g.js("([k,id])=>__open(k,id)", [k, id_]); g.wait(120); g.shot(out / f'wk_{w}x{h}_{lang}_{n}.png')
         g.close()
 if fails: print(f'FAIL codex_wk ({len(fails)})\n  ' + '\n  '.join(brief(fails)[:60])); sys.exit(1)
-print(f"PASS codex_wk (사파리 엔진 · {' '.join(only) if only else f'화면 {len(PC) + len(TOUCH)}가지'} × 두 언어 × 괴물 68마리를 만났을 때와 못 만났을 때)")
+print(f"PASS codex_wk (사파리 엔진 · {' '.join(only) if only else f'화면 {len(PC) + len(TOUCH)}가지'} × 두 언어 × 모든 괴물을 만났을 때와 못 만났을 때)")

@@ -23,7 +23,7 @@ with sync_playwright() as p:
         pg.evaluate("(ids)=>{for(const id of ids)meta.seen[id]={s:1,k:1};saveMeta();openCodex('title');codexTab='dogam';renderCodex();}", NEW); pg.wait_for_timeout(300)
         for id_n, h in pg.evaluate("ids=>ids.map(i=>{dgPick(i);return [EN[i].n,document.querySelector('#codexBody').innerText]})", NEW):  # v0.76부터 고른 괴물의 카드 한 장만 보인다
             if id_n not in h: fails.append(f'{vname} ① 도감에서 골라도 「{id_n}」 없음')
-        if '68' not in pg.evaluate("()=>document.querySelector('#codexSum').innerText"): fails.append(f'{vname} ① 도감 수 68 아님')
+        if '70' not in pg.evaluate("()=>document.querySelector('#codexSum').innerText"): fails.append(f'{vname} ① 도감 수 70 아님')
         pg.screenshot(path=str(OUT / f'{vname}_codex.png'), full_page=True)
         o = pg.evaluate(OVER)
         if o: fails.append(f'{vname} ① 넘침 {o}')
@@ -45,4 +45,4 @@ with sync_playwright() as p:
     br.close()
 if errs: fails.append('화면 오류 ' + '; '.join(errs[:3]))
 if fails: print(f'FAIL elite2_ui ({len(fails)})\n  ' + '\n  '.join(fails)); sys.exit(1)
-print('PASS elite2_ui (도감 68 · 1~10막 새 엘리트 출현·행동 · 다듬기 오류 0 · PC·휴대폰 · 넘침 0 · 화면 오류 0)')
+print('PASS elite2_ui (도감 70 · 1~10막 새 엘리트 출현·행동 · 다듬기 오류 0 · PC·휴대폰 · 넘침 0 · 화면 오류 0)')

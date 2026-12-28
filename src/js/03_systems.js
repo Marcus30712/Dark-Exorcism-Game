@@ -409,7 +409,7 @@ function updCall(dt) {
   }
   if (G.ult) {
     G.ult.t -= dt;
-    if (G.ult.t <= 0 && G.clearT === undefined && !G.bossDone) {
+    if (G.ult.t <= 0 && G.clearT === undefined && (!G.bossDone || sideFight())) {
       G.ult.t = 24;
       castUlt();
     }

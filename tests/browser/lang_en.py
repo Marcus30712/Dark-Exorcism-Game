@@ -69,7 +69,7 @@ with sync_playwright() as p:
         g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.goto(game.as_uri()); g.wait_for_timeout(500)
         r = g.evaluate("()=>{const CUT=" + CUT + ";window.requestAnimationFrame=()=>0;fullOn=()=>true;" + RUN % 'professor' + """for(const id of ['watch','umbrella','raven','dice','revolver'])addWeapon(id);for(const k of Object.keys(PD).slice(0,6))G.passives[k]=1;recompute();refreshSlots();G.kills=2140;G.coins=86;hud();
           const el=$('#stageName'),bad=[];let n=0;for(const t of [...STAGES.map(actT),...STAGES.map(s=>actT(s)+_t(' · {p}바퀴',{p:2})),...Object.values(HID).map(h=>h.n)]){el.textContent=t;n++;for(const k of CUT($('#hud')))bad.push(k);const q=el.getBoundingClientRect();if(q.left<$('#slots').getBoundingClientRect().right-1||q.right>$('#stats').getBoundingClientRect().left+1)bad.push('막 이름이 옆 칸과 겹침: '+t)}return [n,bad]}""")
-        if r[0] != 23: fails.append(f'{w} 막 이름 수 {r[0]}')
+        if r[0] != 25: fails.append(f'{w} 막 이름 수 {r[0]}')
         fails += [f'{w} 싸움 화면 {k}' for k in r[1]]; c.close()
     if KO: fails = list(dict.fromkeys(fails)) + ['오류 ' + e for e in dict.fromkeys(errs)]; print(('FAIL' if fails else 'PASS'), 'lang_ko', len(STEPS), '화면 × 3'); print('\n'.join(fails[:150])); sys.exit(bool(fails))
     # 언어 정하기와 바꾸기: 예전 사용자는 한국어 그대로 → 단추로 영어 → 새로 고쳐도 영어 → 처음부터 다시 해도 영어 → 한국어로 되돌리면 원문 그대로

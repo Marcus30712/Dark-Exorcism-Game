@@ -316,13 +316,13 @@
  "남은 길 {p}% · {s}초": "{p}% of the way left · {s} s",
  "{p} / {n} · {s}초": "{p} / {n} · {s} s",
  "{s}초 뒤 달아남": "Escapes in {s} s",
- "숨은 막": "Hidden Act",
- "1분 · 별자리의 가호 하나": "1 minute · one boon of the stars",
+ "곁가지 막": "Side Act",
+ "1분 · {p}": "1 minute · {p}",
  "들어간다": "Go in",
- " 이기면 가호 하나와 체력 회복, 실패해도 손해는 없다.": " Succeed and receive a boon and health. If you fail, you lose nothing.",
+ " 이기면 체력을 모두 회복하고 {p:을} 받는다. 실패해도 손해는 없다.": " Succeed to be fully healed and receive {p}. If you fail, you lose nothing.",
  "곧장 다음 막으로": "Straight on to the next act",
  "문을 닫고 가던 길을 간다.": "Close the door and go your way.",
- "별자리의 가호 · 체력 회복": "Boon of the stars · health restored",
+ "{p} · 체력 회복": "Fully healed · {p}",
  "문밖으로 밀려났다": "You are thrust back out of the door",
  "{n}의 답례": "A Token of Thanks: {n}",
  "찾았다 · {p} / 3": "Found · {p} / 3",
@@ -407,5 +407,7 @@
  "출정 {n}번 · 새벽 {w}번 · 모두 {k}마리": "Nights {n} · Dawns {w} · Slain {k}",
  "피해 기록이 아직 없다.": "No damage recorded yet.",
  "효율적인 무기 · 기술": "Most effective weapons & arts",
- "궁극 오의 · 비전": "Ultimate Art · Secret Art"
+ "궁극 오의 · 비전": "Ultimate Art · Secret Art",
+ "별자리의 가호 하나": "one boon of the stars",
+ "{p}실링": "{p} shillings"
 }

@@ -57,7 +57,7 @@ def syntax_check(js):
 def whats_new(name='WHATS_NEW'):
     """v0.41 업데이트 팝업의 「바뀐 점」: src/js/10b_update.js 의 WHATS_NEW 목록(따옴표 하나짜리 글 1~3줄)"""
     s = (ROOT / 'src' / 'js' / '10b_update.js').read_text(encoding='utf8')
-    return re.findall(r"'([^']+)'", re.search(r'const ' + name + r' = \[(.*?)\];', s, re.S).group(1))
+    return [re.sub(r'\\(.)', r'\1', t) for t in re.findall(r"'((?:[^'\\]|\\.)+)'", re.search(r'const ' + name + r' = \[(.*?)\];', s, re.S).group(1))]   # 글 속의 \' 에서 자르지 않는다(v0.77: 영어 소개가 「barber\」에서 끊겼음)
 
 
 def main():

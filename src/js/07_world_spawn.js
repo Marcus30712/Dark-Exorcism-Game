@@ -115,6 +115,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   if (e.dead || e.inv) return;
   const P = G.P;
   let crit = false;
+  if (e.side) dmg = Math.max(dmg, e.maxHp * SIDE_MIN) * (1 + Math.max(0, G.hid ? G.hid.t - SIDE_SOFT : 0) / 10); // v0.77 곁가지 막의 보스(09f)
   if (e.evt) dmg = Math.max(dmg, e.maxHp * 0.03); // v0.44 도둑: 약하게 여러 번 때리는 직업(의사)도 잡을 수 있게
   if (e.wetT > 0 && e.kind === 'hwama') dmg *= 1.5; // v19.5 드므 곁의 화마
   if (e.prop) {
@@ -133,7 +134,10 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
   }
   if (e.mark > G.time) dmg *= 1.5;
   dmg = Math.max(1, Math.round(dmg * rnd(0.9, 1.1)));
-  if (e.boss && !e.prop) {
+  if (e.side) {
+    dmg = sideTub(e, dmg);
+    if (dmg <= 0) return;
+  } else if (e.boss && !e.prop) {
     // v22.1 견습(출처 ap:)은 퇴마사와 따로 초당 상한을 가진다(퇴마사 상한 × apBossCapF)
     const ap = !!(HSRC && HSRC.startsWith('ap:')),
       kT = ap ? 'capApT' : 'capT',
@@ -161,7 +165,10 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     }
   }
   e.hp -= dmg;
-  e.flash = 0.08;
+  if (!e.side || G.time >= (e.flT || 0)) {
+    e.flash = 0.08;
+    if (e.side) e.flT = G.time + 0.4; // v0.77 방 보스는 쉴 새 없이 맞는다: 그때마다 번쩍이면 모습이 보이지 않는다
+  }
   if (kb && !e.boss) {
     const dx = e.x - fx,
       dy = e.y - fy,
@@ -183,7 +190,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
       t: 'num',
       x: e.x + vrnd(-2, 2),
       y: e.y - e.r - 2,
-      v: dmg,
+      v: e.side ? Math.max(1, R(dmg)) : dmg,
       life: 0.5,
       max: 0.5,
       big: crit || dmg >= 80,
@@ -258,7 +265,7 @@ function kill(e) {
   }
   particle(e.x, e.y, e.kind === 'gwihwa' ? '#8fd3ff' : '#efe6d2', 5, 50, 0.35);
   if (e.clone) return;
-  addCall(e.boss ? (e.mid ? 25 : 40) : e.elite ? 6 : 0.25);
+  addCall(e.side ? 0 : e.boss ? (e.mid ? 25 : 40) : e.elite ? 6 : 0.25);
   if (!G._dg) {
     if (duoOn('maenghwa') && e.dotT > 0) {
       G._dg = 1;
@@ -286,6 +293,10 @@ function kill(e) {
     if (e.vr === 'venom') G.ezones.push({x: e.x, y: e.y, r: 14, life: 3, max: 3, dmg: 4 + G.stage * 2, col: '#7fe07f'});
   }
   if (G.ps && (e.boss || e.elite)) psSnap(); // v0.51 찰나의 섬광
+  if (e.side) {
+    sideDown(e); // v0.77
+    return;
+  }
   if (e.boss) {
     bossDown(e);
     return;
@@ -1250,7 +1261,8 @@ function spawnBoss(id, isMid) {
     act: null,
     last: null,
     ults,
-    ultI: 0
+    ultI: 0,
+    t0: G.time
   });
   e.hp = e.maxHp = hp;
   e.ai = null;
@@ -1367,6 +1379,7 @@ function bossDown(e) {
     return;
   }
   bossTalk(e, 'end'); // v0.33
+  G.bossDps = e.maxHp / clamp(G.time - (e.t0 || 0), 15, 120); // v0.77 곁가지 막 보스의 체력을 여기에 맞춘다
   G.boss = null;
   G.bossDone = true;
   $('#bossbar').hidden = true;
@@ -2129,7 +2142,12 @@ function updEnemies(dt, P) {
       continue;
     }
     let mv = 1;
-    if (e.boss) {
+    if (e.side) {
+      CUR_SRC = 'boss';
+      sideStep(e, dt); // v0.77
+      CUR_SRC = null;
+      if (e.dead || e.hidden || !G.hid || G.hid.done) continue;
+    } else if (e.boss) {
       CUR_SRC = 'boss';
       bossAI(e, dt);
       CUR_SRC = null;
@@ -2144,7 +2162,8 @@ function updEnemies(dt, P) {
     if (e.frz > 0) spd = 0;
     let vx = (dx / d) * spd,
       vy = (dy / d) * spd;
-    if (e.evt) [vx, vy] = evMove(e, dx, dy, d, spd); // v0.41 도둑은 달아나고, v0.46 현상수배 괴물은 맴돌다 달려든다
+    if (e.side) vx = vy = 0; // 벌써 걸었다
+    else if (e.evt) [vx, vy] = evMove(e, dx, dy, d, spd); // v0.41 도둑은 달아나고, v0.46 현상수배 괴물은 맴돌다 달려든다
     else if (spd > 0)
       switch (e.ai) {
         case 'zig': {
@@ -2249,7 +2268,7 @@ function updEnemies(dt, P) {
         else nmStep(e, dt);
       }
     }
-    e.vx = vx;
+    if (!e.side) e.vx = vx;
     e.x += (vx + e.kx) * dt;
     e.y += (vy + e.ky) * dt;
     const kd = Math.max(0, 1 - 9 * dt);
@@ -2295,7 +2314,7 @@ function updEnemies(dt, P) {
       e.x = P.x + Math.cos(a) * R0;
       e.y = P.y + Math.sin(a) * R0;
     }
-    if (e.boss && !e.act && (Math.abs(e.x - P.x) > W || Math.abs(e.y - P.y) > H)) {
+    if (e.boss && !e.side && !e.act && (Math.abs(e.x - P.x) > W || Math.abs(e.y - P.y) > H)) {
       const a = rand() * TAU;
       e.x = P.x + Math.cos(a) * W * 0.6;
       e.y = P.y + Math.sin(a) * H * 0.6;
@@ -2552,7 +2571,7 @@ function updJW(dt) {
   J.cd50 -= dt;
   J.cd20 -= dt;
   G.jwBuff = Math.max(0, G.jwBuff - dt);
-  const r = P.hp / P.maxHp;
+  const r = hidOver() ? 1 : P.hp / P.maxHp; // v0.77 방에서 나가는 동안에는 부르지 않는다(회복은 버려지고 기다리는 시간만 남는다)
   if (r <= 0.2 && J.cd20 <= 0 && P.hp > 0) {
     J.cd20 = M.jw20 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('20');
@@ -2928,7 +2947,7 @@ function damagePlayer(dmg) {
   if (meta.set.shake) G.shake = 2;
   sfx('ouch'); // v0.60 퍽
   if (P.hp <= 0 && G.hid) {
-    hidEnd(false); // v0.42 숨은 막에서는 쓰러져도 끝나지 않는다
+    hidFall(); // v0.42 곁가지 막에서는 쓰러져도 끝나지 않는다
     return;
   }
   if (P.hp <= 0) {

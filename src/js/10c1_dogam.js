@@ -1,7 +1,7 @@
 /* ======================= v0.76 괴물 도감의 카드 =======================
    설계: docs/superpowers/specs/2026-12-28-bestiary-cards-design.md
    도감 책자(docs/assets/bestiary)의 카드를 게임 안으로 옮겼다. 막(.dg-a)과 괴물(.dg-t)을 고르면 카드(.dg-c) 한 장이 바뀐다.
-   글은 예순여덟 장을 겹쳐 두고 고른 것만 보인다(.on) → fitWin이 가장 긴 글로 재고, 고를 때 다시 그리지 않는다.
+   글은 모든 괴물의 것을 겹쳐 두고 고른 것만 보인다(.on) → fitWin이 가장 긴 글로 재고, 고를 때 다시 그리지 않는다.
    그림은 고른 것 하나만 dgPaint가 그린다: 배경 → 빛무리 · 그림자 → 괴물 → 앞(안개 · 물결 · 구름) → 글이 놓이는 바탕으로 스며듦.
    자리와 빛은 책자를 그린 규칙 그대로다. 좌표는 배경의 칸(180×149)이고, 게임 난수는 쓰지 않는다 */
 const DG_W = 180,
@@ -19,7 +19,8 @@ const DG_AT = {
   haejungjo: 'sky',
   mamyeongjo: 'sky',
   geuseunsae: 'sky',
-  samdu: 'sky'
+  samdu: 'sky',
+  twins: 'sky'
 };
 /* 스스로 빛나는 괴물 뒤의 빛무리: [색, 반지름(칸), 세기, 가운데 높이(키의 몫)] */
 const DG_GLOW = {
@@ -45,7 +46,7 @@ const DG_FLOCK = {
 const DG_BASE = {sea: 147, cloud: 118, sky: 113}; // 홀로 서는 괴물의 발밑(땅은 141)
 let dgSel = null; // 고른 괴물. 게임을 켜 둔 동안 기억한다
 const dgAll = () => STAGES.flatMap((s, i) => dogamOf(i + 1));
-const dgSpr = id => (BIG[id] && BIG[id].p1 ? BIG[id].p1[0] : ESPR2[id] ? ESPR2[id][0] : ESPR[id]);
+const dgSpr = id => (BIG[id] && BIG[id].p1 ? (BIG[id].card ? BIG[id].card() : BIG[id].p1[0]) : ESPR2[id] ? ESPR2[id][0] : ESPR[id]);
 /* br 밝기(멀수록 어둡다) · sh 그림자 · fl 뒤집음 */
 function dgSpots(id) {
   const at = DG_AT[id];
@@ -61,11 +62,12 @@ function dgSpots(id) {
   }));
 }
 
-/* ── 달: 찰수록 높은 등급. 1 밝음 · 0 그늘 · -1 달의 밖 ── */
+/* ── 달: 찰수록 높은 등급. 곁가지 보스는 둘레만 빛나는 월식 ── 1 밝음 · 0 그늘 · -1 달의 밖 */
 function dgLit(c, i, j) {
   const u = i - 6,
     v = j - 6;
   if (u * u + v * v > 41) return -1;
+  if (c === 's') return u * u + v * v > 22 ? 1 : 0;
   return u > Math.sqrt(Math.max(0, 42 - v * v)) * {n: 0.55, e: 0, m: -0.55, b: -1.1}[c] - 0.01 ? 1 : 0;
 }
 const dgMoons = {};
@@ -87,7 +89,8 @@ function dgMoon(c) {
 
 /* ── 그림 칸 ── */
 const dgPics = {};
-const dgKey = id => (DG_AT[id] === 'sea' && EN[id].st === 4 ? '4w' : String(EN[id].st));
+const DG_BGK = {twins: '10'}; // 제 막이 아닌 배경: 백작의 성 앞 마을의 큰 달
+const dgKey = id => DG_BGK[id] || (DG_AT[id] === 'sea' && EN[id].st === 4 ? '4w' : String(EN[id].st));
 function dgPic(k) {
   let p = dgPics[k];
   if (!p) {
@@ -309,17 +312,24 @@ function dgNames() {
 }
 
 /* ── 글과 고르는 곳 ── */
-const dgCat = c => ({n: _t('일반'), e: _t('엘리트'), m: _t('중간 보스'), b: _t('막 보스')})[c];
+const dgCat = c => ({n: _t('일반'), e: _t('엘리트'), m: _t('중간 보스'), b: _t('막 보스'), s: _t('곁가지 보스')})[c];
+/* 어디에서 만나는가: 막의 이름, 곁가지 보스는 「제1막 뒤 · 이발소 지하실」 */
+const dgWhere = id => {
+  const h = EN[id].c === 's' && Object.values(HID).find(h => h.boss === id),
+    s = STAGES[EN[id].st - 1];
+  return h ? _t('{s} 뒤 · {n}', {s: s.sub, n: h.n}) : actT(s);
+};
 function dgText(id) {
   const e = EN[id],
     m = meta.seen[id],
     row = (k, l, t) => `<p class="dg-v"><i class="${k}">${l}</i><span>${t}</span></p>`;
   return (
-    `<div class="dg-h"><img src="${dgMoon(e.c)}" alt=""><div><b>${dgCat(e.c)}</b><small>${actT(STAGES[e.st - 1])}</small></div>` +
+    `<div class="dg-h"><img src="${dgMoon(e.c)}" alt=""><div><b>${dgCat(e.c)}</b><small>${dgWhere(id)}</small></div>` +
     `${m ? `<em>${_t('퇴치 {k}', {k: (+m.k || 0).toLocaleString()})}</em>` : ''}<h4>${m ? e.n : '???'}</h4></div>` +
     `<div class="dg-b"><p>${m ? e.d : _t('아직 만나지 못했다.')}</p>` +
     (m
       ? (ELITE_RAGE[id] ? row('r', _t('성나면'), ELITE_RAGE[id].d) : '') +
+        (e.sk || []).map(q => row('n', _t('공격'), `<b>${qt(q.n)}</b> ${q.d}`)).join('') + // 곁가지 보스의 공격 셋
         (NEWM[id] || []).map((q, i) => row(i ? 'h' : 'n', i ? _t('어려움') : _t('보통부터'), `<b>${qt(q.n)}</b> ${q.d}`)).join('') +
         `<p class="dg-o">${_t('출처: {s}', {s: e.src})}</p>`
       : '') +
