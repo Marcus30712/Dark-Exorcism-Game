@@ -136,6 +136,9 @@ Object.assign(SFX_LV, {
   v_jwclone: [-27, -25],
   v_barber: [-27, -24.5], // v0.77 곁가지 막의 보스
   v_twins: [-27, -24.5],
+  v_signal: [-27, -24.5], // v0.78
+  v_horla: [-27, -24.5],
+  v_dancer: [-27, -24.5],
   morph: [-22],
   fall: [-22],
   /* 경고가 터짐: [보통, 넓은 자리] */

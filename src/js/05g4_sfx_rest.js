@@ -8,7 +8,7 @@ function sfxRest(M, B, K) {
   'use strict';
   const {env, hump, path, Sf} = M,
     {flame, boom, bell} = B.kit,
-    {MEOW, BIGDOG, GROWL, flat, brass, organ, chime, pluck, harp, reed, box, cymbal, steam, mouth, moan, breath, laugh, hoot, creak, slam, gavel, clack, clang, blade, shovel, swish, whoosh, glass, rubble, soil, shutter, patter, paper, flap, bubbles, splash, vent, thunder, rumble, gallop, wheels} = K;
+    {MEOW, BIGDOG, GROWL, flat, brass, organ, chime, pluck, harp, reed, box, cymbal, steam, mouth, moan, breath, laugh, hoot, creak, slam, gavel, clack, pawl, clang, blade, shovel, swish, whoosh, glass, rubble, soil, shutter, patter, paper, flap, bubbles, splash, vent, thunder, rumble, gallop, wheels} = K;
   /* 목청의 값. 소리 판별 모델(작업실에서만 씀)이 그 짐승으로 알아들을 때까지 맞춘 것이다. 손으로 고치지 않는다 */
   const LION = {d: 1.181, f0: 160, r0: 0.766, rm: 1.139, r1: 0.812, br: 0.28, rough: 0.947, rf: 17.9, F1a: 373.1, F1b: 773.6, F1c: 413.2, F2a: 1514.3, F2b: 1283.6, F2c: 981.6, F3: 2896.4, hp: 123.9, tp: 0.263, jit: 0.03114, oq: 0.53, pw: 1.797, at: 0.149, hold: 0.647, rel: 0.225, m1: 0.265, m2: 0.523, Q1: 3.551, Q2: 7.068, A2: 1.018, Q3: 6.769, A3: 0.35, dry: 0.113, drv: 1.359, room: 0.133},
     GOAT = {d: 0.839, f0: 412.1, r0: 1.069, rm: 1.131, r1: 0.941, br: 0.341, rough: 0.812, rf: 15.5, vib: 0.07871, vf: 10.7, F1a: 1050.9, F1b: 1053.8, F1c: 749.1, F2a: 1534.2, F2b: 1960.1, F2c: 2162.4, F3: 3163.7, hp: 407.6, tp: 0.479, jit: 0.00519, oq: 0.117, pw: 2.746, at: 0.03093, hold: 0.655, rel: 0.168, m1: 0.259, m2: 0.651, Q1: 4.464, Q2: 7.795, A2: 0.631, Q3: 3.829, A3: 0.412, dry: 0.217, drv: 1.126, room: 0.188},
@@ -540,6 +540,91 @@ function sfxRest(M, B, K) {
       breath(x, 0, 0.28, 1.1, true);
       for (const [at, v] of [[0.25, 1], [0.37, 0.6]]) x.tone({at, d: 0.14, e: env(0.004, 0.018, 0.036), f: path([[0, 330 * k], [0.06, 720 * k], [0.14, 390 * k]]), v}).noise({at, d: 0.04, e: env(0.001, 0.003, 0.01), f: 950 * k, q: 1, v: 0.8 * v});
       return moan(x, 0.34, 0.4, 1.5 * k, 0.5).room(0.24, 0.8).done(0.09);
+    },
+    /* ── 예전 세 방의 보스(v0.78) ── */
+    /* 굴다리의 등이 보인다: 고리에 걸린 등이 끼익, 끼익 흔들린다 */
+    x_lamp: s => {
+      const x = new Sf(1.05, s),
+        k = of3(s);
+      latch(x, 0, 0.7, 0.8 * k);
+      creak(x, 0.05, 0.34, 0.9, 1.9 * k);
+      clang(x, 0.44, 0.4, 1.5 * k, 0.05);
+      creak(x, 0.52, 0.3, 0.7, 1.45 * k);
+      return x.room(0.2, 0.8).done(0.08);
+    },
+    /* 신호수가 벽에 부딪힘: 쿵, 벽돌이 우수수 */
+    x_wall: s => {
+      const x = new Sf(1.2, s),
+        k = of3(s);
+      slam(x, 0, 1.2, 0.8 * k);
+      gavel(x, 0.01, 0.8, 0.6 * k);
+      rubble(x, 0.07, 1, 0.9 * k, 0.8);
+      soil(x, 0.16, 0.7, 0.8, 46);
+      return x.room(0.3, 0.9).done(0.1);
+    },
+    /* 옆 철길의 급행: 바람이 몰려오고 증기가 칙칙칙칙, 기적이 지나가며 낮아진다 */
+    x_express: s => {
+      const x = new Sf(1.6, s),
+        e = hump(1.4, 0.34);
+      x.noise({at: 0, d: 1.4, e, f: path([[0, 400], [0.45, 1100], [1.4, 350]]), q: 0.6, v: 1.7});
+      for (let i = 0; i < 11; i++) {
+        const t = 0.03 + i * 0.115;
+        chuff(x, t, 1.2 * e(t) + 0.15, 0.1);
+      }
+      steam(x, 0.06, 466, 0.36, 0.7);
+      steam(x, 0.44, 392, 0.7, 0.6);
+      return x.room(0.26, 0.9).done(0.12);
+    },
+    /* 터널의 종: 땡, 길게 되울린다 */
+    x_bell: s => bell(new Sf(1.8, s), 0, 415 * of3(s), 1, 0.8).room(0.4, 1.7).done(0.2),
+    /* 거울이 울리고 유리가 깨진다 */
+    x_glass: s => {
+      const x = new Sf(0.95, s),
+        k = of3(s);
+      glass(x, 0, 1, 1.05 * k, 2, 10, 0.5);
+      for (const [f, v] of [[1480, 0.4], [2217, 0.3], [3322, 0.2]]) x.modes({at: 0.01, L: [[f * k, 1, 0.16]], v});
+      return x.room(0.26, 0.9).done(0.08);
+    },
+    /* 책장이 넘어간다: 낱장이 사르륵, 툭 이어진다(모델이 종이로 알아들을 때까지 맞춘 값) */
+    x_page: s => {
+      const x = new Sf(0.95, s);
+      for (let t = 0.005, i = 0; t < 0.71; i++) {
+        const d = 0.186 * (0.8 + x.r() * 0.5),
+          k = 0.8 + x.r() * 0.4,
+          e = hump(d, 0.724);
+        let g = 1;
+        const src = (u, j) => (j % 230 || (g = x.r() < 0.512 ? 1 : 0.376), (x.r() * 2 - 1) * g);
+        x.noise({at: t, d, e, f: path([[0, 3000 * k], [d * 0.724, 4387 * k], [d, 1030 * k]]), q: 1.396, v: 0.9, src})
+          .noise({at: t, d, e, type: 'hp', f: 4559, q: 0.7, v: 0.1, src})
+          .noise({at: t + d * 0.724, d: 0.02, e: env(0.0008, 0.002, 0.005), f: 1420, q: 1, v: 0.37});
+        t += 0.0839 * 1.06 ** i * (0.8 + x.r() * 0.4);
+      }
+      return x.room(0.09, 0.6).done(0.05);
+    },
+    /* 음악이 멎는다: 태엽이 드르르 풀리며 느려지고, 마지막 음이 처진다 */
+    x_wind: (s, big, key) => {
+      const x = new Sf(1.4, s),
+        f = tune(key).D5 / 2;
+      let t = 0;
+      for (let i = 0; i < 19; i++) {
+        pawl(x, t, 1 - i * 0.012, (1.06 - i * 0.016) * of3(s));
+        t += 0.026 + i * i * 0.00026;
+      }
+      box(box(x, t, f, 0.4), t + 0.007, f * 1.02, 0.3);
+      x.tone({at: t, d: 0.5, e: env(0.004, 0.05, 0.13), f: path([[0, f], [0.5, f * 0.72]]), v: 0.2});
+      return x.room(0.2, 0.7).done(0.1);
+    },
+    /* 다시 감긴다: 태엽이 드르르륵 점점 빨라지다 찰칵 */
+    x_turn: s => {
+      const x = new Sf(1, s),
+        k = of3(s);
+      let t = 0;
+      for (let i = 0; i < 26; i++) {
+        pawl(x, t, 0.85 + 0.0077 * i, (0.92 + 0.0085 * i) * k);
+        t += 0.034 - 0.00031 * i;
+      }
+      clack(x, t + 0.03, 0.6, 1.2 * k);
+      return x.room(0.1, 0.25).done(0.06);
     },
     /* ── 창과 단추 ── */
     /* 단추: 나무를 톡 */

@@ -604,6 +604,103 @@
       }
     }
 
+    // 12-3. v0.78 예전 세 방의 보스: 나타날 때 · 공격할 때 · 쓰러질 때의 목소리와 방의 물건(등 · 벽 · 급행 · 종 · 거울 · 책장 · 태엽)
+    {
+      const go = k => {
+          field();
+          G.stage = HID[k].at;
+          G.bossDone = true;
+          modal = 'tavern';
+          earFill();
+          hidStart(k, () => {});
+          earFill();
+          return G.hid;
+        },
+        run = (n, f, stop) => {
+          for (let i = 0; i < n && G.hid && !G.hid.done && !(stop && stop()); i++) {
+            G.P.hp = G.P.maxHp;
+            G.P.iframe = 9;
+            G.ebul.length = 0;
+            G.enemies = G.enemies.filter(e => e.side);
+            G.hid.sp = 9;
+            if (f) f();
+            earStep();
+          }
+        };
+      {
+        const h = go('train'),
+          P = G.P;
+        run(60 * 14.5, () => ((P.x = 0), (P.y = 60)));
+        earFill();
+        hear('열차: 신호수가 내려섬', 'v_signal+', () => run(60, () => ((P.x = 0), (P.y = 60))), {after: 0, ready: true});
+        const e = h.boss;
+        hear('열차: 등이 보임', 'x_lamp', () => run(400, () => ((e.cd = 9), (P.x = 0), (P.y = 60)), () => h.sg), {after: 0, ready: true});
+        hear('열차: 신호수가 벽에 부딪힘', 'x_wall', () => run(400, () => {
+          const w = h.bridges.find(q => q.two && !q.past);
+          e.cd = 9;
+          e.y = 0;
+          if (w) e.x = -w.open * 46;
+          P.x = w ? w.open * 46 : 0;
+          P.y = 80;
+        }, () => e.stun > 0), {after: 0, ready: true});
+        for (const [i, id, nm] of [[0, 'b_', '던진 등불'], [1, 'x_express', '급행'], [2, 'x_bell', '종소리']]) {
+          run(200, () => ((e.cd = 9), (h.bt = 9)), () => !(e.stun > 0) && !(e.at > 0));
+          earTick(2);
+          const s = hear('열차: ' + nm, id === 'b_' ? [] : id, () => {
+            e.next = i;
+            e.cd = 0;
+            h.bridges.length = 0;
+            run(130, () => ((h.bt = 9), (P.x = 40), (P.y = 40)));
+          }, {after: 0, ready: id !== 'b_'});
+          ok(s.on('v_signal').some(o => o.k === 'v_signal'), nm + ': 공격을 시작하는 목소리가 없음');
+          if (id === 'b_') ok(s.log.some(o => /^b_/.test(o.k) && o.r), nm + ': 떨어지는 소리가 없음');
+        }
+        hear('열차: 쓰러뜨림', ['e_win+', 'v_signal+'], () => sideLose(e, 2), {after: 2, step: true, ready: true, not: ['x_out']});
+      }
+      {
+        const h = go('house'),
+          P = G.P;
+        run(60 * 2.5);
+        earFill();
+        hear('저택: 오를라가 옴', 'v_horla+', () => run(60), {after: 0, ready: true});
+        const e = h.boss,
+          m = h.M[0];
+        hear('저택: 거울에 드러남', 'x_glass', () => run(3, () => ((e.cd = 9), (e.x = m.x), (e.y = m.y + 12), (P.x = m.x + 40), (P.y = m.y + 40))), {after: 0, ready: true});
+        for (const [i, id, nm] of [[1, 'x_page', '책장'], [0, 'x_chair', '던진 가구'], [2, 'x_glass', '물병']]) {
+          run(200, () => (e.cd = 9), () => !(e.at > 0));
+          earTick(2);
+          const s = hear('저택: ' + nm, id, () => {
+            e.turn = (i + 2) % 3;
+            e.cd = 0;
+            h.F[0].x = m.x + 90;
+            h.F[0].y = m.y + 60;
+            run(90, () => ((e.x = m.x), (e.y = m.y + 12), (e.bk = 0), (P.x = m.x + 40), (P.y = m.y + 40)));
+          }, {after: 0, ready: true});
+          ok(s.on('v_horla').some(o => o.k === 'v_horla'), nm + ': 공격을 시작하는 목소리가 없음');
+        }
+        hear('저택: 몰아냄', ['v_horla+', 'x_glass'], () => sideLose(e, 2), {after: 2, step: true, ready: true, not: ['e_win', 'x_out']});
+      }
+      {
+        const h = go('ball'),
+          P = G.P,
+          far = () => {
+            P.x = 150;
+            P.y = -200;
+            for (const c of h.C) c.p = 0;
+          };
+        hear('무도회: 무희의 첫 목소리', 'v_dancer+', () => run(70, far), {after: 0, ready: true});
+        hear('무도회: 음악이 멎음', 'x_wind', () => run(700, far, () => !h.mus), {after: 0, ready: true});
+        hear('무도회: 다시 감김', 'x_turn', () => run(200, far, () => h.mus), {after: 0, ready: true});
+        h.boss.hp = h.boss.maxHp * 0.4;
+        const s = hear('무도회: 미끄러짐', 'b_dash', () => {
+          h.boss.cd = 0;
+          run(80, () => ((P.x = 60), (P.y = 60)));
+        }, {after: 0, ready: false});
+        ok(s.on('v_dancer').some(o => o.k === 'v_dancer'), '미끄러짐: 공격을 시작하는 목소리가 없음');
+        hear('무도회: 쓰러뜨림', ['e_win+', 'v_dancer+'], () => sideLose(h.boss, 2), {after: 2, step: true, ready: true, not: ['x_out']});
+      }
+    }
+
     // 13. 창과 단추
     {
       const lv = f => {

@@ -74,6 +74,14 @@ Object.assign(SFX_LV, {
   x_chair: [-25.5],
   x_moth: [-27.5],
   x_gulp: [-26.5],
+  x_lamp: [-26.5],
+  x_wall: [-25],
+  x_express: [-25],
+  x_bell: [-26],
+  x_glass: [-26.5],
+  x_page: [-27],
+  x_wind: [-26],
+  x_turn: [-26.5],
   w_tap: [-33],
   w_on: [-31],
   w_level: [-26.5],
@@ -110,7 +118,7 @@ const SFX_REST = /^[ichsexw]_/, // 이 파일의 소리
   SFX_SELF = /^[cw]_(?!tap)/; // 단추를 눌러 나는 제 소리
 /* 음이 있어 배경음의 조를 따르는 것: 곡이 바뀌면 새 조로 다시 만들고, 높이를 흔들지 않는다 */
 const SFX_TUNED = {};
-for (const k of 'i_gem i_bread i_pouch i_aid c_ready c_call c_samsin c_seongju s_pung s_usa s_unsa e_start e_win e_lose e_sick w_level w_pick w_adv w_calling w_awake w_bless w_chest w_evolve w_fuse w_medal w_quest w_star w_anom w_lose w_win x_moth'.split(' ')) SFX_TUNED[k] = 1;
+for (const k of 'i_gem i_bread i_pouch i_aid c_ready c_call c_samsin c_seongju s_pung s_usa s_unsa e_start e_win e_lose e_sick w_level w_pick w_adv w_calling w_awake w_bless w_chest w_evolve w_fuse w_medal w_quest w_star w_anom w_lose w_win x_moth x_wind'.split(' ')) SFX_TUNED[k] = 1;
 /* 자리를 양보하는 차례(05h의 sfxRank): 자주 줍는 것은 맞는 소리와 같은 맨 뒤 */
 const sfxRestRank = id => ({i_guard: 2, i_combo: 2, i_aid: 3, c_land: 2})[id] ?? {i: 0, h: 2, s: 2}[id[0]] ?? 3;
 /* 창의 큰 소리는 하나씩: 새것이 나면 앞의 것을 거둔다. 숫자가 큰 것이 막 났으면(1초) 작은 것은 내지 않고, 그 뒤에도 끊지는 않는다(과업 여럿과 전직이 겹칠 때) */
@@ -133,7 +141,7 @@ function sfxThen() {
 }
 /* sfxNeed가 부른다. first = 언제든 나는 것(무기 다음에 만든다), 그다음은 가까워진 것만. 놓친 것과 방금 쓴 것은 한동안 둔다.
    여기에 없는 때에 나는 것은 그때 만들어, 늦지 않으면(sfxWait) 낸다 */
-const SFX_HID = {train: ['x_whistle'], ball: ['x_yes', 'x_no'], house: ['x_key'], barber: ['x_creak', 'x_trap', 'x_fall', 'x_blade', 'x_chair'], village: ['x_moth', 'x_gulp']};
+const SFX_HID = {train: ['x_whistle', 'x_lamp', 'x_wall', 'x_express', 'x_bell'], ball: ['x_yes', 'x_no', 'x_wind', 'x_turn'], house: ['x_key', 'x_glass', 'x_page', 'x_chair'], barber: ['x_creak', 'x_trap', 'x_fall', 'x_blade', 'x_chair'], village: ['x_moth', 'x_gulp']};
 function sfxRestNeed(add, first) {
   const near = (c, ...L) => {
     if (c) for (const k of L) add(k, 1), (SX.near[k] = SX.t);
@@ -185,7 +193,7 @@ function sfxRestNeed(add, first) {
   else near(G.bossDone && room, 'x_in');
   // v0.77 방의 보스: 문 앞에서부터 첫 목소리를 만들어 둔다. 짧은 목소리와 자주 나는 것은 두 벌
   if (room && room.boss && (G.hid ? !G.hid.done : G.bossDone)) near(true, 'v_' + room.boss + '+');
-  if (G.hid && G.hid.boss && !G.hid.done) {
+  if (G.hid && room.boss && !G.hid.done) { // 보스가 나중에 오는 방(열차 · 저택)도 들어서면서부터
     add('v_' + room.boss, 3);
     for (const k of SFX_HID[G.hid.k]) add(k, 2);
   }

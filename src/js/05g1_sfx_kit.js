@@ -242,6 +242,15 @@ function sfxKit(M, B) {
     },
     /* 쇠끼리 챙: 낮은 k는 굵은 쇠 */
     clang = (x, at, v, k = 1, tau = 0.09) => x.modes({at, L: [[612 * k, 0.6, tau * 0.7], [1130 * k, 0.8, tau], [1694 * k, 0.8, tau * 0.85], [2480 * k, 0.65, tau * 0.6], [3560 * k, 0.45, tau * 0.4], [5120 * k, 0.3, tau * 0.22]], v: 0.5 * v}).noise({at, d: 0.03, e: env(0.0004, 0.001, 0.005), f: 2300 * k, q: 0.7, v: 0.9 * v}),
+    /* 톱니를 넘는 걸쇠 하나(v0.78). 이어서 부르면 태엽이 풀리거나 감긴다: 값은 모델이 「래칫」으로 알아들을 때까지 맞춘 것 */
+    pawl = (x, at, v, k = 1) => {
+      const j = k * (0.99 + 0.02 * x.r()),
+        e = env(0.0012, 0.0008, 0.0038);
+      return x
+        .modes({at, L: [[1828.9 * j, 0.7, 0.004], [2787.2 * j, 0.572, 0.0032], [6114 * j, 0.142, 0.0022]], v: 0.388 * v})
+        .noise({at, d: 0.03, e, f: 4509.4 * j, q: 1.178, v: 1.206 * v})
+        .noise({at: at + 0.0161, d: 0.03, e, f: 2962.7 * j, q: 1.178, v: 0.88 * v});
+    },
     /* 얇은 날이 스릉 */
     blade = (x, at, v, k = 1, tau = 0.07) => x.modes({at, L: [[2140 * k, 0.6, tau], [3390 * k, 0.8, tau * 1.2], [3425 * k, 0.55, tau * 1.1], [5210 * k, 0.5, tau * 0.75], [7480 * k, 0.3, tau * 0.4]], v: 0.4 * v, soft: 0.004}),
     /* 바람을 가르는 날 */
@@ -380,7 +389,7 @@ function sfxKit(M, B) {
     // 목청
     mouth, moan, breath, laugh, hoot, squeaks, creak, boing,
     // 물건
-    slam, gun, gavel, clack, ticktock, clang, shovel, blade, swish, whoosh, glass, chain, rubble, soil, shutter, claps, patter,
+    slam, gun, gavel, clack, pawl, ticktock, clang, shovel, blade, swish, whoosh, glass, chain, rubble, soil, shutter, claps, patter,
     // 바람 · 물 · 불 · 전기
     paper, flap, bubbles, splash, sizzle, vent, arc, thunder, rumble,
     // 말
