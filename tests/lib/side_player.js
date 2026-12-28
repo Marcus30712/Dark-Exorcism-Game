@@ -43,3 +43,11 @@ function spVillage(h, react, every) {
   for (const f of h.F) { const me = d(f, P), her = Math.min(...T.map(e => d(f, e)), 999), c = me + (me > her * 1.4 ? 80 : 0) - Math.min(her, 80) * 0.2; if (c < best) { best = c; g = f; } }
   spWalk(g || {x: 0, y: 30}, react, every, null, 7);
 }
+/* 유령 열차: 뚫린 굴로 간다. 신호수가 있으면 막힌 굴 앞에서 기다렸다가 마지막에 뚫린 굴로 비켜 벽에 부딪히게 한다(lure) */
+function spTrain(h, react, every, lure = true) {
+  const P = G.P, w = h.bridges.find(q => !q.past), sg = h.sg && G.time - h.sg.t0 > react + 0.25 ? h.sg : null, two = sg || (w && w.two ? w : null), left = w ? (P.y + 6 - w.y) / w.v : 9;
+  let x = Math.cos(h.t * 0.6) * 30;
+  if (two) x = lure && h.boss && !(h.boss.stun > 0) && left > 1.35 ? -two.open * 34 : two.open * HB2.x;
+  else if (w) x = w.gap;
+  spWalk({x, y: two || w ? P.y : 40}, react, every, null, two || w ? 9 : 4);
+}

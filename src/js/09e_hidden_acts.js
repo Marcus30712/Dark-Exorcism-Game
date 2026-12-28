@@ -19,8 +19,8 @@ const key=(()=>{const c=new P2X(26,30,.62,4),G='#e0b048',G2='#fff0a0';c.e(6,0,20
 const door=(()=>{const c=new P2X(44,58,.62,4);c.p([[4,58],[4,16],[12,4],[22,0],[32,4],[40,16],[40,58]],'#2a2030').p([[8,58],[8,18],[14,8],[22,4],[30,8],[36,18],[36,58]],'#6a3a28').r(21,6,2,52,'#3a2018').e(26,32,31,37,'#e0b048').r(11,24,8,12,'#8a5238').r(25,18,8,10,'#8a5238').r(11,42,8,12,'#8a5238').r(25,42,8,12,'#8a5238');return c.c.spr(L);})();
 return{D,chand,chair,table,key,door};})();
 const HID = {
-  train: {n: '유령 열차', g: '♜', at: 2, bgm: 'h01', d: '달리는 객차 지붕에서 1분을 버틴다. 낮은 굴다리가 다가오면 뚫린 곳으로 피한다.', lede: '고갯길 아래 폐역에 불 켜진 열차가 서 있습니다. 차장이 손짓합니다. 「표는 필요 없습니다. 내리실 수만 있다면요.」', tip: '굴다리의 뚫린 곳으로 피하라', win: '새벽 역에 내렸다', hw: 116, hh: 150,
-    end: 'win', mobs: ['gwihwa', 'mongdal'], step: hidTrain, ground: hidTrainGround, light: (h, cx, cy) => { for (const w of h.bridges) hidBridge(w, cx, cy); }, hud: () => HID.train.tip},
+  train: {n: '유령 열차', g: '♜', at: 2, bgm: 'h01', d: '달리는 객차 지붕에서 1분을 버틴다. 굴다리가 오면 뚫린 굴로 피한다. 흔들리는 등은 거짓이다. 신호수를 쓰러뜨리면 바로 이긴다.', lede: '고갯길 아래 폐역에 불 켜진 열차가 서 있습니다. 차장이 손짓합니다. 「표는 필요 없습니다. 내리실 수만 있다면요.」', tip: '굴다리의 뚫린 곳으로 피하라', win: '새벽 역에 내렸다', hw: 116, hh: 150,
+    end: 'win', mobs: ['gwihwa', 'mongdal'], step: hidTrain, ground: hidTrainGround, light: (h, cx, cy) => { for (const w of h.bridges) (w.two ? signalBridge : hidBridge)(w, cx, cy); signalLamps(h, cx, cy); }, hud: () => HID.train.tip},
   ball: {n: '가면무도회', g: '♛', at: 5, bgm: 'h02', d: '춤추는 손님들 사이에서 가짜 셋을 찾는다. 다가가 잠시 서 있으면 지목한다. 틀리면 괴물이 몰려온다.', lede: '빈집이어야 할 저택에서 왈츠가 흘러나옵니다. 문지기가 가면을 건넵니다. 「손님 가운데 몇 분은 초대받지 않으셨습니다.」', tip: '', win: '가면이 모두 벗겨졌다', hw: 165, hh: 210,
     end: 'lose', start: hidBallStart, step: hidBall, ground: hidBallGround, draw: hidBallDraw, hud: h => _t('{c} · {p} / 3', {c: HID_CLUE[h.clue], p: h.found})},
   house: {n: '뒤집힌 저택', g: '⚿', at: 4, bgm: 'h03', d: '불 꺼진 저택에서 열쇠 셋을 찾아 문으로 나간다. 등불 둘레만 보인다.', lede: '문을 열자 샹들리에가 바닥에서 솟아 있습니다. 천장을 딛고 선 것은 이쪽입니다. 등 뒤에서 문이 잠겼습니다.', tip: '', win: '문이 열리고 땅이 제자리로 돌아왔다', hw: 270, hh: 290,
@@ -177,13 +177,19 @@ const HB = {gap: 32, up: 34, down: 8}; // 뚫린 곳 반폭, 다리 두께
 function hidTrain(h, dt) {
   const P = G.P;
   if (h.sp <= 0) {
-    h.sp = 1.1 - h.t * 0.006;
+    h.sp = (1.1 - h.t * 0.006) * (h.boss ? HB2.mobs : 1);
     for (const s of [-1, 1]) hidMob(s * (HID.train.hw + 6), P.y + rnd(-150, 150));
   }
+  // v0.78 신호수가 내려선 뒤로는 굴이 둘이다(09i). 등이 먼저 보이고 굴다리가 온다
+  if (h.t >= HB2.from && !h.boss) signalLand(h);
   h.bt -= dt;
+  if (h.boss && !h.sg && h.bt <= HB2.see && h.t + h.bt < HID_T - 3) signalCue(h);
   if (h.bt <= 0 && h.t < HID_T - 3) {
     h.bt = 7.4 - h.t * 0.035;
-    h.bridges.push({y: P.y - Math.max(H / 2, 250) - 40, gap: rnd(-78, 78), v: 135 + h.t * 1.3, past: false});
+    const w = {y: P.y - Math.max(H / 2, 250) - 40, gap: rnd(-78, 78), v: 135 + h.t * 1.3, past: false};
+    if (h.sg) Object.assign(w, {two: true, open: h.sg.open, gap: h.sg.open * HB2.x, top: h.sg.y});
+    h.bridges.push(w);
+    h.sg = null;
     sfx('x_whistle');
   }
   for (const w of h.bridges) {
@@ -192,10 +198,15 @@ function hidTrain(h, dt) {
     if (!w.past) {
       if (w.y > P.y + 6) {
         w.past = true;
-        if (Math.abs(P.x - w.gap) > HB.gap) hidHurt(0.2);
+        if (Math.abs(P.x - w.gap) > hbGap(w)) hidHurt(0.2);
       }
     }
-    for (const e of G.enemies) if (!e.dead && y0 <= e.y && w.y > e.y && Math.abs(e.x - w.gap) > HB.gap) hurt(e, e.maxHp * 2, 0, 0, 0, true);
+    for (const e of G.enemies)
+      if (!e.dead && y0 <= e.y && w.y > e.y && Math.abs(e.x - w.gap) > hbGap(w)) {
+        if (e.side) signalWall(h, e);
+        else hurt(e, e.maxHp * 2, 0, 0, 0, true);
+        if (h.done) return;
+      }
   }
   h.bridges = h.bridges.filter(w => w.y < P.y + H / 2 + 80);
 }
