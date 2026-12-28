@@ -21,9 +21,8 @@ with sync_playwright() as p:
         ctx = br.new_context(locale='ko-KR', **vopt); ctx.add_init_script("window.requestAnimationFrame=()=>0;"); ctx.route('**/fonts.g*/**', lambda r: r.abort())
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('file://' + str(pathlib.Path(game).resolve())); pg.wait_for_timeout(400)
         pg.evaluate("(ids)=>{for(const id of ids)meta.seen[id]={s:1,k:1};saveMeta();openCodex('title');codexTab='dogam';renderCodex();}", NEW); pg.wait_for_timeout(300)
-        h = pg.evaluate("()=>document.querySelector('#codexBody').innerText")
-        for id_n in pg.evaluate('ids=>ids.map(i=>EN[i].n)', NEW):
-            if id_n not in h: fails.append(f'{vname} ① 도감에 「{id_n}」 없음')
+        for id_n, h in pg.evaluate("ids=>ids.map(i=>{dgPick(i);return [EN[i].n,document.querySelector('#codexBody').innerText]})", NEW):  # v0.76부터 고른 괴물의 카드 한 장만 보인다
+            if id_n not in h: fails.append(f'{vname} ① 도감에서 골라도 「{id_n}」 없음')
         if '68' not in pg.evaluate("()=>document.querySelector('#codexSum').innerText"): fails.append(f'{vname} ① 도감 수 68 아님')
         pg.screenshot(path=str(OUT / f'{vname}_codex.png'), full_page=True)
         o = pg.evaluate(OVER)

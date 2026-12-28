@@ -667,7 +667,7 @@ function applyOpt(o) {
 /* ======================= screens ======================= */
 const ARM_MS = 500; // 입력 보호: 고르기 창이 열린 뒤 0.5초 동안 누름 무시(프로젝트 규칙 0.3~0.6초, v17.2에서 0.18초 → 0.5초로 되돌림)
 const PREP_ARM = 350; // v0.64 창을 여닫는 단추를 두 번 누르면 바뀐 화면의 같은 자리에 있는 것까지 눌렸다(출정 준비의 카드와 「출정」, 수련장에서는 실링이 쓰임, 시작 화면에서는 다른 창이 열림)
-const PREP_SCREENS = new Set(['prep', 'shop', 'title', 'status', 'hub', 'arch', 'pause', 'over']);
+const PREP_SCREENS = new Set(['prep', 'shop', 'title', 'status', 'hub', 'arch', 'pause', 'over', 'codex']);
 const OVER_ARM = 900; // v0.67 「다시 출정」이 늘 화면 아래에 있다. 쓰러지는 순간 그 자리에서 이동하던 엄지가 결과를 보기도 전에 누르지 않게
 const PICK_SCREENS = new Set(['levelup', 'adv', 'bless', 'petpick', 'pick', 'chest', 'scene']);
 let armUntil = 0;
@@ -2241,6 +2241,8 @@ function openCodex(from) {
 /* 도감의 차례(v0.75): 막마다 일반 → 엘리트 → 중간 보스 → 막 보스. 같은 갈래 안에서는 표에 적힌 차례 */
 const dogamOf = st => ['n', 'e', 'm', 'b'].flatMap(c => DOGAM_IDS.filter(id => EN[id].st === st && EN[id].c === c));
 function renderCodex() {
+  $('#codex').classList.toggle('dgon', codexTab === 'dogam');
+  $('#codex').classList.remove('f1', 'f2', 'f3'); // 줄인 표시는 도감을 그린 뒤 fitWin이 다시 붙인다
   $('#tabTask').setAttribute('aria-selected', codexTab === 'task');
   $('#tabDogam').setAttribute('aria-selected', codexTab === 'dogam');
   $('#tabAnom').setAttribute('aria-selected', codexTab === 'anom');
@@ -2293,24 +2295,10 @@ function renderCodex() {
       return `<div class="${d ? 'done' : ''}"><img class="bd" src="${taskBadge(t)}" alt="${d ? _t('달성') : _t('미달성')}"><p style="margin:0"><b>${t.n}</b><span>${t.d}</span> <span class="pg">${d ? '' : `${v}/${t.need}`}</span></p><em>${t.rwText}</em></div>`;
     }).join('')}</div>`;
   } else {
-    const seen = Object.keys(meta.seen).length;
-    $('#codexSum').textContent = _t('만난 괴물 {seen} / {length}', {seen: seen, length: DOGAM_IDS.length});
-    const cat = {n: _t('일반'), e: _t('엘리트'), m: _t('중간 보스'), b: _t('막 보스')};
-    body.innerHTML = _t(
-      '<div class="dogam">{p}</div><p class="credit">괴물 이름과 유래는 저작권이 끝난 19세기 문학과 유럽 민담을 따랐고(괴물마다 출처 표기), 일부는 게임에서 지었습니다. 게임 속 행동은 놀이에 맞게 지어냈습니다.</p>',
-      {
-        p: STAGES.map(
-          (s, i) =>
-            `<h3>${actT(s)}</h3><div class="dgrid">${dogamOf(i + 1)
-              .map(id => {
-                const e = EN[id],
-                  m = meta.seen[id];
-                return `<div class="${m ? '' : 'unk'}"><img src="${big(ESPR[id].n, 3)}" alt=""><p style="margin:0;min-width:0"><b>${m ? e.n : '???'}</b><span>${cat[e.c]}${m ? _t(' · 퇴치 {k}', {k: m.k}) : ''}</span><span>${m ? e.d : _t('아직 만나지 못했다.')}</span>${m && e.src ? `<span class="src">${_t('출처: {s}', {s: e.src})}</span>` : ''}${m && ELITE_RAGE[id] ? `<span class="rage">${_t('성나면: {d}', {d: ELITE_RAGE[id].d})}</span>` : ''}${m ? nmLines(id) : ''}</p></div>`;
-              })
-              .join('')}</div>`
-        ).join('')
-      }
-    );
+    // v0.76 막과 괴물을 고르면 책자의 카드 한 장이 바뀐다(10c1_dogam.js)
+    $('#codexSum').textContent = _t('만난 괴물 {seen} / {length}', {seen: Object.keys(meta.seen).length, length: DOGAM_IDS.length});
+    body.innerHTML = dgHTML();
+    fitWin('codex');
   }
 }
 let shopTab = 'c'; // 수련장 탭: c 공통 수련 · p 개인 수련(v0.51)
@@ -3418,7 +3406,7 @@ function renderHelp() {
       _t('읽는 법'),
       ul([
         _t(
-          '괴물 이름과 유래는 공개 자료를 따랐고 일부는 게임에서 지었다(괴물 도감에 출처 표기). 게임 속 행동은 놀이에 맞게 지어냈다.'
+          '괴물 이름과 유래는 저작권이 끝난 19세기 문학과 유럽 민담을 따랐고(괴물 도감에 출처 표기) 일부는 게임에서 지었다. 게임 속 행동은 놀이에 맞게 지어냈다.'
         ),
         _t('중간 보스와 막 보스는 아래 기술을 섞어 쓴다.'),
         _t(

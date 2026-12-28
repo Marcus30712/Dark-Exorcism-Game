@@ -161,8 +161,6 @@
  "다섯 길 가운데 셋을 메우고 온다. 빈 길로 비킨다": "Rats fill three lanes out of five. Step into an empty one",
  "엘리트와 보스가 기술을 하나씩 더 쓰고, 보스는 무작위로 고른다. 중간 보스가 있는 동안 엘리트가 나오지 않는다.": "Elites and bosses gain one art each, and bosses choose at random. No elites appear beside a lieutenant.",
  "괴물 체력 +35%, 엘리트 +20%, 받는 피해 +25%(제4막부터 +100%). 엘리트와 보스의 기술이 둘씩 늘고 보스는 덜 쉰다. 제4막부터 막 보스는 변신할 때마다 엘리트를 부른다. 조력자가 드물다. 출정 뒤 실링 +30%.": "Monster health +35%, elites +20%, damage taken +25% (+100% from Act IV). Elites and bosses gain two arts each, and bosses rest little. From Act IV, act bosses call an elite each time they change form. Your ally seldom comes. Shillings after each night +30%.",
- "어려움: {n} · {d}": "Hard: {n} · {d}",
- "보통부터: {n} · {d}": "From Normal: {n} · {d}",
  "온 바닥이 물들면 <b>밝은 테를 두른 자리</b>만 안전하다. 바깥에서 조여 오는 테가 그 자리에 닿으면 터진다. 빛이 온 방을 덮을 때는 그늘진 자리로 들어간다.": "When the whole floor is stained, only <b>the places ringed with light</b> are safe. It bursts when the ring closing in from outside touches them. When light floods the room, step into the shaded places.",
  "중간 보스와 막 보스는 아래 기술을 섞어 쓴다.": "Lieutenants and act bosses use the arts below in turn.",
  "난이도가 오르면 엘리트와 보스마다 기술이 는다. 보통에서는 하나, 어려움에서는 둘이다. 보스는 그 기술로 싸움을 열고, 변신한 뒤에는 한 박자 더 이어 간다. 피하는 법은 퇴마 수첩의 괴물 도감에 있다.": "As the difficulty rises, every elite and boss gains arts: one on Normal, two on Hard. Bosses open the fight with these, and once changed in form they carry them on one beat longer. How to escape each is told in the Bestiary in the Casebook.",

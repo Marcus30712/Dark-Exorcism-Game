@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '유물상과 대장장이에서 무엇을 내려놓아도 되는지, 새로 받을 것이 지금 가진 것과 짝이 맞는지 보입니다. 짝이 될 것이 남아 있으면 셋 가운데 하나는 꼭 그것입니다',
-  '아이폰의 홈 화면 앱에서 글이 맨 위의 흐린 띠 아래에서 시작하고, 게임이 화면 맨 아래까지 차도록 했습니다',
-  '괴물 도감이 막마다 일반, 엘리트, 중간 보스, 막 보스 순서로 놓입니다'
+  '괴물 도감이 그림 카드로 바뀌었습니다. 막과 괴물을 고르면, 그 막의 풍경 속에 선 괴물과 함께 설명, 기술, 출처를 카드 한 장으로 볼 수 있습니다',
+  '휴대폰에서 열한 화면을 내려야 하던 괴물 도감이 한 화면에 들어옵니다',
+  '퇴마 수첩의 「돌아가기」가 늘 화면에 보입니다. 긴 목록을 끝까지 내리지 않아도 됩니다'
 ];
 const WHATS_NEW_EN = [
-  'The relic dealer and the blacksmith now show what is safe to lay down and what matches the things you hold. As long as a match remains, one of the three always matches',
-  'In the iPhone home-screen app, text now starts below the blurred strip at the top, and the game is made to reach the very bottom of the screen',
-  'The bestiary now runs, act by act, from common monsters to elites, the lieutenant and the act boss'
+  'The bestiary is now a book of picture cards. Choose an act and a monster, and a single card shows it in the scenery of that act, with its story, its arts and its source',
+  'The bestiary, which ran to eleven screens on a phone, now fits on one',
+  'In the Casebook, Go Back now stays in view, so there is no need to scroll to the end of a long list'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

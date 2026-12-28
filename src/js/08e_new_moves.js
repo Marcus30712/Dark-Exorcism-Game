@@ -12,11 +12,7 @@ const nmBeats = (e, n, x = 1) => n + (e.p2 ? x : 0);
 /* 이 괴물이 이 판에서 쓰는 새 기술의 수(0·1·2) */
 const nmHas = e => (NEWM[e.bossKind || e.kind] ? Math.min(2, G.mods.moves | 0) : 0);
 
-/* 화면의 글: 도감의 두 줄 · 안내서와 원정 카드의 이름 */
-const nmLines = id =>
-  (NEWM[id] || [])
-    .map((m, i) => `<span class="nmv">${i ? _t('어려움: {n} · {d}', {n: qt(m.n), d: m.d}) : _t('보통부터: {n} · {d}', {n: qt(m.n), d: m.d})}</span>`)
-    .join('');
+/* 화면의 글: 안내서와 원정 카드의 이름(도감의 카드는 10c1_dogam.js의 dgText가 표를 바로 읽는다) */
 const nmNames = (id, n) => (NEWM[id] || []).slice(0, n).map(m => m.n);
 
 /* ---------- 기술 하나의 진행 ---------- */
