@@ -3,7 +3,7 @@
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 {
   const strip = h => String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), count = (h, re) => (h.match(re) || []).length;
-  const CAT = {n: '일반', e: '엘리트', m: '중간 보스', b: '막 보스'}, K = DOGAM_IDS;
+  const CAT = {n: '일반', e: '엘리트', m: '중간 보스', b: '막 보스', s: '곁가지 보스'}, K = DOGAM_IDS, N = K.length; // v0.77 68 → 70: 수를 적지 않고 도감에서 읽는다
   // ① 출처는 설명과 따로 적는다. 열하나는 설명 끝에 「출처: …」가 붙어 있어, 카드에서 설명과 출처를 다른 크기로 적을 수 없었다. 두 언어 모두
   for (const id of K) {
     const e = EN[id], d = I18N.en[e.d], s = I18N.en[e.src];
@@ -20,21 +20,21 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     meta.seen = {}; for (const id of K) meta.seen[id] = {s: 1, k: 1284};
     let h = open();
     for (const id of K) {
-      const e = EN[id], t = strip(card(h, id)), want = [CAT[e.c], actT(STAGES[e.st - 1]), '퇴치 1,284', e.n, e.d, '출처: ' + e.src];
+      const e = EN[id], t = strip(card(h, id)), want = [CAT[e.c], e.c === 's' ? dgWhere(id) : actT(STAGES[e.st - 1]), '퇴치 1,284', e.n, e.d, '출처: ' + e.src];
       if (ELITE_RAGE[id]) want.push('성나면', ELITE_RAGE[id].d);
       (NEWM[id] || []).forEach((m, i) => want.push(`${['보통부터', '어려움'][i]} ${qt(m.n)} ${m.d}`)); // 기술의 이름은 따옴표로 묶어 설명과 가른다(색만 달리하면 「푸른 불꽃 켜진 차례대로」처럼 이어 읽힌다)
       const miss = want.filter(w => !t.includes(strip(w))); ok(!miss.length, `${e.n}의 카드에 없는 글 ${JSON.stringify(miss)}`);
       ok(t.indexOf(e.n) < t.indexOf(e.d) && t.indexOf(e.d) < t.indexOf('출처: '), `${e.n}: 이름 → 설명 → 출처의 차례`);
     }
-    ok($('#codexSum').textContent.includes('68') && !/NaN|undefined/.test(h), '만난 수 ' + $('#codexSum').textContent);
+    ok($('#codexSum').textContent.includes(String(N)) && !/NaN|undefined/.test(h), '만난 수 ' + $('#codexSum').textContent);
     // ③ 고르는 곳: 막 열, 괴물 예순여덟. 고른 것은 언제나 하나뿐이고 막 · 괴물 · 카드가 서로 맞는다
     const at = g => { const a = [...g.matchAll(/data-a="(\d+)"[^>]*aria-pressed="true"/g)].map(m => +m[1]), t = [...g.matchAll(/data-k="([^"]+)"[^>]*aria-pressed="true"/g)].map(m => m[1]), x = [...g.matchAll(/class="dg-x on" data-d="([^"]+)"/g)].map(m => m[1]), r = [...g.matchAll(/class="dg-r on" data-r="(\d+)"/g)].map(m => +m[1]); return {a, t, x, r}; };
     const same = (g, id, m) => { const v = at(g); ok(v.a.join() === String(EN[id].st) && v.r.join() === String(EN[id].st) && v.t.join() === id && v.x.join() === id, `${m}: ${JSON.stringify(v)} (기준 ${EN[id].st}막 ${id})`); };
-    ok(count(h, /data-a="/g) === 10 && count(h, /class="dg-t[ "]/g) === 68, `막 ${count(h, /data-a="/g)} · 괴물 ${count(h, /class="dg-t[ "]/g)}`);
+    ok(count(h, /data-a="/g) === 10 && count(h, /class="dg-t[ "]/g) === N, `막 ${count(h, /data-a="/g)} · 괴물 ${count(h, /class="dg-t[ "]/g)}`);
     const all = STAGES.flatMap((s, i) => dogamOf(i + 1)), press = f => { f(); renderCodex(); return body(); };
     same(h, all[0], '처음은 제1막의 첫 괴물'); same(press(() => dgPick('geuseunde')), 'geuseunde', '괴물을 고름'); same(press(() => dgAct(7)), dogamOf(7)[0], '막을 고르면 그 막의 첫 괴물');
     // 앞뒤로: 막을 넘어 예순여덟을 모두 돌고 끝에서 처음으로 이어진다
-    dgPick(all[0]); const seen = []; for (let i = 0; i < 68; i++) { seen.push(dgSel); dgGo(1); } ok(seen.join() === all.join() && dgSel === all[0], `다음으로 도는 차례가 도감의 차례와 다름 (${new Set(seen).size}마리)`); dgGo(-1); ok(dgSel === all[67], '처음에서 앞으로 가면 마지막 ' + dgSel);
+    dgPick(all[0]); const seen = []; for (let i = 0; i < N; i++) { seen.push(dgSel); dgGo(1); } ok(seen.join() === all.join() && dgSel === all[0], `다음으로 도는 차례가 도감의 차례와 다름 (${new Set(seen).size}마리)`); dgGo(-1); ok(dgSel === all[N - 1], '처음에서 앞으로 가면 마지막 ' + dgSel);
     // 고른 것은 창을 닫았다 열어도 남고, 수첩은 지금처럼 과업에서 열린다
     dgPick('samdu'); openCodex('title'); ok(codexTab === 'task', '수첩은 과업에서 열림'); codexTab = 'dogam'; renderCodex(); same(body(), 'samdu', '다시 열어도 고른 괴물');
     ok(/aria-label="[^"]*제3막 늑대 우는 고갯길/.test(h), '막 단추를 읽어 주는 글에 막 이름이 없음'); ok(K.every(id => new RegExp(`data-k="${id}"[^>]*aria-label="[^"]*${EN[id].n}`).test(h)), '괴물 칸을 읽어 주는 글에 이름이 없음');
@@ -42,7 +42,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     meta.seen = {gwihwa: {s: 1, k: 2}, geuseunde: {s: 1, k: 1}}; h = open(); const no = K.filter(id => !meta.seen[id]), leak = [], rest = Object.keys(meta.seen).reduce((q, id) => q.replace(card(q, id), ''), h); // 만난 괴물의 카드를 뺀 나머지(출처나 기술의 말이 우연히 겹친다)
     for (const id of no) { const e = EN[id], c = card(h, id), t = strip(c); ok(t.includes('???') && t.includes('아직 만나지 못했다.') && t.includes(CAT[e.c]) && !/퇴치|출처|성나면|보통부터/.test(t), `못 만난 ${id}의 카드: ${t.slice(0, 80)}`);
       for (const w of [e.n.length > 2 ? e.n : `>${e.n}<`, e.d, strip(e.src), ELITE_RAGE[id] && ELITE_RAGE[id].d, ...(NEWM[id] || []).flatMap(m => [m.n, m.d])]) if (w && rest.includes(w)) leak.push(`${id} ${w}`); }
-    ok(!leak.length, `못 만난 괴물의 글이 새어 나옴 ${leak.slice(0, 4)}`); ok(count(h, /class="dg-t unk"/g) === 66, `못 만난 칸의 표시 ${count(h, /class="dg-t unk"/g)}`);
+    ok(!leak.length, `못 만난 괴물의 글이 새어 나옴 ${leak.slice(0, 4)}`); ok(count(h, /class="dg-t unk"/g) === N - 2, `못 만난 칸의 표시 ${count(h, /class="dg-t unk"/g)}`);
     ok(strip(card(h, 'gwihwa')).includes('윌오더위스프') && $('#codexSum').textContent.includes('2'), '만난 괴물은 그대로');
     // 퇴치한 수가 빠진 저장(옛 저장, 손댄 저장 코드)도 연다. 앞 판은 「퇴치 undefined」로 열렸고, 새 카드는 수에 쉼표를 찍다 멈췄다
     { meta.seen = {gwihwa: {s: 1}, imugi: {}, geuseunde: true}; let err = ''; try { h = open(); } catch (e) { err = e.message; } ok(!err && ['gwihwa', 'imugi', 'geuseunde'].every(id => strip(card(h, id)).includes('퇴치 0')) && !/undefined|NaN/.test(h), `퇴치 수가 빠진 저장에서 ${err || strip(card(h, 'gwihwa')).slice(0, 60)}`); }

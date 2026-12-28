@@ -12,6 +12,7 @@ TOUCH = TOUCH + [(640, 360), (344, 882), (375, 553), (360, 560)]; PC = PC + [(80
 PADS = (('아이패드 에어 앱 눕힘', 1180, 820, (60, 0, 20, 0)), ('아이패드 미니 앱 눕힘', 1133, 744, (60, 0, 20, 0)), ('아이패드 9세대 앱 눕힘', 1080, 810, (56, 0, 0, 0)), ('아이패드 프로 앱 눕힘', 1366, 1024, (60, 0, 20, 0)), ('아이패드 에어 사파리 눕힘', 1180, 750, (0, 0, 20, 0)), ('아이패드 에어 앱 세움', 820, 1180, (60, 0, 20, 0)))
 # 넘어도 되는 작은 화면: (너비, 높이)나 아이폰의 이름: {말: 화면 몇 장까지}. 그 밖은 모두 한 장
 CAP = {(320, 568): {'en': 1.02}}
+KINDS = 70  # 도감의 괴물 수(v0.77 곁가지 보스 둘을 더해 68 → 70)
 # 그림 칸이 적어도 이만큼은 높아야 괴물이 보인다: 세운 화면 · 넓은 화면 · 눕힌 휴대폰
 SIDE = lambda w, h: w >= 560 and (h <= 580 or w < 960 and w > h)  # 눕힌 휴대폰의 놓는 법을 쓰는 크기(shell.html의 v0.76 묶음)
 SMALL = lambda w, h: w < 560 and h < 580  # 사파리 탭으로 연 아이폰 SE와 더 옛 휴대폰: 글이 긴 몇 마리는 그림이 납작하다(그래도 옛 도감의 36점보다 크다)
@@ -54,8 +55,8 @@ def judge(t, L, w, h, cap, safe=None):
         if one and not see(r['acts'] + r['tiles'] + r['go'] + [c]): say(f"막 · 괴물 · 카드가 처음 화면에 다 보이지 않음 {c}")
         if not near(base['acts'], r['acts']) or not near([base['card'][:3 if cap > 1.01 else 4]], [c[:3 if cap > 1.01 else 4]]) or not near(base['go'], r['go']) or not near(base['tiles'][:6], r['tiles'][:6]): say(f"고르니 줄이나 단추가 움직임 막 {base['acts'][:1]}→{r['acts'][:1]} 카드 {base['card']}→{c} 앞뒤 {base['go'][:1]}→{r['go'][:1]}")
         if r['lv'] != base['lv']: say(f"고르니 줄인 정도가 달라짐 f{base['lv']} → f{r['lv']}")
-        if len(r['tiles']) not in (6, 7, 68): say(f"괴물 칸이 {len(r['tiles'])}개")
-        if (w >= 960 and h > 580) != (len(r['tiles']) == 68 and not r['acts'] and not r['go']): say(f"넓은 화면의 놓는 법이 아님(또는 그 거꾸로) 칸 {len(r['tiles'])} 막 {len(r['acts'])} 앞뒤 {len(r['go'])}")
+        if len(r['tiles']) not in (6, 7, 8, KINDS): say(f"괴물 칸이 {len(r['tiles'])}개")
+        if (w >= 960 and h > 580) != (len(r['tiles']) == KINDS and not r['acts'] and not r['go']): say(f"넓은 화면의 놓는 법이 아님(또는 그 거꾸로) 칸 {len(r['tiles'])} 막 {len(r['acts'])} 앞뒤 {len(r['go'])}")
         if s[3] - s[1] < LOW(w, h): say(f"그림 칸이 낮음 {s[3] - s[1]:.0f}점 (기준 {LOW(w, h)})")
         k = r['canvas']; d = max(r['dpr'], round(k[0] / (s[2] - s[0])))
         if abs(k[0] - (s[2] - s[0]) * d) > 2 or abs(k[1] - (s[3] - s[1]) * d) > 2 or not near([k[2]], [s], 1.1): say(f"그림이 칸과 맞지 않아 늘어나거나 비어 보임 {k} {s}")
@@ -64,7 +65,7 @@ def judge(t, L, w, h, cap, safe=None):
         if r['tap'] < 32 or r['cell'] < 26 or r['arrow'] < 38: say(f"누르기 작음 단추 {r['tap']:.0f} · 칸 {r['cell']:.0f} · 앞뒤 {r['arrow']:.0f}")
         if r['waste']: say(f"쓸데없이 줄임 {r['waste']}")
         if r['hid']: say(f"다른 것에 가려 누를 수 없음 {r['hid'][:3]}")
-        if r.get('same', 0) > .005 or 'dark' in r and r['dark'] != (0 if r['k'] == 'all' else 68): say(f"그림이 만난 것과 어긋남(풍경이 비었거나, 못 만난 괴물이 보임) 다른 점 {r['same']} · 어두운 칸 {r['dark']}")
+        if r.get('same', 0) > .005 or 'dark' in r and r['dark'] != (0 if r['k'] == 'all' else KINDS): say(f"그림이 만난 것과 어긋남(풍경이 비었거나, 못 만난 괴물이 보임) 다른 점 {r['same']} · 어두운 칸 {r['dark']}")
         if r['top']: say(f"맨 위에서 열리지 않음 {r['top']}")
         if 'pix' in r:
             l, tp, rt, bt, n = r['pix']; tall = (bt - tp) * (s[3] - s[1]); wide = (rt - l) * (s[2] - s[0])
@@ -131,5 +132,5 @@ def main():
         br.close()
     fails += ['오류 ' + e for e in dict.fromkeys(errs)]
     if fails: print(f'FAIL codex_fit ({len(fails)})\n  ' + '\n  '.join(brief(fails)[:60])); sys.exit(1)
-    print(f"PASS codex_fit ({' '.join(only) if only else f'화면 {len(PC) + len(TOUCH)}가지와 아이폰 {len(SAFE)}가지 · 아이패드 {len(PADS)}가지'} × 두 언어 × 괴물 68마리를 만났을 때와 못 만났을 때)")
+    print(f"PASS codex_fit ({' '.join(only) if only else f'화면 {len(PC) + len(TOUCH)}가지와 아이폰 {len(SAFE)}가지 · 아이패드 {len(PADS)}가지'} × 두 언어 × 괴물 70마리를 만났을 때와 못 만났을 때)")
 if __name__ == '__main__': main()

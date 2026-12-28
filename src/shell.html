@@ -1461,7 +1461,7 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 .dg-a{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
 .dg-a button{height:38px;padding:0;border:1px solid var(--line);background:#12121c;color:#c9bea8;font:17px var(--f-disp)}
 .dg-a [aria-pressed="true"]{border-color:var(--gold);background:var(--gold);color:#1a1410}
-.dg-r{display:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dg-r{display:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .dg-r.on{display:grid}
 .dg-r>span{display:none}
 .dg-t{position:relative;display:grid;place-items:center;height:54px;min-width:0;padding:0;border:1px solid var(--line);background:#1d1c2a}
@@ -1530,12 +1530,15 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 .dg,#codex.f1 .dg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;min-height:0}
 .dg-a,.dg-p,.dg-n{display:none}
 .dg-l,#codex.f1 .dg-l{display:grid;grid-auto-rows:minmax(0,1fr);gap:4px}
-.dg-r,.dg-r.on{display:grid;grid-template-columns:136px repeat(7,50px);gap:5px}
+.dg-r,.dg-r.on{display:grid;grid-template-columns:136px repeat(8,var(--dgT));gap:4px;--dgT:43px}/* 막마다 여덟까지(v0.77 곁가지 보스). 좁은 PC에서는 카드의 너비를 지키려고 칸을 줄인다 */
 .dg-r>span{display:flex;flex-direction:column;justify-content:center;min-width:0;font:400 15px/1.2 var(--f-disp);color:#cfc4ac}
 .dg-r small{font:12px/1.2 var(--f-body);color:var(--gold)}
-html[lang="en"] .dg-r{grid-template-columns:178px repeat(7,50px)}
+html[lang="en"] .dg-r{grid-template-columns:178px repeat(8,var(--dgT))}
 html[lang="en"] .dg-r>span{white-space:nowrap}
 .dg-t,#codex.f1 .dg-t{height:auto}
+}
+@media (min-width:1400px) and (min-height:581px){
+.dg-r,.dg-r.on{--dgT:50px;gap:5px}
 }
 @media (min-width:960px) and (min-height:581px) and (max-height:680px){/* 낮은 PC 화면: 제목 · 탭 · 센 수를 한 줄에 두어 그만큼 그림을 키운다 */
 #codex{display:grid;grid-template:"h t s" auto "b b b" minmax(0,1fr) "g g g" auto/auto auto minmax(0,1fr);gap:12px 18px;align-items:center}

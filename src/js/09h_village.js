@@ -250,12 +250,29 @@ sideDef(
     r: 10,
     fly: 1,
     d: '인큐버스와 서큐버스. 잠든 사람의 가슴에 앉아 꿈을 꺼내 먹는다. 둘은 목숨 하나를 나누어 쓴다.',
-    src: '유럽 설화의 인큐버스와 서큐버스, 카조트 『사랑에 빠진 악마』(1772)'
+    src: '유럽 설화의 인큐버스와 서큐버스, 카조트 『사랑에 빠진 악마』(1772)',
+    sk: [
+      {n: '졸음 가루', d: '둥근 자리 셋에서 벗어난다. 가루가 남은 자리는 발이 느려진다.'},
+      {n: '눈 무늬', d: '날개의 눈이 뜨이면 멀어졌다가 탄 사이로 빠진다.'},
+      {n: '자리 바꿈', d: '둘 사이의 줄에서 비켜선다.'}
+    ]
   },
   VGA.twin[1]
 );
 /* 쌍둥이는 같은 이름표에 그림이 둘이라 제 그림을 고른다(07f의 drawBig이 부름) */
 BIG.twins.of = e => VGA.twin[e.g === 0 ? 0 : 1];
+/* 도감의 카드에는 둘이 나란히 선다(한 사람은 반 걸음 뒤에). 처음 볼 때 한 번 그린다 */
+BIG.twins.card = () => {
+  if (VGA.pair) return VGA.pair;
+  const [l, r] = [VGA.twin[0][0], VGA.twin[1][0]],
+    pd = l.pad || 0,
+    w = Math.round((l.w + r.w) * 0.88),
+    n = vfxCanvas(w + pd * 2, l.hgt + 7 + pd * 2, x => {
+      x.drawImage(l.n, 0, 0);
+      x.drawImage(r.n, w - r.w, 7);
+    });
+  return (VGA.pair = {...l, n, w, hgt: l.hgt + 7});
+};
 function villageGround(h, cx, cy) {
   const {hw, hh} = HID.village,
     top = -hh - 58;
@@ -348,6 +365,7 @@ HID.village = {
   n: '잠든 마을',
   g: '☽\uFE0E',
   at: 8,
+  boss: 'twins',
   bgm: 'h01',
   hw: 126,
   hh: 176,

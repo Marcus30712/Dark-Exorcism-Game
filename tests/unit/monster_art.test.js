@@ -5,7 +5,8 @@ const OLD=JSON.parse(fs.readFileSync('tests/fixtures/joseon_monster_art.json','u
 const sig=id=>{const e=EN[id];return (e.frames?e.frames[0]:TPL[e.t]).join('/');};
 const SHARE=[['dungap','honjwi'],['hwangchung','sikinchung']];   // 쥐 두 종 · 무덤 벌레와 어미는 색만 다름
 const seen={};let n=0;
-for(const id of DOGAM_IDS){n++;const s=sig(id);
+for(const id of DOGAM_IDS){if(EN[id].c==='s')continue; // v0.77 곁가지 보스는 조선판에 짝이 없고 큰 그림(BIG)으로 그린다: side_codex 시험이 본다
+ n++;const s=sig(id);
  ok(s!==OLD[id],EN[id].n+'('+id+'): 조선판 짝과 같은 그림');
  ok(!oldSet.has(s),EN[id].n+'('+id+'): 조선판에 있던 그림');
  if(seen[s]&&!SHARE.some(p=>p.includes(id)&&p.includes(seen[s])))fails.push(EN[id].n+' 와 '+EN[seen[s]].n+' 의 그림이 같음');seen[s]=seen[s]||id;

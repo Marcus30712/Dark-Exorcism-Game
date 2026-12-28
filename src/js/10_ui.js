@@ -362,9 +362,7 @@ function mergeRun() {
     'ev_coach',
     'ev_lamp',
     'ev_thief',
-    'hid_train',
-    'hid_ball',
-    'hid_house'
+    ...Object.keys(HID).map(k => 'hid_' + k) // 곁가지 막마다
   ])
     st[k] = (st[k] || 0) + (rs[k] || 0);
   st.hid = Math.max(st.hid || 0, rs.hid || 0); // v0.44 한 출정에서 통과한 곁가지 막
@@ -2239,7 +2237,7 @@ function openCodex(from) {
   show('codex');
 }
 /* 도감의 차례(v0.75): 막마다 일반 → 엘리트 → 중간 보스 → 막 보스. 같은 갈래 안에서는 표에 적힌 차례 */
-const dogamOf = st => ['n', 'e', 'm', 'b'].flatMap(c => DOGAM_IDS.filter(id => EN[id].st === st && EN[id].c === c));
+const dogamOf = st => ['n', 'e', 'm', 'b', 's'].flatMap(c => DOGAM_IDS.filter(id => EN[id].st === st && EN[id].c === c));
 function renderCodex() {
   $('#codex').classList.toggle('dgon', codexTab === 'dogam');
   $('#codex').classList.remove('f1', 'f2', 'f3'); // 줄인 표시는 도감을 그린 뒤 fitWin이 다시 붙인다
