@@ -12,7 +12,7 @@ function bgmWanted(st) {
     gain = 1;
   if (g) {
     id = g.hid ? HID[g.hid.k].bgm : (g.boss ? 'b' : 's') + String((Math.max(0, g.stage | 0) % STAGES.length) + 1).padStart(2, '0');
-    if (g.over) gain = 0;
+    if (g.over || (g.hid && g.hid.mus === 0)) gain = 0; // v0.78 무도회: 음악이 멎는다
     else if (st.modal) gain = 0.5;
   }
   if (st.muted) gain = 0;

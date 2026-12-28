@@ -50,9 +50,10 @@ function sideDown(e) {
   const h = G.hid;
   if (!h) return;
   particle(e.x, e.y - 12, '#e0b048', 36, 110, 0.9);
-  if (HID[h.k].fell) HID[h.k].fell(h, e);
+  const on = HID[h.k].fell && HID[h.k].fell(h, e); // true면 보스만 물러나고 방은 이어진다(오를라)
   sfxBoss(e, 'end');
-  hidEnd(true);
+  if (on) h.boss = null;
+  else hidEnd(true);
 }
 /* 공격 한 벌: sec초 동안 멈춰 서서 L = [[몇 초 뒤, 할 일], …]을 차례로 한다. 몇 번을 잇는지는 난이도를 따른다: sideN() = 쉬움 0 · 보통 1 · 어려움 2 */
 const sideN = () => G.mods.moves || 0;

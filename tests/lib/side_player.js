@@ -51,3 +51,20 @@ function spTrain(h, react, every, lure = true) {
   else if (w) x = w.gap;
   spWalk({x, y: two || w ? P.y : 40}, react, every, null, two || w ? 9 : 4);
 }
+/* 뒤집힌 저택: 눈에 보이는(130칸 안) 열쇠나 화살표가 일러 주는 열쇠로 간다. 없으면 방을 돌며 찾는다. 오를라가 곁에 있고(촛불) 거울이 가까우면 거울 둘레를 돌며 드러내 때린다(lure) */
+function spHouse(h, react, every, lure = true) {
+  const P = G.P, d = o => Math.hypot(o.x - P.x, o.y - P.y), K = h.K.filter(k => !k.got).sort((a, c) => d(a) - d(c));
+  let g = null;
+  if (h.found === 3) g = h.door;
+  else if (K[0] && (d(K[0]) < 130 || h.lost > 10)) g = K[0];
+  if (lure && h.boss && h.cold > 0.15 && h.found < 3 && h.M) { const m = [...h.M].sort((a, c) => d(a) - d(c))[0]; if (d(m) < 110 && !(g && d(g) < 60)) { const a = h.t * 1.5; g = {x: m.x + Math.cos(a) * 30, y: m.y + 14 + Math.sin(a) * 26}; } }
+  if (!g) { const L = [[0, -170], [180, -170], [180, 0], [180, 190], [0, 190], [-180, 190], [-180, 0], [-180, -170]]; h._w = h._w || 0; const [x, y] = L[h._w % 8]; if (Math.hypot(x - P.x, y - P.y) < 40) h._w++; g = {x, y}; }
+  spWalk(g, react, every, null, 6);
+}
+/* 가면무도회: 음악이 흐르면 가짜 손님에게 가 잠시 서 있고(단서를 읽는 데 1.2초), 멎으면 무희 곁으로 가 때린다. seek가 거짓이면 가짜를 찾지 않고 10초마다 멎기만 기다린다 */
+function spBall(h, react, every, seek = true) {
+  const P = G.P, e = h.boss, f = h.C.find(c => c.fake), known = f && (h._c === h.found ? G.time - h._ct > 1.2 + react : ((h._c = h.found), (h._ct = G.time), false));
+  if (!h.mus && h.mt > 0.9) return spWalk({x: e.x + (P.x < e.x ? -24 : 24), y: e.y + 6}, react, every, null, 6);
+  if (h.mus && seek && known && !h.again) return spWalk({x: f.x, y: f.y + 6}, react, every, null, 7);
+  const a = Math.atan2(P.y - e.y, P.x - e.x) + 0.35 * (h.gs || 1); spWalk({x: Math.cos(a) * 92, y: Math.sin(a) * 100}, react, every, null, 4);
+}
