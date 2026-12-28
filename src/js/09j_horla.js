@@ -26,6 +26,7 @@ function horlaMirrors(h) {
       if (far(o, h.M, Math.max(110, d)) && far(o, [...h.K, h.door], 60) && far(o, h.F, d > 100 ? 40 : 24) && far(o, [{x: 0, y: 0}], 70)) h.M.push(o);
     }
   h.cold = h.lean = 0;
+  HLA.look(); // 유리 그림을 미리: 처음 드러나는 순간에 만들면 그 장면이 멈칫한다
 }
 const horlaLit = (h, e) => h.M.some(m => Math.hypot(e.x - m.x, e.y - m.y - 12) < HL.see);
 function horlaStep(h, dt) {
@@ -36,7 +37,7 @@ function horlaStep(h, dt) {
       a = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => ({x: i * (E.hw - 40), y: j * (E.hh - 40)})).sort((q, w) => Math.hypot(w.x - P.x, w.y - P.y) - Math.hypot(q.x - P.x, q.y - P.y))[0],
       d = Math.hypot(a.x - P.x, a.y - P.y),
       k = Math.min(1, 210 / d);
-    h.boss = sideSpawn('horla', P.x + (a.x - P.x) * k, P.y + (a.y - P.y) * k, HL.sec, {cap: HL.cap, cd: 2.2, turn: 1, at: 0, pose: 0, bk: 0, hidden: true, inv: true});
+    h.boss = sideSpawn('horla', P.x + (a.x - P.x) * k, P.y + (a.y - P.y) * k, HL.sec, {cap: HL.cap, cd: 2.2, turn: 1, at: 0, pose: 0, bk: 0, hidden: true, inv: true, soft: 1});
     toastBig(EN.horla.n, _t('거울 앞에서만 맞는다'), 2.2);
   }
   const e = h.boss,
@@ -90,7 +91,7 @@ const HL_ACT = [
     for (let k = 0; k <= sideN(); k++)
       L.push([0.75 + k * HL.wave, () => {
         sfx('x_glass', e.x);
-        for (let i = 0; i < n; i++) ebul(e.x, e.y - 22, a0 + ((i + k / 2) / n) * TAU, 58);
+        for (let i = 0; i < n; i++) ebul(e.x, e.y - 22, a0 + ((i + k / 2) / n) * TAU, 58, {hl: 1});
       }]);
     sideAct(e, 0.8 + sideN() * HL.wave, L);
   }
@@ -130,19 +131,23 @@ function horlaFoe(h, e, dt) {
   if (e.bk > 0) return d < 130 ? [-Math.cos(a) * 58, -Math.sin(a) * 58] : [0, 0];
   return d > 6 ? [Math.cos(a) * e.spd, Math.sin(a) * e.spd] : [0, 0];
 }
-/* 몰아냈다: 못 찾은 열쇠 가운데 가장 먼 것을 떨어뜨리고 창으로 사라진다. 방은 이어진다 */
+/* 몰아냈다: 못 찾은 열쇠 가운데 가장 먼 것을 떨어뜨리고 창으로 사라진다. 방은 이어진다.
+   그 뒤로는 남은 열쇠와 문의 자리가 화살표로 보인다(09e의 hidHouseEdge가 h.gone을 본다). 열쇠가 이미 내 곁에 있으면 옮기지 않는다 */
 function horlaFell(h, e) {
   const P = G.P,
     E = HID.house,
     k = h.K.filter(q => !q.got).sort((a, c) => Math.hypot(c.x - P.x, c.y - P.y) - Math.hypot(a.x - P.x, a.y - P.y))[0];
+  sideCut(e); // 예고하던 공격 · 날아가던 조각 · 들썩이던 가구까지
+  G.ebul = G.ebul.filter(q => !q.hl);
+  for (const o of h.F) o.w = 0;
   particle(e.x, e.y - 24, '#c8f0ff', 40, 120, 0.9);
   sfx('x_glass', e.x);
-  if (k) {
+  const drop = k && Math.hypot(k.x - P.x, k.y - P.y) > Math.hypot(e.x - P.x, e.y - P.y);
+  if (drop) {
     k.x = clamp(e.x, -E.hw + 16, E.hw - 16);
     k.y = clamp(e.y, -E.hh + 30, E.hh - 10);
-    h.lost = 0;
   }
-  toastBig(_t('오를라가 달아났다'), k ? _t('열쇠를 떨어뜨렸다') : _t('문으로 나가라'), 2);
+  toastBig(_t('오를라가 달아났다'), drop ? _t('열쇠를 떨어뜨렸다') : k ? _t('열쇠의 자리가 보인다') : _t('문으로 나가라'), 2);
   h.gone = true;
   return true;
 }

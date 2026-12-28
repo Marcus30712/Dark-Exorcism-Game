@@ -41,6 +41,39 @@
       // 버티면 이기고(가호), 쓰러뜨리면 일찍 이긴다. 등만 남는다
       { const h = land(6); step(60 * 46, () => { if (h.done) return; h.sp = 1e9; G.P.iframe = 9; G.P.hp = G.P.maxHp; }); ok(h.done === 'win' && h.t >= 60, '1분을 버티면 이김 ' + h.done + ' ' + h.t.toFixed(1)); }
       { const h = land(6), e = h.boss, c = G.coins; sideLose(e, 2); ok(h.done === 'win' && h.D && h.D.length === 1, '쓰러뜨리면 바로 이기고 등이 남음'); step(200); ok(modal === 'bless' && !G.hid, '별자리의 가호 ' + modal); show(null); }
+      // 급행: 지붕 어디에 서 있어도, 가장 느린 퇴마사라도 0.3초 뒤에 알아채고 뛰면 피한다(검토: 가장자리에서는 바로 뛰어도 늦었다)
+      for (const hero of ['gravedigger', 'professor', 'acrobat'])
+        for (const diff of ['easy', 'normal', 'hard'])
+          for (const x0 of [116, 100, 80, 50, -116, -90]) {
+            const h = land(5, hero, false, 60, diff), e = h.boss, P = G.P, seen = new Map();
+            calm(h);
+            G.warns.length = 0;
+            P.x = x0;
+            P.y = 60;
+            P.hp = P.maxHp;
+            P.iframe = 0;
+            e.x = 0;
+            e.y = -140;
+            SG_ACT[1](h, e);
+            let low = 1;
+            step(60 * 5, () => {
+              calm(h);
+              h.bt = 9;
+              h.bridges.length = 0;
+              e.x = 0;
+              e.y = -140;
+              for (const w of G.warns) if (!seen.has(w)) seen.set(w, G.time);
+              const L = [...seen].filter(([w, t]) => G.warns.includes(w) && G.time - t >= 0.3).map(([w]) => w.x), free = x => L.every(c => Math.abs(x - c) > 38 + 6);
+              let to = P.x;
+              for (let d = 0; d < 240 && !free(to); d++) to = clamp(P.x + (d & 1 ? 1 : -1) * (d >> 1), -116, 116);
+              joy = Math.abs(to - P.x) > 0.6 ? {active: true, ox: 0, oy: 0, x: Math.sign(to - P.x) * 30, y: 0} : null;
+              low = Math.min(low, P.hp / P.maxHp);
+            });
+            joy = null;
+            ok(low === 1, `${hero} ${diff}: ${x0}에 서서 0.3초 뒤에 뛰어도 급행에 맞음`);
+          }
+      // 버티면 이기는 방이라, 1분이 차는 바로 그 걸음에 쓰러져도 이긴 것이다(v0.77과 같다)
+      { const h = land(6); calm(h); h.t = HID_T - 1 / 120; h.bt = 99; G.P.hp = 0.001; G.P.iframe = 0; const s0 = HID.train.step; HID.train.step = (q, dt) => { s0(q, dt); hidHurt(0.5); }; step(3); HID.train.step = s0; ok(h.done === 'win', '1분이 차는 걸음에 쓰러짐: ' + h.done); }
       // 등을 읽는 사람은 이기고, 가만히 선 사람은 진다
       { const play = (f, seed) => { const h = enter(seed, 'professor', true, 60); spReset(); G.P.hp = G.P.maxHp; let t = 0; step(60 * 61, () => { if (!h.done) { t = h.t; f(h); } }); return [h.done, +t.toFixed(1), Math.round(100 * G.P.hp / G.P.maxHp)]; }, L = [1, 2, 3, 4].map(s => play(h => spTrain(h, 0.35, 6), s)), S = [1, 2, 3, 4].map(s => play(() => { joy = null; }, s)); ok(L.filter(r => r[0] === 'win').length >= 3, '읽는 사람 ' + JSON.stringify(L)); ok(S.filter(r => r[0] === 'lose').length >= 3, '가만히 선 사람 ' + JSON.stringify(S)); if (process.env.SHOW) console.log(JSON.stringify({L, S})); }
     }

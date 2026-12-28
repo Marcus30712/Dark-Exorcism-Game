@@ -21,9 +21,9 @@ return{D,chand,chair,table,key,door};})();
 const HID = {
   train: {n: '유령 열차', g: '♜', at: 2, bgm: 'h01', d: '달리는 객차 지붕에서 1분을 버틴다. 굴다리가 오면 뚫린 굴로 피한다. 흔들리는 등은 거짓이다. 신호수를 쓰러뜨리면 바로 이긴다.', lede: '고갯길 아래 폐역에 불 켜진 열차가 서 있습니다. 차장이 손짓합니다. 「표는 필요 없습니다. 내리실 수만 있다면요.」', tip: '굴다리의 뚫린 곳으로 피하라', win: '새벽 역에 내렸다', hw: 116, hh: 150,
     end: 'win', mobs: ['gwihwa', 'mongdal'], step: hidTrain, ground: hidTrainGround, light: (h, cx, cy) => { for (const w of h.bridges) (w.two ? signalBridge : hidBridge)(w, cx, cy); signalLamps(h, cx, cy); }, hud: () => HID.train.tip},
-  ball: {n: '가면무도회', g: '♛', at: 5, bgm: 'h02', d: '왈츠가 흐르는 동안 태엽 무희는 맞지 않는다. 가짜 손님 곁에 잠시 서서 찾아내면 음악이 멎는다. 틀리면 괴물이 몰려온다.', lede: '빈집이어야 할 저택에서 왈츠가 흘러나옵니다. 문지기가 가면을 건넵니다. 「손님 가운데 몇 분은 초대받지 않으셨습니다.」', tip: '', win: '왈츠가 끝났다', hw: 165, hh: 210,
+  ball: {n: '가면무도회', g: '♛', at: 5, bgm: 'h02', d: '음악이 멎을 때만 태엽 무희가 맞는다. 10초마다, 또 가짜 손님 곁에 서서 찾아내면 멎는다. 쓰러뜨리면 이긴다. 틀리면 괴물이 온다.', lede: '빈집이어야 할 저택에서 왈츠가 흘러나옵니다. 문지기가 가면을 건넵니다. 「손님 가운데 몇 분은 초대받지 않으셨습니다.」', tip: '', win: '왈츠가 끝났다', hw: 165, hh: 210,
     end: 'lose', start: hidBallStart, step: hidBall, ground: hidBallGround, draw: hidBallDraw},
-  house: {n: '뒤집힌 저택', g: '⚿', at: 4, bgm: 'h03', d: '불 꺼진 저택에서 열쇠 셋을 찾아 문으로 나간다. 등불 둘레만 보인다.', lede: '문을 열자 샹들리에가 바닥에서 솟아 있습니다. 천장을 딛고 선 것은 이쪽입니다. 등 뒤에서 문이 잠겼습니다.', tip: '', win: '문이 열리고 땅이 제자리로 돌아왔다', hw: 270, hh: 290,
+  house: {n: '뒤집힌 저택', g: '⚿', at: 4, bgm: 'h03', d: '불 꺼진 저택에서 열쇠 셋을 찾아 문으로 나간다. 보이지 않는 것이 따라온다. 거울 앞에서만 드러나고, 몰아내면 열쇠의 자리가 보인다.', lede: '문을 열자 샹들리에가 바닥에서 솟아 있습니다. 천장을 딛고 선 것은 이쪽입니다. 등 뒤에서 문이 잠겼습니다.', tip: '', win: '문이 열리고 땅이 제자리로 돌아왔다', hw: 270, hh: 290,
     end: 'lose', start: hidRooms, step: hidHouse, ground: hidHouseGround, draw: hidHouseDraw, light: hidHouseLight, edge: hidHouseEdge, hud: h => (h.found < 3 ? _t('열쇠를 찾아라 · {p} / 3', {p: h.found}) : _t('문으로 나가라'))}
 };
 const HID_T = 60;
@@ -140,6 +140,7 @@ function hidLeave() {
 function hidHurt(f) {
   const P = G.P;
   if (P.iframe > 0 || G.hid.done) return;
+  if (G.guardT > 0) return void (P.iframe = 0.3); // 게의 철갑: 방의 벽과 문에도
   P.hp -= P.maxHp * f;
   P.iframe = 0.9;
   P.hitT = 0.18;
@@ -170,7 +171,7 @@ function updHid(dt) {
   h.sp -= dt;
   if (h.boss && !h.said && h.t > 0.9) (h.said = 1), sfxBoss(h.boss, 'in'); // 문소리가 잦아든 뒤에 첫 목소리
   E.step(h, dt);
-  if (!h.done && h.t >= HID_T + (h.boss ? dt : 0)) hidEnd(E.end === 'win'); // 보스가 있는 방은 한 걸음 더: 끝나는 걸음에 쓰러뜨려도 이긴 것
+  if (!h.done && h.t >= HID_T + (h.boss && E.end !== 'win' ? dt : 0)) hidEnd(E.end === 'win'); // 밀려나는 방에 보스가 있으면 한 걸음 더: 끝나는 걸음에 쓰러뜨려도 이긴 것
 }
 /* ── 유령 열차 ── */
 const HB = {gap: 32, up: 34, down: 8}; // 뚫린 곳 반폭, 다리 두께
@@ -249,7 +250,7 @@ function hidBall(h, dt) {
     bd = 26 * 26;
   for (const c of h.C) {
     const d = (P.x - c.x) ** 2 + (P.y - c.y) ** 2;
-    if (!c.bad && d < bd) {
+    if (!c.bad && (h.mus || c.fake) && d < bd) { // 멎은 동안은 무희를 때리는 때라 엉뚱한 손님을 지목하지 않는다
       bd = d;
       t = c;
     }
@@ -604,7 +605,7 @@ function drawHidEdge(cx, cy) {
 function hidHouseEdge(h, cx, cy) {
   const P = G.P;
   if (h.found === 3) return edgeArrow(h.door.x, h.door.y - 18, cx, cy, '#ffe08a');
-  if (h.lost < 10) return; // 열 초 동안 못 찾으면 가장 가까운 열쇠 쪽을 알려 준다
+  if (h.lost < 10 && !h.gone) return; // 열 초 동안 못 찾거나 오를라를 몰아냈으면 가장 가까운 열쇠 쪽을 알려 준다
   const k = h.K.filter(q => !q.got).sort((a, d) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(d.x - P.x, d.y - P.y))[0];
   edgeArrow(k.x, k.y, cx, cy, '#ffe08a');
 }

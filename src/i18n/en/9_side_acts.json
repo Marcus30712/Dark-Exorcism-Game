@@ -60,8 +60,9 @@
  "거울 앞으로 꾀어라 · 열쇠 {p} / 3": "Lure it to a mirror · keys {p} / 3",
  "오를라가 달아났다": "The Horla has fled",
  "열쇠를 떨어뜨렸다": "It let fall a key",
+ "열쇠의 자리가 보인다": "Now you see where the keys lie",
  "태엽 무희": "The Clockwork Dancer",
- "도자기로 빚은 자동인형. 태엽이 도는 동안에는 칼도 총도 듣지 않는다.": "An automaton of porcelain. While her spring runs, neither blade nor bullet will bite.",
+ "밀랍 얼굴의 자동인형. 태엽이 도는 동안에는 칼도 총도 듣지 않는다.": "An automaton with a face of wax. While her spring runs, neither blade nor bullet will bite.",
  "E. T. A. 호프만 「모래 사나이」(1816)의 자동인형": "The automaton in E. T. A. Hoffmann, The Sandman (1816)",
  "왈츠의 물결": "The Waltz in Waves",
  "음표가 비는 곳을 따라 함께 돈다": "Turn with the gap between the notes",
@@ -69,10 +70,11 @@
  "음악이 이어지기 앞서 물러난다": "Draw back before the music resumes",
  "미끄러지는 발끝": "The Gliding Step",
  "절반 아래에서. 줄을 벗어난다": "Below half health. Leave the line",
- "왈츠가 흐르는 동안 태엽 무희는 맞지 않는다. 가짜 손님 곁에 잠시 서서 찾아내면 음악이 멎는다. 틀리면 괴물이 몰려온다.": "The clockwork dancer cannot be hurt while the waltz plays. Stand by the impostor a moment to stop it. Accuse wrongly, and monsters come.",
+ "음악이 멎을 때만 태엽 무희가 맞는다. 10초마다, 또 가짜 손님 곁에 서서 찾아내면 멎는다. 쓰러뜨리면 이긴다. 틀리면 괴물이 온다.": "Fell the clockwork dancer: she is hurt only when the music stops, every ten seconds or when you expose the impostor. Err, and monsters come.",
  "왈츠가 끝났다": "The waltz is over",
  "{c:을} 찾아라": "Find: {c}",
  "음악이 멎었다 · 지금 때려라": "The music has stopped · strike now",
  "가짜를 찾아냈다": "The impostor is found",
- "음악이 멎었다": "The music has stopped"
+ "음악이 멎었다": "The music has stopped",
+ "불 꺼진 저택에서 열쇠 셋을 찾아 문으로 나간다. 보이지 않는 것이 따라온다. 거울 앞에서만 드러나고, 몰아내면 열쇠의 자리가 보인다.": "Find three keys in the dark and leave by the door. Something unseen follows, shown only by mirrors. Drive it off to see where the keys lie."
 }

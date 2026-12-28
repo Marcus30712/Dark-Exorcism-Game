@@ -690,6 +690,11 @@
           };
         hear('무도회: 무희의 첫 목소리', 'v_dancer+', () => run(70, far), {after: 0, ready: true});
         hear('무도회: 음악이 멎음', 'x_wind', () => run(700, far, () => !h.mus), {after: 0, ready: true});
+        hear('무도회: 다시 감기며 후려침', 'b_dash', () => run(200, () => {
+          for (const c of h.C) c.p = 0;
+          P.x = h.boss.x + 70;
+          P.y = h.boss.y + 20;
+        }, () => h.rw && !G.warns.some(w => w.sb === h.boss)), {after: 1, ready: true, not: ['b_fire']});
         hear('무도회: 다시 감김', 'x_turn', () => run(200, far, () => h.mus), {after: 0, ready: true});
         h.boss.hp = h.boss.maxHp * 0.4;
         const s = hear('무도회: 미끄러짐', 'b_dash', () => {

@@ -9,6 +9,8 @@ const SIDE_CAP = 0.07, // 1초에 깎일 수 있는 체력의 몫(중간 보스�
   SIDE_SOFT = 20; // 이 초가 지나면 받는 피해가 10초마다 한 배씩 커진다: 아무리 약해도 1분 안에 끝이 나게
 /* 방 보스와 싸우는 중인가: 바깥 막은 벌써 끝났지만(G.bossDone) 궁극 오의와 화살표는 막 보스 때처럼 돈다 */
 const sideFight = () => !!(G.hid && G.hid.boss && !hidOver());
+/* 지금 맞기도 하는가. 때가 되면 저절로 나가는 궁극 오의가 왈츠나 어둠 속에서 헛되이 나가지 않게 기다린다 */
+const sideOpen = () => sideFight() && !G.hid.boss.inv && !G.hid.boss.hidden;
 /* 보스 하나를 표에 올린다. art = [장면1, 장면2, 공격하는 모습…] */
 function sideDef(id, def, art) {
   EN[id] = {c: 's', t: 'evt', hp: 1, spd: 30, dmg: 12, r: 11, xp: 12, ...def};

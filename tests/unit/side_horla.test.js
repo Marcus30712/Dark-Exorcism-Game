@@ -30,10 +30,92 @@
       warn = w0; ebul = b0; const nm = `${diff}${mir ? ' 거울 앞' : ''}`, kinds = [...new Set(A.map(q => q.k))].sort().join(''); ok(A.length > 6 && Math.min(...A.map(q => q.o.t)) >= 0.7, `${nm}: 예고 ${Math.min(...A.map(q => q.o.t))}`); ok(kinds === (mir ? '012' : '01'), `${nm}: 쓰는 공격 ${kinds}`); ok(!cross, `${nm}: 줄이 직각으로 겹침 ${cross}`);
       const per = k => { const L = A.filter(q => q.k === k); let c = 0, last = -9; for (const q of L) { if (q.t - last > 1.7) c++; last = q.t; } return L.length / Math.max(1, c); }; for (const k of [0, 1]) ok(Math.abs(per(k) - n) < 0.35, `${nm}: ${k}번 공격을 잇는 수 ${per(k).toFixed(2)}`); if (mir) ok(N.length && N.every(q => q === [7, 9, 11][n - 1]), `${nm}: 물병 조각 ${N}`); }
     // 7. 몰아내면 못 찾은 열쇠 하나가 그 자리로. 방은 이어지고, 열쇠 셋이면 문으로 나가 이긴다
-    { const h = come(7), e = h.boss, P = G.P; calm(h); P.x = P.y = 0; P.iframe = 9; const m = h.M[0]; e.x = m.x; e.y = m.y + 14; h.K[0].got = true; h.found = 1; step(); e.x = m.x; e.y = m.y + 14; const at = [e.x, e.y], s0 = ((meta.seen || {}).horla || {}).k || 0; sideLose(e, 2); const d = h.K.filter(k => !k.got && Math.hypot(k.x - at[0], k.y - at[1]) < 14); ok(d.length === 1 && h.K.length === 3 && h.found === 1, '열쇠 하나를 떨어뜨림 ' + JSON.stringify(h.K)); ok(!h.done && !h.boss && !sideFight(), '방은 이어짐 ' + h.done); step(30, () => { P.iframe = 9; h.sp = 1e9; }); ok(!G.enemies.some(q => q.side), '다시 오지 않음'); ok(!/거울/.test(HID.house.hud(h)), '할 일이 열쇠로 ' + HID.house.hud(h)); for (const k of h.K) if (!k.got) { P.x = k.x; P.y = k.y; P.iframe = 9; step(2); } ok(h.found === 3, '열쇠 셋 ' + h.found); P.x = h.door.x; P.y = h.door.y; step(3, () => { P.iframe = 9; }); ok(h.done === 'win', '문으로 나가 이김'); step(200); ok(!G.hid && G._next === 1, '실링 10과 함께 나옴'); }
+    { const h = come(7), e = h.boss, P = G.P; calm(h); const m = h.M[0]; P.x = m.x + 24; P.y = m.y + 40; P.iframe = 9; e.x = m.x; e.y = m.y + 14; h.K[0].got = true; h.found = 1; step(); e.x = m.x; e.y = m.y + 14; const at = [e.x, e.y], s0 = ((meta.seen || {}).horla || {}).k || 0; sideLose(e, 2); const d = h.K.filter(k => !k.got && Math.hypot(k.x - at[0], k.y - at[1]) < 14); ok(d.length === 1 && h.K.length === 3 && h.found === 1, '열쇠 하나를 떨어뜨림 ' + JSON.stringify(h.K)); ok(!h.done && !h.boss && !sideFight(), '방은 이어짐 ' + h.done); step(30, () => { P.iframe = 9; h.sp = 1e9; }); ok(!G.enemies.some(q => q.side), '다시 오지 않음'); ok(!/거울/.test(HID.house.hud(h)), '할 일이 열쇠로 ' + HID.house.hud(h)); for (const k of h.K) if (!k.got) { P.x = k.x; P.y = k.y; P.iframe = 9; step(2); } ok(h.found === 3, '열쇠 셋 ' + h.found); P.x = h.door.x; P.y = h.door.y; step(3, () => { P.iframe = 9; }); ok(h.done === 'win', '문으로 나가 이김'); step(200); ok(!G.hid && G._next === 1, '실링 10과 함께 나옴'); }
     { const h = come(8), e = h.boss; for (const k of h.K) k.got = true; h.found = 3; const was = JSON.stringify(h.K); sideLose(e, 2); ok(JSON.stringify(h.K) === was && !h.done, '열쇠를 다 찾은 뒤면 떨어뜨리는 것이 없음'); }
+    // 5-2. 거울 앞에 드러난 채로 닿아도 같은 약속이다: 한 번에 10%, 그리고 물러난다(검토: 몸통 피해가 먼저 들어와 절반까지 잃었다)
+    for (const diff of ['easy', 'normal', 'hard']) {
+      const h = come(5, 'professor', false, 100, diff), e = h.boss, P = G.P, m = h.M[0];
+      calm(h);
+      P.hp = P.maxHp;
+      let t = -1, first = null, back = 0;
+      step(60 * 6, () => {
+        calm(h);
+        h.t = 10;
+        P.x = m.x + 6;
+        P.y = m.y + 24;
+        if (t < 0) (e.x = m.x - 30), (e.y = m.y + 18), (e.bk = 0), (P.iframe = 0);
+        t++;
+        if (first === null && P.hp < P.maxHp) first = t;
+        if (first !== null && t < first + 170) back = Math.max(back, e.bk);
+        if (first !== null && t === first + 170) h.lostHp = (P.maxHp - P.hp) / P.maxHp;
+      });
+      ok(first !== null && Math.abs(h.lostHp - 0.1) < 0.005 && back > 2.5, `${diff}: 거울 앞에서 닿으면 10% 한 번과 물러남 ${JSON.stringify({first, lost: h.lostHp, back})}`);
+    }
+    // 7-2. 몰아낸 뒤에는 예고하던 공격도 조각도 남지 않는다. 들썩이던 가구도 가라앉는다
+    for (const [turn, wait] of [[2, 24], [0, 24], [1, 58]]) {
+      const h = come(7, 'professor', false, 100, 'hard'), e = h.boss, P = G.P, m = h.M[1];
+      calm(h);
+      h.F[0].x = m.x + 70;
+      h.F[0].y = m.y + 50;
+      e.turn = turn;
+      e.cd = 0;
+      step(wait, () => {
+        h.sp = 1e9;
+        P.iframe = 9;
+        P.x = m.x + 30;
+        P.y = m.y + 44;
+        e.x = m.x;
+        e.y = m.y + 14;
+        e.bk = 0;
+        if (e.at > 0) e.cd = 9;
+      });
+      const pend = G.warns.length + G.ebul.length;
+      sideLose(e, 2);
+      P.hp = P.maxHp;
+      P.iframe = 0;
+      step(90, () => ((h.sp = 1e9), (P.x = m.x + 30), (P.y = m.y + 44)));
+      ok(pend > 0 && P.hp === P.maxHp && !G.ebul.length && !h.F.some(o => o.w || o.v), `몰아낸 뒤 ${turn}번 공격이 남음 ${JSON.stringify({pend, hp: P.hp / P.maxHp, bul: G.ebul.length, w: h.F.filter(o => o.w).length})}`);
+    }
+    // 7-3. 떨어뜨린 열쇠가 나에게서 더 멀어지지는 않는다. 몰아내면 남은 열쇠의 자리를 곧바로 일러 준다
+    {
+      const h = come(9), e = h.boss, P = G.P, [a, c, k] = h.K;
+      a.got = c.got = true;
+      h.found = 2;
+      P.x = k.x + 26;
+      P.y = k.y;
+      e.x = k.x > 0 ? -200 : 200;
+      e.y = k.y > 0 ? -200 : 200;
+      const was = [k.x, k.y];
+      sideLose(e, 2);
+      ok(k.x === was[0] && k.y === was[1], '코앞의 열쇠를 가져가지 않음 ' + [k.x, k.y, ...was]);
+    }
+    {
+      const h = come(9), e = h.boss, P = G.P, a0 = edgeArrow, L = [];
+      P.x = P.y = 0;
+      h.K[0].x = 200;
+      h.K[0].y = 0;
+      h.lost = 0;
+      edgeArrow = (...q) => L.push(q);
+      HID.house.edge(h, -100, -160);
+      const before = L.length;
+      sideLose(e, 2);
+      h.found = 1;
+      h.lost = 0;
+      HID.house.edge(h, -100, -160);
+      edgeArrow = a0;
+      ok(!before && L.length === 1, `몰아내면 열쇠의 자리가 곧바로 보임 ${before} → ${L.length}`);
+    }
+    // 드러나는 순간 멈칫하지 않게, 유리 그림은 방에 들어설 때 만들어 둔다
+    {
+      const l0 = HLA.look;
+      let n = 0;
+      HLA.look = () => (n++, l0());
+      enter(3);
+      HLA.look = l0;
+      ok(n > 0, '유리 그림을 미리 만들지 않음');
+    }
     // 8. 열쇠를 찾는 사람은 이기고, 가만히 선 사람은 진다
-    { const play = (f, seed) => { const h = enter(seed, 'professor', true, 100); spReset(); G.P.hp = G.P.maxHp; let t = 0; step(60 * 61, () => { if (!h.done) { t = h.t; f(h); } }); return [h.done, +t.toFixed(1)]; }, L = [1, 2, 3, 4, 5, 6].map(s => play(h => spHouse(h, 0.35, 6), s)), S = [1, 2, 3].map(s => play(() => { joy = null; }, s)); ok(L.filter(r => r[0] === 'win').length >= 4, '찾는 사람 ' + JSON.stringify(L)); ok(S.every(r => r[0] === 'lose'), '가만히 선 사람 ' + JSON.stringify(S)); if (process.env.SHOW) console.log(JSON.stringify({L, S})); }
+    { const play = (f, seed) => { const h = enter(seed, 'professor', true, 100); spReset(); G.P.hp = G.P.maxHp; let t = 0; step(60 * 61, () => { if (!h.done) { t = h.t; f(h); } }); return [h.done, +t.toFixed(1)]; }, L = [1, 2, 3, 4, 5, 6].map(s => play(h => spHouse(h, 0.35, 6, false), s)), S = [1, 2, 3].map(s => play(() => { joy = null; }, s)); ok(L.filter(r => r[0] === 'win').length >= 4, '찾는 사람 ' + JSON.stringify(L)); ok(S.every(r => r[0] === 'lose'), '가만히 선 사람 ' + JSON.stringify(S)); if (process.env.SHOW) console.log(JSON.stringify({L, S})); }
   }
   if (fails.length) { console.log('FAIL side_horla (' + fails.length + ')\n  ' + [...new Set(fails)].slice(0, 30).join('\n  ')); process.exitCode = 1; } else console.log('PASS side_horla');
 }

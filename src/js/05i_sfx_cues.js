@@ -277,6 +277,7 @@ function sfxBurst(w) {
   const line = w.kind === 'line',
     x = line ? w.x + (Math.cos(w.a) * w.len) / 2 : w.kind === 'flood' ? G.P.x : w.x;
   if (!line && (Math.abs(x - G.P.x) > W / 2 + 40 || Math.abs(w.y - G.P.y) > H / 2 + 40)) return;
+  if (w.snd) return void sfx(w.snd, x); // 색이 말해 주지 않는 것(태엽 무희의 휘두름)
   const who = G.boss ? G.boss.bossKind : '',
     id = w.fx === 'bolt' ? 'b_bolt' : w.col === SFX_STEAM ? 'b_steam' : SFX_HUE[who + w.col] || SFX_HUE[w.col] || SFX_BURST[warnMat(w)];
   sfx(id, x, line ? w.w >= 30 : w.r >= 32);

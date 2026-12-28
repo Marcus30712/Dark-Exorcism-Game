@@ -2304,7 +2304,7 @@ function updEnemies(dt, P) {
       }
       if (!e.fly) pushOut(e, e.r);
     }
-    if (d < e.r + P.r && P.iframe <= 0 && e.frz <= 0 && !e.inv && e.evt !== 'gobthief' && !(e.clT > 0) && !(e.prepT > 0)) {
+    if (d < e.r + P.r && P.iframe <= 0 && e.frz <= 0 && !e.inv && !e.soft && e.evt !== 'gobthief' && !(e.clT > 0) && !(e.prepT > 0)) {
       damageFrom(e.elite ? e.kind : e.ek || null, e.dmg);
       if (e.vr === 'hex') P.slowT = 1.5;
     }

@@ -15,14 +15,21 @@ const HB2 = {
   cd: 2.1,
   cd2: 1.6,
   lamp: 0.42, // 이어 던지는 틈
-  band: 1, // 급행이 이어 지나가는 틈
+  band: 1, // 급행의 띠를 예고하는 시간(적어도). bandTimes를 본다
   ring: 0.55
 };
 const hbGap = w => (w.two ? HB2.gap : HB.gap);
-/* 할 일 글과 체력 막대의 바로 아래(화면 칸). 등이 그 뒤에 숨지 않게 */
+/* 등을 거는 높이(화면 칸): 할 일 글과 체력 막대의 바로 아래. 눕힌 휴대폰은 거기가 내가 선 높이라 할 일 글의 위에 건다 */
 const hudLow = () => {
-  const r = $('#bossbar').getBoundingClientRect ? $('#bossbar').getBoundingClientRect() : null;
-  return r && r.bottom > 0 && typeof innerHeight === 'number' ? (r.bottom / innerHeight) * H + 12 : 88;
+  const at = q => {
+      const n = $(q),
+        r = n && n.getBoundingClientRect && typeof innerHeight === 'number' ? n.getBoundingClientRect() : null;
+      return r && r.bottom > 0 ? [(r.top / innerHeight) * H, (r.bottom / innerHeight) * H] : null;
+    },
+    bar = at('#bossbar'),
+    task = at('#evbar');
+  if (!bar) return 88;
+  return bar[1] + 12 < H * 0.4 || !task ? bar[1] + 12 : Math.max(26, task[0] - 30);
 };
 /* 굴다리가 오기 전의 등 */
 function signalCue(h) {
@@ -61,6 +68,12 @@ function trainNext(h) {
   if (w) return (P.y + 6 - w.y) / w.v;
   return h.t + h.bt < HID_T - 3 ? h.bt + (Math.max(H / 2, 250) + 46) / (135 + (h.t + h.bt) * 1.3) : 99;
 }
+/* 급행의 띠마다 예고할 시간. 첫 띠는 내가 띠 밖까지 뛰는 데 걸리는 만큼(가장자리에 선 느린 묘지기도 피할 수 있게), 가운데를 덮는 셋째는 조금 길게 */
+function bandTimes() {
+  const P = G.P,
+    v = 62 * P.spd * (P.slowT > 0 ? 0.6 : 1);
+  return [clamp(0.45 + Math.max(0, Math.abs(P.x) - 32) / v, HB2.band, 2.4), HB2.band, HB2.band + 0.25].slice(0, sideN() + 1);
+}
 const SG_ACT = [
   // 던진 등불: 내 발밑에 떨어져 타오른다. 이어 던지는 것은 조금 빗나간다
   (h, e) => {
@@ -79,13 +92,16 @@ const SG_ACT = [
   // 지나가는 급행: 옆 철길의 급행이 지붕의 셋째 몫을 훑는다. 내가 선 쪽 → 건너편 → 가운데
   (h, e) => {
     const s0 = G.P.x < 0 ? -1 : 1,
+      T = bandTimes(),
       L = [];
+    let at = 0;
     for (let k = 0; k <= sideN(); k++) {
       const s = [s0, -s0, 0][k];
-      L.push([k * HB2.band, () =>
-        warn({kind: 'line', x: s * 78, y: -HID.train.hh - 40, a: Math.PI / 2, len: HID.train.hh * 2 + 80, w: 76, t: 1, dmg: bdmg(), col: '#d8b890', flat: 1, sb: e, nm: k ? 1 : 0, on2: () => ((h.X = {s, t0: G.time}), sfx('x_express', s * 78))})]);
+      L.push([at, () =>
+        warn({kind: 'line', x: s * 78, y: -HID.train.hh - 40, a: Math.PI / 2, len: HID.train.hh * 2 + 80, w: 76, t: T[k], dmg: bdmg(), col: '#d8b890', flat: 1, sb: e, nm: k ? 1 : 0, on2: () => ((h.X = {s, t0: G.time}), sfx('x_express', s * 78))})]);
+      at += T[k];
     }
-    sideAct(e, sideN() * HB2.band + 1, L);
+    sideAct(e, at, L);
   },
   // 종소리: 둥글게 퍼진다. 이어지는 것은 앞의 것 사이로
   (h, e) => {
@@ -112,7 +128,7 @@ function signalFoe(h, e, dt) {
     e.cd = (e.hp < e.maxHp / 2 ? HB2.cd2 : HB2.cd) * G.mods.bossCd;
     e.turn = e.next;
     // 굴다리가 닿을 때 띠가 뚫린 굴을 덮고 있으면 피할 곳이 없다 → 그때는 다른 것을 하고 급행은 다음으로 미룬다
-    if (e.turn === 1 && trainNext(h) < (sideN() + 1) * HB2.band + 0.6) e.turn = e.alt = e.alt === 2 ? 0 : 2;
+    if (e.turn === 1 && trainNext(h) < bandTimes().reduce((a, t) => a + t, 0) + 0.6) e.turn = e.alt = e.alt === 2 ? 0 : 2;
     else e.next = (e.next + 1) % 3;
     SG_ACT[e.turn](h, e);
     sfxBoss(e, 'act');

@@ -26,6 +26,58 @@
     for (const [diff, n] of [['easy', 10], ['normal', 13], ['hard', 16]]) { const h = enter(6, 'professor', false, 120, diff), b0 = ebul, R2 = []; let cur = null; ebul = (...q) => { if (!cur || h.t - cur.t > 0.02) R2.push((cur = {t: h.t, a: []})); cur.a.push(((q[2] % TAU) + TAU) % TAU); b0(...q); }; step(60 * 9.5, () => { calm(h); G.P.x = 150; G.P.y = -200; }); ebul = b0; const gap = R2.map(r => { const a = r.a.sort((x, y) => x - y); return Math.max(...a.map((v, i) => (i ? v - a[i - 1] : v + TAU - a[a.length - 1]))); }), iv = R2.slice(1).map((r, i) => r.t - R2[i].t); ok(R2.length >= 7 && iv.every(v => Math.abs(v - 1.071) < 0.04), `${diff}: 세 박자마다 ${iv.map(v => v.toFixed(2))}`); ok(R2.every(r => r.a.length <= n && r.a.length >= n * 0.65), `${diff}: 음표 ${R2.map(r => r.a.length)}`); ok(gap.every(v => v > 1.1), `${diff}: 빈 곳 ${gap.map(v => v.toFixed(2))}`); const live = G.ebul.length; step(60, () => { calm(h); }); ok(live > 6 && !h.mus && !G.ebul.length, `${diff}: 멎으면 음표가 스러짐 ${live} → ${G.ebul.length}`); }
     // 6. 다시 감길 때: 멎은 시간이 끝나기 앞서 둘레를 0.7초 넘게 예고한다. 절반 아래면 나를 향해 미끄러진다
     for (const [diff, n] of [['easy', 1], ['normal', 2], ['hard', 3]]) { const h = enter(7, 'professor', false, 120, diff), e = h.boss, w0 = warn, A = []; warn = o => { if (o.sb === e) A.push({o, t: h.t, mus: h.mus}); w0(o); }; step(60 * 14, () => { calm(h); h.wait = 0; e.hp = e.maxHp; G.P.x = 60; G.P.y = 60; for (const c of h.C) c.p = 0; }); const re = A.filter(q => q.o.kind !== 'line'); ok(re.length === 1 && !re[0].mus && re[0].o.t >= 0.7 && re[0].o.dmg > 0, `${diff}: 다시 감길 때의 예고 ${JSON.stringify(re.map(q => q.o.t))}`); ok(!A.some(q => q.o.kind === 'line'), '절반 위에서는 미끄러지지 않음'); A.length = 0; h.t = 5; step(60 * 30, () => { h.t = Math.min(h.t, 40); calm(h); e.hp = e.maxHp * 0.4; G.P.x = Math.cos(G.time) * 70; G.P.y = Math.sin(G.time) * 70; for (const c of h.C) c.p = 0; }); warn = w0; const sl = A.filter(q => q.o.kind === 'line'); let c = 0, last = -9; for (const q of sl) { if (q.t - last > 1.9) c++; last = q.t; } ok(sl.length && sl.every(q => q.o.t >= 0.7 && q.mus) && Math.abs(sl.length / c - n) < 0.4, `${diff}: 미끄러짐 ${sl.length} / ${c}`); }
+    // 6-2. 음악이 멎은 동안에는 곁의 손님을 지목하지 않는다(무희를 때리느라 서 있는 것이다). 가짜만은 그때도 찾아낼 수 있다
+    {
+      const h = enter(5), stand = c => step(60 * 2.4, () => {
+        calm(h);
+        h.boss.hp = h.boss.maxHp;
+        G.P.x = c.x;
+        G.P.y = c.y;
+      });
+      step(30, () => calm(h));
+      dancerStop(h, 2.5);
+      const w = h.C.find(c => !c.fake);
+      w.p = 0;
+      stand(w);
+      ok(!w.bad && w.p === 0 && !h.found, `멎은 동안 엉뚱한 손님을 지목함 ${JSON.stringify({bad: w.bad, p: w.p})}`);
+      while (!h.mus) step(1, () => calm(h));
+      dancerStop(h, 2.5);
+      stand(h.C.find(c => c.fake));
+      ok(h.found === 1, '멎은 동안에도 가짜는 찾아냄 ' + h.found);
+    }
+    // 6-3. 다시 감기려던 참에 가짜를 찾으면 그 휘두름은 거두어지고, 새로 멎은 시간의 끝에 다시 예고한다
+    {
+      const h = enter(6);
+      step(30, () => calm(h));
+      dancerStop(h, 2.5);
+      while (!h.rw) step(1, () => calm(h));
+      step(12, () => calm(h));
+      const had = G.warns.filter(w => w.sb === h.boss).length;
+      dancerStop(h, DN.found);
+      ok(had === 1 && !G.warns.some(w => w.sb === h.boss) && !h.rw, `휘두름이 남음 ${had} → ${G.warns.filter(w => w.sb === h.boss).length}`);
+      let again = 0;
+      step(60 * 3.2, () => {
+        calm(h);
+        if (G.warns.some(w => w.sb === h.boss)) again++;
+      });
+      ok(again > 30, '새로 멎은 시간의 끝에 다시 예고함 ' + again);
+    }
+    // 6-4. 궁극 오의(때가 되면 저절로)는 맞지 않는 보스에게 헛되이 쓰지 않고 음악이 멎기를 기다린다
+    for (const kind of ['ult', 'psUlt']) {
+      const h = enter(6, 'professor', true), c0 = castUlt;
+      let at = null;
+      if (kind === 'ult') G.ult = {t: 0};
+      else (G.ult = null), (G.psUlt = {t: 0});
+      castUlt = () => (at = at || {mus: h.mus, t: h.t});
+      step(60 * 11, () => {
+        calm(h);
+        for (const c of h.C) c.p = 0;
+        G.P.x = 150;
+        G.P.y = -200;
+      });
+      castUlt = c0;
+      ok(at && !at.mus, `${kind}: 궁극 오의를 쓴 때 ${JSON.stringify(at)}`);
+    }
     // 7. 쓰러뜨리면 이긴다. 시간이 다 되면 밀려난다
     { const h = enter(8); h.boss.inv = false; sideLose(h.boss, 2); ok(h.done === 'win', '쓰러뜨리면 이김'); step(200); ok(modal === 'bless' && !G.hid, '별자리의 가호 ' + modal); show(null); }
     { const h = enter(8); step(60 * 61, () => { if (h.done) return; calm(h); h.boss.hp = h.boss.maxHp; G.P.x = 150; G.P.y = -200; }); ok(h.done === 'lose', '시간이 다 되면 밀려남 ' + h.done); }
