@@ -25,6 +25,7 @@
     for (const id in SFX_CUE) ok(SK.some(s => s[1] === id), id + ': 기술이 아닌데 표에 있음');
     for (const c in CHARS) ok(R['u_' + c] && SFX_LV['u_' + c], c + ': 궁극 오의의 소리가 없음');
     ok(Object.keys(BOSS).length === 21, '보스 수 ' + Object.keys(BOSS).length);
+    for (const k in HID) if (HID[k].boss) ok(R['v_' + HID[k].boss] && R['v_' + HID[k].boss].length === 2 && SFX_LV['v_' + HID[k].boss] && SFX_LV['v_' + HID[k].boss].length === 2, HID[k].boss + ': 곁가지 보스의 목소리(짧은 것 · 긴 것)가 없음');
     for (const b in BOSS) ok(R['v_' + b] && R['v_' + b].length === 2 && SFX_LV['v_' + b] && SFX_LV['v_' + b].length === 2, b + ': 목소리(짧은 것 · 긴 것)가 없음');
     for (const m in WDECO) ok(SFX_BURST[m] && R[SFX_BURST[m]] && R[SFX_BURST[m]].length === 2, m + ': 이 재질의 경고가 터지는 소리가 없음');
     for (const p in PETSK) for (const k of ['a', 'h', 'u']) ok(SFX_PET[p] && R[SFX_PET[p][k]] && SFX_LV[SFX_PET[p][k]], `${p} ${k}: 펫의 소리가 없음`);

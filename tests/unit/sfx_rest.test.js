@@ -30,10 +30,12 @@
           ok(m && m[2] === 'm', L + ': 첫 화음을 읽지 못함');
           return m ? (((semi(m[1]) - 2) % 12) + 12) % 12 : NaN; // 라(D)에서 몇 반음
         },
-        want = {h01: root('LT'), h02: root('LB'), h03: root('LH')};
+        want = {h01: root('LT'), h02: root('LB'), h03: root('LH'), h04: root('LC'), h05: root('LV')};
       for (let i = 1; i <= 10; i++) want['s' + String(i).padStart(2, '0')] = want['b' + String(i).padStart(2, '0')] = root('L' + (i === 10 ? 'X' : i));
       for (const id in want) ok(((sfxKey(id) % 12) + 12) % 12 === want[id] && Math.abs(sfxKey(id)) <= 6, `${id}: 조 ${sfxKey(id)} (곡은 ${want[id]})`);
       ok(sfxKey('title') === 0, '시작 화면의 조');
+      for (const k in HID) ok(want[HID[k].bgm] !== undefined && SFX_HID[k] && SFX_HID[k].every(id => R[id]), `${k}: 곡의 조나 방의 소리가 정해지지 않음 (${HID[k].bgm} · ${SFX_HID[k]})`);
+      ok(new Set(Object.values(HID).map(h => h.bgm)).size === Object.keys(HID).length, '방마다 제 곡이 아님');
       earRun('professor', ['inkshot']);
       for (const [st, id] of [[0, 's01'], [6, 's07'], [13, 's04'], [29, 's10']]) {
         G.stage = st;
@@ -506,6 +508,100 @@
         }, {after: 30, step: true, ready: true}).on('x_key').map(o => o.rate)[0]);
         ok(rates[0] < rates[1] && rates[1] < rates[2], '열쇠를 모을수록 높아지지 않음 ' + rates);
       });
+    }
+
+    // 12-2. v0.77 곁가지 보스가 있는 두 방: 방의 물건마다 소리가 있고, 보스는 나타날 때 · 공격할 때 · 쓰러질 때 목소리를 낸다
+    {
+      const inside = k => {
+          field();
+          G.stage = HID[k].at;
+          G.bossDone = true;
+          modal = 'tavern';
+          earFill();
+          const v = 'v_' + HID[k].boss;
+          hear(`곁가지 막 ${k} 들어감`, ['x_in', v + '+'], () => hidStart(k, () => {}), {after: 80, step: true, ready: true});
+          earFill();
+          return G.hid;
+        },
+        // 다치지 않게 하고 몇 걸음
+        run = (n, f, stop) => {
+          for (let i = 0; i < n && G.hid && !G.hid.done && !(stop && stop()); i++) {
+            G.P.hp = G.P.maxHp;
+            G.P.iframe = 9;
+            G.ebul.length = 0;
+            if (f) f();
+            earStep();
+          }
+        };
+      {
+        const h = inside('barber'),
+          e = h.boss,
+          P = G.P,
+          far = () => ((P.x = 0), (P.y = 150));
+        hear('이발소: 문이 떤다', 'x_creak', () => run(400, far, () => h.T.some(t => t.s === 1)), {after: 0, ready: true});
+        hear('이발소: 문이 열린다', 'x_trap', () => run(120, far, () => h.T.some(t => t.s === 2)), {after: 0, ready: true});
+        hear('이발소: 이발사가 빠진다', 'x_fall', () => {
+          const t = h.T.find(t => t.s === 2);
+          e.x = t.x;
+          e.y = t.y;
+          run(2, far);
+        }, {after: 0, ready: true});
+        ok(e.hidden, '시험의 앞뒤: 이발사가 빠지지 않음');
+        for (const [i, id, nm] of [[0, 'x_blade', '면도칼'], [2, 'x_chair', '걷어찬 의자'], [1, 'b_', '가죽 숫돌띠']]) {
+          run(300, far, () => !e.hidden && !e.at);
+          earTick(2);
+          const s = hear('이발소: ' + nm, id === 'b_' ? [] : id, () => {
+            e.turn = (i + 2) % 3;
+            e.cd = 0;
+            for (const t of h.T) if (t.s === 1) t.s = 0; // 곁의 문이 떨면 공격을 미룬다
+            h.tn = 5;
+            run(75, () => ((P.x = e.x + 60), (P.y = e.y + 30)));
+          }, {after: 0, ready: id !== 'b_'});
+          ok(s.on('v_barber').some(o => o.k === 'v_barber'), nm + ': 공격을 시작하는 목소리가 없음');
+          if (id === 'b_') ok(s.log.some(o => /^b_/.test(o.k) && o.r), nm + ': 치는 소리가 없음');
+        }
+        hear('이발소: 쓰러뜨림', ['e_win+', 'v_barber+', 'x_fall'], () => sideLose(e, 2), {after: 2, step: true, ready: true, not: ['x_out']});
+      }
+      {
+        const h = inside('village'),
+          P = G.P,
+          moth = (x, y) => {
+            h.F.length = 0;
+            h.F.push({x, y, vx: 0, vy: 0, c: 0, t: 1, a: 0});
+          },
+          rates = [];
+        for (let i = 0; i < 5; i++) {
+          earTick(1);
+          const s = hear('잠든 마을: 나비를 잡음', 'x_moth', () => {
+            moth(P.x, P.y - 8);
+            run(1);
+          }, {after: 0, ready: true, not: ['x_gulp']});
+          rates.push(s.on('x_moth').map(o => o.rate)[0]);
+        }
+        ok(rates.every((r, i) => !i || r > rates[i - 1]), '나비를 이어 잡아도 높아지지 않음 ' + rates);
+        hear('잠든 마을: 쌍둥이가 나비를 먹음', 'x_gulp', () => {
+          const e = h.boss;
+          h.ac = 5;
+          run(60, () => ((P.x = e.x), (P.y = e.y + 120)), () => !e.at && !e.dash);
+          P.x = e.x;
+          P.y = e.y + 120;
+          moth(e.x, e.y - 22);
+          run(1);
+        }, {after: 0, ready: true, not: ['x_moth']});
+        const who = [];
+        for (let i = 0; i < 3; i++) {
+          earTick(2);
+          run(120, null, () => !G.enemies.some(e => e.side && (e.at > 0 || e.dash)));
+          const s = hear('잠든 마을: 공격 ' + (i + 1), 'v_twins', () => {
+            h.ac = 0;
+            run(80);
+          }, {after: 0, ready: true});
+          who.push(s.on('v_twins').map(o => o.rate)[0]);
+          ok(s.log.some(o => /^[bx]_/.test(o.k) && o.r), `공격 ${i + 1}: 시작하는 목소리 말고는 아무 소리가 없음`);
+        }
+        ok(new Set(who).size > 1, '쌍둥이 둘의 목소리 높이가 같음 ' + who);
+        hear('잠든 마을: 쓰러뜨림', ['e_win+', 'v_twins+'], () => sideLose(h.boss, 2), {after: 2, step: true, ready: true, not: ['x_out']});
+      }
     }
 
     // 13. 창과 단추

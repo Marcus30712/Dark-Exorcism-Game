@@ -171,6 +171,7 @@ function barberFoe(h, e, dt) {
     e.cd = e.hp < e.maxHp / 2 ? 2.2 : 2.6;
     e.turn = (e.turn + 1) % 3;
     BB_ACT[e.turn](h, e);
+    sfxBoss(e, 'act');
     return [0, 0];
   }
   const a = angTo(e, P),
@@ -406,7 +407,7 @@ HID.barber = {
   at: 0,
   boss: 'barber',
   trial: true,
-  bgm: 'h01',
+  bgm: 'h04',
   hw: 118,
   hh: 176,
   d: '이발소 바닥의 뚜껑문이 차례로 열린다. 이발사가 그 위를 지나게 꾀어 떨어뜨린다. 나도 빠지면 다친다.',

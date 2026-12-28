@@ -38,6 +38,7 @@ function sideDown(e) {
   if (!h) return;
   particle(e.x, e.y - 12, '#e0b048', 36, 110, 0.9);
   if (HID[h.k].fell) HID[h.k].fell(h, e);
+  sfxBoss(e, 'end');
   hidEnd(true);
 }
 /* 한 걸음: 걸음과 공격은 방이 정하고, 방 밖으로는 나가지 않는다 */

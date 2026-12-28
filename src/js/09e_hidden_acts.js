@@ -154,6 +154,7 @@ function updHid(dt) {
   if (h.out) return hidEnd(false);
   h.t += dt;
   h.sp -= dt;
+  if (h.boss && !h.said && h.t > 0.9) (h.said = 1), sfxBoss(h.boss, 'in'); // 문소리가 잦아든 뒤에 첫 목소리
   E.step(h, dt);
   if (!h.done && h.t >= HID_T + (h.boss ? dt : 0)) hidEnd(E.end === 'win'); // 보스가 있는 방은 한 걸음 더: 끝나는 걸음에 쓰러뜨려도 이긴 것
 }

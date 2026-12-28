@@ -8,7 +8,7 @@ function sfxRest(M, B, K) {
   'use strict';
   const {env, hump, path, Sf} = M,
     {flame, boom, bell} = B.kit,
-    {MEOW, BIGDOG, GROWL, flat, brass, organ, chime, pluck, harp, reed, box, cymbal, steam, mouth, moan, breath, laugh, hoot, creak, slam, gavel, clack, clang, shovel, swish, whoosh, glass, rubble, soil, shutter, patter, paper, flap, bubbles, splash, vent, thunder, rumble, gallop, wheels} = K;
+    {MEOW, BIGDOG, GROWL, flat, brass, organ, chime, pluck, harp, reed, box, cymbal, steam, mouth, moan, breath, laugh, hoot, creak, slam, gavel, clack, clang, blade, shovel, swish, whoosh, glass, rubble, soil, shutter, patter, paper, flap, bubbles, splash, vent, thunder, rumble, gallop, wheels} = K;
   /* 목청의 값. 소리 판별 모델(작업실에서만 씀)이 그 짐승으로 알아들을 때까지 맞춘 것이다. 손으로 고치지 않는다 */
   const LION = {d: 1.181, f0: 160, r0: 0.766, rm: 1.139, r1: 0.812, br: 0.28, rough: 0.947, rf: 17.9, F1a: 373.1, F1b: 773.6, F1c: 413.2, F2a: 1514.3, F2b: 1283.6, F2c: 981.6, F3: 2896.4, hp: 123.9, tp: 0.263, jit: 0.03114, oq: 0.53, pw: 1.797, at: 0.149, hold: 0.647, rel: 0.225, m1: 0.265, m2: 0.523, Q1: 3.551, Q2: 7.068, A2: 1.018, Q3: 6.769, A3: 0.35, dry: 0.113, drv: 1.359, room: 0.133},
     GOAT = {d: 0.839, f0: 412.1, r0: 1.069, rm: 1.131, r1: 0.941, br: 0.341, rough: 0.812, rf: 15.5, vib: 0.07871, vf: 10.7, F1a: 1050.9, F1b: 1053.8, F1c: 749.1, F2a: 1534.2, F2b: 1960.1, F2c: 2162.4, F3: 3163.7, hp: 407.6, tp: 0.479, jit: 0.00519, oq: 0.117, pw: 2.746, at: 0.03093, hold: 0.655, rel: 0.168, m1: 0.259, m2: 0.651, Q1: 4.464, Q2: 7.795, A2: 0.631, Q3: 3.829, A3: 0.412, dry: 0.217, drv: 1.126, room: 0.188},
@@ -475,6 +475,71 @@ function sfxRest(M, B, K) {
       slam(x, 0.2, 1, 0.85);
       gavel(x, 0.2, 0.6, 0.7);
       return latch(x, 0.34, 0.5, 0.6).drive(1.3).room(0.3, 0.9).done(0.1);
+    },
+    /* ── 곁가지 막 두 방(v0.77) ── */
+    /* 뚜껑문이 떤다: 나무가 점점 빠르게 덜컥이고 경첩이 삐걱 */
+    x_creak: s => {
+      const x = new Sf(1.2, s),
+        k = of3(s);
+      creak(x, 0.02, 0.86, 1.1, 1.1 * k);
+      // 고르게 두드리면 북소리로 들린다: 박자를 흐트러뜨린다
+      for (const [t, v] of [[0, 0.6], [0.07, 0.35], [0.2, 0.55], [0.26, 0.45], [0.41, 0.65], [0.47, 0.4], [0.53, 0.6], [0.66, 0.7], [0.72, 0.55], [0.78, 0.75]]) clack(x, t + x.r() * 0.02, v * (0.8 + x.r() * 0.4), (0.86 + x.r() * 0.2) * k);
+      return x.room(0.2, 0.6).done(0.06);
+    },
+    /* 뚜껑문이 열린다: 걸쇠가 풀리고 문짝이 젖혀져 쾅, 아래에서 찬 바람이 올라온다 */
+    x_trap: s => {
+      const x = new Sf(0.95, s),
+        k = of3(s);
+      latch(x, 0, 0.9, 0.75 * k);
+      gavel(x, 0.06, 1, 0.7 * k);
+      gavel(x, 0.2, 0.45, 0.84 * k);
+      whoosh(x, 0.08, 0.7, 0.62, 0.42);
+      return x.room(0.28, 0.9).done(0.08);
+    },
+    /* 떨어진다: 휘이 멀어지다 저 아래에서 쿵 */
+    x_fall: s => {
+      const x = new Sf(1.3, s),
+        k = of3(s);
+      whoosh(x, 0, 1, 0.9 * k, 0.62);
+      slam(x, 0.6, 1, 0.9 * k);
+      gavel(x, 0.62, 0.6, 0.6 * k);
+      return x.room(0.34, 1.1).done(0.12);
+    },
+    /* 면도칼 셋이 날아간다: 스릉 스릉 스릉 */
+    x_blade: s => {
+      const x = new Sf(0.75, s),
+        k = of3(s);
+      for (let i = 0; i < 3; i++) {
+        swish(x, i * 0.06, 1.1, (1.1 + i * 0.1) * k, 0.2);
+        blade(x, 0.01 + i * 0.06, 0.5, (0.9 + i * 0.08) * k, 0.06);
+      }
+      return x.room(0.14, 0.5).done(0.05);
+    },
+    /* 걷어찬 의자: 퍽, 무거운 다리가 마루를 긁으며 미끄러지다 벽에 쿵 */
+    x_chair: s => {
+      const x = new Sf(1.05, s),
+        k = of3(s);
+      gavel(x, 0, 0.8, 0.95 * k);
+      creak(x, 0.03, 0.44, 0.9, 0.74 * k);
+      x.noise({at: 0.03, d: 0.46, e: hump(0.46, 0.35), f: path([[0, 900 * k], [0.2, 1500 * k], [0.46, 700 * k]]), q: 1.1, v: 1, src: t => (x.r() * 2 - 1) * (0.55 + 0.45 * Math.sin(6.283 * 34 * t))});
+      slam(x, 0.47, 0.6, 1.05 * k);
+      clack(x, 0.52, 0.6, 0.9 * k);
+      return clack(x, 0.62, 0.35, 1.05 * k).room(0.2, 0.6).done(0.06);
+    },
+    /* 꿈 나비를 돌려보냄: 날개가 파닥이고 하프 줄이 올라간다. 이어 잡을수록 높아진다 */
+    x_moth: (s, big, key) => {
+      const x = new Sf(1, s),
+        N = tune(key);
+      paper(x, 0, 0.24, 1.1, 1.5, 30);
+      return strum(x, 0.02, [N.D5, N.F5, N.A5, N.D6, N.F6], 0.028, 0.36, 0.24).room(0.34, 1.1).done(0.1);
+    },
+    /* 쌍둥이가 꿈을 먹음: 후루룩 들이마시고 꿀꺽, 꿈이 낮게 운다 */
+    x_gulp: s => {
+      const x = new Sf(1, s),
+        k = of3(s);
+      breath(x, 0, 0.28, 1.1, true);
+      for (const [at, v] of [[0.25, 1], [0.37, 0.6]]) x.tone({at, d: 0.14, e: env(0.004, 0.018, 0.036), f: path([[0, 330 * k], [0.06, 720 * k], [0.14, 390 * k]]), v}).noise({at, d: 0.04, e: env(0.001, 0.003, 0.01), f: 950 * k, q: 1, v: 0.8 * v});
+      return moan(x, 0.34, 0.4, 1.5 * k, 0.5).room(0.24, 0.8).done(0.09);
     },
     /* ── 창과 단추 ── */
     /* 단추: 나무를 톡 */

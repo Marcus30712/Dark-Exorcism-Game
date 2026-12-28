@@ -23,7 +23,7 @@ function villageStart(h) {
   h.ac = 3; // 다음 공격까지
   h.turn = 2;
   h.boss = sideSpawn('twins', -62, -40, VG.sec, {fly: 1, g: 1, pose: 0});
-  sideSpawn('twins', 62, -40, VG.sec, {fly: 1, g: 0, pose: 0});
+  sideSpawn('twins', 62, -40, VG.sec, {fly: 1, g: 0, pose: 0, vk: 0.75}); // 낮은 목소리(사도 아래)
   h.pool = h.boss.maxHp;
 }
 /* 함께 쓰는 체력: 저마다 맞은 만큼을 모아 줄이고 둘을 같게 맞춘다. 한도(1초에 7%)도 둘을 합쳐 잰다 */
@@ -87,7 +87,7 @@ function villageStep(h, dt) {
       f.out = 1;
       h.got++;
       particle(f.x, f.y, f.c ? '#ffb0ee' : '#8ee6ff', 14, 60, 0.6);
-      sfx('x_moth', f.x, false, false, 0.94 + (h.got % 5) * 0.06);
+      sfx('x_moth', f.x, false, false, 2 ** ([0, 3, 5, 7, 10][(h.got - 1) % 5] / 12)); // 이어 잡으면 다섯 음을 올라간다
       villageLose(h, VG.catch);
       if (h.done) return;
       continue;
@@ -110,6 +110,7 @@ function villageStep(h, dt) {
     h.ac = 3.4;
     h.turn = (h.turn + 1) % 3;
     VG_ACT[h.turn](h, T);
+    sfxBoss(T[h.turn % 2], 'act');
   }
 }
 const VG_ACT = [
@@ -366,7 +367,7 @@ HID.village = {
   g: '☽\uFE0E',
   at: 8,
   boss: 'twins',
-  bgm: 'h01',
+  bgm: 'h05',
   hw: 126,
   hh: 176,
   d: '잠든 사람들의 꿈 나비를 쌍둥이보다 먼저 잡는다. 잡으면 쌍둥이가 약해지고, 빼앗기면 되살아난다.',
