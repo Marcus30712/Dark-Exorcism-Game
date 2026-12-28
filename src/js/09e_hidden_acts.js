@@ -62,13 +62,25 @@ function hidStart(k, next) {
   hidClear();
   P.x = P.y = 0;
   P.iframe = 1.5;
-  if (P.trail) P.trail.length = 0;
+  hidWith();
   if (HID[k].start) HID[k].start(h);
   show(null);
   $('#stageName').textContent = HID[k].n;
   toastBig(_t('곁가지 막'), HID[k].n, 3);
   sfx('x_in');
 }
+/* 데려온 것(갈까마귀 · 사냥개 · 펫 …)도 나와 함께 옮긴다: 걸어서 따라오게 두면 처음 몇 초를 혼자 싸운다 */
+function hidWith() {
+  const P = G.P;
+  if (P.trail) P.trail.length = 0;
+  (G.pet ? [...G.spirits, G.pet] : G.spirits).forEach((s, i) => {
+    s.x = P.x + Math.cos(i * 2.4) * 18;
+    s.y = P.y + Math.sin(i * 2.4) * 12;
+    s.tg = null;
+  });
+}
+/* 방이 끝나고 있다(이겼거나 밀려나는 중) */
+const hidOver = () => !!(G.hid && (G.hid.done || G.hid.out));
 function hidClear() {
   for (const e of G.enemies) e.dead = true; // 겨눈 것을 붙들고 있는 기술(의사의 넋 …)이 사라진 괴물을 뒤늦게 때리지 않게
   G.enemies.length = 0;
@@ -113,6 +125,7 @@ function hidLeave() {
   hidClear();
   P.x = h.px;
   P.y = h.py;
+  hidWith();
   P.hp = h.done === 'win' ? P.maxHp : Math.min(P.maxHp, h.hp0);
   P.iframe = 1;
   G.hid = null;

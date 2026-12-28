@@ -50,7 +50,7 @@
       }
     // 숨은 막 셋
     setLang('ko', false);
-    for (const [st, k] of [[2, 'train'], [5, 'ball'], [8, 'house']]) {
+    for (const [st, k] of Object.keys(HID).map(k => [HID[k].at, k])) { // v0.77 저택은 5막 뒤로, 방 둘을 더함
       meta.set.story = false;
       newGame('professor', null, 0, 'normal', 'normal', 9);
       G.queue.length = 0;

@@ -495,6 +495,7 @@ function drawEventEdge(cx, cy) {
 function evHud() {
   const ev = G.ev,
     el = $('#evbar');
+  $('#toast').classList.toggle('low', sideFight()); // 방 보스의 체력 막대와 할 일을 큰 글씨가 가리지 않게
   if (G.hid) return hidHud(el);
   if (!ev || ev.done || G.boss) return void (el.hidden = true);
   const E = EVT[ev.k],

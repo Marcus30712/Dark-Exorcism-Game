@@ -45,7 +45,8 @@ function barberDoor(h) {
   h.last = t;
   sfx('x_creak', t.x);
 }
-const bbFall = (h, t, s, flip) => h.D.push({t0: G.time, x: t.x, y: t.y, s, flip});
+/* 떨어지는 것의 그림. e를 주면 그 자리에서 문까지 0.25초 미끄러져 간 뒤에 떨어진다 */
+const bbFall = (h, t, s, flip, e) => h.D.push({t0: G.time + (e ? 0.25 : 0), x: t.x, y: t.y, s, flip, ...(e && {fx: e.x, fy: e.y})});
 function barberDrop(h, t) {
   const P = G.P,
     e = h.boss;
@@ -68,7 +69,7 @@ function barberDrop(h, t) {
   }
   if (P.iframe <= 0 && !h.out && bbOn(t, P.x, P.y, BB.me8)) {
     // 나도 빠졌다: 다치고, 이발사에게서 가장 먼 닫힌 문 곁으로 올라온다
-    bbFall(h, t, charSpr(P.look || CHARS[G.cid].look), P.face < 0);
+    bbFall(h, t, charSpr(playerLook()), P.face < 0);
     sfx('x_fall', t.x);
     hidHurt(BB.me);
     if (h.done || h.out) return;
@@ -203,7 +204,7 @@ function barberFell(h, e) {
   const t = h.T.reduce((a, q) => (Math.hypot(q.x - e.x, q.y - e.y) < Math.hypot(a.x - e.x, a.y - e.y) ? q : a));
   t.s = 2;
   t.t = 9;
-  bbFall(h, t, BIG.barber.p1[2], e.vx < 0);
+  bbFall(h, t, BIG.barber.p1[2], e.vx < 0, e);
   sfx('x_trap', t.x);
   sfx('x_fall', t.x);
 }
@@ -230,9 +231,9 @@ const BBA = (() => {
         // 오른팔
         if (up) c.l(46, 31, 58, 36, '#d2c8b4', 7).l(58, 36, 60, 26, '#d2c8b4', 6).e(56, 18, 64, 26, '#c8a284').p([[58, 20], [60, 2], [64, 1], [63, 19]], '#b8c2ce').l(62, 18, 62, 3, '#eef4fa', 1.2).r(57, 19, 6, 4, '#3a2a22');
         else c.l(46, 31, 57, 40 + j, '#d2c8b4', 7).l(57, 40 + j, 60, 47 + j, '#d2c8b4', 6).e(56, 46 + j, 64, 54 + j, '#c8a284').p([[58, 52 + j], [54, 68 + j], [58, 71 + j], [62, 54 + j]], '#b8c2ce').l(61, 54 + j, 58, 69 + j, '#eef4fa', 1.2).r(57, 50 + j, 6, 4, '#3a2a22');
-        // 얼굴 · 구레나룻 · 머리에 꽂아 둔 빗
+        // 얼굴 · 구레나룻 · 머리(밝은 것을 꽂지 않는다: 멀리서 보면 20세기 영화의 흰 머리 한 줄기로 보인다)
         c.e(23, 6, 43, 28, '#dcb898').p([[22, 14], [26, 12], [27, 26], [30, 30], [24, 27]], '#5a2c1c').p([[44, 14], [40, 12], [39, 26], [36, 30], [42, 27]], '#4a2418');
-        c.p([[21, 15], [20, 7], [27, 0], [36, -2], [44, 3], [46, 12], [43, 14], [38, 8], [28, 8], [24, 13]], '#6a3420').p([[24, 8], [30, 1], [37, 0], [32, 5]], '#8f4c2c').r(38, 1, 8, 2.4, '#d8c090');
+        c.p([[21, 15], [20, 7], [27, 0], [36, -2], [44, 3], [46, 12], [43, 14], [38, 8], [28, 8], [24, 13]], '#6a3420').p([[24, 8], [30, 1], [37, 0], [32, 5]], '#8f4c2c').r(36, 40, 2, 7, '#5a3a26').r(39, 40, 2, 7, '#5a3a26').r(36, 45, 5, 3, '#4a2e1e'); // 앞치마 주머니의 가위 손잡이
         c.l(26, 14, 31, 16, '#3a1c12', 1.8).l(40, 14, 35, 16, '#3a1c12', 1.8).r(27, 17, 3.4, 2.6, '#fff4c0').r(35, 17, 3.4, 2.6, '#fff4c0').r(29, 17, 1.4, 2.6, '#8a1c1c').r(35.6, 17, 1.4, 2.6, '#8a1c1c').p([[27, 23], [39, 22], [37, up ? 28 : 26], [29, up ? 28 : 26]], '#3a1418').r(29, 23, 8, 1.3, '#f0e6d0');
       })
     );
@@ -402,6 +403,15 @@ function barberDraw(h) {
   for (const x of [-90, 90]) drawSpr(BBA.pole, x, 10 - HID.barber.hh, false, false, 1);
   for (const t of h.T) if (!t.s) barberHatch(h, t);
   for (const t of h.T) if (t.s) barberHatch(h, t);
+  // 쓰러진 이발사가 문으로 끌려간다
+  for (const q of h.D) {
+    const k = 1 - (q.t0 - G.time) / 0.25;
+    if (q.fx === undefined || k >= 1) continue;
+    const x = q.fx + (q.x - q.fx) * k * k,
+      y = q.fy + (q.y + 6 - q.fy) * k * k;
+    shadow(x, y + 2, 13);
+    drawSpr(q.s, x, y + 4, q.flip, k < 0.4, 1);
+  }
   // 후려친 숫돌띠
   if (h.st && G.time - h.st.t0 < 0.16) {
     const {x0, y0, x, y, t0} = h.st,

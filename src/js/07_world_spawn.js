@@ -265,7 +265,7 @@ function kill(e) {
   }
   particle(e.x, e.y, e.kind === 'gwihwa' ? '#8fd3ff' : '#efe6d2', 5, 50, 0.35);
   if (e.clone) return;
-  addCall(e.boss ? (e.mid ? 25 : 40) : e.elite ? 6 : 0.25);
+  addCall(e.side ? 0 : e.boss ? (e.mid ? 25 : 40) : e.elite ? 6 : 0.25);
   if (!G._dg) {
     if (duoOn('maenghwa') && e.dotT > 0) {
       G._dg = 1;
@@ -2571,7 +2571,7 @@ function updJW(dt) {
   J.cd50 -= dt;
   J.cd20 -= dt;
   G.jwBuff = Math.max(0, G.jwBuff - dt);
-  const r = P.hp / P.maxHp;
+  const r = hidOver() ? 1 : P.hp / P.maxHp; // v0.77 방에서 나가는 동안에는 부르지 않는다(회복은 버려지고 기다리는 시간만 남는다)
   if (r <= 0.2 && J.cd20 <= 0 && P.hp > 0) {
     J.cd20 = M.jw20 * (G.ks === 'umbrella' ? 0.75 : 1);
     summonJW('20');

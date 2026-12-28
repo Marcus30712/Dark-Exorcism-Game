@@ -2044,8 +2044,7 @@ function render() {
   if (G.dk) edgeSign('dk', G.dk, cx, cy);
   drawEventEdge(cx, cy);
   if (G.hid) drawHidEdge(cx, cy);
-  const bt = G.boss || G.mid;
-  if (bt && !bt.hidden) edgeArrow(bt.x, bt.y, cx, cy, '#ff5a3a');
+  for (const bt of sideFight() ? G.enemies.filter(e => e.side) : [G.boss || G.mid]) if (bt && !bt.hidden) edgeArrow(bt.x, bt.y, cx, cy, '#ff5a3a');
   if (G.flash) {
     b.fillStyle = `rgba(${G.flash.c},${Math.min(0.6, G.flash.t)})`;
     b.fillRect(0, 0, W, H);

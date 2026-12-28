@@ -46,17 +46,17 @@ def shot(out, fonts, k, size='402x874', secs='3,8,14,20', lang='ko', eng='chromi
             r = g.evaluate(PLAY, [k, float(s)]); g.wait_for_timeout(120); g.screenshot(path=str(out / f'{k}_{size}_{lang}_{s}.png')); print(s, r)
         print('오류', errs); br.close()
 
-SIZES = [(402, 874, 1), (360, 640, 1), (402, 778, 1), (844, 390, 1), (667, 375, 1), (820, 1180, 1), (1180, 820, 1), (1280, 720, 0), (1920, 1080, 0)]
+SIZES = [(402, 874, 1), (360, 640, 1), (320, 568, 1), (402, 778, 1), (844, 390, 1), (667, 375, 1), (820, 1180, 1), (1180, 820, 1), (1280, 720, 0), (1920, 1080, 0)]
 # 글의 네모(실제 글자)와 칸의 네모, 화면 밖으로 나간 것 · 서로 겹친 것
 FIT = r"""k=>{const W=innerWidth,H=innerHeight,bad=[],R=q=>{const e=document.querySelector(q);if(!e||e.hidden||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return null;const r=document.createRange();r.selectNodeContents(e);
   const L=[...r.getClientRects()].filter(b=>b.width>1&&b.height>1),b=e.getBoundingClientRect();return {q,l:Math.min(b.left,...L.map(x=>x.left)),t:Math.min(b.top,...L.map(x=>x.top)),r:Math.max(b.right,...L.map(x=>x.right)),b:Math.max(b.bottom,...L.map(x=>x.bottom)),n:new Set(L.map(x=>Math.round(x.top/4))).size}},
   A=['#evbar','#bossbar','#hudbtns','#stageName','#clock'].map(R).filter(Boolean);for(const a of A){if(a.l<-1||a.t<-1||a.r>W+1||a.b>H+1)bad.push(`${k} ${a.q}: 화면 밖 ${[a.l,a.t,a.r,a.b].map(Math.round)}`);for(const c of A)if(a.q<c.q&&Math.min(a.r,c.r)-Math.max(a.l,c.l)>2&&Math.min(a.b,c.b)-Math.max(a.t,c.t)>2)bad.push(`${k} ${a.q}와 ${c.q}가 겹침`);}
-  const T=document.querySelector('#toast'),e=T&&T.lastElementChild;if(e){const w=document.createTreeWalker(e,4),L=[];while(w.nextNode()){const r=document.createRange();r.selectNodeContents(w.currentNode);L.push(...r.getClientRects())}for(const b of L)if(b.width>1&&(b.left<0||b.right>W+.5||b.top<0||b.bottom>H))bad.push(`${k} 큰 글씨 「${e.textContent.slice(0,20)}」가 화면 밖`)}
+  const T=document.querySelector('#toast'),e=T&&T.lastElementChild;if(e){const w=document.createTreeWalker(e,4),L=[];while(w.nextNode()){const r=document.createRange();r.selectNodeContents(w.currentNode);L.push(...r.getClientRects())}for(const b of L)if(b.width>1&&(b.left<0||b.right>W+.5||b.top<0||b.bottom>H))bad.push(`${k} 큰 글씨 「${e.textContent.slice(0,20)}」가 화면 밖`);if(sideFight())for(const b of L)for(const c of A)if((c.q==='#evbar'||c.q==='#bossbar')&&b.width>1&&Math.min(b.right,c.r)-Math.max(b.left,c.l)>2&&Math.min(b.bottom,c.b)-Math.max(b.top,c.t)>2)bad.push(`${k} 큰 글씨 「${e.textContent.slice(0,20)}」가 ${c.q}를 가림`)}
   return bad}"""
 DOOR = r"""([k,at])=>{fullOn=()=>true;meta.set.story=false;newGame('hunter',null,0,'normal','normal',9);G.queue.length=0;show(null);G.stage=at;G.bossDone=true;hidGate(()=>{});const o=document.querySelector('#overlay'),w=document.querySelector('#pick'),bad=[];
-  if(modal!=='pick')return [k+': 문을 고르는 창이 열리지 않음'];if(o.scrollHeight>o.clientHeight+1+(innerHeight<380?62:0))bad.push(`${k} 문 창: ${o.scrollHeight-o.clientHeight}점 넘침`);
+  if(modal!=='pick')return [k+': 문을 고르는 창이 열리지 않음'];if(o.scrollHeight>o.clientHeight+1+(innerHeight<380?62:innerWidth<340?34:0))bad.push(`${k} 문 창: ${o.scrollHeight-o.clientHeight}점 넘침`);
   for(const e of w.querySelectorAll('*'))if(e.children.length===0&&e.textContent.trim()&&e.offsetParent){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline')bad.push(`${k} 문 창: 「${e.textContent.slice(0,18)}」 옆으로 넘침`);const b=e.getBoundingClientRect();if(b.left<-1||b.right>innerWidth+1)bad.push(`${k} 문 창: 「${e.textContent.slice(0,18)}」 화면 밖`)}return bad}"""
-# 문 창은 낮은 휴대폰(667×375)을 눕혔을 때만 62점까지 내려 볼 수 있다(처음 세 방도 v0.76부터 그랬다)
+# 문 창은 낮은 휴대폰(667×375)을 눕혔을 때 62점, 아주 작은 휴대폰(320×568)에서 34점까지 내려 볼 수 있다(처음 세 방도 v0.76부터 그랬다)
 # 구석마다 서서: 화면에 아무것도 그리지 않은 점(투명하거나 새까만 점)의 몫. 그리는 시간은 같은 화면의 보통 막과 견준다
 EDGE = r"""k=>{const E=HID[G.hid.k],P=G.P,C=document.querySelector('#game'),x=C.getContext('2d'),out=[];for(const [a,c] of [[0,0],[-1,-1],[1,-1],[-1,1],[1,1]]){P.x=a*E.hw;P.y=c*E.hh;hud();render();const D=x.getImageData(0,0,C.width,C.height).data;let n=0;for(let i=0;i<D.length;i+=4*37)if(D[i+3]<250||D[i]+D[i+1]+D[i+2]===0)n++;out.push(+(n/(D.length/(4*37))).toFixed(3))}
   P.x=P.y=0;const t=performance.now();for(let i=0;i<40;i++){G.time+=1/60;render()}return [out,+((performance.now()-t)/40).toFixed(2)]}"""
@@ -80,6 +80,7 @@ def fit(out, fonts, only=()):
                     if (w, h) in ((402, 874), (844, 390)): g.screenshot(path=str(out / f'door_{k}_{w}_{lang[:2]}.png'))
                     g.evaluate("k=>{G.queue.length=0;show(null);document.querySelector('#toast').innerHTML='';hidStart(k,()=>{});update(1/60);hud();render()}", k); bad += [f'{nm} {b}' for b in g.evaluate(FIT, k + ' 들어감')]
                     g.evaluate("()=>{for(let i=0;i<200;i++){G.queue.length=0;if(modal)show(null);G.P.hp=G.P.maxHp;G.P.iframe=9;update(1/60)}hud();render()}"); bad += [f'{nm} {b}' for b in g.evaluate(FIT, k)]
+                    g.evaluate("()=>{if(G.hid.k==='barber'){const h=G.hid,t=h.T[0];document.querySelector('#toast').innerHTML='';h.boss.x=t.x;h.boss.y=t.y;t.s=2;t.t=1;G.P.x=0;G.P.y=150;update(1/60);hud();render()}}"); bad += [f'{nm} {b}' for b in g.evaluate(FIT, k + ' 빠짐')]
                     e, ms = g.evaluate(EDGE, k)
                     if max(e) > .02: bad.append(f'{nm} {k}: 빈 점 {e}')
                     slow.append((ms, nm, k))
