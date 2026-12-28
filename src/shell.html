@@ -237,18 +237,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tasklist span{font-size:12px;color:#5a4f45}
 .tasklist em{font-style:normal;font-size:12px;color:#2f6b5a;text-align:right}
 .tasklist .pg{font:10px var(--f-pix);color:#7a6a5a}
-.dogam h3{font:18px var(--f-disp);font-weight:400;margin:6px 0 0;color:var(--gold)}
-.dogam span.rage{color:#e2715c}
-.dogam span.nmv{color:#7a5410}
-.dogam span.src{color:#75695a;font-size:11px}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
-.dgrid div{background:var(--paper);color:var(--coal);padding:8px;display:flex;gap:8px;align-items:center;min-width:0}
-.dgrid div.unk{background:#3a3238;color:var(--dim)}
-.dgrid img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;background:#2a2228;padding:2px;flex:none}
-.dgrid div.unk img{filter:brightness(0) opacity(.4)}
-.dgrid b{font:15px var(--f-disp);font-weight:400;display:block}
-.dgrid span{font-size:11px;color:#6b5f52;display:block;line-height:1.35}
-.dgrid div.unk span{color:var(--dim)}
 .credit{font-size:12px;color:var(--dim);text-align:center;margin:0}
 .help{display:flex;flex-direction:column;gap:12px}
 .hcard{background:var(--paper);color:var(--coal);padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #00000055;min-width:0}
@@ -1455,6 +1443,148 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 #pick.trade.f2 .stop .seal{width:22px;height:22px;font-size:14px}
 #pick.trade.f2 .card p{font-size:12.5px;line-height:1.28}
 #pick.trade.f2 .card .nm{font-size:18px;line-height:1.12}
+/* ── v0.76 퇴마 수첩 ──
+   네 탭이 머리(제목 · 센 수 · 탭)와 「돌아가기」를 함께 쓴다. 과업 · 괴이록 · 결말은 내려 보는 목록이고, 괴물 도감(.dgon)은 한 화면이다: 막 줄(.dg-a) → 괴물 줄(.dg-r) → 카드(.dg-c = 그림 .dg-s + 글 .dg-xs > .dg-x).
+   글은 예순여덟 장을 한자리에 겹쳐 두고 고른 것만 보인다. fitWin이 가장 긴 글로 재고(.all), 그림은 남는 높이를 모두 쓴다(10c1_dogam.js) */
+#overlay:has(#codex:not([hidden])){padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#codex{gap:8px;padding-block:0;min-height:100%;margin-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#codex h2{font-size:23px;line-height:1.15}
+#codex .coinline{white-space:nowrap}
+#codex .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#codex .tabs button{height:36px;padding:0}
+#codex .pgo{position:sticky;bottom:0;justify-content:center;margin-top:auto;padding-top:4px;background:linear-gradient(transparent,#0d0a12 8px)}/* 너비 720점부터 풀리는 다른 창들과 달리, 긴 목록이 있어 넓은 화면에서도 붙여 둔다 */
+#codex .pgo::after{content:""}
+#codex .pgo .btn{min-width:150px}
+#codexBody{flex:1;display:flex;flex-direction:column}
+.dg{flex:1;display:flex;flex-direction:column;gap:8px}
+.dg-l{display:flex;flex-direction:column;gap:8px}
+.dg-a{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.dg-a button{height:38px;padding:0;border:1px solid var(--line);background:#12121c;color:#c9bea8;font:17px var(--f-disp)}
+.dg-a [aria-pressed="true"]{border-color:var(--gold);background:var(--gold);color:#1a1410}
+.dg-r{display:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dg-r.on{display:grid}
+.dg-r>span{display:none}
+.dg-t{position:relative;display:grid;place-items:center;height:54px;min-width:0;padding:0;border:1px solid var(--line);background:#1d1c2a}
+.dg-t img{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;image-rendering:pixelated}
+.dg-t .dg-m{left:auto;top:auto;right:2px;bottom:2px;width:11px;height:11px}
+.dg-t.unk{background:#2b2934}
+.dg-t.unk img:first-child{filter:brightness(0) opacity(.8)}
+.dg-t[aria-pressed="true"]{border-color:var(--gold);background:#2c2836;box-shadow:inset 0 0 0 1px var(--gold)}
+.dg-c{flex:1;position:relative;display:flex;flex-direction:column;background:var(--dgb);box-shadow:0 0 0 1px #4a4258;color:#e2d9c6}
+.dg-s{flex:1 0 104px;position:relative}
+.dg-s canvas{position:absolute;inset:0;width:100%;height:100%}
+.dg-xs{position:relative;display:grid;align-items:end;margin-top:-9px;padding:0 16px 13px}
+.dg-x{display:none;grid-area:1/1;min-width:0}
+.dg-x.on{display:block}
+.all .dg-x{display:block;visibility:hidden}
+.dg-h{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 10px;align-items:center}
+.dg-h img{width:26px;height:26px;image-rendering:pixelated}
+.dg-h b{display:block;font:400 16px/1.2 var(--f-disp);color:#f0dcaa}
+.dg-h small{display:block;font:12px/1.35 var(--f-body);color:#a9a3b8}
+.dg-h em{font:13px var(--f-body);color:#c9bfa9;white-space:nowrap}
+.dg-h h4{grid-column:1/-1;margin:3px 0 5px;font:400 33px/1.18 var(--f-disp);white-space:nowrap;color:#f0e7d3;text-shadow:0 2px 0 #0008}
+.dg-b p{margin:0;font-size:14.5px;line-height:1.5;text-wrap:pretty}
+.dg-b .dg-v{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:start;margin-top:5px;font-size:12.5px;line-height:1.42;color:#cfc6b4}
+.dg-v i{min-width:52px;padding:0 5px;background:#d9b25c;color:#16121a;font:11px/18px var(--f-body);text-align:center;white-space:nowrap}
+.dg-v .h{background:#b53a36;color:#fff}
+.dg-v .r{background:#7a2c1c;color:#ffd9c4}
+.dg-v b{font-weight:400;color:#f0dcaa}
+.dg-b .dg-o{margin-top:6px;font-size:12px;line-height:1.42;color:#9b95a8}
+.dg-p,.dg-n{position:absolute;top:0;width:52px;height:var(--dgl);display:grid;place-items:center;padding:0 0 4px;border:0;background:none;color:#f0e7d3;font:34px/1 var(--f-disp);text-shadow:0 0 6px #000,0 0 3px #000,0 1px 0 #000}
+.dg-p{left:0;justify-items:start;padding-left:13px}
+.dg-n{right:0;justify-items:end;padding-right:13px}
+/* 넘칠 때만(fitWin): f1 줄과 글을 촘촘히 · f2 이름과 글을 조금 작게 */
+#codex.f1 .dg,#codex.f1 .dg-l{gap:6px}
+#codex.f1 .dg-a button{height:34px}
+#codex.f1 .dg-t{height:46px}
+#codex.f1 .dg-xs{padding:0 12px 9px}
+#codex.f1 .dg-h h4{margin:1px 0 2px;font-size:28px}
+#codex.f1 .dg-b p{line-height:1.4}
+#codex.f1 .dg-b .dg-v{margin-top:3px;line-height:1.34}
+#codex.f1 .dg-b .dg-o{margin-top:3px;line-height:1.34}
+#codex.f2 .dg-h h4{font-size:24px}
+#codex.f2 .dg-b p{font-size:13.5px;line-height:1.34}
+#codex.f2 .dg-b .dg-v{font-size:12px;line-height:1.28}
+#codex.f2 .dg-b .dg-o{font-size:11.5px;line-height:1.28}
+/* f3 사파리 탭으로 연 작은 아이폰 */
+#codex.f3 .dg,#codex.f3 .dg-l{gap:4px}
+#codex.f3 .dg-a button{height:30px}
+#codex.f3 .dg-t{height:40px}
+#codex.f3 .dg-s{flex-basis:80px}
+#codex.f3 .dg-xs{padding-bottom:5px}
+#codex.f3 .dg-h h4{margin:0 0 1px;font-size:22px}
+@media (max-width:719px) and (min-height:521px) and (orientation:portrait){html[lang="en"] #codex .coinline{font-size:12px}}/* 센 수가 길어도 머리가 한 줄이게 */
+@media (max-width:359px){#codex h2{font-size:20px}html[lang="en"] #codex .coinline{font-size:11px}html[lang="en"] #codex .tabs button{font-size:13.5px}}
+@media (min-width:960px) and (min-height:581px){/* PC와 눕힌 태블릿: 열 막이 모두 왼쪽에, 카드는 오른쪽에. 창의 높이와 위아래 자리는 네 탭이 같다 */
+#codex{--dgH:max(620px,72vh);--dgM:max(0px,calc((100vh - max(10px,var(--sat)) - max(10px,env(safe-area-inset-bottom,0px)) - var(--dgH))/2));gap:12px;max-width:1000px;min-height:min(100%,var(--dgH));margin-block:var(--dgM)}
+#codex.dgon{height:min(100%,var(--dgH))}
+#codex h2{font-size:30px}
+#codex .coinline{font-size:16px}
+#codex .tabs{grid-template-columns:repeat(4,150px);justify-content:start}
+#codex .tabs button{height:38px}
+#codex .pgo{bottom:var(--dgM)}
+#codex .pgo::after{height:calc(var(--dgM) + 10px)}
+#codex .pgo .btn{min-width:190px}
+#codex.dgon .pgo{background:none}
+#codex.dgon .pgo::after{content:none}
+.dg,#codex.f1 .dg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;min-height:0}
+.dg-a,.dg-p,.dg-n{display:none}
+.dg-l,#codex.f1 .dg-l{display:grid;grid-auto-rows:minmax(0,1fr);gap:4px}
+.dg-r,.dg-r.on{display:grid;grid-template-columns:136px repeat(7,50px);gap:5px}
+.dg-r>span{display:flex;flex-direction:column;justify-content:center;min-width:0;font:400 15px/1.2 var(--f-disp);color:#cfc4ac}
+.dg-r small{font:12px/1.2 var(--f-body);color:var(--gold)}
+html[lang="en"] .dg-r{grid-template-columns:178px repeat(7,50px)}
+html[lang="en"] .dg-r>span{white-space:nowrap}
+.dg-t,#codex.f1 .dg-t{height:auto}
+}
+@media (min-width:960px) and (min-height:581px) and (max-height:680px){/* 낮은 PC 화면: 제목 · 탭 · 센 수를 한 줄에 두어 그만큼 그림을 키운다 */
+#codex{display:grid;grid-template:"h t s" auto "b b b" minmax(0,1fr) "g g g" auto/auto auto minmax(0,1fr);gap:12px 18px;align-items:center}
+#codex .shead{display:contents}
+#codex h2{grid-area:h;font-size:27px}
+#codex .coinline{grid-area:s;justify-self:end}
+#codex .tabs{grid-area:t;grid-template-columns:repeat(4,128px)}
+#codexBody{grid-area:b;align-self:stretch;min-height:0}
+#codex .pgo{grid-area:g}
+}
+@media (min-width:560px) and (max-height:580px),(min-width:560px) and (max-width:959px) and (orientation:landscape){/* 눕힌 휴대폰과 낮은 창(세로로 쌓으면 그림이 납작해지는 크기): 머리와 「돌아가기」는 한 줄. 막과 괴물은 왼쪽에 두 줄씩, 그 오른쪽에 그림과 글 */
+#codex{display:grid;grid-template:"head tabs go" auto "body body body" minmax(0,1fr)/126px minmax(0,1fr) auto;gap:7px 12px;align-items:start}/* 머리의 너비를 정해 두어 센 수의 길이가 달라도 탭이 제자리다 */
+html[lang="en"] #codex{grid-template-columns:194px minmax(0,1fr) auto}
+#codex.dgon{height:100%}
+#codex .shead{grid-area:head;align-self:center;flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}
+#codex h2{font-size:18px;line-height:1}
+#codex .coinline{font-size:11px;line-height:1.2}
+#codex .tabs{grid-area:tabs}
+#codex .tabs button{height:34px;font-size:15px}
+html[lang="en"] #codex .tabs button{font-size:clamp(11.5px,1.75vw,15.5px)}
+#codex .pgo{grid-area:1/3/3/4;position:sticky;top:0;bottom:auto;z-index:2;margin:0;padding:0;background:#0d0a12}/* 두 줄에 걸쳐 두어야 긴 목록을 내려도 따라온다 */
+#codex .pgo::after{content:none}
+#codex .pgo .btn{min-width:0;padding:6px 14px;font-size:16px}
+#codexBody{grid-area:body;align-self:stretch;min-height:0}
+.dg,#codex.f1 .dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr);gap:12px;min-height:0}
+.dg-l{gap:7px}
+.dg-a{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dg-a button,#codex.f1 .dg-a button{height:34px}
+.dg-l{align-self:stretch;min-height:0}
+.dg-r.on{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,64px)}
+.dg-t,#codex.f1 .dg-t{height:auto}
+.dg-c{--w:44%}
+.dg-s{position:absolute;inset:0 auto 66px 0;width:var(--w)}/* 이름 위까지. 괴물이 이름 뒤로 들어가지 않게 */
+.dg-s::after{content:"";position:absolute;inset:0 0 0 auto;width:26px;background:linear-gradient(90deg,transparent,var(--dgb))}
+.dg-xs,#codex.f1 .dg-xs{flex:1;margin:0;padding:0;align-items:stretch}
+.dg-x.on,.all .dg-x{display:grid;grid-template-columns:var(--w) minmax(0,1fr);align-items:center}
+.dg-h{align-self:end;gap:0 6px;padding:0 12px 7px}
+.dg-h b{font-size:15px}
+.dg-h>div{display:contents}
+.dg-h img{grid-row:1/3}
+.dg-h small{grid-area:2/2/3/4;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-h em{grid-area:1/3;font-size:11.5px}
+.dg-h h4,#codex.f1 .dg-h h4{margin:0;font-size:25px;line-height:1.15}
+html[lang="en"] .dg-h small{font-size:11px}
+.dg-b{padding:8px 14px 8px 8px}
+#codex.f1 .dg-b{padding-block:3px}
+.dg-n{right:auto;left:calc(var(--w) - 52px)}
+}
+@media (min-width:560px) and (max-width:659px) and (orientation:landscape){html[lang="en"] .dg-c{--w:47%}html[lang="en"] #codex .tabs button{font-size:11px}}/* 긴 막 이름과 탭이 제 칸에 들도록 */
 </style>
 
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -1696,17 +1826,15 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
   </section>
 
   <section class="screen" id="codex" hidden>
-    <div class="eyebrow">RECORDS OF EXORCISM</div>
-    <h2>퇴마 수첩</h2>
-    <div class="tabs" role="tablist">
+    <div class="shead"><h2>퇴마 수첩</h2><p class="coinline" id="codexSum"></p></div>
+    <div class="tabs" role="tablist" aria-label="퇴마 수첩">
       <button role="tab" id="tabTask" aria-selected="true">과업</button>
       <button role="tab" id="tabDogam" aria-selected="false">괴물 도감</button>
       <button role="tab" id="tabAnom" aria-selected="false">괴이록</button>
       <button role="tab" id="tabTale" aria-selected="false">결말</button>
     </div>
-    <p class="coinline" id="codexSum"></p>
     <div id="codexBody"></div>
-    <div class="row"><button class="btn ghost" id="codexBack">돌아가기</button></div>
+    <div class="pgo"><button class="btn ghost" id="codexBack">돌아가기</button></div>
   </section>
 
   <section class="screen" id="help" hidden>

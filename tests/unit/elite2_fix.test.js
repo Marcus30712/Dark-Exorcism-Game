@@ -15,8 +15,8 @@ set(4);spawnElite();const d=G.enemies.find(x=>x.elite);d.x=G.P.x+100;d.y=G.P.y;d
 // ④ 중요: 웅크리던 범이 쓰러지면 덮치는 피해도 없음
 set(2);spawnElite();const c=G.enemies.find(x=>x.elite);c.x=G.P.x+60;c.y=G.P.y;c.pT=0;G.P.maxHp=G.P.hp=1000;step(3);let crouched=c.eact==='crouch';kill(c);
 let dmg=0;for(let i=0;i<120;i++){G.queue.length=0;if(modal)show(null);G.eliteT=999;G.spawnT=999;G.P.iframe=0;const h=G.P.hp;update(1/60);dmg+=Math.max(0,h-G.P.hp);}ok(crouched&&dmg===0,'쓰러진 범은 덮치지 않음 '+dmg);
-// ⑤ 중요: 도감 화면 카드 수 = 도감 수(보조물 카드 없음)
-let cards=0;{const h=(()=>{openCodex('title');codexTab='dogam';renderCodex();return $('#codexBody').innerHTML;})();cards=(h.match(/<div class="(unk)?"><img/g)||[]).length;}ok(cards===DOGAM_IDS.length,'도감 카드 '+cards+' = '+DOGAM_IDS.length);
+// ⑤ 중요: 도감 화면 카드 수 = 도감 수(보조물 카드 없음). v0.76부터 카드는 .dg-x, 고르는 칸은 .dg-t
+let cards=0,tiles=0;{const h=(()=>{openCodex('title');codexTab='dogam';renderCodex();return $('#codexBody').innerHTML;})();cards=(h.match(/<div class="dg-x[^"]*" data-d=/g)||[]).length;tiles=(h.match(/<button class="dg-t[^"]*" data-k=/g)||[]).length;}ok(cards===DOGAM_IDS.length&&tiles===cards,'도감 카드 '+cards+' · 칸 '+tiles+' = '+DOGAM_IDS.length);
 // ⑥ 결정: 설화 출정은 막의 기존 엘리트 그대로(이야기 막의 짜임을 바꾸지 않음)
 // 사소(같이 고침): 보조물은 변종이 되지 않음 · 도움말 막 표에 새 엘리트
 set(1);G.curse=10;G.loop=3;const r0=Math.random;Math.random=()=>0.001;let vr=false;try{for(let i=0;i<20;i++){const h=spawnEnemy('juknyeo');if(h.vr)vr=true;}}finally{Math.random=r0;}ok(!vr,'대통 여인은 변종 안 됨');

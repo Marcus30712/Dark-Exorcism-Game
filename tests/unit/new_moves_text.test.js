@@ -23,7 +23,7 @@ for (const id of foes)
   meta.seen = {geolgwi: {s: 1, k: 3}, dokchief: {s: 1, k: 1}, nubigwi: {s: 1, k: 1}};
   codexTab = 'dogam';
   renderCodex();
-  const h = $('#codexBody').innerHTML, box = id => h.split('<div class="').find(q => q.includes(`<b>${EN[id].n}</b>`)) || '';
+  const h = $('#codexBody').innerHTML, box = id => h.split('<div class="dg-x').find(q => q.includes(`data-d="${id}"`)) || '';
   for (const id of ['geolgwi', 'dokchief']) for (const m of T9[id] || [{n: '없음', d: ''}]) ok(box(id).includes(m.n) && box(id).includes(m.d), `도감의 ${EN[id].n}에 「${m.n}」이 없음`);
   ok(/보통부터/.test(box('geolgwi')) && /어려움/.test(box('geolgwi')), '도감에 어느 난이도인지 없음');
   ok(!foes.filter(id => !meta.seen[id]).some(id => (T9[id] || []).some(m => h.includes(m.n))), '아직 만나지 못한 괴물의 새 기술이 도감에 보임');
