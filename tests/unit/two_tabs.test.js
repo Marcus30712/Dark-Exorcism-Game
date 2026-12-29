@@ -14,12 +14,13 @@
   show('title');
   saveMeta();
 
-  // ① 다른 탭이 한 판을 끝낸 뒤 이 탭으로 돌아와 설정 하나를 바꾼다. 브라우저가 알려 주는 길 넷 가운데 하나만 있어도 된다
+  // ① 다른 탭이 한 판을 끝낸 뒤 이 탭으로 돌아와 설정 하나를 바꾼다. 아래 길 가운데 하나만 있어도 된다(「화면 가림이 걷힘」은 two_tabs.py가 본다)
   for (const [name, back] of [
     ['다른 탭이 저장했다는 알림', () => fire('storage', {key: SAVE_KEY})],
     ['창에 초점이 돌아옴', () => fire('focus')],
     ['화면이 다시 보임', () => fire('pageshow')],
-    ['알림 없이 바로 누름', () => fire('pointerdown')]
+    ['알림 없이 바로 누름', () => fire('pointerdown')],
+    ['알림 없이 글쇠를 누름', () => fire('keydown', {code: 'KeyQ', key: 'q'})]
   ]) {
     openSettings('title');
     const c = meta.coins, k = meta.stats.kills || 0, r = meta.hub.runs, n = meta.arch.runs.length, sh = meta.set.shake;
@@ -40,6 +41,10 @@
   shopTab = 'c'; renderShop(); show('shop'); other(s => { s.coins = 77; }); fire('storage', {key: SAVE_KEY});
   ok(/77실링/.test($('#shopCoins').textContent), '② 수련장의 실링 ' + $('#shopCoins').textContent);
   ok(!upBuy('revive') && meta.coins === 77, '② 이미 써 버린 실링으로 또 사지 못함');
+  openHub(); other(s => { s.hub.mak = 33; }); fire('storage', {key: SAVE_KEY}); ok(/33병/.test($('#hubCoins').innerHTML), '② 클럽의 브랜디 ' + $('#hubCoins').innerHTML);
+  openArch('title'); other(s => { s.arch.runs = [1, 2, 3].map(t => ({t, cid: 'professor', mode: 'normal', diff: 'normal', stage: 0, loop: 0, kills: t, lvl: 1, time: 60, w: [], p: {}, bl: [], duo: [], dmg: [], card: [], hyung: []})); }); fire('storage', {key: SAVE_KEY}); ok(/3번/.test($('#archSum').textContent), '② 기록관의 출정 수 ' + $('#archSum').textContent);
+  openCodex('title'); codexTab = 'task'; renderCodex(); const d0 = meta.done.length; other(s => { s.done.push(TASKS.find(t => !s.done.includes(t.id)).id); }); fire('storage', {key: SAVE_KEY}); ok($('#codexSum').textContent.includes(`과업 ${d0 + 1} /`), '② 퇴마 수첩의 이룬 과업 ' + $('#codexSum').textContent);
+  openSettings('title'); other(s => { s.set.vol = 35; }); fire('storage', {key: SAVE_KEY}); ok(+$('#setVol').value === 35, '② 설정의 소리 크기 ' + $('#setVol').value); other(s => { s.set.vol = 70; }); fire('storage', {key: SAVE_KEY});
 
   // ③ 설정도 다른 탭에서 바꾼 것을 따르고, 설정 창의 단추가 붙들고 있는 칸이 그대로 이어진다
   { const set0 = meta.set, hub0 = meta.hub;
@@ -71,14 +76,17 @@
     ok(s.coins >= c + 1270 + e, '④ 두 판의 실링 ' + (s.coins - c) + ' (적어도 ' + (1270 + e) + ')');
     eq([s.arch.runs.length - n, s.stats.kills - k], [2, 1200], '④ 두 판의 일지와 처치 수');
     ok(s.done.includes(got.id) && s.done.includes(first.id), '④ 두 판의 과업');
+    // 아무 알림도 오지 않은 채 판이 끝나도 남는다
+    newGame('professor', [], 0, 'normal', 'normal', 6); G.queue.length = 0; show(null); G.coins = 40; other(won); const c2 = saved().coins, n2 = saved().arch.runs.length; G.rs.kills = G.kills = 10; endGame(false);
+    ok(saved().coins >= c2 + 40 && saved().arch.runs.length === n2 + 1, '④ 알림 없이 판이 끝나도 두 판이 남음 ' + (saved().coins - c2) + ' ' + (saved().arch.runs.length - n2));
     G = null; }
 
   // ⑤ 다른 탭에서 저장 코드를 불러왔거나 처음부터 다시 시작했으면, 섞지 않고 그 진행으로 바뀐다. 빠진 칸은 켤 때처럼 채운다
   show('title');
-  meta.ps = {professor: [3, 0, 0]}; meta.curseMax = 4; meta.anom = {a: 1}; saveMeta();
+  meta.ps = {professor: [3, 0, 0]}; meta.curseMax = 4; meta.anom = {a: 1}; meta.zz = 1; saveMeta();
   localStorage.setItem(SAVE_KEY, JSON.stringify({coins: 5, unl: ['char:professor'], done: [], stats: {}, saveVer: 13}));
   fire('storage', {key: SAVE_KEY});
-  eq([meta.coins, meta.unl, meta.done, meta.ps, meta.curseMax, meta.anom, meta.hub.runs, meta.hub.mak, meta.arch.runs, meta.best], [5, ['char:professor'], [], {}, 0, {}, 0, 2, [], null], '⑤ 불러온 진행으로 바뀜');
+  eq([meta.coins, meta.unl, meta.done, meta.ps, meta.curseMax, meta.anom, meta.hub.runs, meta.hub.mak, meta.arch.runs, meta.best], [5, ['char:professor'], [], {}, 0, {}, 0, 2, [], null], '⑤ 불러온 진행으로 바뀜'); ok(!('zz' in meta), '⑤ 불러온 진행에 없는 칸은 남지 않음');
   ok(meta.set.vol === 70 && meta.set.lang === LANG && meta.tale && meta.ending && meta.extra.rr === 0, '⑤ 빠진 칸은 기본값');
   openHub(); openArch('title'); openCodex('title'); openPrep(); renderShop(); show('title');
   // 출정 준비 창을 열어 둔 사이에 고른 퇴마사가 다시 잠겼으면 열린 퇴마사로, 기록관의 일지가 줄었으면 첫 줄로

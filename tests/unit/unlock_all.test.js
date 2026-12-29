@@ -4,7 +4,7 @@
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
   const T5 = TASKS.find(t => t.id === 't5_photographer');
   if (process.env.SAVE) {
-    ok(meta.done.includes('t5_photographer') && meta.coins === 640, '예전 저장을 읽음');
+    ok(meta.done.includes('t5_photographer') && meta.coins === 640, '예전 저장을 읽음'); ok(!metaSync(), '켠 직후에는 다른 탭에서 받아 올 것이 없음');
     ok(unlocked('card:munchang'), '이미 이룬 사람에게는 켜자마자 열려 있음');
     ok(meta.unl.filter(k => k === 'card:munchang').length === 1, '한 번만 들어감');
     renderTitle();

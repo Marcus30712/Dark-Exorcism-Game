@@ -19,6 +19,13 @@ def story(g, tag):
     ok(s, f'{tag} 뒤로 가자 묻지 않고 게임이 닫힘')
     if s:
         ok(len(g.asks) == 1 and '나갈까요?' in g.asks[0], f'{tag} 물음 {g.asks}'); ok(s['g'] and s['m'] == 'pause', f'{tag} 멈춘 채 출정이 남아 있음 {s}'); t = s['t']; g.wait(500); ok(g.js(ST)['t'] == t, f'{tag} 멈춰 있음'); g.shot(out / f"{'wk' if wk else 'cr'}_pause.png")
+        # 1-1. 아무것도 누르지 않고 또 뒤로(멈춤 창을 닫으려고 누르는 사람), 그리고 연달아 두 번(사람 손은 빨라야 0.1초 사이다. 그보다 빠르면 사파리 엔진이 같은 자리로 두 번 가며 새로 연다)
+        g.back(); g.wait(900); ok('앞 화면' not in g.title() and len(g.asks) == 2, f'{tag} 「취소」 뒤 곧바로 또 뒤로 가도 물음 {len(g.asks)} {g.title()}')
+        for gap in (120, 400):
+            if '앞 화면' in g.title(): break
+            g.tap('#resumeBtn'); g.wait(700); g.asks.clear(); g.back(); g.wait(gap); g.back(); g.wait(1500); ok('앞 화면' not in g.title() and g.asks and g.js(ST)['g'], f'{tag} {gap}ms 사이로 두 번 뒤로 가도 남아 있음 {len(g.asks)} {g.title()}')
+        if '앞 화면' in g.title(): return
+        g.asks[:] = [''] * 1; t = g.js(ST)['t']
         # 2. 「계속」으로 이어서 하다가 또 뒤로 → 「확인」이면 앞 화면으로
         g.tap('#resumeBtn'); g.wait(900); s = g.js(ST); ok(s['g'] and s['m'] is None and s['t'] > t, f'{tag} 이어서 함 {s}'); g.yes = True; g.back(); g.wait(1200); ok(len(g.asks) == 2 and '앞 화면' in g.title(), f'{tag} 「확인」을 누르면 나감 {len(g.asks)} {g.title()}')
         # 3. 출정하다가 새로 고치면 문턱이 겹쳐 쌓이지 않고, 새 출정에서도 묻는다

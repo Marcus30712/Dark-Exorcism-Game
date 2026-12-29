@@ -3,12 +3,12 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '게임을 창 두 개에 열어 두어도 실링과 기록이 지워지지 않습니다. 예전에는 먼저 열어 둔 창이 나중 창의 것을 덮을 수 있었습니다',
+  '게임을 창 두 개에 열어 두어도 실링과 기록이 지워지지 않습니다. 지금 여러 창에 열어 두었다면 모두 다시 시작해 주세요',
   '출정 중에 뒤로 가면 곧바로 닫히지 않습니다. 멈춘 뒤 나갈지 먼저 묻습니다',
   '타로 카드 「은둔자」가 열립니다. 사진사로 5차 전직을 하면 받고, 이미 하신 분은 바로 쓸 수 있습니다'
 ];
 const WHATS_NEW_EN = [
-  'Keep the game open in two windows and your shillings and records stay safe. Before, the older window could overwrite the newer one',
+  'Keep the game open in two windows and your shillings and records stay safe. If it is open in several now, restart them all',
   'Going back in the middle of a night no longer closes the game at once. It pauses and asks first',
   'The Hermit can be won at last: take the fifth Calling as the Photographer. If you already have, the card is yours now'
 ];
