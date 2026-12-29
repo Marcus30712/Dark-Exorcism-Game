@@ -95,7 +95,7 @@ function psStart() {
 /* updCall: 깨치기 전에도 60초마다. 한밤의 사건 안내가 떠 있는 동안에는 필살기 글씨로 덮지 않게 기다린다 */
 function psEarly(dt) {
   G.psUlt.t -= dt;
-  if (G.psUlt.t > 0 || G.clearT !== undefined || (G.bossDone && !sideFight()) || (G.ev && G.ev.t < 4)) return;
+  if (G.psUlt.t > 0 || G.clearT !== undefined || (G.bossDone && !sideOpen()) || (G.ev && G.ev.t < 4)) return;
   G.psUlt.t = PS_ULT;
   castUlt();
 }

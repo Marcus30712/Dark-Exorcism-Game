@@ -5,13 +5,35 @@ function sfxFoes(M, B, K) {
   'use strict';
   const {TAU, env, hump, path, Sf} = M,
     {tick, flame, boom, hits, strokes, T} = B.kit,
-    {MEOW, BIGDOG, GROWL, HOWL, WHINNY, SQUAWK, SCREAM, CRY, GROAN, BOAR, SQUEAL, CATHISS, LOWLAUGH, LADY, flat, brass, organ, chime, box, steam, bell, mouth, moan, breath, laugh, hoot, squeaks, boing, slam, clack, ticktock, clang, blade, swish, whoosh, glass, rubble, soil, flap, bubbles, splash, vent, arc, thunder, rumble} = K;
+    {MEOW, BIGDOG, GROWL, HOWL, WHINNY, SQUAWK, SCREAM, CRY, GROAN, BOAR, SQUEAL, CATHISS, LOWLAUGH, LADY, flat, brass, organ, chime, box, steam, bell, mouth, moan, breath, laugh, hoot, squeaks, boing, slam, clack, pawl, ticktock, clang, blade, swish, whoosh, glass, rubble, soil, flap, bubbles, splash, vent, arc, thunder, rumble} = K;
   const of3 = s => [1, 0.95, 1.05][s % 3];
   /* 마른 굴대가 끼이익 울고, 바퀴살이 덜컥인다 */
   const axle = (x, at, d, v, k, seed) => {
     mouth(x, {...SQUEAL, d, br: 0.2, rough: 0.7, r0: 0.6, r1: 0.9}, at, v, 0.86 * k, seed);
     clack(x, at + d * 0.45, 0.5 * v, 0.9 * k);
     return clack(x, at + d * 0.95, 0.4 * v, 1.05 * k);
+  };
+  /* v0.78 터널에서 부르는 목청 「어—이」. 값은 모델이 사람의 말로 알아들을 때까지 맞춘 것이다. 손으로 고치지 않는다 */
+  const HAIL = {d: 0.643, f0: 174.9, r0: 0.998, rm: 1.083, r1: 0.682, br: 0.146, rough: 0.0349, rf: 45.9, F1a: 425.8, F1b: 861.8, F1c: 341.7, F2a: 1158.3, F2b: 951, F2c: 2268.2, F3: 2851.6, hp: 132.7, tp: 0.121, jit: 0.0146, oq: 0.364, pw: 1.012, at: 0.09, hold: 0.845, rel: 0.188, m1: 0.45, m2: 0.725, Q1: 4.208, Q2: 8, A2: 0.82, Q3: 7.188, A3: 0.832, dry: 0.0547, drv: 1.256, room: 0.193},
+    hail = (x, at, v, k, seed, d = HAIL.d) => {
+      x.noise({at, d: 0.098, e: hump(0.098, 0.6), f: 1404 * k, q: 1.3, v: 0.12 * v}); // 숨이 먼저
+      mouth(x, {...HAIL, d}, at + 0.049, v, k, seed);
+      return mouth(x, {...HAIL, d, A2: 0.57, A3: 0.33}, at + 0.243, 0.14 * v, k, seed); // 터널 벽에 한 번 되울림
+    };
+  /* v0.78 보이지 않는 것의 속삭임: d초 동안 소곤거린다(말은 되지 않는다) */
+  const hushed = (x, at, d, v, s, k = 1) => {
+    const F = [[1, 0.6], [1.35, 1], [0.8, 0.75], [1.15, 1.1], [0.92, 0.7], [1.25, 0.9]];
+    for (let t = 0, i = 0; t < d; i++) {
+      const w = 0.197 * (0.6 + x.r() * 0.8),
+        [a, h] = F[(i + s) % 6],
+        e = flat(w, w * 0.296, w * 0.508),
+        g = v * (1 - (0.55 * t) / d);
+      x.noise({at: at + t, d: w, e, f: path([[0, 1171.7 * a * k], [w, 1115 * a * k]]), q: 4.451, v: 1.4 * g})
+        .noise({at: at + t, d: w, e, f: path([[0, 3244.5 * a * h * k], [w, 3082 * a * h * k]]), q: 8, v: 0.993 * g})
+        .noise({at: at + t, d: w, e, f: 5301.8, q: 7.068, v: 0.311 * g});
+      t += w * 0.923;
+    }
+    return x;
   };
   return {
     /* ── 중간 보스 ── */
@@ -161,6 +183,51 @@ function sfxFoes(M, B, K) {
       sing(1.26, 1.05, 466.16, 0.9, 3);
       sing(1.3, 1.05, 349.23, 0.8, 4);
       return x.room(0.38, 1.5, 0.3).done(0.18);
+    },
+    /* 터널의 신호수: 터널 속에서 「어—이」 하고 부른다. 큰 것은 두 번 부르고 멀리서 종이 한 번 */
+    v_signal: (s, big) => {
+      const x = new Sf(big ? 2.7 : 1.3, s);
+      if (!big) return hail(x, 0.01, 1, [1, 0.94, 1.07][s % 3], s + 3).room(0.21, 1.15).done(0.16);
+      hail(x, 0.01, 1, 1.02, s + 3);
+      hail(x, 0.8, 1.05, 1.16, s + 4, 0.86);
+      bell(x, 1.6, 415, 0.35, 0.7);
+      return x.room(0.26, 1.7).done(0.25);
+    },
+    /* 보이지 않는 오를라: 숨을 들이켜고 귓가에서 소곤거린다. 젖은 유리가 아주 작게 운다. 큰 것은 소곤거리며 멀어진다 */
+    v_horla: (s, big) => {
+      const x = new Sf(big ? 2.5 : 1.15, s),
+        rim = (at, d, f, v) => x.tone({at, d, e: flat(d, d * 0.4, d * 0.45), f: path([[0, f], [d * 0.5, f * 1.012], [d, f * 0.985]]), vib: 0.006, vf: 5.3, v});
+      if (big) {
+        // 소곤거림이 먼저 겹치고, 길게 숨을 들이켜고, 낮게 소곤거리며 멀어진다
+        hushed(x, 0, 0.5, 0.8, s + 1, 1.12);
+        hushed(x, 0.09, 0.5, 0.8, s + 3, 0.86);
+        breath(x, 0.56, 0.5, 1.1, true);
+        hushed(x, 1.02, 1.05, 0.9, s + 2, 0.9 * of3(s));
+      } else {
+        breath(x, 0, 0.31, 1, true);
+        hushed(x, 0.26, 0.62, 1, s, of3(s));
+      }
+      rim(0.3, big ? 1.7 : 0.7, 1290 * of3(s), 0.03);
+      return x.room(big ? 0.28 : 0.17, big ? 1.5 : 0.9).done(0.14);
+    },
+    /* 태엽 무희: 태엽이 짧게 감기고 오르골이 어긋난 왈츠를 친다(그 방의 곡과 같은 가단조). 큰 것은 태엽이 풀리며 느려진다.
+       맑은 음만 또렷하면 전화벨로 들린다 → 낮은 음 둘을 어긋나게, 톱니 소리와 함께 */
+    v_dancer: (s, big) => {
+      const x = new Sf(big ? 2.6 : 1.15, s),
+        duo = (at, f, v) => box(box(x, at, f, 0.6 * v), at + 0.007, f * 1.02, 0.45 * v);
+      if (!big) {
+        for (let i = 0; i < 11; i++) pawl(x, i * 0.031, 0.8 + i * 0.03, 0.8 + i * 0.012);
+        [[329.63, 261.63], [246.94, 329.63], [261.63, 220]][s % 3].forEach((f, i) => duo(0.38 + i * 0.19, f, 1));
+        return x.room(0.22, 0.8, 0.3).done(0.1);
+      }
+      let t = 0;
+      [329.63, 440, 261.63, 329.63, 246.94, 415.3, 329.63, 220].forEach((f, i) => {
+        for (let j = 0; j < 3; j++) pawl(x, t + j * (0.03 + i * 0.006), 0.8, 1 - i * 0.03);
+        duo(t, f * (1 - i * 0.004), 1);
+        t += 0.12 + i * i * 0.0065;
+      });
+      boing(x, t - 0.06, 0.45, 0.8, 0.5);
+      return x.room(0.26, 1, 0.3).done(0.16);
     },
     /* ── 막 보스 ── */
     /* 하이드 씨: 지팡이로 돌바닥을 딱딱, 낮은 웃음 */

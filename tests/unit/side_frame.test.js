@@ -34,6 +34,23 @@
     { go(2); $('#tavGo').onclick(); pickFns[0](); let t = 1e6; const tick = n => { for (let i = 0; i < n; i++) { G.P.iframe = 9; frame((t += 1000 / 60)); } }; tick(60); const a = G.hid.t; ok(a > 0.5, '방의 시계가 감 ' + a); openLevel(); ok(modal === 'levelup', '방 안의 레벨업 창 ' + modal); tick(180); ok(G.hid && G.hid.t === a, '창이 떠 있는 3초 동안 그대로 ' + (G.hid && G.hid.t)); show(null); G.queue.length = 0; tick(30); ok(G.hid.t > a, '닫으면 이어짐'); }
     // 4. 방 하나가 갖출 것
     for (const k in HID) { const E = HID[k]; for (const f of ['step', 'ground', 'hud']) ok(typeof E[f] === 'function', k + '.' + f); ok(['win', 'lose'].includes(E.end), k + '.end ' + E.end); ok(E.n && E.d && E.lede && E.win && E.hw > 0 && E.hh > 0 && E.bgm, k + '의 글과 넓이'); }
+    // 4-2. 「어떤 피해도 받지 않는다」(게의 철갑)는 방의 벽 · 뚜껑문 · 오를라에도 듣는다
+    {
+      go(4);
+      hidStart('house', () => {});
+      G.P.iframe = 0;
+      G.P.hp = G.P.maxHp;
+      G.guardT = 4;
+      hidHurt(0.2);
+      ok(G.P.hp === G.P.maxHp, '철갑을 두르고도 다침 ' + G.P.hp / G.P.maxHp);
+      G.guardT = G.P.iframe = 0;
+      hidHurt(0.2);
+      ok(Math.abs(G.P.hp / G.P.maxHp - 0.8) < 0.001, '철갑이 없으면 다침 ' + G.P.hp / G.P.maxHp);
+    }
+    // 4-3. 문 앞의 설명이 이기는 법과 보스의 장치를 말한다(무도회는 v0.78에 이기는 법이 바뀌었다)
+    ok(/쓰러뜨/.test(HID.ball.d) && /10초/.test(HID.ball.d) && /가짜/.test(HID.ball.d), '무도회의 설명: ' + HID.ball.d);
+    ok(/거울/.test(HID.house.d) && /열쇠/.test(HID.house.d), '저택의 설명: ' + HID.house.d);
+    ok(/등/.test(HID.train.d) && /신호수/.test(HID.train.d), '열차의 설명: ' + HID.train.d);
     // 5. 배경음: 방 다음에는 다음 막의 곡
     for (const k in HID) ok(bgmAhead(HID[k].bgm, true) === 's' + String(((HID[k].at + 1) % 10) + 1).padStart(2, '0'), k + ' 다음 곡 ' + bgmAhead(HID[k].bgm, true));
   }

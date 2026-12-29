@@ -3,13 +3,15 @@
 // 사람: good = 0.25초 뒤에 알아챔 · mid = 0.35초 · new = mid이지만 방의 장치를 모르고 경고만 피하며 돈다. N = 방마다 되풀이하는 수(문과 나비의 차례가 다르다)
 // HURT=1 = 방 보스의 맵기: 무기도 졸개도 없이 30초 동안 초당 받는 피해와 문에 빠진 수. 사람은 tools/foe_strength.js와 같다(bot · avg · walk) → 같은 막의 중간 보스 · 막 보스와 견준다
 // UPG = 공통 수련의 단계(0~5). 제1막의 방은 처음 하는 사람(0~1), 제9막의 방은 여러 판 한 사람(2~3)에 가깝다
-// 한 줄 = 방 하나: {room, hero, diff, who, win, sec 걸린 시간, low 가장 낮았던 체력, dev 장치로 깎은 체력의 몫, fed 쌍둥이가 먹은 수, got 내가 잡은 수, fell 이발사 · me 내가 빠진 수}. SUM=1이면 끝에 묶어서 적는다
+// 한 줄 = 방 하나: {room, hero, diff, who, win, sec 걸린 시간, low 가장 낮았던 체력, dev 장치로 깎은 체력의 몫, fed 쌍둥이가 먹은 수, got 내가 잡은 수, fell 이발사가 빠진(신호수가 부딪힌) 수 · me 내가 빠진(부딪힌) 수, found 찾은 열쇠 · 가짜, gone 오를라를 몰아낸 때}. SUM=1이면 끝에 묶어서 적는다
 // @include tests/lib/tale_helpers.js
 // @include tests/lib/dodge_bot.js
 // @include tests/lib/side_player.js
 {
   const E = process.env, list = (v, d) => (v || d).split(','), UPG = +(E.UPG || 0), N = +(E.N || 4), ROOMS = list(E.ROOM, 'barber,village'), WHO = list(E.WHO, 'mid,good'),
-    STYLE = {good: [0.25, 6], mid: [0.35, 9], new: [0.35, 9]}, SKILL = {barber: spBarber, village: spVillage};
+    STYLE = {good: [0.25, 6], mid: [0.35, 9], new: [0.35, 9]}, SKILL = {barber: spBarber, village: spVillage, train: spTrain, house: spHouse, ball: spBall},
+    // 장치를 모르는 사람: 굴로 피하기만 · 열쇠만 찾기 · 멎기를 기다리기만(예전 세 방, v0.78). 나머지는 경고를 피하며 돌기만
+    NEW = {train: (h, r, v) => spTrain(h, r, v, false), house: (h, r, v) => spHouse(h, r, v, false), ball: (h, r, v) => spBall(h, r, v, false)};
   meta.set.story = false;
   meta.ending = {seen: true, epi: Object.keys(CHARS)};
   render = () => {};
@@ -44,7 +46,7 @@
         const [react, every] = STYLE[who], drops = {me: 0, fell: 0, dev: 0};
         hidStart(k, () => {});
         const h = G.hid, lose0 = sideLose, hurt0 = hidHurt;
-        sideLose = (e, f) => { drops.dev += f; if (k === 'barber') drops.fell++; lose0(e, f); };
+        sideLose = (e, f) => { drops.dev += f; if (k === 'barber' || k === 'train') drops.fell++; lose0(e, f); };
         hidHurt = f => { const q = P.hp; hurt0(f); if (P.hp < q) (drops.me++), (by.door = (by.door || 0) + (q - P.hp) / P.maxHp); };
         spReset();
         by = {};
@@ -52,7 +54,8 @@
         for (let f = 0; f < 60 * 70 && G.hid && !h.done; f++) {
           G.queue.length = 0;
           if (modal) show(null);
-          (who === 'new' ? spRound : SKILL[k])(h, react, every);
+          (who === 'new' ? NEW[k] || spRound : SKILL[k])(h, react, every);
+          if (h.gone && !drops.gone) drops.gone = h.t;
           low = Math.min(low, P.hp / P.maxHp);
           __t += 1000 / 60;
           frame(__t);
@@ -60,7 +63,7 @@
         sideLose = lose0;
         hidHurt = hurt0;
         joy = null;
-        const r = {room: k, hero, diff, who, win: h.done === 'win' ? 1 : 0, sec: +h.t.toFixed(1), low: +low.toFixed(2), left: h.boss && !h.boss.dead ? +(Math.max(0, h.pool ?? h.boss.hp) / h.boss.maxHp).toFixed(2) : 0, dev: +drops.dev.toFixed(2), fell: drops.fell, me: drops.me, fed: h.fed || 0, got: h.got || 0, lvl: P.lvl, by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, +v.toFixed(2)]))};
+        const r = {room: k, hero, diff, who, win: h.done === 'win' ? 1 : 0, sec: +h.t.toFixed(1), low: +low.toFixed(2), left: h.boss && !h.boss.dead ? +(Math.max(0, h.pool ?? h.boss.hp) / h.boss.maxHp).toFixed(2) : 0, dev: +drops.dev.toFixed(2), fell: drops.fell, me: drops.me, fed: h.fed || 0, got: h.got || 0, found: h.found || 0, gone: +(drops.gone || 0).toFixed(1), lvl: P.lvl, by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, +v.toFixed(2)]))};
         by = null;
         ALL.push(r);
         if (!E.SUM) console.log(JSON.stringify(r));
@@ -111,7 +114,17 @@
             const P = G.P, D = damagePlayer, H = hidHurt, L = [sideLose, villageLose];
             P.hp = P.maxHp = 1e9;
             hidStart(k, () => {});
-            const h = G.hid, T = G.enemies.slice();
+            const h = G.hid;
+            // 보스가 나중에 오는 방(열차 15초 · 저택 3초)은 올 때까지 기다린 뒤부터 잰다
+            for (let f = 0; f < 60 * 20 && HID[k].boss && !h.boss; f++) {
+              P.iframe = 9;
+              G.enemies.length = 0;
+              G.queue.length = 0;
+              if (modal) show(null);
+              update(1 / 60);
+            }
+            P.iframe = 0;
+            const T = G.enemies.filter(e => e.side);
             for (const e of T) e.maxHp = 1e9;
             damagePlayer = d => { if (d > 0) (sum += d), n++, (P.iframe = 0.4); };
             hidHurt = () => { door++; P.iframe = 1.4; };
@@ -131,6 +144,7 @@
                 joy = {active: true, ox: 0, oy: 0, x: v[0] * 30, y: v[1] * 30};
               }
               h.t = Math.min(h.t, 50);
+              if (h.K) (h.found = 0), h.K.forEach(q => (q.got = false)); // 저택: 열쇠를 주워도 끝나지 않게
               update(1 / 60);
             }
             joy = null;

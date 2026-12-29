@@ -16,7 +16,7 @@
   if (typeof tnKind !== 'function') fails.push('부서지는 것을 고르는 tnKind가 없음');
   else {
     // 1. 사람 모습(사람 얼굴을 한 것 포함)과 몸이 없는 것: 하나하나 적어 지킨다. 표에서 빼려면 사용자에게 먼저 묻는다
-    const HUMAN = ['dokkaebi', 'ieoin', 'ineo', 'jomagu', 'baekduyacha', 'geumgang', 'dudu', 'geolgwi', 'inmyeonjo', 'yeongno', 'daein', 'juktong', 'beomnam', 'samdugumi', 'gobthief', 'gravedead', 'yagwang', 'baekdusan', 'jigwi', 'jangjamari', 'dokchief', 'gangcheol', 'gildal', 'barber', 'twins']; // 푸카는 바로 서서 걷는 모습이라 사람 쪽에 둔다
+    const HUMAN = ['dokkaebi', 'ieoin', 'ineo', 'jomagu', 'baekduyacha', 'geumgang', 'dudu', 'geolgwi', 'inmyeonjo', 'yeongno', 'daein', 'juktong', 'beomnam', 'samdugumi', 'gobthief', 'gravedead', 'yagwang', 'baekdusan', 'jigwi', 'jangjamari', 'dokchief', 'gangcheol', 'gildal', 'barber', 'twins', 'signal', 'horla', 'dancer']; // 푸카는 바로 서서 걷는 모습이라 사람 쪽에 둔다
     const NOBODY = ['gwihwa', 'kkeomeok', 'changgwi', 'songaksi', 'dalgyal', 'mongdal', 'gwigok', 'jibak', 'palcheok', 'taejagwi', 'gaekgwi', 'yeogwi', 'juknyeo', 'gomsaekki', 'hwama', 'jwclone', 'jwshade', 'yeommae', 'yeoksin', 'gumiho', 'saja', 'geuseunde'];
     for (const id of [...HUMAN, ...NOBODY]) {
       ok(EN[id], '없는 이름표 ' + id);
