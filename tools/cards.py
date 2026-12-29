@@ -1,7 +1,7 @@
 """README 카드 뉴스(docs/img/card-01~06-<판>.png, 1620×1000) 만들기 — 조선퇴마록 tools/cards.py와 같은 형식.
 
-1) 빌드된 index.html을 휴대폰 크기(390×844, 2배)로 열어 실제 게임 화면 여섯 장(시작 화면 · 2막 보스전 · 레벨업 창 · 곁가지 막의 유령 열차 · 뒤집힌 저택 · 가면무도회)을 찍고
-2) 게임의 그림(퇴마사와 전직 모습, 강적, 곁가지 보스 다섯)을 뽑아 3) 카드 여섯 장을 HTML로 그려 찍는다.
+1) 빌드된 index.html을 휴대폰 크기(390×844, 2배)로 열어 실제 게임 화면 여섯 장(시작 화면 · 2막 보스전 · 레벨업 창 · 곁가지 막의 분필 동그라미의 밤 · 유령 열차 · 방황하는 배)을 찍고
+2) 게임의 그림(퇴마사와 전직 모습, 강적, 곁가지 보스)을 뽑아 3) 카드 여섯 장을 HTML로 그려 찍는다.
 카드의 숫자(막 10 · 강적 40 · 별자리 12 · 타로 11)는 글에 적혀 있으니 게임이 바뀌면 함께 고친다. 퇴마사·전직·무기·과업·괴물·곁가지 막의 수는 게임에서 센다(v0.16, v0.78).
   python3 tools/cards.py      # 1분 남짓. README의 그림 주소도 지금 판 번호로 바꾼다. 링크 미리보기 그림은 tools/promo.py가 만든다
   FONTS=<@fontsource가 깔린 node_modules>  를 주면 게임 화면을 사이트와 같은 글꼴로 찍는다(구글 글꼴에 못 닿는 곳에서)
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # 레벨업 창
     pg.evaluate("()=>{G.queue.length=0;G.P.next=50;gainXp(60);G.queue.length=0;openLevel();}"); pg.wait_for_timeout(1200)
     print('modal', pg.evaluate("modal")); pg.screenshot(path=str(D / 'shot_levelup.png'))
-    # v0.78 곁가지 막 셋: 로봇으로 보스가 나올 때까지 하고(tests/browser/side_rooms.py의 준비와 걸음을 빌린다), 보스와 나를 잘 보이는 자리에 세운다
+    # v0.79 곁가지 막 셋(잇따른 2 · 3 · 4막 뒤의 방): 로봇으로 보스가 나올 때까지 하고(tests/browser/side_rooms.py의 준비와 걸음을 빌린다), 보스와 나를 잘 보이는 자리에 세운다
     sys.path.insert(0, str(ROOT / 'tests/browser')); import side_rooms as SR
     for f in ('dodge_bot', 'side_player'): pg.add_script_tag(content=(ROOT / f'tests/lib/{f}.js').read_text(encoding='utf8'))
     POSE = """const h=G.hid,P=G.P,e=h.boss,calm=()=>{G.projs.length=G.zones.length=G.warns.length=G.ezones.length=G.fx.length=G.gems.length=0;G.enemies=G.enemies.filter(q=>q.side);G.weapons.length=0;G.helper=null;G.hm=null;P.iframe=0;e.flash=0;document.querySelector('#toast').innerHTML='';document.querySelector('#overlay').hidden=true},
@@ -48,11 +48,12 @@ with sync_playwright() as p:
       # 굴다리가 다가오고, 신호수는 막힌 굴 앞에 서 있다
       'train': ('doctor', 16.5, """let w;go(1500,()=>{w=h.bridges.find(q=>q.two&&!q.past);const o=w?w.open:1;e.stun=0;e.hp=e.maxHp*.72;P.x=o*26;P.y=54;e.x=-o*22;e.y=6;return w&&w.y>-88});calm();h.L=[];w.v=0;
         for(const [x,y,i] of [[-90,124,0],[84,150,1],[10,150,0]])spawnEnemy(HID.train.mobs[i],x,y);P.face=-w.open;"""),
-      # 거울 앞에 드러난 오를라. 촛불이 파랗게 눕는다
-      'house': ('gravedigger', 6, """h.gone=false;h.K=[{x:-74,y:92,got:false},{x:200,y:200,got:false},{x:-200,y:-210,got:true}];h.found=1;h.door={x:-220,y:220};h.M=[{x:58,y:-30},{x:-180,y:150},{x:190,y:-220}];h.F=[{x:-64,y:-40,k:'table'},{x:92,y:92,k:'chair'},{x:-20,y:150,k:'chand'},{x:-108,y:40,k:'chair'}];
-        e.spd=0;e.hp=e.maxHp*.62;go(70,()=>{P.x=-8;P.y=24;e.x=26;e.y=2;e.bk=0;P.face=1});calm();"""),
-      # 왈츠의 음표가 퍼지는 사이 가짜 손님 곁에
-      'ball': ('acrobat', 5, """if(!h.mus)h.mt=0;go(400,()=>{P.x=-50;P.y=42;e.hp=e.maxHp*.58;return h.mus&&h.mt<6.2&&h.nt<.35});calm();""")}
+      # 눈이 뜨인 비이의 빛 속에서, 나는 분필 동그라미 안에 숨어 있다
+      'chalk': ('professor', 6.2, """go(900,()=>{P.x=h.C.x;P.y=h.C.y+4;return h.gz.s===2&&h.gz.t<1.9});calm();h.R=[];e.hp=e.maxHp*.64;P.x=h.C.x-4;P.y=h.C.y+8;P.face=1;
+        for(const [x,y,i] of [[-74,-52,0],[70,-20,1],[-70,24,0]])hidMob(P.x+x,P.y+y);"""),
+      # 기운 갑판: 굴러 내려온 통이 선장을 들이받기 바로 앞. 화면도 함께 기운다
+      'ship': ('hunter', 3.6, """meta.set.shake=true;go(900,()=>{P.x=0;P.y=84;e.x=-60;e.y=-90;return h.tl.s===2&&h.tl.k>=1});const d=h.tl.d;calm();h.L=[];e.hp=e.maxHp*.58;e.x=-d*4;e.y=34;P.x=d*34;P.y=50;P.face=-d;const q=h.B.find(q=>q.row===40)||h.B[0];q.x=e.x-d*37;q.y=36;q.v=d*150;
+        for(const [x,y,i] of [[-d*70,120,0],[d*70,150,1]])hidMob(x,y);""")}
     for k, (cid, sec, pose) in ROOMS.items():
         pg.evaluate(SR.READY, [k, cid, 9]); pg.evaluate(SR.PLAY, [k, sec]); pg.evaluate('()=>{' + POSE + pose + 'hud();render()}'); pg.wait_for_timeout(300); pg.screenshot(path=str(D / f'shot_{k}.png'))
     # 그림: 교수(전직 모습들)와 괴물
@@ -66,7 +67,7 @@ with sync_playwright() as p:
       const all=Object.values(CHARS);out.four=[];for(const f of [c=>[c.name,c.look],c=>[c.branches[0].tiers[5].name,c.branches[0].tiers[5].look],c=>[c.branches[1].tiers[5].name,c.branches[1].tiers[5].look]])for(const c of all){const [n,l]=f(c);out.four.push({n,img:up(charSpr(l).n,10)});}
       out.heroes=all.map(c=>up(charSpr(c.look).n,14));
       out.cnt={job:all.length,tier:all.flatMap(c=>c.branches.flatMap(b=>b.tiers)).length,weapon:Object.keys(WD).filter(k=>WD[k].type==='w'&&!WD[k].fuse).length,task:TASKS.length,hid:Object.keys(HID).length,ev:Object.keys(EVT).length};
-      // v0.78 곁가지 보스 다섯(방이 열리는 차례로)과 도감의 괴물 수
+      // 곁가지 보스(방이 열리는 차례로)와 도감의 괴물 수
       out.side=Object.values(HID).filter(E=>E.boss).sort((a,c)=>a.at-c.at).map(E=>{const s=dgSpr(E.boss);return {n:EN[E.boss].n,img:up(s.n||s,5)}});out.cnt.mon=dgAll().length;
       out.pets=['tiger','bear','falcon'].map(k=>PET_FORM[k].map(l=>up(l[0].n,6)));
       out.keys=Object.keys(C.branches[0]);return out;}""")
@@ -100,7 +101,7 @@ h1{font:900 104px/1.14 'Noto Sans CJK KR',sans-serif;margin-top:26px;letter-spac
 .grid.all{top:128px;right:50px;width:740px;grid-template-columns:repeat(8,1fr);gap:16px 2px}.grid.all img{max-height:104px!important;max-width:88px;margin-bottom:6px}.grid.all div{font-size:12.5px;width:92px;white-space:nowrap;letter-spacing:-.04em}.boxes.nar .box{width:226px}.boxes.low{bottom:56px}
 .pets{position:absolute;left:96px;bottom:226px;display:flex;gap:54px}.pets p{display:flex;gap:16px;align-items:flex-end}.pets img{height:auto;zoom:.56}
 .tri{position:absolute;right:60px;top:170px;display:flex;gap:20px}.tri div{width:282px;text-align:center;font-weight:700;font-size:26px;color:#c9a24a}.tri img{display:block;width:282px;height:610px;object-fit:cover;object-position:top;border:7px solid #3a3050;border-radius:30px;margin-bottom:18px;box-shadow:0 20px 50px rgba(0,0,0,.6)}.boxes.tiny .box{width:176px;padding:20px 22px}.boxes.tiny{bottom:72px;gap:14px}.left.nar{width:590px}.left.nar h1{font-size:92px}.left.nar .sub{font-size:31px}
-.sides{position:absolute;left:90px;bottom:252px;width:556px;display:flex;justify-content:space-between;align-items:flex-end}.sides div{text-align:center;font-size:14.5px;color:#b8b0c4;white-space:nowrap;letter-spacing:-.04em}.sides img{display:block;margin:0 auto 7px;max-width:112px;height:104px;object-fit:contain;object-position:bottom}
+.sides{position:absolute;left:82px;bottom:244px;width:568px;display:flex;justify-content:space-between;align-items:flex-start}.sides div{width:80px;text-align:center;font-size:13.5px;line-height:1.3;color:#b8b0c4;word-break:keep-all;letter-spacing:-.04em}.sides img{display:block;margin:0 auto 7px;max-width:86px;margin-inline:-3px;width:86px;height:96px;object-fit:contain;object-position:bottom}
 .url{position:absolute;left:90px;bottom:80px;font:700 34px 'DejaVu Sans Mono',monospace;color:#c9a24a}
 """
     def page(no, body):
@@ -111,9 +112,9 @@ h1{font:900 104px/1.14 'Noto Sans CJK KR',sans-serif;margin-top:26px;letter-spac
       f"<div class=left><div class=kick>자동 전투 · 레벨업 카드 · 19세기 고딕 호러</div><h1>가스등이 꺼지면<br><em>괴물</em>이 몰려온다</h1><div class=sub>설치 없이 휴대폰·PC 브라우저에서<br>안개 낀 런던 골목부터 백작의 성까지</div></div><div class=pill>1~3막 무료 체험</div><div class=heroes>{''.join(f"<img class=px src='{h}'>" for h in spr['heroes'])}</div><div class=phone><img src='{b64(D/'shot_combat.png')}'></div>",
       f"<div class=left><div class=kick>교수 · 의사 · 사냥꾼 · 묘지기 · 사진사 · 곡예사</div><h1>밤을 건너는<br><em>퇴마사 여섯</em></h1><div class=sub>저마다 다른 무기와 두 갈래의 길<br>그 끝에서 19세기의 실존 인물을 만납니다</div></div><div class='boxes low'><div class=box><b>{spr['cnt']['job']}</b><span>퇴마사</span></div><div class=box><b>{spr['cnt']['tier']}</b><span>전직</span></div><div class=box><b>{spr['cnt']['weapon']}</b><span>무기</span></div></div>" + grid(spr['four'], 190).replace('class=grid', 'class="grid four"'),
       f"<div class=left><div class=kick>열 개의 막 · 문학과 민담의 괴물</div><h1>런던 골목에서<br><em>백작의 성</em>까지</h1><div class=sub>하이드 씨, 흡혈 귀부인, 바다뱀, 앙쿠 …<br>엘리트부터 보스까지 새로 그린 강적 마흔<br>보스는 싸우다 모습과 기술이 바뀝니다</div></div><div class='boxes nar'><div class=box><b>10</b><span>막 · 막 보스</span></div><div class=box><b>{spr['cnt']['mon']}</b><span>괴물</span></div><div class=box><b>40</b><span>이름난 강적</span></div></div>" + grid(spr['mon'] + spr['mid'] + spr['elite'], 112).replace('class=grid', 'class="grid all"'),
-      f"<div class='left nar'><div class=kick>한밤의 사건 · 곁가지 막</div><h1>문 너머의<br><em>곁가지 막</em></h1><div class=sub>막과 막 사이에 열리는 1분짜리 방<br>방마다 그 방만의 보스가 기다립니다</div></div><div class=sides>{''.join(f"<div><img class=px src='{m['img']}'>{m['n']}</div>" for m in spr['side'])}</div><div class='boxes tiny'><div class=box><b>{spr['cnt']['hid']}</b><span>곁가지 막</span></div><div class=box><b>{spr['cnt']['ev']}</b><span>한밤의 사건</span></div><div class=box><b>{BGM}</b><span>배경음</span></div></div><div class=tri>{''.join(f"<div><img src='{b64(D / f'shot_{k}.png')}'>{n}</div>" for k, n in (('train', '유령 열차'), ('house', '뒤집힌 저택'), ('ball', '가면무도회')))}</div>",
+      f"<div class='left nar'><div class=kick>한밤의 사건 · 곁가지 막</div><h1>문 너머의<br><em>곁가지 막</em></h1><div class=sub>막과 막 사이에 열리는 1분짜리 방<br>방마다 그 방만의 보스가 기다립니다</div></div><div class=sides>{''.join(f"<div><img class=px src='{m['img']}'>{m['n']}</div>" for m in spr['side'])}</div><div class='boxes tiny'><div class=box><b>{spr['cnt']['hid']}</b><span>곁가지 막</span></div><div class=box><b>{spr['cnt']['ev']}</b><span>한밤의 사건</span></div><div class=box><b>{BGM}</b><span>배경음</span></div></div><div class=tri>{''.join(f"<div><img src='{b64(D / f'shot_{k}.png')}'>{n}</div>" for k, n in (('chalk', '분필 동그라미의 밤'), ('train', '유령 열차'), ('ship', '방황하는 배')))}</div>",
       f"<div class=left><div class=kick>별자리의 가호 · 타로 카드</div><h1>고를 때마다<br><em>다른 판</em>이 된다</h1><div class=sub>레벨이 오를 때마다 셋 중 하나<br>무기를 진화시키고, 펫과 함께 자라세요</div></div><div class=pets>{''.join('<p>' + ''.join(f"<img class=px src='{i}'>" for i in row) + '</p>' for row in spr['pets'][:2])}</div><div class='boxes low'><div class=box><b>12</b><span>별자리의 가호</span></div><div class=box><b>11</b><span>타로 카드</span></div><div class=box><b>{spr['cnt']['task']}</b><span>과업</span></div></div><div class=phone><img src='{b64(D/'shot_levelup.png')}'></div>",
-      f"<div class=left><div class=kick>저작권이 끝난 19세기 문학에서</div><h1>옛 괴담을<br><em>수첩</em>에 적다</h1><div class=list><b>『드라큘라』 『카르밀라』 『프랑켄슈타인』</b><br><b>『지킬 박사와 하이드 씨』 「신호수」 「오를라」</b><br>포의 단편과 유럽 민담까지<br>괴물마다 출처를 게임 속 도감에 적었습니다<br>홈 화면에 추가하면 앱처럼 · 새 판은 알림으로</div></div><div class=url>marcus30712.github.io/Dark-Exorcism-Game</div><div class=phone><img src='{b64(D/'shot_title.png')}'></div>",
+      f"<div class=left><div class=kick>저작권이 끝난 19세기 문학에서</div><h1>옛 괴담을<br><em>수첩</em>에 적다</h1><div class=list><b>『드라큘라』 『카르밀라』 『프랑켄슈타인』</b><br><b>『지킬 박사와 하이드 씨』 「신호수」 「오를라」</b><br>고골과 포의 단편, 유령선 전설과 민담까지<br>괴물마다 출처를 게임 속 도감에 적었습니다<br>홈 화면에 추가하면 앱처럼 · 새 판은 알림으로</div></div><div class=url>marcus30712.github.io/Dark-Exorcism-Game</div><div class=phone><img src='{b64(D/'shot_title.png')}'></div>",
     ]
     c2 = br.new_context(viewport={'width': 1620, 'height': 1000}); pg = c2.new_page()
     for i, body in enumerate(cards, 1):
