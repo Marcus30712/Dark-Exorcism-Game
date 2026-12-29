@@ -243,6 +243,7 @@ function metaFill(m) {
   m.set = metaSetDefaults(m.set);
   normSet(m.set);
   m.unl = m.unl || ['char:professor', 'card:gilil', 'card:hyungnyeon'];
+  for (const t of TASKS) if (t.rw.unlock && m.done.includes(t.id) && !m.unl.includes(t.rw.unlock)) m.unl.push(t.rw.unlock); // v0.81 과업을 이룬 뒤에 상이 더해진 것도 바로 열어 준다
   m.extra = m.extra || {rr: 0, sk: 0, bn: 0};
   m.anom = m.anom || {};
   m.upB = m.upB || {};
