@@ -163,6 +163,7 @@ function updHid(dt) {
     P.y = clamp(P.y, -E.hh, E.hh);
   }
   if (h.done) {
+    if (E.after) E.after(h, dt); // v0.79 끝난 뒤에도 움직이던 것이 멎는 데까지(기운 갑판)
     if ((h.dt -= dt) <= 0 && !G.queue.length) hidLeave();
     return;
   }

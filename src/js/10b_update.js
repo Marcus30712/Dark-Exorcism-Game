@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '예전부터 있던 곁가지 막 셋에도 보스가 나옵니다. 유령 열차의 신호수, 뒤집힌 저택의 보이지 않는 오를라, 가면무도회의 태엽 무희입니다',
-  '저마다 요령이 있습니다. 흔들리는 등은 거짓이고, 오를라는 거울 앞에서만 드러나고, 무희는 음악이 멎을 때만 맞습니다',
-  '가면무도회는 이제 무희를 쓰러뜨려야 이깁니다. 가짜 손님을 찾아내면 음악이 멎습니다. 1분과 상은 그대로입니다'
+  '제2막과 제4막 뒤에 새 곁가지 막이 열립니다. 「분필 동그라미의 밤」의 눈꺼풀이 긴 비이, 「방황하는 배」의 항구에 닿지 못하는 선장입니다',
+  '비이의 눈이 뜨기 전에 동그라미 안으로 숨으세요. 눈을 뜬 비이는 두 배로 다칩니다. 기우는 갑판에서는 구르는 통과 나 사이에 선장을 세우면 통이 들이받습니다',
+  '곁가지 막이 일곱이 되었습니다. 새 배경음 두 곡과 괴물 도감 두 장, 과업 둘이 함께 들어갔습니다'
 ];
 const WHATS_NEW_EN = [
-  'The three older side acts now have masters of their own: the Signal-Man on the ghost train, the Unseen Horla in the inverted house, and the Clockwork Dancer at the masquerade',
-  'Each has its secret. The swinging lamp lies, the Horla shows only before a mirror, and the dancer can be hurt only when the music stops',
-  'The masquerade is now won by bringing down the dancer; unmask an impostor and the music stops. The one minute and the rewards are unchanged'
+  'Two new side acts open after Acts II and IV: the Chalk Circle, with the Long-Lidded Viy, and the Wandering Ship, with the Captain Who Makes No Port',
+  'Hide inside the circle before the Viy’s eyes open; open eyes take double harm. On the rolling deck, keep the captain between you and a cask, and it will ram him',
+  'That makes seven side acts, with two new pieces of music, two new pages in the bestiary and two new deeds'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

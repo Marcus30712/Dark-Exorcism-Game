@@ -373,6 +373,7 @@ function drawEmblems() {
   if (!EMQ.length) return;
   const k = S * DPR,
     sz = 12 * k,
+    T = viewTurn(),
     hb = G && G.P ? heroBox() : null;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -382,8 +383,9 @@ function drawEmblems() {
   for (let i = 0; i < EMQ.length; i += 4) {
     const inf = embInfo(EMQ[i]);
     if (!inf) continue;
-    const x = Math.round(EMQ[i + 1] * k - sz / 2),
-      y = Math.round(EMQ[i + 2] * k - sz / 2); /* v18.6.2 퇴마사가 표지 밑에 있으면 표지를 옅게(퇴마사를 가리지 않게) */
+    const [ex, ey] = turnPt(T, EMQ[i + 1] * k, EMQ[i + 2] * k),
+      x = Math.round(ex - sz / 2),
+      y = Math.round(ey - sz / 2); /* v18.6.2 퇴마사가 표지 밑에 있으면 표지를 옅게(퇴마사를 가리지 않게) */
     const wx = EMQ[i + 1] + RCX,
       wy = EMQ[i + 2] + RCY,
       over = hb && wx + 6 > hb.x0 && wx - 6 < hb.x1 && wy + 6 > hb.y0 && wy - 6 < hb.y1;
@@ -1067,17 +1069,18 @@ function drawGuideUI() {
   ctx.font = `bold ${Math.round(fs)}px ${FD()}`;
   ctx.textBaseline = 'middle';
   const P = G.P,
-    px = (P.x - RCX) * k,
-    py = (P.y - RCY) * k,
+    T = viewTurn(),
+    [px, py] = turnPt(T, (P.x - RCX) * k, (P.y - RCY) * k),
     hh = 20 * entK() * k,
     hw = 8 * entK() * k;
-  let hudB = 0; // v0.39 위쪽 정보(처치·실링·보스 막대)의 아래 끝. 말풍선과 표지는 그 아래에만
+  let hudB = 0, // v0.39 위쪽 정보(처치·실링·보스 막대)의 아래 끝. 말풍선과 표지는 그 아래에만
+    hudR = 0; // 진짜 아래 끝. 눕힌 휴대폰에서는 화면의 35%를 넘는다
   {
     const el = $('#hud');
     if (el && !el.hidden) {
       const r = el.getBoundingClientRect(),
         cr = cvs.getBoundingClientRect();
-      if (r.height) hudB = Math.min(VH * 0.35, (r.bottom - cr.top) * DPR);
+      if (r.height) (hudR = (r.bottom - cr.top) * DPR), (hudB = Math.min(VH * 0.35, hudR));
     }
   }
   for (const q of BUBQ) {
@@ -1090,12 +1093,14 @@ function drawGuideUI() {
       BUBW.set(ck, tw);
     }
     const pw = Math.round(tw + 8 * u),
-      ph = Math.round(fs + 5 * u);
-    let bx = Math.round(clamp(q.x * k - pw / 2, 4 * u, VW - pw - 4 * u)),
-      by = Math.round(q.y * k - ph - 5 * u);
+      ph = Math.round(fs + 5 * u),
+      [qx, qy] = turnPt(T, q.x * k, q.y * k);
+    let bx = Math.round(clamp(qx - pw / 2, 4 * u, VW - pw - 4 * u)),
+      by = Math.round(qy - ph - 5 * u);
     if (bx < px + hw && bx + pw > px - hw && by < py && by + ph > py - hh) by = Math.round(py - hh - ph - 6 * u); // 퇴마사 머리와 겹치면 위로 비킴
     by = Math.round(clamp(by, hudB + 4 * u, VH - ph - 4 * u));
-    const tx = Math.round(clamp(q.x * k, bx + 3 * u, bx + pw - 3 * u)),
+    if (q.shy && by < hudR) continue; // v0.79 할 일 글이 같은 말을 하는 말풍선은 보스 막대를 덮느니 뺀다(눕힌 휴대폰)
+    const tx = Math.round(clamp(qx, bx + 3 * u, bx + pw - 3 * u)),
       d = Math.max(1, Math.round(u));
     ctx.fillStyle = '#0a080c';
     ctx.fillRect(bx - d, by - d, pw + 2 * d, ph + 2 * d);
@@ -2079,11 +2084,28 @@ function render() {
     ctx.restore();
   }
 }
+/* v0.79 기우는 배: 다 그린 화면을 통째로 기울인다(방의 roll이 각을 준다). 네 귀퉁이가 비지 않게 그만큼 키운다.
+   그림 위에 따로 얹는 표지와 말풍선은 자리만 이것으로 옮긴다(turnPt) */
+function viewTurn() {
+  const a = G && G.hid && HID[G.hid.k].roll ? HID[G.hid.k].roll(G.hid) : 0;
+  if (!a) return null;
+  const w = W * S * DPR,
+    h = H * S * DPR,
+    q = Math.cos(a) + Math.abs(Math.sin(a)) * Math.max(h / w, w / h);
+  return {c: q * Math.cos(a), s: q * Math.sin(a), x: w / 2, y: h / 2};
+}
+const turnPt = (T, x, y) => (T ? [T.x + (x - T.x) * T.c - (y - T.y) * T.s, T.y + (x - T.x) * T.s + (y - T.y) * T.c] : [x, y]);
 function blit() {
   if (!buf.width || !buf.height || !cvs.width || !cvs.height) return;
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const T = viewTurn();
+  if (T) {
+    ctx.setTransform(T.c, T.s, -T.s, T.c, T.x, T.y);
+    ctx.translate(-T.x, -T.y);
+  }
   ctx.drawImage(buf, 0, 0, buf.width, buf.height, 0, 0, W * S * DPR, H * S * DPR);
+  if (T) ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 function hud() {
