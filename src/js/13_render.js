@@ -1239,6 +1239,7 @@ function render() {
   } // v17.1 2배 정밀이면 게임 좌표를 2배로 그린다
   b.imageSmoothingEnabled = false;
   if (!G) {
+    hfFilter(''); // v0.80 마무리의 흑백이 남지 않게
     drawTitleBg();
     blit();
     return;
@@ -2030,7 +2031,7 @@ function render() {
   fxLayer(hfDraw); // v0.80 맞은 자리의 불꽃 · 번쩍임 · 물결. 경고와 괴물 탄을 가리지 않게 그 아래에
   //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
-  for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
+  if (!hfStill()) for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
   drawNmProps(true); // v0.69 빛나는 물건은 어둠 위에
   /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
   for (const f of G.fx)
@@ -2090,6 +2091,7 @@ function render() {
     b.fillStyle = 'rgba(255,90,170,0.08)';
     b.fillRect(0, 0, W, H);
   }
+  hfInk(); // v0.80 마무리의 흑백 한 장면
   blit();
   drawEmblems();
   drawGuideUI();
@@ -2116,7 +2118,7 @@ function render() {
    그림 위에 따로 얹는 표지와 말풍선은 자리만 이것으로 옮긴다(turnPt) */
 function viewTurn() {
   const a = G && G.hid && HID[G.hid.k].roll ? HID[G.hid.k].roll(G.hid) : 0;
-  if (!a) return null;
+  if (!a) return hfView(); // v0.80 마무리의 당겨 보기
   const w = W * S * DPR,
     h = H * S * DPR,
     q = Math.cos(a) + Math.abs(Math.sin(a)) * Math.max(h / w, w / h);

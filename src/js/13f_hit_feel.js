@@ -12,13 +12,25 @@ const HFK = {
   light: [6, 3, 2], // 별과 물결을 한 번에 그리는 수(난전에서는 강적의 것만)
   apart: 30, // 별과 별 사이(칸)
   pop: [6, 3, 3], // 튀는 숫자의 수
-  kick: 0.2 // 화면이 밀리는 사이(초)
+  kick: 0.2, // 화면이 밀리는 사이(초)
+  // 마무리 한 방. 둘씩인 것은 [엘리트, 보스]
+  fin: {
+    hold: 0.13, // 온 화면이 멈추고 흑백인 시간
+    inv: 0.034, // 그 가운데 처음, 뒤집힌 빛깔(두 장면)
+    slow: [0.52, 0.75], // 느린 화면에서 제 빠르기로 돌아오는 시간
+    pace: 0.25, // 가장 느린 때의 빠르기
+    zoom: [0.06, 0.1], // 당겨 보기
+    r: [105, 170], // 큰 물결이 퍼지는 넓이
+    ring: 0.55, // 큰 물결이 퍼지는 시간
+    gap: 5, // 엘리트의 마무리는 이만큼에 한 번(초). 그 사이에는 물결만
+    see: 0.6 // 쓰러뜨린 직후에 뜨는 창은 이때까지 기다린다: 마무리를 가리지 않게
+  }
 };
 let HF = null;
 const hfLv = () => (meta.set.hit === 'off' ? 0 : meta.set.hit === 'soft' ? 1 : 2); // 설정 「타격 연출」: 끔 · 약하게 · 켬
 /* 지금 판의 것. 새 판이면 새로 만든다 */
 function hfGet() {
-  if (!HF || HF.g !== G) HF = {g: G, t: 0, load: 0, loadT: 0, step: -1, many: 0, stopT: -9, hold: 0, kickT: -9, kx: 0, ky: 0, sp: [], li: [], pops: [], fin: null, seed: 4242};
+  if (!HF || HF.g !== G) HF = {g: G, t: 0, load: 0, loadT: 0, step: -1, many: 0, stopT: -9, hold: 0, kickT: -9, kx: 0, ky: 0, sp: [], li: [], pops: [], big: [], fin: null, rt: 0, finT: -9, seed: 4242};
   return HF;
 }
 /* 보기만 하는 것의 난수: 게임의 것(rand · vrand)을 쓰면 켜고 끌 때 싸움이 달라진다 */
@@ -85,10 +97,89 @@ function hfHit(e, crit, dot, num) {
     });
   }
 }
-/* 괴물이 쓰러졌다(kill에서 dead가 된 뒤) */
-function hfFall(e) {
-  if (!hfLv() || e.prop) return;
-  hfGet();
+/* 엘리트나 보스가 쓰러졌다(kill에서 dead가 된 뒤, 방 보스는 sideDown에서). small: 물결만(몰아내기만 한 오를라).
+   무엇이든 보였으면 e.hfin: 보스가 쓰러질 때의 하얀 번쩍임을 대신한다 */
+function hfFall(e, small) {
+  const lv = hfLv();
+  if (!lv || e.prop || e.clone || e.evt || !(e.boss || e.elite) || !hfSeen(e, 0)) return;
+  const F = hfGet(),
+    K = HFK.fin,
+    big = e.boss ? 1 : 0,
+    y = e.y - hfTall(e) * 0.45,
+    full = lv > 1 && !small && (big || F.rt - F.finT > K.gap);
+  e.hfin = true;
+  F.big.push({x: e.x, y, r: K.r[big], t: full ? -0.1 : 0});
+  for (let i = LOW ? 0 : (big ? 46 : 26) / (lv > 1 ? 1 : 2); i > 0; i--) {
+    const g = hfRnd(0, TAU),
+      v = hfRnd(60, big ? 260 : 190);
+    F.sp.push({x: e.x, y, vx: Math.cos(g) * v, vy: Math.sin(g) * v, t: 0, m: hfRnd(0.25, 0.6), c: i % 3 ? '#ffd76a' : '#ffffff'});
+  }
+  if (!full || (F.fin && F.fin.big && !big)) return; // 보스의 마무리 도중에 엘리트가 쓰러져도 보스의 것을 잇는다
+  F.finT = F.rt;
+  F.hold = 0;
+  F.fin = {e, x: e.x, y, t: 0, big, slow: K.slow[big]};
+}
+/* 지금 보여 주는 마무리 */
+const hfFin = () => (HF && G && HF.g === G && hfLv() > 1 ? HF.fin : null);
+/* 온 화면이 멈춘 흑백의 순간인가: 이때는 별 · 불꽃 · 피해 숫자를 그리지 않는다. 그 빛에 실루엣이 묻힌다 */
+const hfStill = () => !!hfFin() && HF.fin.t < HFK.fin.hold;
+/* 쓰러뜨린 직후에 뜨는 창이 기다릴 시간(초) */
+const hfWait = () => (hfFin() ? Math.max(0, HFK.fin.see - HF.fin.t) : 0);
+/* 당겨 보기: 쓰러진 자리를 가운데 두고 키운다(viewTurn이 읽는 모양) */
+function hfView() {
+  const N = hfFin();
+  if (!N || !meta.set.shake) return null;
+  const K = HFK.fin,
+    z = 1 + K.zoom[N.big] * clamp(1 - (N.t - 0.05) / (K.hold + N.slow - 0.05), 0, 1),
+    k = S * DPR;
+  return {c: z, s: 0, x: (N.x - RCX) * k, y: (N.y - RCY) * k};
+}
+/* 흑백 한 장면: 멈춘 동안 쓰러진 몸을 하얗게 그리고, 둘레에 빛살을 뒤집어 칠한 뒤, 캔버스에 CSS 필터를 건다(점마다 셈하지 않아 가볍다).
+   render의 끝에서 장면마다 부른다: 때가 지났거나, 판이 끝났거나, 설정을 껐으면 여기서 풀린다 */
+let hfFilt = '';
+function hfFilter(f) {
+  if (f !== hfFilt) cvs.style.filter = hfFilt = f;
+}
+function hfInk() {
+  const N = hfFin(),
+    hold = hfStill(),
+    bw = hold && meta.set.flash;
+  if (hold) {
+    b.save();
+    b.translate(-RCX, -RCY);
+    hfBody(N);
+    if (bw) {
+      b.globalCompositeOperation = 'difference';
+      b.fillStyle = '#fff';
+      b.beginPath();
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * TAU + Math.sin(i * 7.3) * 0.09,
+          w = 0.016 + 0.05 * Math.abs(Math.sin(i * 3.1)),
+          r = (N.big ? 84 : 50) + 22 * Math.sin(i * 5.7);
+        b.moveTo(N.x + Math.cos(a) * r, N.y + Math.sin(a) * r);
+        b.lineTo(N.x + Math.cos(a - w) * (W + H), N.y + Math.sin(a - w) * (W + H));
+        b.lineTo(N.x + Math.cos(a + w) * (W + H), N.y + Math.sin(a + w) * (W + H));
+        b.closePath();
+      }
+      b.fill();
+      b.globalCompositeOperation = 'source-over';
+    }
+    b.restore();
+  }
+  hfFilter(!bw ? '' : `grayscale(1) brightness(1.12) contrast(18)${N.t < HFK.fin.inv ? ' invert(1)' : ''} sepia(1) brightness(0.94)`);
+}
+/* 쓰러진 순간의 몸. 판에서는 이미 치워졌으므로 여기서 그린다 */
+function hfBody(N) {
+  const e = N.e,
+    was = e.flash;
+  e.flash = 1;
+  if (e.boss && B4_KIND.has(e.kind)) drawB4(e);
+  else {
+    const s = ESPR2[e.spr2 || e.kind] ? ESPR2[e.spr2 || e.kind][eliteFrame(e)] : ESPR[e.spr] || ESPR[e.kind],
+      big = BIGEL.has(e.kind);
+    drawSpr(s, e.x + (Math.floor(N.t * 60) % 2 ? 1 : -1), e.y, e.left && !big ? e.vx > 0 : e.vx < 0, true, big ? 1 : e.sc * entK(e));
+  }
+  e.flash = was;
 }
 /* 맞은 괴물의 몸: 납작해졌다 돌아온다. 가로 · 세로 배율과 그릴 자리(발). 제 모양이면 null */
 function hfPose(e) {
@@ -118,8 +209,19 @@ function hitFlash(e, t) {
 function hfPace(dt) {
   if (!G || !hfLv()) return 1;
   const F = hfGet();
+  const N = F.fin,
+    K = HFK.fin;
   let p = 1;
-  if (F.hold > 0) {
+  F.rt += dt;
+  for (const q of F.big) q.t += dt;
+  if (F.big.length) F.big = F.big.filter(q => q.t < K.ring);
+  if (N) {
+    N.t += dt;
+    const v = (N.t - K.hold) / N.slow;
+    p = v < 0 ? 0 : K.pace + (1 - K.pace) * Math.min(1, v) ** 2;
+    if (v >= 1) F.fin = null;
+    dt *= Math.max(p, 0.35); // 불꽃도 함께 느려진다. 큰 물결은 진짜 시간으로
+  } else if (F.hold > 0) {
     p = 0;
     F.hold = F.hold - dt > 1e-6 ? F.hold - dt : 0;
   }
@@ -223,7 +325,15 @@ function hfRing(x, y, r, w, al, col) {
 }
 /* 별 · 물결 · 불꽃. 밤 어둠보다 위, 보스 경고 · 피해 숫자 · 괴물 탄보다 아래에 그린다(render) */
 function hfDraw() {
-  if (!HF || HF.g !== G || !hfLv()) return;
+  if (!HF || HF.g !== G || !hfLv() || hfStill()) return;
+  for (const q of HF.big) {
+    if (q.t < 0) continue;
+    const u = q.t / HFK.fin.ring,
+      r = q.r * Math.sqrt(u);
+    hfGlow(q.x, q.y, q.r * 0.88, 0.7 * (1 - u));
+    hfRing(q.x, q.y, r, 7 * (1 - u) + 0.6, 1 - u, '#fff6d8');
+    hfRing(q.x, q.y, r * 0.72, 3 * (1 - u) + 0.4, 0.7 * (1 - u), '#ffcf6a');
+  }
   for (const q of HF.li) {
     const u = q.t / q.m;
     if (q.star) hfGlow(q.x, q.y, q.r * 1.5, 0.75 * (1 - u));

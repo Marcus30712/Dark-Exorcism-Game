@@ -54,6 +54,7 @@ function sideDown(e) {
   particle(e.x, e.y - 12, '#e0b048', 36, 110, 0.9);
   const on = HID[h.k].fell && HID[h.k].fell(h, e); // true면 보스만 물러나고 방은 이어진다(오를라)
   sfxBoss(e, 'end');
+  hfFall(e, on); // v0.80 마무리 한 방
   if (on) h.boss = null;
   else hidEnd(true);
 }

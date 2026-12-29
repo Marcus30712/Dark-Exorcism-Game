@@ -232,7 +232,7 @@ function kill(e) {
   vfxDebris(e);
   trFall(e); // v0.54 시체(보기만)
   e.dead = true;
-  hfFall(e); // v0.80 마무리 한 방(보기만)
+  if (!e.side) hfFall(e); // v0.80 마무리 한 방(보기만. 방 보스는 sideDown에서)
   if (G.tide && G.tide.src === e) G.tide = null;
   if (G.deumeu) G.deumeu = G.deumeu.filter(d => d.owner !== e);
   if (e.clT > 0) G.P.clingT = 0;
@@ -1389,7 +1389,7 @@ function bossDown(e) {
     G.rs.mak = (G.rs.mak || 0) + 1;
     setTimeout(() => toast(_t('마을에서 브랜디 한 병을 보내왔다')), 900);
   }
-  flash('255,255,255', 0.5);
+  if (!e.hfin) flash('255,255,255', 0.5); // v0.80 마무리 한 방이 대신한다
   G.dark = 0;
   G.wind = null;
   for (const g of G.gems) g.mag = true;
