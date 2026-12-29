@@ -586,7 +586,7 @@ function shipDraw(h) {
   }
   const f = LOW ? 0 : Math.floor(t * 7) & 1;
   for (const o of G.ebul) if (o.lt) o.spr = 'sd_letter' + f;
-  if (h.t < 3.2 && e && !e.dead && !h.done) BUBQ.push({x: e.x - RCX, y: e.y - 86 - RCY, txt: _t('이 편지를 부쳐 주시오. 나는 내릴 수 없소.'), col: '#6fb8aa', a: clamp((3.2 - h.t) * 3, 0, 1) * clamp(h.t * 4 - 1, 0, 1)});
+  if (h.t < 3.2 && e && !e.dead && !h.done && H > 230) BUBQ.push({x: e.x - RCX, y: e.y - 86 - RCY, txt: _t('이 편지를 부쳐 주시오. 나는 내릴 수 없소.'), col: '#6fb8aa', a: clamp((3.2 - h.t) * 3, 0, 1) * clamp(h.t * 4 - 1, 0, 1)});
 }
 function shipLight(h, cx, cy) {
   const {hw} = HID.ship,
@@ -624,7 +624,7 @@ HID.ship = {
   hw: 118,
   hh: 176,
   d: '갑판이 번갈아 기울어 모두 미끄러진다. 난간 틈으로 떨어지면 크게 다친다. 구르는 통과 나 사이에 선장을 세우면 통이 들이받는다.',
-  lede: '안개 낀 부두에 없던 배가 대어 있습니다. 돛은 찢겼고 창에는 붉은 불이 켜졌습니다. 갑판의 사내가 편지 묶음을 내밉니다. 「뭍에 닿거든 부쳐 주시오.」',
+  lede: '안개 낀 부두에 돛이 찢긴 배 한 척이 대어 있습니다. 갑판의 사내가 편지 묶음을 내밉니다. 「뭍에 닿거든 부쳐 주시오.」',
   win: '배가 항구에 닿았다',
   end: 'lose',
   start: shipStart,

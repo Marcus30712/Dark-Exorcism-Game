@@ -13,7 +13,7 @@ const VY = {
   seen: 0.2, // 들키면 잃는 체력(최대 체력)
   call: 5, // 들키면 몰려나오는 졸개
   weak: 2, // 뜬 눈이 받는 피해
-  shut: 0.014, // 1초에 깎일 수 있는 몫: 감은 동안 · 뜬 동안
+  shut: 0.018, // 1초에 깎일 수 있는 몫: 감은 동안 · 뜬 동안
   wide: 0.1,
   sec: 24,
   mobs: 2.2,
@@ -602,7 +602,8 @@ function viyDraw(h) {
     b.globalAlpha = 1;
   }
   if (z.s === 2 && !h.done) for (const o of G.enemies) if (!o.dead && !o.side && viyFar(h.C, o) < 110) viyLost(R(o.x), R(o.y - 26));
-  if (h.say && t < h.say.t && e && !e.dead) BUBQ.push({x: e.x - RCX, y: e.y - 78 - RCY, txt: h.say.txt, col: '#c9b93e', a: clamp((h.say.t - t) * 4, 0, 1)});
+  // 눕힌 휴대폰(높이 230칸 아래)에서는 말풍선이 보스 막대 뒤에 깔린다: 할 일 글이 같은 말을 하므로 뺀다
+  if (h.say && t < h.say.t && e && !e.dead && H > 230) BUBQ.push({x: e.x - RCX, y: e.y - 78 - RCY, txt: h.say.txt, col: '#c9b93e', a: clamp((h.say.t - t) * 4, 0, 1)});
 }
 function viyLight(h, cx, cy) {
   const e = h.boss,
@@ -626,7 +627,7 @@ HID.chalk = {
   hw: 118,
   hh: 176,
   d: '졸개들이 비이의 눈꺼풀을 들어 올린다. 뜬 동안 분필 동그라미 안에 숨는다. 들키면 크게 다친다. 뜬 눈은 두 배로 아프다.',
-  lede: '황무지의 버려진 방앗간에서 하룻밤만 지새워 달라는 부탁입니다. 바닥에 분필 동그라미가 하나 그려져 있습니다. 「무엇이 들어오든 그 안에서 나오지 마십시오.」',
+  lede: '황무지의 버려진 방앗간에서 하룻밤만 지새워 달라는 부탁입니다. 「무엇이 들어오든 분필 동그라미에서 나오지 마십시오.」',
   win: '닭이 울었다',
   end: 'lose',
   start: viyStart,

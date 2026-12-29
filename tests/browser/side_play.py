@@ -5,11 +5,12 @@
 import sys, pathlib, json, time
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LIB = '\n'.join((ROOT / f'tests/lib/{f}.js').read_text() for f in ('dodge_bot', 'side_player'))
-SET = """(k=>{window.__err=[];addEventListener('error',e=>__err.push(String(e.message)));fullOn=()=>true;meta.set.story=false;meta.set.vol=30;const at=HID[k].at;newGame({barber:'professor',village:'hunter'}[k]||'doctor',null,0,'normal','normal',9);G.queue.length=0;show(null);G.stage=at;
+# 체력: 레벨만 올린 몸은 110이라 넷째 막 뒤로는 실제 사람(로봇의 여섯 판에서 174~398)보다 훨씬 약하다 → 공통 수련으로 채운다(v0.79)
+SET = """(k=>{window.__err=[];addEventListener('error',e=>__err.push(String(e.message)));fullOn=()=>true;meta.set.story=false;meta.set.vol=30;const at=HID[k].at;meta.up.hp=at>2?5:0;newGame({barber:'professor',village:'hunter'}[k]||'doctor',null,0,'normal','normal',9);G.queue.length=0;show(null);G.stage=at;
  G.P.lvl=[14,22,30,38,46,52,58,64,70,76][at];G.P.next=1e12;for(let i=0;i<Math.min(5,Math.floor(G.P.lvl/10));i++)grantTier(1,null);for(const w of Object.keys(WD).filter(w=>WD[w].type==='w'&&!WD[w].fuse&&(!WD[w].job||WD[w].job===G.cid)).slice(0,3+(at>4)*3)){if(!G.weapons.some(q=>q.id===w))addWeapon(w);Object.assign(G.weapons.find(q=>q.id===w),{lv:5,evo:at>5})}
  G.queue.length=0;show(null);recompute();G.P.hp=G.P.maxHp*.7;G.bossDone=true;G.st=120;G.bossDps=BOSS_HP[at]/60;openTavern();return modal})('%s')"""
 GO = "(()=>{const b=document.querySelector('#tavGo');b.click();return modal+' '+document.querySelector('#pickTitle').textContent})()"
-IN = "(()=>{const b=document.querySelector('#pickCards button,#pickCards .card');b.click();const f={barber:spBarber,village:spVillage,train:spTrain,house:spHouse,ball:spBall}[G.hid&&G.hid.k]||spRound;spReset();window.__bot=setInterval(()=>{if(G.hid&&!G.hid.done&&!modal)f(G.hid,.35,6);else joy=null;if(G.hid&&modal==='levelup'){armUntil=0;pickOpt(0)}},16);window.__f=0;window.__long=0;let t=performance.now();const q=()=>{const n=performance.now();if(n-t>120)__long++;t=n;__f++;requestAnimationFrame(q)};q();return G.hid?G.hid.k:'안 들어감 '+modal})()"
+IN = "(()=>{const b=document.querySelector('#pickCards button,#pickCards .card');b.click();const f={barber:spBarber,village:spVillage,train:spTrain,house:spHouse,ball:spBall,chalk:spChalk,ship:spShip}[G.hid&&G.hid.k]||spRound;spReset();window.__bot=setInterval(()=>{if(G.hid&&!G.hid.done&&!modal)f(G.hid,.35,6);else joy=null;if(G.hid&&modal==='levelup'){armUntil=0;pickOpt(0)}},16);window.__f=0;window.__long=0;let t=performance.now();const q=()=>{const n=performance.now();if(n-t>120)__long++;t=n;__f++;requestAnimationFrame(q)};q();return G.hid?G.hid.k:'안 들어감 '+modal})()"
 AT = "(()=>JSON.stringify({k:G.hid&&G.hid.k,done:G.hid&&G.hid.done,t:G.hid?+G.hid.t.toFixed(1):0,modal,title:modal==='pick'?document.querySelector('#pickTitle').textContent:'',hp:+(G.P.hp/G.P.maxHp).toFixed(2),coins:Math.round(G.coins),n:[G.enemies.length,G.ebul.length,G.warns.length,G.ezones.length],stage:G.stage,f:__f,long:__long,err:__err}))()"
 AFTER = "(()=>{clearInterval(__bot);if(modal==='bless'){armUntil=0;blessPick[0]()}const m=modal;if(modal==='pick'){armUntil=0;pickFns[0]()}return m})()"
 
@@ -34,7 +35,7 @@ def run(ev, wait, shot, k):
 
 if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
-    out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); a = sys.argv[3:]; wk = 'wk' in a; rooms = [x for x in a if x != 'wk'] or ['barber', 'train', 'house', 'ball', 'village']; bad = []
+    out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); a = sys.argv[3:]; wk = 'wk' in a; rooms = [x for x in a if x != 'wk'] or ['barber', 'chalk', 'train', 'ship', 'house', 'ball', 'village']; bad = []
     if wk:
         sys.path.insert(0, str(pathlib.Path(__file__).parent)); from wk import WK, page
         for k in rooms:
