@@ -1,4 +1,4 @@
-// v0.57 설정을 네 묶음으로: 열여섯 설정이 저마다 한 탭에, 돌아가기는 늘 위에, 저장 지우기는 떼어 놓음, 나란한 단추
+// v0.57 설정을 네 묶음으로: 열일곱 설정이(v0.80 「타격 연출」) 저마다 한 탭에, 돌아가기는 늘 위에, 저장 지우기는 떼어 놓음, 나란한 단추
 {
   const fails = [];
   const ok = (c, m) => {
@@ -10,7 +10,7 @@
   // 1. 묶음마다 들어 있는 것(설계서의 표)
   const WANT = {
     base: ['setVol', 'setBgm', 'setLang', 'setStory', 'setNums', 'setJoy'],
-    view: ['setScale', 'setEnt', 'setGore', 'setVfx', 'setFxA', 'setShake', 'setFlash', 'setPerf', 'setRefine', 'setFps'],
+    view: ['setScale', 'setEnt', 'setGore', 'setVfx', 'setHit', 'setFxA', 'setShake', 'setFlash', 'setPerf', 'setRefine', 'setFps'],
     save: ['saveFileOut', 'saveFileIn', 'saveFilePick', 'saveFileN', 'saveCodeN', 'saveCodeText', 'saveCodeCopy', 'saveCodeLoad', 'saveCodeUndo', 'resetBtn'],
     app: ['updVer', 'updCheckBtn', 'a2hsBox', 'a2hsN', 'a2hsBtn', 'a2hsSteps', 'a2hsKeep', 'offlineN', 'diagN', 'diagText', 'diagCopy', 'diagClear']
   };
@@ -23,7 +23,7 @@
       ok(count(id) === 1, `${id}가 ${count(id)}개`);
       ok(pane[k] && pane[k].includes(`id="${id}"`), `${id}가 ${k} 탭에 없음`);
     }
-  ok(WANT.base.length + WANT.view.length === 16, '설정 열여섯');
+  ok(WANT.base.length + WANT.view.length === 17, '설정 열일곱');
   for (const id of ['setApTalk', 'setEntNote', 'perfNote']) ok(count(id) === 1, id + ' 없음');
   // 2. 돌아가기는 탭보다 위, 저장 지우기는 저장 탭의 맨 끝
   ok(html.indexOf('id="setBack"') > 0 && html.indexOf('id="setBack"') < html.indexOf('id="setTabs"') && html.indexOf('id="setTabs"') < html.indexOf('id="pane-base"'), '돌아가기 → 탭 → 내용');
@@ -69,6 +69,7 @@
     const CASES = [
       ['#setGore', 'gore', ['off', 'on']],
       ['#setVfx', 'vfx', ['off', 'soft', 'on']],
+      ['#setHit', 'hit', ['off', 'soft', 'on']],
       ['#setScale', 'scale', ['small', 'big', 'mid']],
       ['#setPerf', 'perf', ['low', 'high', 'auto']],
       ['#setRefine', 'refine', ['off', 'on']],

@@ -251,6 +251,7 @@ function metaSetDefaults(set) {
       fxA: 1,
       vfx: 'on',
       gore: 'on', // v0.54 시체와 핏자국. v0.55 off 끔 · on 보통 · max 진하게
+      hit: 'on', // v0.80 타격 연출. off 끔 · soft 약하게 · on 켬
       refine: 'on',
       apTalk: true // v22.5 견습 말풍선
     },
@@ -281,6 +282,7 @@ function normSet() {
   if (!['on', 'off'].includes(t.refine)) t.refine = 'on'; // v18.6 그림 다듬기
   if (t.gore === false) t.gore = 'off'; // v0.54의 켬·끔 → v0.55의 세 단계
   if (!['off', 'on', 'max'].includes(t.gore)) t.gore = 'on';
+  if (!['off', 'soft', 'on'].includes(t.hit)) t.hit = 'on'; // v0.80
   if (![1, 0.7, 0.4].includes(t.fxA)) t.fxA = 1;
   if (![1, 2].includes(t.ent)) t.ent = 1;
   if (typeof t.apTalk !== 'boolean') t.apTalk = true; // v22.5

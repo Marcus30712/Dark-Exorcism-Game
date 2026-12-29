@@ -47,7 +47,7 @@ SEE = """()=>{const v=e=>{if(!e.offsetParent)return false;const r=e.getBoundingC
  if(f){T.classList.remove(f);const need=T.offsetHeight+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)-(cp.hidden?0:cp.offsetHeight);T.classList.add(f);if(need<=o.clientHeight)bad.push('자리가 있는데 줄임 '+f+' ('+need+' ≤ '+o.clientHeight+')')}
  const b=document.getElementById('startBtn').getBoundingClientRect();
  return {bad:[...new Set(bad)],lede:v(T.querySelector('.lede')),desc:v(T.querySelector('.diffdesc')),start:Math.round(b.bottom),h:innerHeight,more:o.scrollHeight-o.clientHeight,card:Math.round(document.getElementById('charCard').getBoundingClientRect().height)}}"""
-SET = {'setVol': 'vol', 'setBgm': 'bgm', 'setLang': 'lang', 'setStory': 'story', 'setNums': 'nums', 'setJoy': 'joy', 'setScale': 'scale', 'setEnt': 'ent', 'setGore': 'gore', 'setVfx': 'vfx',
+SET = {'setVol': 'vol', 'setBgm': 'bgm', 'setLang': 'lang', 'setStory': 'story', 'setNums': 'nums', 'setJoy': 'joy', 'setScale': 'scale', 'setEnt': 'ent', 'setGore': 'gore', 'setVfx': 'vfx', 'setHit': 'hit',
        'setFxA': 'fxA', 'setShake': 'shake', 'setFlash': 'flash', 'setPerf': 'perf', 'setRefine': 'refine', 'setFps': 'fps'}
 fails, errs = [], []
 def ok(c, m):

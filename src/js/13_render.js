@@ -2284,7 +2284,7 @@ function frame(now) {
   last = now;
   try {
     sfxTick(); // v0.58 효과음(소리가 꺼져 있으면 바로 끝난다)
-    stepAcc += dt;
+    stepAcc += dt * hfPace(dt); // v0.80 멈칫과 느린 화면: 걸음은 그대로이고 이 장면에 몇 걸음 갈지만 바뀐다
     for (let k = 0; k < 16 && stepAcc + 1e-9 >= STEP && G && !G.over && !modal; k++) {
       stepAcc -= STEP;
       update(STEP);

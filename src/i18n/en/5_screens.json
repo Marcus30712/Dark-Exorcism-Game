@@ -525,5 +525,7 @@
  "<span>브랜디 <b>+{n}</b>병</span>": "<span>Brandy <b>+{n}</b></span>",
  "남은 실링": "Shillings in hand",
  "주력": "Mainstay",
- "최대 연격": "Longest chain"
+ "최대 연격": "Longest chain",
+ "타격 연출": "Hit effects",
+ "약하게: 화면 멈춤과 흑백 장면이 없음": "Light: no freeze, no black-and-white frame"
 }

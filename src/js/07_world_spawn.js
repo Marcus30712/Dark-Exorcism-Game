@@ -197,6 +197,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
       crit
     });
   sfxHit(e, crit, noCrit); // v0.58 퍽 · 쩍
+  hfHit(e, crit, noCrit); // v0.80 타격 연출(보기만)
   if (!noCrit && !G._dg && duoOn('yongho') && rand() < 0.08) {
     G._dg = 1;
     bolt(e.x, e.y, 14, (20 + 15 * G.stage) * P.might);
@@ -231,6 +232,7 @@ function kill(e) {
   vfxDebris(e);
   trFall(e); // v0.54 시체(보기만)
   e.dead = true;
+  hfFall(e); // v0.80 마무리 한 방(보기만)
   if (G.tide && G.tide.src === e) G.tide = null;
   if (G.deumeu) G.deumeu = G.deumeu.filter(d => d.owner !== e);
   if (e.clT > 0) G.P.clingT = 0;

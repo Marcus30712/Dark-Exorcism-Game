@@ -2390,6 +2390,7 @@ function openSettings(from) {
   $('#setScale').value = s.scale;
   $('#setVfx').value = s.vfx;
   $('#setGore').value = s.gore;
+  $('#setHit').value = s.hit;
   {
     const r = $('#setRefine');
     if (r) r.value = s.refine;
@@ -2503,6 +2504,10 @@ function bindSettings() {
     }
     s.gore = ['off', 'on', 'max'].includes(v) ? v : 'on';
     trReset(); // v0.54 이미 구운 땅에서도 지운다
+    save();
+  };
+  $('#setHit').onchange = e => {
+    s.hit = ['off', 'soft', 'on'].includes(e.target.value) ? e.target.value : 'on'; // v0.80 타격 연출
     save();
   };
   $('#setRefine').onchange = e => {
