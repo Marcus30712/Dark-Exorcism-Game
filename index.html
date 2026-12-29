@@ -11007,10 +11007,15 @@ meta.extra = meta.extra || {rr: 0, sk: 0, bn: 0};
 meta.anom = meta.anom || {};
 meta.upB = meta.upB || {};
 meta.ps = meta.ps && typeof meta.ps === 'object' && !Array.isArray(meta.ps) ? meta.ps : {}; // v0.51 개인 수련(값은 psLv가 바로잡아 읽음)
-/* v17.4 조합 시험장: 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·실링·과업이 남지 않음). */
+/* v17.4 조합 시험장(개발용): 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·실링·과업이 남지 않음).
+   v0.81 파일로 열었거나 이 컴퓨터가 내어 주는 주소에서만. 올라간 사이트에서는 열리지 않는다 */
+const labOk = loc =>
+  !!loc &&
+  (loc.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(loc.hostname)) &&
+  /[?&]combo\b/.test(loc.search);
 let LAB = false;
 try {
-  LAB = /[?&]combo\b/.test(location.search);
+  LAB = labOk(location);
 } catch (e) {}
 /* v20.1 주소에 ?seed=숫자를 붙이면 모든 판을 그 씨앗으로 시작한다(오류 기록의 씨앗으로 같은 판을 다시 보기) */
 let URL_SEED = null;
@@ -11417,7 +11422,6 @@ function codeHash(s) {
   return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 8).toString(16).padStart(6, '0');
 }
 function fullOn() {
-  if (LAB) return true;
   if (FULL_LOADED === undefined) {
     FULL_LOADED = null;
     try {
