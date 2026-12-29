@@ -150,7 +150,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     dmg = Math.max(0, Math.min(dmg, Math.floor(cap - e[kD])));
     e[kD] += dmg;
     if (dmg <= 0) {
-      e.flash = 0.04;
+      hitFlash(e, 0.04);
       return;
     }
   }
@@ -165,10 +165,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     }
   }
   e.hp -= dmg;
-  if (!e.side || G.time >= (e.flT || 0)) {
-    e.flash = 0.08;
-    if (e.side) e.flT = G.time + 0.4; // v0.77 방 보스는 쉴 새 없이 맞는다: 그때마다 번쩍이면 모습이 보이지 않는다
-  }
+  hitFlash(e, 0.08);
   if (kb && !e.boss) {
     const dx = e.x - fx,
       dy = e.y - fy,

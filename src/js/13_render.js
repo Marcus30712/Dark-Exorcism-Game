@@ -1345,8 +1345,16 @@ function render() {
       continue;
     }
     const pk = EN[e.kind].proc;
+    const hp = e.hq && hfPose(e); // v0.80 맞아서 납작해진 몸
     if (e.boss && B4_KIND.has(e.kind)) {
+      if (hp) {
+        b.save();
+        b.translate(e.x, e.y);
+        b.scale(hp.sx, hp.sy);
+        b.translate(-e.x, -e.y);
+      }
       drawB4(e); // v0.22
+      if (hp) b.restore();
       continue;
     }
     const s = ESPR2[e.spr2 || e.kind] ? ESPR2[e.spr2 || e.kind][eliteFrame(e)] : ESPR[e.spr] || ESPR[e.kind],
@@ -1364,15 +1372,24 @@ function render() {
       b.fillStyle = 'rgba(255,90,60,0.5)';
       b.fillRect(R(e.x - 1), R(e.y - e.r * 2 * esc - 5), 2, 3);
     }
+    const ex = hp ? hp.x : e.x,
+      ey = hp ? hp.y : e.y;
+    if (hp) {
+      b.save();
+      b.translate(ex, ey);
+      b.scale(hp.sx, hp.sy);
+      b.translate(-ex, -ey);
+    }
     drawSpr(
       s,
-      e.x,
-      e.y + bob,
+      ex,
+      ey + bob,
       flip,
       e.flash > 0,
       esc,
       e.clone ? 0.55 : e.fly && !e.boss && EN[e.kind].t.startsWith('ghost') ? 0.85 : 1
     );
+    if (hp) b.restore();
     if (e.frz > 0) {
       b.strokeStyle = 'rgba(143,211,255,0.8)';
       b.lineWidth = 1;
@@ -2000,6 +2017,7 @@ function render() {
   G.hid ? hidLight(cx, cy) : vfxLight(cx, cy);
   if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 불길한 카드 귀문관살
   if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·괴물 탄 아래
+  fxLayer(hfDraw); // v0.80 맞은 자리의 불꽃 · 번쩍임 · 물결. 경고와 괴물 탄을 가리지 않게 그 아래에
   //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
   for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
