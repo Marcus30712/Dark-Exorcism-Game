@@ -187,6 +187,18 @@
       ok(count({}, false, 0, true).length === 0, '불과 독은 불꽃이 없음');
       ok(count({}, true, 0, false, true).length === 0, '절약 모드에는 불꽃이 없음');
       ok(count({}, true).every(q => q.vx * 24 + q.vy * 18 > 0), '불꽃은 때린 쪽으로 튄다');
+      // 한꺼번에 떠 있는 수: 160 · 90 · 40(난전에서 불꽃이 쌓여 느려지지 않게)
+      for (const [load, most] of [[0, 160], [20, 90], [60, 40]]) {
+        const F1 = arena(),
+          e = put('gwihwa', 24, 18);
+        for (let i = 0; i < 60; i++) {
+          F1.load = load;
+          F1.loadT = G.time;
+          hit(e, true);
+        }
+        ok(F1.sp.length >= most && F1.sp.length < most + 12, `떠 있는 불꽃 ${F1.sp.length} (${most}까지)`);
+      }
+      count({}, true);
       const F = hfGet();
       go(0.4);
       ok(F.sp.length === 0, '불꽃은 0.4초 안에 사라짐 ' + F.sp.length);
@@ -282,18 +294,29 @@
       F.hold = 0;
       const P1 = hfPose(e),
         P2 = hfPose(el),
-        sc = b.scale,
-        st = b.stroke,
-        got = [],
+        di = b.drawImage,
+        fr = b.fillRect,
+        got = new Map(),
         col = {};
-      b.scale = (x, y) => got.push([x, y]);
-      b.stroke = () => (col[b.strokeStyle] = (col[b.strokeStyle] || 0) + 1);
+      b.drawImage = (m, x, y, w, h) => got.set(m, (got.get(m) || []).concat([[x, y, w, h]]));
+      b.fillRect = (x, y, w, h) => w === h && w < 3 && (col[b.fillStyle] = (col[b.fillStyle] || 0) + 1);
       render();
-      b.scale = sc;
-      b.stroke = st;
-      for (const [n, p] of [['작은 괴물', P1], ['엘리트', P2]]) ok(got.some(g => near2(g[0], p.sx, 1e-6) && near2(g[1], p.sy, 1e-6)), n + '을 납작하게 그리지 않음');
+      b.drawImage = di;
+      b.fillRect = fr;
+      // 맞은 괴물은 하얀 그림이라 한 장씩뿐이다. 제 크기의 sx · sy배로, 발이 제자리에 있게
+      const spr = q => (ESPR2[q.spr2 || q.kind] ? ESPR2[q.spr2 || q.kind][eliteFrame(q)] : ESPR[q.spr] || ESPR[q.kind]),
+        size = (q, p) => {
+          const s = spr(q),
+            z = BIGEL.has(q.kind) ? 1 : q.sc * entK(q),
+            pd = (s.pad || 0) * z,
+            hit1 = (got.get(s.h) || []).concat(got.get(s.hf) || []),
+            [x, y, w, h] = hit1[0] || [];
+          return hit1.length === 1 && near2(w, (s.w * z + pd * 2) * p.sx, 1e-6) && near2(h, (s.hgt * z + pd * 2) * p.sy, 1e-6) && near2(y + h - pd * p.sy, p.y, 2.5) && near2(x + w / 2, p.x, 1);
+        };
+      ok(size(e, P1), '작은 괴물을 납작하게 그리지 않음');
+      ok(size(el, P2), '엘리트를 납작하게 그리지 않음');
       ok(!hfPose(far), '안 맞은 괴물');
-      ok(F.sp.length > 0 && F.sp.every(q => col[q.c]), '불꽃의 줄이 그려지지 않음 ' + JSON.stringify(col));
+      ok(F.sp.length > 0 && F.sp.every(q => col[q.c] >= 4), '불꽃의 줄이 그려지지 않음 ' + JSON.stringify(col));
     }
     {
       arena();
@@ -453,27 +476,35 @@
       ok(A.line['#c9a06a'] && A.line['#c23b2a'] && !A.fill['#c9a06a'], '끔이면 예전의 두 줄');
       ok(B.fill['#c9a06a'] && !B.line['#c9a06a'] && C.fill['#c9a06a'], '켬과 약하게는 초승달');
     }
-    // 16. 그리는 차례: 별 · 물결 · 불꽃 → 보스 경고 → 피해 숫자 → 괴물 탄. 피할 것을 가리지 않는다
+    // 16. 그리는 차례: 별 · 물결 · 불꽃 → 튀는 숫자 → 보스 경고 → 보통 숫자 → 괴물 탄. 피할 것을 가리지 않는다.
+    //     「분위기 효과」를 꺼서 밤이 없을 때도 경고가 위로 온다. 「끔」이면 예전 자리 그대로
     {
-      arena({vfx: 'on'});
-      G.stage = 5;
-      hit(put('gwihwa', 30, 0), true);
-      warn({x: G.P.x + 20, y: G.P.y, r: 20, t: 1, dmg: 5, col: '#ff5a3a'});
-      ebul(G.P.x + 40, G.P.y, 0, 10, {dmg: 5, col: '#12ab34'});
-      for (let i = 0; i < 4; i++) render();
-      const ord = [],
-        k0 = [hfDraw, drawWarn, drawNum],
-        fr = b.fillRect;
-      hfDraw = () => ord.push('맞음');
-      drawWarn = () => ord.push('경고');
-      drawNum = () => ord.push('숫자');
-      b.fillRect = () => b.fillStyle === '#12ab34' && ord.push('탄');
-      render();
-      [hfDraw, drawWarn, drawNum] = k0;
-      b.fillRect = fr;
-      const seen = ord.filter((q, i) => ord.indexOf(q) === i).join(' → ');
-      ok(VFX_WARN_UP, '밤인 막이어야 함');
-      ok(seen === '맞음 → 경고 → 숫자 → 탄', '그리는 차례 ' + seen);
+      const order = o => {
+        arena(o);
+        G.stage = 5;
+        hit(put('gwihwa', 30, 0), true);
+        hit(put('gwihwa', 40, 20), false);
+        warn({x: G.P.x + 20, y: G.P.y, r: 20, t: 1, dmg: 5, col: '#ff5a3a'});
+        ebul(G.P.x + 40, G.P.y, 0, 10, {dmg: 5, col: '#12ab34'});
+        for (let i = 0; i < 4; i++) render();
+        const ord = [],
+          k0 = [hfDraw, drawWarn, drawNum, drawSpr],
+          fr = b.fillRect;
+        hfDraw = () => ord.push('맞음');
+        drawWarn = () => ord.push('경고');
+        drawNum = f => ord.push(f.pop ? '튀는 숫자' : '숫자');
+        drawSpr = () => ord.push('괴물');
+        b.fillRect = () => b.fillStyle === '#12ab34' && ord.push('탄');
+        render();
+        [hfDraw, drawWarn, drawNum, drawSpr] = k0;
+        b.fillRect = fr;
+        return ord.filter((q, i) => ord.indexOf(q) === i).join(' → ');
+      };
+      const want = '괴물 → 맞음 → 튀는 숫자 → 경고 → 숫자 → 탄';
+      for (const o of [{vfx: 'on'}, {vfx: 'off'}, {vfx: 'off', hit: 'soft'}]) ok(order(o) === want, `그리는 차례 ${JSON.stringify(o)} ${order(o)}`);
+      ok(order({vfx: 'on', hit: 'off'}) === '괴물 → 맞음 → 경고 → 숫자 → 탄', '끔 · 밤 ' + order({vfx: 'on', hit: 'off'}));
+      ok(order({vfx: 'off', hit: 'off'}) === '경고 → 괴물 → 맞음 → 숫자 → 탄', '끔 · 밤이 없음 ' + order({vfx: 'off', hit: 'off'}));
+      meta.set.vfx = 'on';
     }
     // 17. 정말 그려지는가: 별(흰빛과 금빛)과 물결
     {
@@ -497,6 +528,42 @@
       const B = look();
       ok(Object.keys(A.f).length === 2, '맞은 순간 별이 두 빛깔로 ' + JSON.stringify(A));
       ok(!Object.keys(B.f).length && Object.keys(B.s).length === 1, '0.1초 뒤에는 물결만 ' + JSON.stringify(B));
+    }
+    // 18. 괴물 탄 곁에서는 번쩍이지 않는다: 밝은 별과 빛에 탄이 묻힌다. 물결은 그대로, 마무리의 큰 빛은 어둡게
+    {
+      const F = arena();
+      hit(put('gwihwa', 30, 0), true);
+      F.sp.length = 0;
+      F.hold = 0;
+      const see = () => {
+        const g0 = hfGlow,
+          fi = b.fill,
+          st = b.stroke,
+          got = {glow: [], star: 0, ring: 0};
+        hfGlow = (x, y, r, al) => got.glow.push(al);
+        b.fill = () => got.star++;
+        b.stroke = () => got.ring++;
+        hfDraw();
+        hfGlow = g0;
+        b.fill = fi;
+        b.stroke = st;
+        return got;
+      };
+      go(0.04);
+      const q = F.li[0],
+        A = see();
+      ok(A.glow.length === 1 && A.star === 2 && A.ring === 1, '탄이 없으면 별 · 빛 · 물결 ' + JSON.stringify(A));
+      ebul(q.x + q.r + 40, q.y, 0, 0, {dmg: 5});
+      ok(see().star === 2, '먼 탄은 상관없음');
+      ebul(q.x + 8, q.y, 0, 0, {dmg: 5});
+      const B = see();
+      ok(!B.glow.length && !B.star && B.ring === 1, '탄 곁에서는 물결만 ' + JSON.stringify(B));
+      F.li.length = G.ebul.length = 0;
+      F.big.push({x: G.P.x + 40, y: G.P.y, r: HFK.fin.r[1], t: 0.05});
+      const C = see().glow[0];
+      ebul(G.P.x + 90, G.P.y, 0, 0, {dmg: 5});
+      const D = see().glow[0];
+      ok(C > 0.6 && D > 0 && D < C * 0.5, `마무리의 빛 ${C} → 탄이 있으면 ${D}`);
     }
   }
   Object.assign(meta.set, S1);

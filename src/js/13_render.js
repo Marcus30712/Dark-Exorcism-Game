@@ -250,13 +250,14 @@ function drawOb(k, x, y, r) {
       b.fillRect(x - 1, y - 10, 2, 3);
   }
 }
-function drawSpr(s, x, y, flip, fl, sc = 1, alpha = 1) {
+function drawSpr(s, x, y, flip, fl, sc = 1, alpha = 1, q) {
   const img = fl ? (flip ? s.hf : s.h) : flip ? s.f : s.n;
   const pd = (s.pad || 0) * sc,
     w = s.w * sc,
     h = s.hgt * sc;
   if (alpha < 1) b.globalAlpha = alpha;
-  b.drawImage(img, R(x - w / 2 - pd), R(y - h - pd), w + pd * 2, h + pd * 2);
+  if (q) b.drawImage(img, x + (R(x - w / 2 - pd) - x) * q.sx, y + (R(y - h - pd) - y) * q.sy, (w + pd * 2) * q.sx, (h + pd * 2) * q.sy); // v0.80 맞아서 납작해진 몸: 발을 두고 누른다
+  else b.drawImage(img, R(x - w / 2 - pd), R(y - h - pd), w + pd * 2, h + pd * 2);
   if (alpha < 1) b.globalAlpha = 1;
 }
 function shadow(x, y, r) {
@@ -1286,7 +1287,7 @@ function render() {
   drawDeumeu(b);
   drawScars(); // v0.49 터진 자리(보이기만 함)
   for (const z of G.ezones) drawEZoneLook(z); // v0.49 괴물 장판의 새 그림(13d_zone_looks.js)
-  VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun;
+  VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun || hfLv() > 0; // v0.80 맞은 자리의 빛과 물결에도 덮이지 않게
   if (!VFX_WARN_UP) for (const w of G.warns) drawWarn(w);
   if (G.shrine) drawShrine(G.shrine);
   if (G.anom) drawAnom(G.anom);
@@ -1379,24 +1380,16 @@ function render() {
       b.fillStyle = 'rgba(255,90,60,0.5)';
       b.fillRect(R(e.x - 1), R(e.y - e.r * 2 * esc - 5), 2, 3);
     }
-    const ex = hp ? hp.x : e.x,
-      ey = hp ? hp.y : e.y;
-    if (hp) {
-      b.save();
-      b.translate(ex, ey);
-      b.scale(hp.sx, hp.sy);
-      b.translate(-ex, -ey);
-    }
     drawSpr(
       s,
-      ex,
-      ey + bob,
+      hp ? hp.x : e.x,
+      (hp ? hp.y : e.y) + bob,
       flip,
       e.flash > 0,
       esc,
-      e.clone ? 0.55 : e.fly && !e.boss && EN[e.kind].t.startsWith('ghost') ? 0.85 : 1
+      e.clone ? 0.55 : e.fly && !e.boss && EN[e.kind].t.startsWith('ghost') ? 0.85 : 1,
+      hp
     );
-    if (hp) b.restore();
     if (e.frz > 0) {
       b.strokeStyle = 'rgba(143,211,255,0.8)';
       b.lineWidth = 1;
@@ -2029,9 +2022,11 @@ function render() {
   if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 불길한 카드 귀문관살
   if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·괴물 탄 아래
   fxLayer(hfDraw); // v0.80 맞은 자리의 불꽃 · 번쩍임 · 물결. 경고와 괴물 탄을 가리지 않게 그 아래에
+  const nums = !hfStill();
+  if (nums) for (const f of G.fx) if (f.pop) drawNum(f, f.life / f.max); // 크게 튀는 급소 숫자도 경고 아래에
   //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
-  if (!hfStill()) for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
+  if (nums) for (const f of G.fx) if (f.t === 'num' && !f.pop) drawNum(f, f.max ? f.life / f.max : 1);
   drawNmProps(true); // v0.69 빛나는 물건은 어둠 위에
   /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
   for (const f of G.fx)

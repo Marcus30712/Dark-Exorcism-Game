@@ -9,6 +9,7 @@ const HFK = {
   stopGap: [0.5, 1.3], // 그 사이: 한가할 때 · 붐빌 때
   busy: [12, 40], // 최근에 맞은 수의 문턱(1초에 48 · 160번쯤). 붐빌수록 덜 그린다: 다 그리면 빛과 숫자가 퇴마사를 덮는다
   spark: [[5, 12], [2, 6], [0, 3]], // 불꽃의 수 [보통, 급소]: 한가할 때 · 붐빌 때 · 난전
+  sparks: [160, 90, 40], // 한꺼번에 떠 있는 불꽃
   light: [6, 3, 2], // 별과 물결을 한 번에 그리는 수(난전에서는 강적의 것만)
   apart: 30, // 별과 별 사이(칸)
   pop: [6, 3, 3], // 튀는 숫자의 수
@@ -84,7 +85,7 @@ function hfHit(e, crit, dot, num) {
   if (LOW) return;
   // 불꽃: 때린 쪽으로
   const n = HFK.spark[busy][crit ? 1 : 0];
-  for (let i = lv > 1 ? n : Math.ceil(n / 2); i > 0 && F.sp.length < 160; i--) {
+  for (let i = lv > 1 ? n : Math.ceil(n / 2); i > 0 && F.sp.length < HFK.sparks[busy]; i--) {
     const g = a + hfRnd(-0.75, 0.75),
       v = hfRnd(90, crit ? 280 : 190);
     F.sp.push({
@@ -184,14 +185,18 @@ function hfBody(N) {
   e.flash = was;
 }
 /* 맞은 괴물의 몸: 납작해졌다 돌아온다. 가로 · 세로 배율과 그릴 자리(발). 제 모양이면 null */
+const HF_SQ = Array.from({length: 33}, (_, i) => Math.cos((i / 32) * Math.PI * 1.75) * Math.pow(1 - i / 32, 1.3) * 0.5); // 한 장면에 수십 마리라 미리 셈해 둔다
 function hfPose(e) {
   const q = e.hq,
     F = HF;
   if (!q || !F || F.g !== G || !hfLv()) return null;
   const t = F.t - q.t,
     u = t / HFK.squash;
-  if (!(u >= 0 && u < 1)) return null;
-  const s = Math.cos(u * Math.PI * 1.75) * Math.pow(1 - u, 1.3) * 0.5 * q.k,
+  if (!(u >= 0 && u < 1)) {
+    if (!e.elite && !e.boss) e.hq = null; // 끝난 것은 다시 묻지 않는다(강적은 다음까지의 간격을 재느라 남긴다)
+    return null;
+  }
+  const s = HF_SQ[(u * 32) | 0] * q.k,
     still = t < HFK.still && !e.boss;
   return {
     sx: 1 + s,
@@ -325,6 +330,9 @@ function hfRing(x, y, r, w, al, col) {
   b.ellipse(x, y, r, r * 0.82, 0, 0, TAU);
   b.stroke();
 }
+/* 괴물 탄이 이 둘레에 있는가: 있으면 번쩍이지 않는다. 밝은 빛 위에서는 탄이 묻힌다 */
+const hfShot = (x, y, r) => G.ebul.some(q => Math.abs(q.x - x) < r && Math.abs(q.y - y) < r);
+const HF_COL = ['#ffffff', '#ffe28a', '#ff9a3c', '#ffd76a']; // 불꽃의 빛깔
 /* 별 · 물결 · 불꽃. 밤 어둠보다 위, 보스 경고 · 피해 숫자 · 괴물 탄보다 아래에 그린다(render) */
 function hfDraw() {
   if (!HF || HF.g !== G || !hfLv() || hfStill()) return;
@@ -332,15 +340,16 @@ function hfDraw() {
     if (q.t < 0) continue;
     const u = q.t / HFK.fin.ring,
       r = q.r * Math.sqrt(u);
-    hfGlow(q.x, q.y, q.r * 0.88, 0.7 * (1 - u));
+    hfGlow(q.x, q.y, q.r * 0.88, (hfShot(q.x, q.y, q.r * 0.88) ? 0.25 : 0.7) * (1 - u));
     hfRing(q.x, q.y, r, 7 * (1 - u) + 0.6, 1 - u, '#fff6d8');
     hfRing(q.x, q.y, r * 0.72, 3 * (1 - u) + 0.4, 0.7 * (1 - u), '#ffcf6a');
   }
   for (const q of HF.li) {
-    const u = q.t / q.m;
-    if (q.star) hfGlow(q.x, q.y, q.r * 1.5, 0.75 * (1 - u));
+    const u = q.t / q.m,
+      star = q.star && !hfShot(q.x, q.y, q.r * 1.5);
+    if (star) hfGlow(q.x, q.y, q.r * 1.5, 0.75 * (1 - u));
     if (q.t > 0.03) hfRing(q.x, q.y, q.r * (0.62 + 0.62 * Math.sqrt(u)), 2.6 * (1 - u) + 0.4, 0.85 * (1 - u), '#fff2c4');
-    if (!q.star || q.t > 0.07) continue;
+    if (!star || q.t > 0.07) continue;
     b.globalAlpha = q.t < 0.05 ? 1 : 0.6;
     for (const [z, c] of [[1, '#ffb64a'], [0.72, '#ffffff']]) {
       b.fillStyle = c;
@@ -353,15 +362,16 @@ function hfDraw() {
       b.fill();
     }
   }
-  for (const q of HF.sp) {
-    const u = q.t / q.m;
-    b.globalAlpha = 1 - u * u;
-    b.strokeStyle = q.c;
-    b.lineWidth = u < 0.4 ? 2 : 1;
-    b.beginPath();
-    b.moveTo(q.x, q.y);
-    b.lineTo(q.x - q.vx * 0.04, q.y - q.vy * 0.04);
-    b.stroke();
+  // 불꽃: 네모를 이은 짧은 줄. 나이가 들면 가늘어지고, 끝에는 점만 남는다(선으로 그으면 두 배 느리다)
+  if (HF.sp.length) b.globalAlpha = 1;
+  for (const c of HF.sp.length ? HF_COL : []) {
+    b.fillStyle = c;
+    for (const q of HF.sp) {
+      if (q.c !== c) continue;
+      const u = q.t / q.m,
+        z = u < 0.4 ? 2 : 1;
+      for (let i = u < 0.75 ? 3 : 0; i >= 0; i--) b.fillRect(R(q.x - q.vx * 0.0133 * i), R(q.y - q.vy * 0.0133 * i), z, z);
+    }
   }
   b.globalAlpha = 1;
 }
