@@ -1679,6 +1679,7 @@ function totalTime() {
 }
 function endGame(win) {
   if (G.over) return;
+  metaSync(); // v0.81 다른 탭의 진행을 먼저 받아 온 뒤에 이 판의 것을 더한다
   G.over = true;
   G.P.iframe = 0;
   sfx(win || G.trialEnd ? 'w_win' : 'w_lose'); // v0.61

@@ -786,6 +786,7 @@ function endlessCards() {
 }
 function openEndless() {
   recordClear();
+  saveMeta(); // v0.81 여기서 게임을 닫아도 평정이 남게
   openPick(
     'ENDLESS NIGHT',
     G.loop ? _t('{p}바퀴째 밤이 끝났다', {p: G.loop + 1}) : _t('밤의 백작을 걷어 냈다'),

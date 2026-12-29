@@ -10852,8 +10852,8 @@ const TALE_IDS = Object.keys(TALES);
 function plainObj(o) {
   return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
 }
-function taleNorm() {
-  const T0 = (meta.tale = plainObj(meta.tale));
+function taleNorm(m = meta) {
+  const T0 = (m.tale = plainObj(m.tale));
   T0.frag = plainObj(T0.frag);
   T0.done = plainObj(T0.done);
   T0.skin = plainObj(T0.skin);
@@ -10870,15 +10870,15 @@ function taleNorm() {
     const t = TALE_IDS.map(i => TALES[i]).find(t => t.cid === cid && t.skin.id === k);
     if (!t || !T0.done[TALE_IDS.find(i => TALES[i] === t)]) T0.skin[cid] = null;
   }
-  const E = (meta.ending = plainObj(meta.ending));
+  const E = (m.ending = plainObj(m.ending));
   E.seen = !!E.seen;
   E.epi = Array.isArray(E.epi) ? E.epi.filter(c => CHARS[c]) : [];
   // v22.0 2부: 전갈을 본 적 · 15막 평정 횟수 · 2부 결말을 본 적
-  const N = (meta.north = plainObj(meta.north));
+  const N = (m.north = plainObj(m.north));
   N.seen = !!N.seen;
   N.clear = Math.max(0, N.clear | 0);
   N.ending = !!N.ending;
-  const AP = (meta.ap = plainObj(meta.ap)); // v22.1 견습 장면을 본 적
+  const AP = (m.ap = plainObj(m.ap)); // v22.1 견습 장면을 본 적
   AP.seen = !!AP.seen;
 }
 const SAVE_KEY = 'dark-exorcism-v1',
@@ -10895,7 +10895,9 @@ function saveParse(raw) {
     return null;
   }
 }
-let meta = {coins: 0, up: {}, best: null},
+const META0 = () => ({coins: 0, up: {}, best: null});
+let meta = META0(),
+  SAVE_SEEN = null, // v0.81 이 탭이 마지막으로 읽거나 적은 저장 글. 저장 칸이 이것과 다르면 다른 탭이 적은 것이다(10d_tabs.js)
   saveHad = false, // v0.45 켤 때 이미 저장이 있었나(언어를 고른 적 없는 예전 사용자는 한국어 그대로)
   saveRescue = null; // saveRescue: 'bak'(백업으로 살림)·'none'(백업도 없음) → 시작 화면 안내
 {
@@ -10906,6 +10908,7 @@ let meta = {coins: 0, up: {}, best: null},
   if (raw != null && !raw.trim()) raw = null; // v20.4 빈 저장(빈 글·띄어쓰기만)은 저장이 없는 것으로 — 「읽을 수 없음」 안내 없이 새로 시작
   const s = raw == null ? null : saveParse(raw);
   saveHad = raw != null;
+  SAVE_SEEN = raw;
   if (s) {
     meta = Object.assign(meta, s);
     try {
@@ -10924,17 +10927,31 @@ let meta = {coins: 0, up: {}, best: null},
       meta = Object.assign(meta, bk);
       try {
         localStorage.setItem(SAVE_KEY, bkRaw);
+        SAVE_SEEN = bkRaw;
       } catch (e) {}
     }
     saveRescue = bk ? 'bak' : 'none';
   }
 } // 본 칸도 백업으로 바로 되돌림
-meta.up = meta.up || {};
-meta.stats = meta.stats || {};
-meta.seen = meta.seen || {};
-meta.done = meta.done || [];
-meta.curseMax = meta.curseMax || 0;
-meta.hyungWon = Array.isArray(meta.hyungWon) ? meta.hyungWon.filter(id => HYUNG[id]) : []; // v21.2 불길한 카드를 낀 채 깬 종류
+/* 진행의 빠진 칸을 채우고 모양을 바로잡는다: 켤 때와, 다른 탭의 진행을 받아 올 때(v0.81). 새 저장 칸의 기본값은 여기에 더한다 */
+function metaFill(m) {
+  m.up = m.up || {};
+  m.stats = m.stats || {};
+  m.seen = m.seen || {};
+  m.done = m.done || [];
+  m.curseMax = m.curseMax || 0;
+  m.hyungWon = Array.isArray(m.hyungWon) ? m.hyungWon.filter(id => HYUNG[id]) : []; // v21.2 불길한 카드를 낀 채 깬 종류
+  m.set = metaSetDefaults(m.set);
+  normSet(m.set);
+  m.unl = m.unl || ['char:professor', 'card:gilil', 'card:hyungnyeon'];
+  m.extra = m.extra || {rr: 0, sk: 0, bn: 0};
+  m.anom = m.anom || {};
+  m.upB = m.upB || {};
+  m.ps = plainObj(m.ps); // v0.51 개인 수련(값은 psLv가 바로잡아 읽음)
+  m.hub = Object.assign({mak: 2, aff: {}, read: {}, ks: null, runs: 0, last: null, rx: {}}, m.hub || {}); // 퇴마사 클럽
+  m.arch = Object.assign({runs: [], rec: {}, cls: {}}, m.arch || {}); // 기록관
+  return m;
+}
 /* 설정 기본값 합치기(옛 저장에 없는 칸은 기본값 · 있는 값은 그대로) — v21.0 배경음 bgm 60 */
 function metaSetDefaults(set) {
   return Object.assign(
@@ -10959,7 +10976,6 @@ function metaSetDefaults(set) {
     set || {}
   );
 }
-meta.set = metaSetDefaults(meta.set);
 /* 설정 값 바로잡기: 고를 수 있는 값이 아니면 기본으로 */
 /* v17.1 2배 정밀 그리기: 캐릭터·괴물 크기가 기본이 아니고, 절약 모드가 아니고, 느려짐으로 끄지 않았을 때 */
 function hdOn() {
@@ -10977,8 +10993,7 @@ function entK(e) {
   }
   return k;
 } // 보스의 분신도 보스처럼
-function normSet() {
-  const t = meta.set;
+function normSet(t = meta.set) {
   if (!['on', 'soft', 'off'].includes(t.vfx)) t.vfx = 'on'; // v18.2 분위기 효과
   if (!['on', 'off'].includes(t.refine)) t.refine = 'on'; // v18.6 그림 다듬기
   if (t.gore === false) t.gore = 'off'; // v0.54의 켬·끔 → v0.55의 세 단계
@@ -10988,7 +11003,7 @@ function normSet() {
   if (![1, 2].includes(t.ent)) t.ent = 1;
   if (typeof t.apTalk !== 'boolean') t.apTalk = true; // v22.5
 }
-normSet();
+metaFill(meta);
 let entOff = false; // v17.1 느려짐 감지가 이번 실행에서 캐릭터·괴물 크기를 끈 상태(저장값은 그대로)
 let LOW = false,
   autoLow = false;
@@ -11000,13 +11015,6 @@ function applyPerf() {
   CAP.e = LOW ? 200 : 300;
 }
 applyPerf();
-if (!meta.unl) {
-  meta.unl = ['char:professor', 'card:gilil', 'card:hyungnyeon'];
-}
-meta.extra = meta.extra || {rr: 0, sk: 0, bn: 0};
-meta.anom = meta.anom || {};
-meta.upB = meta.upB || {};
-meta.ps = meta.ps && typeof meta.ps === 'object' && !Array.isArray(meta.ps) ? meta.ps : {}; // v0.51 개인 수련(값은 psLv가 바로잡아 읽음)
 /* v17.4 조합 시험장(개발용): 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·실링·과업이 남지 않음).
    v0.81 파일로 열었거나 이 컴퓨터가 내어 주는 주소에서만. 올라간 사이트에서는 열리지 않는다 */
 const labOk = loc =>
@@ -11031,7 +11039,9 @@ function saveMeta() {
     if (prev != null && saveParse(prev)) localStorage.setItem(SAVE_BAK, prev);
   } catch (e) {}
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(meta));
+    const s = JSON.stringify(meta);
+    localStorage.setItem(SAVE_KEY, s);
+    SAVE_SEEN = s;
   } catch (e) {}
 }
 /* v19.8 저장 코드: 진행 전체를 「DEX1:」+base64(UTF-8 JSON) 글자로. 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 한다 */
@@ -17244,6 +17254,7 @@ function endlessCards() {
 }
 function openEndless() {
   recordClear();
+  saveMeta(); // v0.81 여기서 게임을 닫아도 평정이 남게
   openPick(
     'ENDLESS NIGHT',
     G.loop ? _t('{p}바퀴째 밤이 끝났다', {p: G.loop + 1}) : _t('밤의 백작을 걷어 냈다'),
@@ -31116,7 +31127,6 @@ function updCombo(dt) {
 }
 
 /* ---- 퇴마사 클럽 · 기념품 ---- */
-meta.hub = Object.assign({mak: 2, aff: {}, read: {}, ks: null, runs: 0, last: null, rx: {}}, meta.hub || {});
 const NPCS = {
   jumo: {
     g: 'Y',
@@ -31500,7 +31510,6 @@ function openKsSwap(back) {
 }
 
 /* ---- 기록관 ---- */
-meta.arch = Object.assign({runs: [], rec: {}, cls: {}}, meta.arch || {});
 /* 기록관 날짜: 서양식 날짜와 시각(조선판의 간지 날짜 자리) */
 function jdate(ts) {
   const d = new Date(ts),
@@ -38304,6 +38313,7 @@ function totalTime() {
 }
 function endGame(win) {
   if (G.over) return;
+  metaSync(); // v0.81 다른 탭의 진행을 먼저 받아 온 뒤에 이 판의 것을 더한다
   G.over = true;
   G.P.iframe = 0;
   sfx(win || G.trialEnd ? 'w_win' : 'w_lose'); // v0.61
@@ -41421,6 +41431,81 @@ function segDraw(sel) {
 function segAll() {
   for (const sel of document.querySelectorAll('#settings select')) segDraw(sel);
 }
+/* ======================= v0.81 게임을 탭 두 개에 열어 두었을 때 =======================
+   저장은 브라우저에 한 칸인데 탭마다 켤 때 읽은 진행(meta)을 따로 들고 있다. 그래서 열어 둔 채 잊은 탭이 설정 하나만 저장해도,
+   그 탭이 열릴 때의 진행으로 다른 탭에서 얻은 실링과 기록을 덮었다. 이제 다른 탭이 적은 것이 있으면 먼저 받아 온 뒤에 적는다.
+   받아 오면 들고 있던 진행은 통째로 바뀐다(다른 탭에서 저장 코드를 불러왔거나 처음부터 다시 시작한 것도 따른다). 그러므로
+   **진행을 바꾸는 코드는 바꾼 그 자리에서 saveMeta()를 부른다**: 안 적고 들고 있으면 받아 올 때 사라진다(two_tabs 시험의 ⑨). */
+
+/* 다른 탭이 적은 것이 있으면 받아 온다. 언제 불러도 되고, 없으면 글 하나를 견주고 끝난다 */
+function metaSync() {
+  if (LAB) return false;
+  let raw = null;
+  try {
+    raw = localStorage.getItem(SAVE_KEY);
+  } catch (e) {}
+  if (raw == null || raw === SAVE_SEEN) return false; // 비워진 칸은 따르지 않는다(브라우저가 지웠을 수 있다). 다음 저장 때 다시 적힌다
+  const s = saveParse(raw);
+  if (!s) return false;
+  SAVE_SEEN = raw;
+  const set0 = JSON.stringify(meta.set),
+    run = G && !G.over && G.goal0 ? {own: meta.done.slice(G.done0), v: {}} : null;
+  if (run) for (const t of TASKS) if (t.id in G.goal0) run.v[t.id] = V(t.key);
+  metaTake(s);
+  if (run) {
+    // 하던 판의 「이번에 이룬 과업」과 「앞 → 뒤」에 다른 탭의 것이 섞이지 않게
+    const own = run.own.filter(id => meta.done.includes(id));
+    meta.done = [...meta.done.filter(id => !own.includes(id)), ...own];
+    G.done0 = meta.done.length - own.length;
+    for (const t of TASKS) if (t.id in run.v) G.goal0[t.id] += V(t.key) - run.v[t.id];
+  }
+  if (JSON.stringify(meta.set) !== set0) {
+    applyPerf();
+    resize();
+    VFXS.dk.key = '';
+    trReset();
+  }
+  if (SYNC_DRAW[modal]) SYNC_DRAW[modal]();
+  return true;
+}
+/* 진행을 s로 바꾼다. 단추들이 붙들고 있는 큰 칸(meta.set · meta.hub …)은 그대로 두고 속만 바꾼다 */
+function metaTake(s) {
+  const n = metaFill(Object.assign(META0(), s));
+  taleNorm(n);
+  for (const k of Object.keys(meta)) if (!(k in n)) delete meta[k];
+  for (const k in n) {
+    const a = meta[k];
+    if (!a || plainObj(a) !== a || plainObj(n[k]) !== n[k]) {
+      meta[k] = n[k];
+      continue;
+    }
+    for (const i of Object.keys(a)) if (!(i in n[k])) delete a[i];
+    Object.assign(a, n[k]);
+  }
+  if (!meta.set.lang) meta.set.lang = LANG;
+}
+/* 보고 있던 창의 글을 새 진행으로. 판을 하는 중의 창은 판의 것만 적혀 있어 그대로 둔다 */
+const SYNC_DRAW = {
+  title: () => renderTitle(),
+  prep: () => openPrep(),
+  shop: () => renderShop(),
+  hub: () => renderHub(),
+  arch: () => renderArch(),
+  codex: () => renderCodex(),
+  settings: () => openSettings(prevScreen)
+};
+/* 받아 오는 때: 다른 탭이 저장했다고 브라우저가 알려 줄 때, 이 탭으로 돌아왔을 때, 그리고(알림을 놓쳤을까 봐) 무엇을 누르기 바로 앞.
+   판이 끝날 때는 endGame이 직접 부른다 */
+addEventListener('storage', e => {
+  if (e.key === SAVE_KEY) metaSync();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) metaSync();
+});
+addEventListener('focus', () => metaSync());
+addEventListener('pageshow', () => metaSync());
+addEventListener('pointerdown', () => metaSync(), true);
+addEventListener('keydown', () => metaSync(), true);
 /* ======================= 언어 바꾸기 (v18.0 · 영어 v0.45) =======================
    detectLang: 고른 언어(ko·en) → 예전부터 하던 사람(고른 적 없는 저장이 있음)은 한국어 그대로 → 처음이면 기기 언어가 한국어면 한국어, 아니면 영어.
    applyLang: 데이터 표와 화면 틀의 한국어를 사전(I18N[LANG])으로 덧씌운다. 원문은 따로 기억해 한국어로 돌아갈 때 되돌린다.

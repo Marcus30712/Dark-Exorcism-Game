@@ -151,8 +151,8 @@ const TALE_IDS = Object.keys(TALES);
 function plainObj(o) {
   return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
 }
-function taleNorm() {
-  const T0 = (meta.tale = plainObj(meta.tale));
+function taleNorm(m = meta) {
+  const T0 = (m.tale = plainObj(m.tale));
   T0.frag = plainObj(T0.frag);
   T0.done = plainObj(T0.done);
   T0.skin = plainObj(T0.skin);
@@ -169,15 +169,15 @@ function taleNorm() {
     const t = TALE_IDS.map(i => TALES[i]).find(t => t.cid === cid && t.skin.id === k);
     if (!t || !T0.done[TALE_IDS.find(i => TALES[i] === t)]) T0.skin[cid] = null;
   }
-  const E = (meta.ending = plainObj(meta.ending));
+  const E = (m.ending = plainObj(m.ending));
   E.seen = !!E.seen;
   E.epi = Array.isArray(E.epi) ? E.epi.filter(c => CHARS[c]) : [];
   // v22.0 2부: 전갈을 본 적 · 15막 평정 횟수 · 2부 결말을 본 적
-  const N = (meta.north = plainObj(meta.north));
+  const N = (m.north = plainObj(m.north));
   N.seen = !!N.seen;
   N.clear = Math.max(0, N.clear | 0);
   N.ending = !!N.ending;
-  const AP = (meta.ap = plainObj(meta.ap)); // v22.1 견습 장면을 본 적
+  const AP = (m.ap = plainObj(m.ap)); // v22.1 견습 장면을 본 적
   AP.seen = !!AP.seen;
 }
 const SAVE_KEY = 'dark-exorcism-v1',
@@ -194,7 +194,9 @@ function saveParse(raw) {
     return null;
   }
 }
-let meta = {coins: 0, up: {}, best: null},
+const META0 = () => ({coins: 0, up: {}, best: null});
+let meta = META0(),
+  SAVE_SEEN = null, // v0.81 이 탭이 마지막으로 읽거나 적은 저장 글. 저장 칸이 이것과 다르면 다른 탭이 적은 것이다(10d_tabs.js)
   saveHad = false, // v0.45 켤 때 이미 저장이 있었나(언어를 고른 적 없는 예전 사용자는 한국어 그대로)
   saveRescue = null; // saveRescue: 'bak'(백업으로 살림)·'none'(백업도 없음) → 시작 화면 안내
 {
@@ -205,6 +207,7 @@ let meta = {coins: 0, up: {}, best: null},
   if (raw != null && !raw.trim()) raw = null; // v20.4 빈 저장(빈 글·띄어쓰기만)은 저장이 없는 것으로 — 「읽을 수 없음」 안내 없이 새로 시작
   const s = raw == null ? null : saveParse(raw);
   saveHad = raw != null;
+  SAVE_SEEN = raw;
   if (s) {
     meta = Object.assign(meta, s);
     try {
@@ -223,17 +226,31 @@ let meta = {coins: 0, up: {}, best: null},
       meta = Object.assign(meta, bk);
       try {
         localStorage.setItem(SAVE_KEY, bkRaw);
+        SAVE_SEEN = bkRaw;
       } catch (e) {}
     }
     saveRescue = bk ? 'bak' : 'none';
   }
 } // 본 칸도 백업으로 바로 되돌림
-meta.up = meta.up || {};
-meta.stats = meta.stats || {};
-meta.seen = meta.seen || {};
-meta.done = meta.done || [];
-meta.curseMax = meta.curseMax || 0;
-meta.hyungWon = Array.isArray(meta.hyungWon) ? meta.hyungWon.filter(id => HYUNG[id]) : []; // v21.2 불길한 카드를 낀 채 깬 종류
+/* 진행의 빠진 칸을 채우고 모양을 바로잡는다: 켤 때와, 다른 탭의 진행을 받아 올 때(v0.81). 새 저장 칸의 기본값은 여기에 더한다 */
+function metaFill(m) {
+  m.up = m.up || {};
+  m.stats = m.stats || {};
+  m.seen = m.seen || {};
+  m.done = m.done || [];
+  m.curseMax = m.curseMax || 0;
+  m.hyungWon = Array.isArray(m.hyungWon) ? m.hyungWon.filter(id => HYUNG[id]) : []; // v21.2 불길한 카드를 낀 채 깬 종류
+  m.set = metaSetDefaults(m.set);
+  normSet(m.set);
+  m.unl = m.unl || ['char:professor', 'card:gilil', 'card:hyungnyeon'];
+  m.extra = m.extra || {rr: 0, sk: 0, bn: 0};
+  m.anom = m.anom || {};
+  m.upB = m.upB || {};
+  m.ps = plainObj(m.ps); // v0.51 개인 수련(값은 psLv가 바로잡아 읽음)
+  m.hub = Object.assign({mak: 2, aff: {}, read: {}, ks: null, runs: 0, last: null, rx: {}}, m.hub || {}); // 퇴마사 클럽
+  m.arch = Object.assign({runs: [], rec: {}, cls: {}}, m.arch || {}); // 기록관
+  return m;
+}
 /* 설정 기본값 합치기(옛 저장에 없는 칸은 기본값 · 있는 값은 그대로) — v21.0 배경음 bgm 60 */
 function metaSetDefaults(set) {
   return Object.assign(
@@ -258,7 +275,6 @@ function metaSetDefaults(set) {
     set || {}
   );
 }
-meta.set = metaSetDefaults(meta.set);
 /* 설정 값 바로잡기: 고를 수 있는 값이 아니면 기본으로 */
 /* v17.1 2배 정밀 그리기: 캐릭터·괴물 크기가 기본이 아니고, 절약 모드가 아니고, 느려짐으로 끄지 않았을 때 */
 function hdOn() {
@@ -276,8 +292,7 @@ function entK(e) {
   }
   return k;
 } // 보스의 분신도 보스처럼
-function normSet() {
-  const t = meta.set;
+function normSet(t = meta.set) {
   if (!['on', 'soft', 'off'].includes(t.vfx)) t.vfx = 'on'; // v18.2 분위기 효과
   if (!['on', 'off'].includes(t.refine)) t.refine = 'on'; // v18.6 그림 다듬기
   if (t.gore === false) t.gore = 'off'; // v0.54의 켬·끔 → v0.55의 세 단계
@@ -287,7 +302,7 @@ function normSet() {
   if (![1, 2].includes(t.ent)) t.ent = 1;
   if (typeof t.apTalk !== 'boolean') t.apTalk = true; // v22.5
 }
-normSet();
+metaFill(meta);
 let entOff = false; // v17.1 느려짐 감지가 이번 실행에서 캐릭터·괴물 크기를 끈 상태(저장값은 그대로)
 let LOW = false,
   autoLow = false;
@@ -299,13 +314,6 @@ function applyPerf() {
   CAP.e = LOW ? 200 : 300;
 }
 applyPerf();
-if (!meta.unl) {
-  meta.unl = ['char:professor', 'card:gilil', 'card:hyungnyeon'];
-}
-meta.extra = meta.extra || {rr: 0, sk: 0, bn: 0};
-meta.anom = meta.anom || {};
-meta.upB = meta.upB || {};
-meta.ps = meta.ps && typeof meta.ps === 'object' && !Array.isArray(meta.ps) ? meta.ps : {}; // v0.51 개인 수련(값은 psLv가 바로잡아 읽음)
 /* v17.4 조합 시험장(개발용): 주소에 ?combo를 붙였을 때만 열린다. 이때는 저장을 하지 않는다(진행·실링·과업이 남지 않음).
    v0.81 파일로 열었거나 이 컴퓨터가 내어 주는 주소에서만. 올라간 사이트에서는 열리지 않는다 */
 const labOk = loc =>
@@ -330,7 +338,9 @@ function saveMeta() {
     if (prev != null && saveParse(prev)) localStorage.setItem(SAVE_BAK, prev);
   } catch (e) {}
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(meta));
+    const s = JSON.stringify(meta);
+    localStorage.setItem(SAVE_KEY, s);
+    SAVE_SEEN = s;
   } catch (e) {}
 }
 /* v19.8 저장 코드: 진행 전체를 「DEX1:」+base64(UTF-8 JSON) 글자로. 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 한다 */
