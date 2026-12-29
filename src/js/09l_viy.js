@@ -52,7 +52,6 @@ function viyRing(h) {
       bad = Math.max(0, 75 - p) + Math.max(0, p - 150) + (h.C ? Math.max(0, 80 - d(x, y, h.C)) : 0) + Math.max(0, 62 - d(x, y, h.boss)) * 1.5;
     if (!best || bad < best.bad) best = {x, y, bad};
   }
-  sfx('x_chalk', best.x);
   return {x: best.x, y: best.y, t0: G.time, seed: 1 + ((rand() * 90) | 0)};
 }
 /* 졸개들이 비이를 동그라미 앞으로 끌고 온다(소설에서도 원 앞에 데려다 세운다). 동그라미 둘레를 돌아 늘 위쪽에 서므로 뜬 눈이 나와 함께 보인다 */
@@ -122,6 +121,7 @@ function viyStep(h, dt) {
     e = h.boss,
     z = h.gz,
     {hw, hh} = HID.chalk;
+  if (!h.C.on) (h.C.on = 1), sfx('x_chalk', h.C.x); // 처음 것은 창이 닫힌 뒤에야 들리므로 만들 때가 아니라 여기서 낸다
   if (h.sp <= 0) {
     h.sp = VY.mobs;
     for (const s of [-1, 1]) hidMob(s * hw, rnd(-hh, hh));

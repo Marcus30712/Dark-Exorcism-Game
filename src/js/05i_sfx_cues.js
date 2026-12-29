@@ -139,6 +139,8 @@ Object.assign(SFX_LV, {
   v_signal: [-27, -24.5], // v0.78
   v_horla: [-27, -24.5],
   v_dancer: [-27, -24.5],
+  v_viy: [-27, -24.5], // v0.79
+  v_captain: [-27, -24.5],
   morph: [-22],
   fall: [-22],
   /* 경고가 터짐: [보통, 넓은 자리] */

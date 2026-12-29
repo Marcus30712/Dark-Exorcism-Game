@@ -6,9 +6,9 @@
    글째로 배경 일꾼에게 넘어간다 → 바깥의 이름을 쓰지 않는다 */
 function sfxRest(M, B, K) {
   'use strict';
-  const {env, hump, path, Sf} = M,
+  const {SR, env, hump, path, Sf} = M,
     {flame, boom, bell} = B.kit,
-    {MEOW, BIGDOG, GROWL, flat, brass, organ, chime, pluck, harp, reed, box, cymbal, steam, mouth, moan, breath, laugh, hoot, creak, slam, gavel, clack, pawl, clang, blade, shovel, swish, whoosh, glass, rubble, soil, shutter, patter, paper, flap, bubbles, splash, vent, thunder, rumble, gallop, wheels} = K;
+    {MEOW, BIGDOG, GROWL, flat, brass, organ, chime, pluck, harp, reed, box, cymbal, steam, mouth, moan, breath, laugh, hoot, creak, slam, gavel, clack, pawl, clang, blade, shovel, swish, whoosh, glass, chain, rubble, soil, shutter, patter, paper, flap, bubbles, splash, vent, thunder, rumble, gallop, wheels} = K;
   /* 목청의 값. 소리 판별 모델(작업실에서만 씀)이 그 짐승으로 알아들을 때까지 맞춘 것이다. 손으로 고치지 않는다 */
   const LION = {d: 1.181, f0: 160, r0: 0.766, rm: 1.139, r1: 0.812, br: 0.28, rough: 0.947, rf: 17.9, F1a: 373.1, F1b: 773.6, F1c: 413.2, F2a: 1514.3, F2b: 1283.6, F2c: 981.6, F3: 2896.4, hp: 123.9, tp: 0.263, jit: 0.03114, oq: 0.53, pw: 1.797, at: 0.149, hold: 0.647, rel: 0.225, m1: 0.265, m2: 0.523, Q1: 3.551, Q2: 7.068, A2: 1.018, Q3: 6.769, A3: 0.35, dry: 0.113, drv: 1.359, room: 0.133},
     GOAT = {d: 0.839, f0: 412.1, r0: 1.069, rm: 1.131, r1: 0.941, br: 0.341, rough: 0.812, rf: 15.5, vib: 0.07871, vf: 10.7, F1a: 1050.9, F1b: 1053.8, F1c: 749.1, F2a: 1534.2, F2b: 1960.1, F2c: 2162.4, F3: 3163.7, hp: 407.6, tp: 0.479, jit: 0.00519, oq: 0.117, pw: 2.746, at: 0.03093, hold: 0.655, rel: 0.168, m1: 0.259, m2: 0.651, Q1: 4.464, Q2: 7.795, A2: 0.631, Q3: 3.829, A3: 0.412, dry: 0.217, drv: 1.126, room: 0.188},
@@ -625,6 +625,163 @@ function sfxRest(M, B, K) {
       }
       clack(x, t + 0.03, 0.6, 1.2 * k);
       return x.room(0.1, 0.25).done(0.06);
+    },
+    /* ── 새 방 둘(v0.79) ── */
+    /* 분필이 돌바닥을 긋는다: 끽, 끽, 길게 한 번(값은 모델이 「끽」으로 알아들을 때까지 맞춘 것) */
+    x_chalk: s => {
+      const x = new Sf(1.25, s),
+        K = of3(s);
+      for (let t = 0.01, i = 0; i < 5; i++) {
+        const d = i < 4 ? 0.14 * (0.7 + x.r() * 0.6) : 0.32,
+          k = K * (0.9 + x.r() * 0.2),
+          e = flat(d, 0.03, d * 0.55),
+          F = path([[0, 1939 * k], [d, 4179 * k]]);
+        let g = 1,
+          ph = 0;
+        const src = (u, j) => {
+          ph += (42.7 * (1 + 0.3 * Math.sin(u * 40))) / SR;
+          ph -= ph | 0;
+          if (j % 177 === 0) g = x.r() < 0.464 ? 1 : 0.127;
+          return (x.r() * 2 - 1) * g * (0.8 + 0.2 * (1 - ph) ** 2);
+        };
+        x.noise({at: t, d, e, f: F, q: 2.51, v: 1.3, src}).noise({at: t, d, e, f: u => F(u) * 2.387, q: 1.95, v: 1.03, src}).noise({at: t, d, e, type: 'hp', f: 5159, q: 0.7, v: 0.19, src}).tone({at: t, d, e, f: u => F(u) * 1.028, vib: 0.02, vf: 30, v: 0.19});
+        t += d + 0.09 * (0.6 + x.r() * 0.8);
+      }
+      return x.room(0.08, 0.2).done(0.05);
+    },
+    /* 졸개들이 눈꺼풀을 들어 올린다: 낮게 삐걱이고, 마른 가죽이 뻣뻣하게 젖혀지고, 흙이 쏟아진다 */
+    x_lids: s => {
+      const x = new Sf(1.7, s),
+        k = of3(s);
+      creak(x, 0.01, 0.8, 1.3, 0.74 * k);
+      creak(x, 0.42, 0.95, 1.1, 0.98 * k);
+      paper(x, 0.3, 0.9, 0.4, 0.5, 12);
+      return soil(x, 0.75, 0.8, 0.28, 26).room(0.28, 1).done(0.12);
+    },
+    /* 눈이 뜨인다: 둥, 낮은 쇳소리가 부풀고 어둠이 운다 */
+    x_gaze: s => {
+      const x = new Sf(1.9, s),
+        k = of3(s);
+      slam(x, 0, 1, 0.7 * k);
+      clang(x, 0.005, 0.6, 0.46 * k, 0.42);
+      for (const [f, v] of [[110, 0.5], [116.5, 0.42], [164.8, 0.3]]) brass(x, 0.03, f * k, 1.35, v, {a: 0.34});
+      return moan(x, 0.12, 0.5, 0.62 * k, 1.3).room(0.34, 1.4).done(0.16);
+    },
+    /* 들켰다: 나팔이 어긋나게 찢어지고 괴물들이 으르렁댄다 */
+    x_seen: s => {
+      const x = new Sf(1.35, s),
+        k = of3(s);
+      slam(x, 0, 0.9, 0.9 * k);
+      for (const [f, v] of [[233.1, 0.5], [246.9, 0.5], [349.2, 0.42]]) brass(x, 0.005, f * k, 0.5, v, {a: 0.018});
+      mouth(x, GROWL, 0.16, 0.8, 1.05 * k, s);
+      return mouth(x, GROWL, 0.34, 0.7, 0.82 * k, s + 3).room(0.26, 0.9).done(0.1);
+    },
+    /* 닭이 운다: 꼬 끼 오 오—(모델이 수탉으로 알아들을 때까지 맞춘 값) */
+    x_cock: s => {
+      const x = new Sf(1.9, s),
+        k = of3(s),
+        P = {f0: 704, br: 0.232, rough: 1.05, rf: 52.2, vib: 0.0172, vf: 14, F1a: 1300, F1b: 1103.5, F1c: 1074.4, F2a: 3453.7, F2b: 2891.3, F2c: 2724.8, F3: 5560.6, hp: 776.9, tp: 0.389, jit: 0.101, oq: 0.265, pw: 2.227, at: 0.0409, hold: 0.582, m1: 0.251, Q1: 5.389, Q2: 4.854, A2: 0.48, Q3: 9, A3: 0.495, dry: 0.245, drv: 1.047, room: 0.179};
+      let t = 0.01;
+      [[0.22, 0.977], [0.127, 0.62], [0.136, 0.935], [0.783, 1.224]].forEach(([d, a], i) => {
+        const z = i === 3;
+        x.voice({...P, f0: P.f0 * k, d, r0: a * 0.801, rm: a * (z ? 1.083 : 1.06), r1: a * (z ? 0.705 : 0.96), at: Math.min(P.at, d * 0.3), rel: z ? 0.206 : 0.12, F1: path([[0, P.F1a], [d * P.m1, P.F1b], [d, P.F1c]]), F2: path([[0, P.F2a], [d * P.m1, P.F2b], [d, P.F2c]])}, {at: t, v: z ? 1 : 0.736 + 0.1 * i, seed: s * 4 + i});
+        t += d + 0.1;
+      });
+      return x.room(0.05, 0.6).done(0.12);
+    },
+    /* 키가 돈다: 바퀴살이 드르르 넘어가고 밧줄이 팽팽해진다 */
+    x_helm: s => {
+      const x = new Sf(1.2, s),
+        k = of3(s);
+      for (let i = 0, t = 0; i < 17; i++) {
+        pawl(x, t, 0.8 + 0.012 * i, (0.62 + 0.006 * i) * k);
+        t += 0.062 - i * 0.0016;
+      }
+      return creak(x, 0.5, 0.55, 0.9, 0.95 * k).room(0.16, 0.5).done(0.07);
+    },
+    /* 배가 기운다: 온 뱃전이 길게 삐걱이고 물이 쏠린다 */
+    x_lean: s => {
+      const x = new Sf(2.1, s),
+        k = of3(s),
+        e = hump(1.6, 0.55);
+      // 길게 한 번 울리면 경보음이 된다: 짧은 삐걱 셋을 잇고 이음매가 튄다
+      creak(x, 0, 0.7, 1.1, 0.8 * k);
+      creak(x, 0.6, 0.8, 1.2, 0.7 * k);
+      creak(x, 1.2, 0.7, 1.1, 0.9 * k);
+      clack(x, 0.58, 0.5, 0.7 * k);
+      clack(x, 1.24, 0.4, 0.8 * k);
+      return x.noise({at: 0.3, d: 1.6, e, f: path([[0, 700], [0.8, 1900], [1.6, 800]]), q: 0.8, v: 0.22}).room(0.25, 0.9).done(0.12);
+    },
+    /* 통이 구른다: 널이 우당탕, 점점 빠르게 */
+    x_roll: s => {
+      const x = new Sf(1.7, s),
+        k = of3(s),
+        e = hump(1.55, 0.45);
+      x.noise({d: 1.55, e, type: 'lp', f: 1100, q: 0.8, v: 1.5, src: t => (x.r() * 2 - 1) * (0.45 + 0.55 * Math.max(0, Math.sin(6.283 * (5 + 4 * t) * t)))});
+      for (let i = 0, t = 0.02; t < 1.45; i++) {
+        gavel(x, t, (0.35 + 0.5 * e(t)) * (0.7 + x.r() * 0.5), (0.56 + 0.12 * (i % 3)) * k);
+        t += 0.15 - 0.05 * Math.min(1, t) + x.r() * 0.03;
+      }
+      return x.room(0.18, 0.6).done(0.07);
+    },
+    /* 통이 난간에 쿵 */
+    x_thud: s => {
+      const x = new Sf(0.5, s),
+        k = of3(s);
+      gavel(x, 0, 1, 0.62 * k);
+      return clack(x, 0.012, 0.6, 0.7 * k).room(0.16, 0.4).done(0.04);
+    },
+    /* 통이 부서진다: 우지끈, 널과 쇠테가 흩어진다 */
+    x_smash: s => {
+      const x = new Sf(0.9, s),
+        k = of3(s);
+      slam(x, 0, 0.7, 1.15 * k);
+      for (let i = 0; i < 9; i++) clack(x, 0.002 + i * 0.04 + x.r() * 0.025, 1.1 * (1 - i * 0.09), (0.56 + x.r() * 0.5) * k);
+      x.grains(26, r => 0.01 + 0.4 * r * r, (t, r) => x.noise({at: t, d: 0.03, e: env(0.0005, 0.001, 0.004 + r() * 0.006), f: 900 + r() * 1900, q: 1.2, v: 0.8 * (0.4 + r()) * (1 - t * 1.6)}));
+      return x.drive(1.4).room(0.12, 0.35).done(0.05);
+    },
+    /* 바다에 풍덩: 풍, 하고 들었다가 솟은 물이 쏟아진다(모델이 물에 빠지는 소리로 알아들을 때까지 맞춘 값) */
+    x_splash: s => {
+      const x = new Sf(1.35, s),
+        k = of3(s),
+        dip = env(0.02477, 0.04224, 0.05221),
+        e = env(0.131, 0.0495, 0.2);
+      x.noise({at: 0.005, d: 0.7, e: dip, type: 'lp', f: path([[0, 2220 * k], [0.1, 2082 * k]]), q: 0.8, v: 0.484}).noise({at: 0.005, d: 0.7, e: dip, f: path([[0, 1604 * k], [0.04224, 3538 * k], [0.7, 1604 * k]]), q: 1.89, v: 0.732});
+      x.grains(43, r => 0.02 + 0.814 * r ** 1.716, (t, r) => {
+        const f = 456.4 * (0.6 + r() * 1.4) * k;
+        x.tone({at: t, d: 0.12, e: env(0.001, 0, 0.04666 * (0.5 + r())), f: path([[0, f], [0.03, f * 1.603]]), v: 1.336 * (0.3 + r() * 0.8) * (1 - 0.54 * t)});
+      });
+      // 솟은 물이 쏟아진다
+      x.noise({at: 0.05061, d: 1.1, e, type: 'lp', f: path([[0, 3353], [0.5, 2295]]), q: 0.8, v: 0.24}).noise({at: 0.05061, d: 1.1, e, type: 'hp', f: 4935, q: 0.7, v: 0.08});
+      x.grains(61, r => 0.05061 + 0.9 * r ** 1.303, (t, r) => {
+        const f = 1080 * (0.6 + r() * 1.4) * k,
+          v = (0.3 + r() * 0.8) * (1 - 0.54 * t);
+        x.tone({at: t, d: 0.05, e: env(0.001, 0, 0.00491 * (0.5 + r())), f: path([[0, f], [0.03, f * 1.4]]), v: 0.104 * v}).noise({at: t, d: 0.03, e: env(0.001, 0, 0.009), f: 1400 + r() * 3000, q: 1.2, v: 0.24 * v});
+      });
+      return x.room(0.155, 0.315).done(0.08);
+    },
+    /* 쇠갈고리: 사슬이 풀려 나가 챙 */
+    x_hook: s => {
+      const x = new Sf(0.8, s),
+        k = of3(s);
+      swish(x, 0, 0.8, 0.9 * k, 0.2);
+      clang(x, 0.02, 0.8, 0.8 * k, 0.1);
+      chain(x, 0.05, 0.6, 0.8 * k, 9, 0.34);
+      return x.room(0.18, 0.6).done(0.05);
+    },
+    /* 편지가 흩날린다: 낱장이 파르르 */
+    x_post: s => {
+      const x = new Sf(0.75, s);
+      for (let t = 0, i = 0; i < 6; i++) {
+        const d = 0.15 * (0.8 + x.r() * 0.5),
+          k = 0.85 + x.r() * 0.4,
+          e = hump(d, 0.7);
+        let g = 1;
+        const src = (u, j) => (j % 230 || (g = x.r() < 0.5 ? 1 : 0.36), (x.r() * 2 - 1) * g);
+        x.noise({at: t, d, e, f: path([[0, 3000 * k], [d * 0.7, 4400 * k], [d, 1100 * k]]), q: 1.4, v: 0.9, src}).noise({at: t + d * 0.7, d: 0.02, e: env(0.0008, 0.002, 0.005), f: 1420, q: 1, v: 0.3});
+        t += 0.06 + i * 0.012;
+      }
+      return x.room(0.1, 0.4).done(0.04);
     },
     /* ── 창과 단추 ── */
     /* 단추: 나무를 톡 */
