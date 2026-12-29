@@ -1221,6 +1221,7 @@ function fxLayer(draw) {
   }
 }
 function drawNum(f, k) {
+  if (f.pop) return hfNum(f, k); // v0.80 급소
   b.globalAlpha = clamp(k * 2, 0, 1);
   b.font = (f.big ? '10px' : '8px') + ' Silkscreen, monospace';
   b.textAlign = 'center';
@@ -1248,6 +1249,11 @@ function render() {
   if (G.shake > 0 && meta.set.shake) {
     cx += R(vrnd(-G.shake, G.shake));
     cy += R(vrnd(-G.shake, G.shake));
+  }
+  if (HF && HF.g === G && (HF.kx || HF.ky)) {
+    // v0.80 급소에 때린 쪽으로 살짝 밀림
+    cx += R(HF.kx);
+    cy += R(HF.ky);
   }
   RCX = cx;
   RCY = cy;
@@ -1881,6 +1887,10 @@ function render() {
       } else if (f.t === 'num') drawNum(f, k);
       else if (f.t === 'slash') {
         if (f.life > f.max) continue;
+        if (hfLv()) {
+          hfSlash(f, k); // v0.80 초승달
+          continue;
+        }
         b.globalAlpha = clamp(k, 0, 1);
         b.strokeStyle = f.col || '#efe6d2';
         b.lineWidth = 3;

@@ -309,6 +309,196 @@
       ok(p && got.some(g => near2(g[0], p.sx, 1e-6) && near2(g[1], p.sy, 1e-6)), '큰 보스를 눌러 그리지 않음');
     }
   }
+
+  // ── 나. 날카롭게 ──
+  if (typeof hfMoon !== 'function') ok(false, '아직 없는 함수 hfMoon');
+  else {
+    const lit = (n, load, o, mk) => {
+      const F = arena(o);
+      F.load = load;
+      F.loadT = G.time;
+      for (let i = 0; i < n; i++) hit(mk ? mk(i) : put('gwihwa', 40 * Math.cos(i * 1.3) * (1 + i * 0.4), 40 * Math.sin(i * 1.3) * (1 + i * 0.4)), true);
+      return F.li;
+    };
+    // 12. 급소의 별과 물결
+    {
+      let F = arena();
+      hit(put('gwihwa', 30, 0), false);
+      ok(F.li.length === 0, '보통 맞음에는 번쩍임이 없음');
+      hit(put('gwihwa', 30, 0), true);
+      const q = F.li[0];
+      ok(F.li.length === 1 && q.star && q.k.length === 14, '급소에 별 하나. 꼭짓점 일곱(안팎 열네 점) ' + JSON.stringify(q && {star: q.star, n: q.k.length}));
+      ok(q && q.k.every((v, i) => (i % 2 ? v < 0.4 : v > 0.6)), '별의 안과 밖');
+      const el = put(EL, -60, 0, {elite: true});
+      hit(el, true);
+      ok(F.li[1] && F.li[1].r > q.r * 1.3, '강적의 급소는 더 크게');
+      go(0.25);
+      ok(F.li.length === 0, '0.2초 뒤에 사라짐');
+      ok(lit(12, 0).length === 6, '한 번에 여섯까지 ' + lit(12, 0).length);
+      const L = lit(12, 20);
+      ok(L.length === 3 && L.every((p, i) => L.every((r, j) => i === j || Math.hypot(p.x - r.x, p.y - r.y) >= 30)), '붐비면 셋까지, 30칸 넘게 떨어져서 ' + L.length);
+      ok(L[0].r < q.r, '붐비면 작게');
+      ok(lit(12, 60).length === 0, '난전에서는 작은 괴물에게 없음');
+      ok(lit(2, 60, {}, i => put(EL, i ? 60 : -60, 0, {elite: true})).length === 2, '난전에서도 강적에게는 있음');
+      ok(lit(1, 0, {hit: 'soft'}).length === 1 && !lit(1, 0, {hit: 'soft'})[0].star, '약하게면 물결만');
+      ok(lit(1, 0, {flash: false}).length === 1 && !lit(1, 0, {flash: false})[0].star, '「화면 번쩍임」을 끄면 물결만');
+      F = arena();
+      LOW = true;
+      hit(put('gwihwa', 30, 0), true);
+      LOW = false;
+      ok(!F.li.length, '절약 모드에는 없음');
+    }
+    // 13. 튀는 숫자
+    {
+      const pops = (n, load, o) => {
+        const F = arena(o);
+        F.load = load;
+        F.loadT = G.time;
+        for (let i = 0; i < n; i++) hit(put('gwihwa', 30 + i, 0), true);
+        return G.fx.filter(f => f.t === 'num' && f.pop).length;
+      };
+      ok(pops(9, 0) === 6 && pops(9, 20) === 3 && pops(9, 60) === 3, `튀는 숫자의 수 ${pops(9, 0)} ${pops(9, 20)} ${pops(9, 60)}`);
+      ok(pops(9, 0, {hit: 'off'}) === 0 && pops(9, 0, {nums: false}) === 0 && pops(3, 0, {hit: 'soft'}) === 3, '끔 · 숫자 끔 · 약하게');
+      arena();
+      hit(put('gwihwa', 30, 0), false);
+      ok(!G.fx.some(f => f.pop), '보통 숫자는 튀지 않음');
+      hit(put('gwihwa', 30, 0), true);
+      const f = G.fx.find(q => q.pop),
+        size = life => {
+          let z = 0;
+          const sc = b.scale;
+          b.scale = x => (z = x);
+          drawNum(f, life / f.max);
+          b.scale = sc;
+          return z;
+        };
+      ok(near2(size(0.5), 1.9, 0.01) && size(0.46) < 1.6 && size(0.46) > 1.2 && near2(size(0.41), 1), `1.9배 → 0.08초에 제 크기 ${size(0.5)} ${size(0.46)} ${size(0.41)}`);
+      // 앞의 것이 사라지면 다시 튈 수 있다
+      for (const q of G.fx) q.life = -1;
+      G.fx = [];
+      hit(put('gwihwa', 30, 0), true);
+      ok(G.fx.some(q => q.pop), '앞의 숫자가 사라진 뒤에는 다시');
+    }
+    // 14. 밀리는 화면
+    {
+      let F = arena();
+      const e = put('gwihwa', 0, 30);
+      hit(e, false);
+      ok(!F.kx && !F.ky, '보통 맞음에는 밀리지 않음');
+      hit(e, true);
+      ok(F.ky > 1 && F.ky <= 2 && Math.abs(F.kx) < 0.01, '때린 쪽으로 1~2칸 ' + [F.kx, F.ky]);
+      render();
+      const y1 = RCY;
+      F.ky = 0;
+      render();
+      ok(y1 - RCY === 1 || y1 - RCY === 2, '화면이 정말 밀림 ' + (y1 - RCY));
+      F = arena();
+      for (let i = 0; i < 40; i++) {
+        hit(put(EL, 40, 0, {elite: true}), true);
+        F.hold = 0;
+        hfPace(1 / 60);
+        ok(Math.hypot(F.kx, F.ky) <= 3.001, '3칸을 넘지 않음 ' + F.kx);
+      }
+      go(0.2);
+      ok(Math.abs(F.kx) < 0.5, '0.2초 뒤에 제자리 ' + F.kx);
+      for (const [o, n] of [[{hit: 'soft'}, '약하게'], [{shake: false}, '화면 흔들림 끔'], [{hit: 'off'}, '끔']]) {
+        F = arena(o);
+        hit(put('gwihwa', 0, 30), true);
+        ok(!F.ky, n + '이면 밀리지 않음');
+      }
+      F = arena();
+      F.load = 60;
+      F.loadT = G.time;
+      hit(put('gwihwa', 0, 30), true);
+      ok(!F.ky, '난전에서는 작은 괴물의 급소에 밀리지 않음');
+    }
+    // 15. 초승달: 앞이 두껍고, 휘두른 쪽으로 지나가고, 무기의 색. 끔이면 예전의 가는 두 줄
+    {
+      arena();
+      const thick = (f, u) => hfMoon(f, u, 1).map(([a, r0, r1]) => ({a, w: r0 - r1})),
+        f = {x: 0, y: 0, a: 0, r: 40, half: 0.85, col: '#c9a06a'};
+      const T = thick(f, 0.5),
+        top = T.reduce((m, q) => (q.w > m.w ? q : m));
+      ok(T.length > 10 && T[0].w < 1 && T[T.length - 1].w < 1, '두 끝은 뾰족함');
+      ok((top.a - T[0].a) / (T[T.length - 1].a - T[0].a) > 0.55, '앞쪽이 두꺼움');
+      ok(top.w > 7 && top.w < 18, '두께 ' + top.w);
+      const head = (q, u) => {
+        const L = hfMoon(q, u, 1);
+        return L[L.length - 1][0];
+      };
+      ok(head(f, 0.1) < head(f, 0.4) && near2(head(f, 0.6), 0.85, 0.2), '오른쪽은 위에서 아래로');
+      const g = {...f, a: Math.PI};
+      ok(head(g, 0.1) > head(g, 0.4), '왼쪽도 위에서 아래로');
+      const W0 = {...f, half: Math.PI},
+        w = Math.max(...thick(W0, 0.5).map(q => q.w));
+      ok(w < top.w * 0.6, '한 바퀴는 절반 굵기 ' + w);
+      ok(hfMoon(W0, 0.5, 1).every(q => q[1] <= 40 * 1.001), '닿는 거리를 넘지 않음');
+      const draw = lv => {
+        meta.set.hit = lv;
+        G.fx = [{t: 'slash', x: G.P.x, y: G.P.y, a: 0, r: 40, life: 0.1, max: 0.18, half: 0.85, col: '#c9a06a'}];
+        render();
+        const fi = b.fill,
+          st = b.stroke,
+          got = {fill: {}, line: {}};
+        b.fill = () => (got.fill[b.fillStyle] = 1);
+        b.stroke = () => (got.line[b.strokeStyle] = 1);
+        render();
+        b.fill = fi;
+        b.stroke = st;
+        return got;
+      };
+      const A = draw('off'),
+        B = draw('on'),
+        C = draw('soft');
+      ok(A.line['#c9a06a'] && A.line['#c23b2a'] && !A.fill['#c9a06a'], '끔이면 예전의 두 줄');
+      ok(B.fill['#c9a06a'] && !B.line['#c9a06a'] && C.fill['#c9a06a'], '켬과 약하게는 초승달');
+    }
+    // 16. 그리는 차례: 별 · 물결 · 불꽃 → 보스 경고 → 피해 숫자 → 괴물 탄. 피할 것을 가리지 않는다
+    {
+      arena({vfx: 'on'});
+      G.stage = 5;
+      hit(put('gwihwa', 30, 0), true);
+      warn({x: G.P.x + 20, y: G.P.y, r: 20, t: 1, dmg: 5, col: '#ff5a3a'});
+      ebul(G.P.x + 40, G.P.y, 0, 10, {dmg: 5, col: '#12ab34'});
+      for (let i = 0; i < 4; i++) render();
+      const ord = [],
+        k0 = [hfDraw, drawWarn, drawNum],
+        fr = b.fillRect;
+      hfDraw = () => ord.push('맞음');
+      drawWarn = () => ord.push('경고');
+      drawNum = () => ord.push('숫자');
+      b.fillRect = () => b.fillStyle === '#12ab34' && ord.push('탄');
+      render();
+      [hfDraw, drawWarn, drawNum] = k0;
+      b.fillRect = fr;
+      const seen = ord.filter((q, i) => ord.indexOf(q) === i).join(' → ');
+      ok(VFX_WARN_UP, '밤인 막이어야 함');
+      ok(seen === '맞음 → 경고 → 숫자 → 탄', '그리는 차례 ' + seen);
+    }
+    // 17. 정말 그려지는가: 별(흰빛과 금빛)과 물결
+    {
+      const F = arena();
+      hit(put('gwihwa', 30, 0), true);
+      F.sp.length = 0;
+      F.hold = 0;
+      const look = () => {
+        const fi = b.fill,
+          st = b.stroke,
+          g = {f: {}, s: {}};
+        b.fill = () => (g.f[b.fillStyle] = (g.f[b.fillStyle] || 0) + 1);
+        b.stroke = () => (g.s[b.strokeStyle] = (g.s[b.strokeStyle] || 0) + 1);
+        hfDraw();
+        b.fill = fi;
+        b.stroke = st;
+        return g;
+      };
+      const A = look();
+      go(0.1);
+      const B = look();
+      ok(Object.keys(A.f).length === 2, '맞은 순간 별이 두 빛깔로 ' + JSON.stringify(A));
+      ok(!Object.keys(B.f).length && Object.keys(B.s).length === 1, '0.1초 뒤에는 물결만 ' + JSON.stringify(B));
+    }
+  }
   Object.assign(meta.set, S1);
   LOW = false;
 

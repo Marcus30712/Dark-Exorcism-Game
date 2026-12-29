@@ -182,8 +182,9 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     }
   }
   if (G.ps && psOwn(noCrit)) psHit(e, dmg);
-  if (meta.set.nums && G.fx.length < CAP.n)
-    G.fx.push({
+  let num = null;
+  if (meta.set.nums && G.fx.length < CAP.n) {
+    num = {
       t: 'num',
       x: e.x + vrnd(-2, 2),
       y: e.y - e.r - 2,
@@ -192,9 +193,11 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
       max: 0.5,
       big: crit || dmg >= 80,
       crit
-    });
+    };
+    G.fx.push(num);
+  }
   sfxHit(e, crit, noCrit); // v0.58 퍽 · 쩍
-  hfHit(e, crit, noCrit); // v0.80 타격 연출(보기만)
+  hfHit(e, crit, noCrit, num); // v0.80 타격 연출(보기만)
   if (!noCrit && !G._dg && duoOn('yongho') && rand() < 0.08) {
     G._dg = 1;
     bolt(e.x, e.y, 14, (20 + 15 * G.stage) * P.might);
