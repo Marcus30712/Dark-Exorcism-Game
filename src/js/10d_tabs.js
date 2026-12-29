@@ -37,7 +37,7 @@ function metaSync() {
 }
 /* 진행을 s로 바꾼다. 단추들이 붙들고 있는 큰 칸(meta.set · meta.hub …)은 그대로 두고 속만 바꾼다 */
 function metaTake(s) {
-  const n = metaFill(Object.assign(META0(), s));
+  const n = metaFill(Object.assign(metaBlank(), s));
   taleNorm(n);
   for (const k of Object.keys(meta)) if (!(k in n)) delete meta[k];
   for (const k in n) {

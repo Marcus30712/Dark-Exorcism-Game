@@ -194,8 +194,8 @@ function saveParse(raw) {
     return null;
   }
 }
-const META0 = () => ({coins: 0, up: {}, best: null});
-let meta = META0(),
+const metaBlank = () => ({coins: 0, up: {}, best: null});
+let meta = metaBlank(),
   SAVE_SEEN = null, // v0.81 이 탭이 마지막으로 읽거나 적은 저장 글. 저장 칸이 이것과 다르면 다른 탭이 적은 것이다(10d_tabs.js)
   saveHad = false, // v0.45 켤 때 이미 저장이 있었나(언어를 고른 적 없는 예전 사용자는 한국어 그대로)
   saveRescue = null; // saveRescue: 'bak'(백업으로 살림)·'none'(백업도 없음) → 시작 화면 안내
