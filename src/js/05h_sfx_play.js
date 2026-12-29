@@ -283,6 +283,11 @@ function sfxCut(p, slow = 0.008) {
    demo는 창이 떠 있어도 냄(창과 단추의 소리 w_는 늘 그렇다), rate는 높이와 빠르기(보스의 모습, 쓰러질 때, 이어 주운 구슬) */
 function sfx(id, x, evo, demo, rate = 1) {
   if (SFX_SELF.test(id)) SX.ui = SX.t; // 이 단추는 제 소리가 있다(sfxTap)
+  // v0.80 쓰러뜨린 직후에 뜨는 창은 마무리가 보일 때까지 숨어 있다(show): 그 창의 소리도 함께 늦춘다
+  if (SFX_WAIT.test(id) && SX.live && hfWait() > 0.05) {
+    SX.then = {id, evo, rate, at: SX.t + hfWait(), any: true};
+    return false;
+  }
   if (!SX.live || (modal && !demo && !id.startsWith('w_'))) return false;
   const k = evo ? id + '+' : id,
     t = SX.t,

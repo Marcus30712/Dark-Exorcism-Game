@@ -64,6 +64,7 @@ function hfHit(e, crit, dot, num) {
   const a = Math.atan2(e.y - P.y, e.x - P.x),
     y = e.y - hfTall(e) * 0.5;
   if (crit) {
+    sfx('i_thud', e.x); // 낮은 「쿵」을 하나 더 겹친다
     // 급소: 튀는 숫자, 때린 쪽으로 밀리는 화면, 별 모양 번쩍임과 물결
     if (num && (F.pops = F.pops.filter(q => q.life > 0)).length < HFK.pop[busy]) F.pops.push(((num.pop = 1), num));
     if (lv > 1 && meta.set.shake && (busy < 2 || strong) && F.t - F.kickT > HFK.kick) {
@@ -108,6 +109,7 @@ function hfFall(e, small) {
     y = e.y - hfTall(e) * 0.45,
     full = lv > 1 && !small && (big || F.rt - F.finT > K.gap);
   e.hfin = true;
+  sfx('i_finish', e.x, !!big);
   F.big.push({x: e.x, y, r: K.r[big], t: full ? -0.1 : 0});
   for (let i = LOW ? 0 : (big ? 46 : 26) / (lv > 1 ? 1 : 2); i > 0; i--) {
     const g = hfRnd(0, TAU),
