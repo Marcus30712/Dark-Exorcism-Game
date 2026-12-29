@@ -76,6 +76,22 @@
       ok(F.big.length === 1, `${k}: 큰 물결 ${F.big.length}`);
       G.hid = null;
     }
+    // 1-3. 잠든 마을의 쌍둥이는 하나의 체력을 나눠 쓰고 판에서는 늘 첫째가 쓰러진다. 첫째가 화면 밖이면 보이는 쪽에서 마무리한다
+    for (const far of [0, 1]) {
+      arena();
+      G.weapons.length = 0;
+      G.bossDps = 50;
+      hidStart('village', () => {});
+      const T = G.enemies.filter(q => q.side);
+      ok(T.length === 2, '쌍둥이 ' + T.length);
+      T[far].x = G.P.x + W * 2;
+      T[1 - far].x = G.P.x + 40;
+      for (const q of T) (q.y = G.P.y), (q.inv = false);
+      kill(T[0]);
+      const F = hfGet();
+      ok(F.fin && F.fin.e === T[1 - far] && Math.abs(F.fin.x - G.P.x - 40) < 1, `쌍둥이 ${far + 1}째가 화면 밖: 보이는 쪽의 마무리여야 함`);
+      G.hid = null;
+    }
     // 2. 엘리트는 5초에 한 번까지. 그 사이에는 물결만. 보스는 늘
     {
       const F = arena(),
@@ -93,6 +109,25 @@
       go(5.2);
       kill(elite());
       ok(F.fin && !F.fin.big, '5초가 지나면 다시');
+    }
+    // 2-1. 마무리 도중에 다른 강적이 급소를 맞아도, 느린 화면이 풀린 뒤에 또 멎지 않는다
+    {
+      const F = arena(),
+        e = elite(),
+        o = put(EL, -50, 0, {elite: true, hp: 1e6, maxHp: 1e6});
+      kill(e);
+      const P1 = [];
+      for (let i = 0; i < 60; i++) {
+        if (i === 20) {
+          G.P.crit = 1;
+          G.time += 1;
+          hurt(o, 5, 0, G.P.x, G.P.y);
+          G.P.crit = 0;
+        }
+        P1.push(hfPace(1 / 60));
+      }
+      const from = P1.findIndex((q, i) => i > 10 && q === 1);
+      ok(from > 0 && P1.slice(from).every(q => q === 1), '풀린 뒤에 또 멎음 ' + P1.slice(from, from + 8).map(q => q.toFixed(2)));
     }
     // 3. 한 걸음에 여럿: 보스의 것 하나
     for (const order of [['e', 'e', 'b'], ['b', 'e', 'e']]) {
@@ -285,6 +320,40 @@
       arena();
       kill(elite());
       ok(Math.abs(viewTurn().c - 1.06) < 1e-9, '엘리트는 1.06배');
+      // 화면 가장자리에서 쓰러지면 몸의 가운데가 화면 밖일 수 있다. 밖을 가운데로 키우면 그 가장자리에 그리지 않은 띠가 생긴다
+      for (const [dx, dy] of [[0, -H / 2 + 2], [-W / 2 + 1, 0], [W / 2 - 1, H / 2 - 1]]) {
+        arena();
+        render();
+        const e = boss();
+        e.x = G.P.x + dx;
+        e.y = G.P.y + dy;
+        kill(e);
+        const V = viewTurn();
+        ok(V && V.x >= 0 && V.y >= 0 && V.x <= W * S * DPR && V.y <= H * S * DPR, `(${dx}, ${dy}): 가운데가 화면 밖 ${V && [V.x, V.y]}`);
+      }
+      // 갑판이 기우는 배에서는, 마침 평평할 때 쓰러져도 당기지 않는다(기울기가 0이 되는 순간 그림이 뛰었다)
+      for (const k of [0, 0.1, 1]) {
+        arena();
+        G.weapons.length = 0;
+        G.bossDps = 50;
+        hidStart('ship', () => {});
+        const h = G.hid,
+          e = h.boss,
+          size = () => {
+            const V = viewTurn();
+            return V ? Math.hypot(V.c, V.s) : 1;
+          };
+        Object.assign(e, {x: G.P.x + 40, y: G.P.y, inv: false});
+        h.tl.k = k;
+        h.tl.s = k ? 2 : 0;
+        const z = size();
+        kill(e);
+        ok(Math.abs(size() - z) < 1e-9, `갑판의 기울기 ${k}: 쓰러지는 순간 그림의 크기가 ${z.toFixed(3)} → ${size().toFixed(3)}`);
+        h.tl.k = 0;
+        h.tl.s = 0;
+        ok(size() === 1, `갑판의 기울기 ${k}: 평평해진 뒤에 당겨 보임 ${size().toFixed(3)}`);
+        G.hid = null;
+      }
     }
     // 9. 단계와 설정: 약하게는 물결과 빛만, 끔은 예전의 하얀 번쩍임
     {

@@ -52,9 +52,10 @@ function sideDown(e) {
   const h = G.hid;
   if (!h) return;
   particle(e.x, e.y - 12, '#e0b048', 36, 110, 0.9);
+  const see = hfSeen(e, 0) ? e : G.enemies.find(o => o.side && hfSeen(o, 0)) || e; // 쌍둥이는 늘 첫째가 쓰러진다: 화면 밖이면 보이는 쪽
   const on = HID[h.k].fell && HID[h.k].fell(h, e); // true면 보스만 물러나고 방은 이어진다(오를라)
   sfxBoss(e, 'end');
-  hfFall(e, on); // v0.80 마무리 한 방
+  hfFall(see, on); // v0.80 마무리 한 방
   if (on) h.boss = null;
   else hidEnd(true);
 }

@@ -56,18 +56,18 @@ function hfHit(e, crit, dot, num) {
   const busy = F.load < HFK.busy[0] ? 0 : F.load < HFK.busy[1] ? 1 : 2;
   // 찌그러짐: 보스는 급소일 때만, 조금
   if ((kind < 2 || crit) && !(e.hq && F.t - e.hq.t < HFK.gap[kind])) e.hq = {t: F.t, k: kind === 2 ? 0.16 : kind ? (crit ? 0.71 : 0.47) : crit ? 1.15 : 0.95, x: e.x, y: e.y};
-  // 온 화면 멈칫: 큰 한 방에만. 자주 멈추면 끊겨 보인다
+  if (!hfSeen(e)) return;
+  // 온 화면 멈칫: 큰 한 방에만. 자주 멈추면 끊겨 보이고, 화면 밖의 것에 멈추면 까닭을 알 수 없다
   if (lv > 1 && (strong || (!busy && F.many === 6)) && F.t - F.stopT > HFK.stopGap[busy ? 1 : 0]) {
     F.stopT = F.t;
     F.hold = HFK.stop[strong ? 1 : 0];
   }
-  if (!hfSeen(e)) return;
   const a = Math.atan2(e.y - P.y, e.x - P.x),
     y = e.y - hfTall(e) * 0.5;
   if (crit) {
-    sfx('i_thud', e.x); // 낮은 「쿵」을 하나 더 겹친다
+    if (!LOW) sfx('i_thud', e.x); // 낮은 「쿵」을 하나 더 겹친다. 절약 모드는 소리 자리가 여덟뿐이라 무기의 소리를 밀어낸다
     // 급소: 튀는 숫자, 때린 쪽으로 밀리는 화면, 별 모양 번쩍임과 물결
-    if (num && (F.pops = F.pops.filter(q => q.life > 0)).length < HFK.pop[busy]) F.pops.push(((num.pop = 1), num));
+    if (num && (F.pops = F.pops.filter(t => F.t - t < num.max)).length < HFK.pop[busy]) F.pops.push(((num.pop = 1), F.t)); // 튀어 오른 때만 적는다: 숫자가 통째로 치워져도 자리가 막히지 않게
     if (lv > 1 && meta.set.shake && (busy < 2 || strong) && F.t - F.kickT > HFK.kick) {
       const v = strong ? 2.2 : 1.3;
       F.kickT = F.t;
@@ -131,11 +131,11 @@ const hfWait = () => (hfFin() ? Math.max(0, HFK.fin.see - HF.fin.t) : 0);
 /* 당겨 보기: 쓰러진 자리를 가운데 두고 키운다(viewTurn이 읽는 모양) */
 function hfView() {
   const N = hfFin();
-  if (!N || !meta.set.shake) return null;
+  if (!N || !meta.set.shake || (G.hid && HID[G.hid.k].roll)) return null; // 기우는 배: 기울기가 0이 되는 순간 그림이 뛴다
   const K = HFK.fin,
     z = 1 + K.zoom[N.big] * clamp(1 - (N.t - 0.05) / (K.hold + N.slow - 0.05), 0, 1),
     k = S * DPR;
-  return {c: z, s: 0, x: (N.x - RCX) * k, y: (N.y - RCY) * k};
+  return {c: z, s: 0, x: clamp(N.x - RCX, 0, W) * k, y: clamp(N.y - RCY, 0, H) * k}; // 가운데가 화면 밖이면 그 가장자리에 그리지 않은 띠가 남는다
 }
 /* 흑백 한 장면: 멈춘 동안 쓰러진 몸을 하얗게 그리고, 둘레에 빛살을 뒤집어 칠한 뒤, 캔버스에 CSS 필터를 건다(점마다 셈하지 않아 가볍다).
    render의 끝에서 장면마다 부른다: 때가 지났거나, 판이 끝났거나, 설정을 껐으면 여기서 풀린다 */
@@ -197,7 +197,7 @@ function hfPose(e) {
     return null;
   }
   const s = HF_SQ[(u * 32) | 0] * q.k,
-    still = t < HFK.still && !e.boss;
+    still = t < HFK.still && !e.boss && Math.hypot(e.x - q.x, e.y - q.y) < 10; // 달려드는 엘리트가 맞은 자리에 남아 보이면 엉뚱한 데서 부딪힌다
   return {
     sx: 1 + s,
     sy: 1 - s * 0.8,
@@ -205,12 +205,12 @@ function hfPose(e) {
     y: still ? q.y : e.y
   };
 }
-/* 맞아서 하얗게 번쩍임. 강적은 쉴 새 없이 맞아, 그때마다 번쩍이면 모습이 보이지 않는다: 방 보스는 0.4초(v0.77), 엘리트와 보스는 0.32초에 한 번(끔이면 맞을 때마다) */
+/* 맞아서 하얗게 번쩍임(때는 e.whT: flT는 제10막의 불 엘리트가 쓴다). 강적은 쉴 새 없이 맞아, 그때마다 번쩍이면 모습이 보이지 않는다: 방 보스는 0.4초(v0.77), 엘리트와 보스는 0.32초에 한 번(끔이면 맞을 때마다) */
 function hitFlash(e, t) {
   const gap = e.side ? 0.4 : hfLv() && (e.boss || e.elite) ? 0.32 : 0;
-  if (gap && G.time < (e.flT || 0)) return;
+  if (gap && G.time < (e.whT || 0)) return;
   e.flash = t;
-  if (gap) e.flT = G.time + gap;
+  if (gap) e.whT = G.time + gap;
 }
 /* 이 장면에 판이 흐를 몫(0~1). 판의 걸음(1/60초)과 차례는 그대로이고 몇 걸음 갈지만 바뀐다 */
 function hfPace(dt) {
@@ -227,6 +227,7 @@ function hfPace(dt) {
     const v = (N.t - K.hold) / N.slow;
     p = v < 0 ? 0 : K.pace + (1 - K.pace) * Math.min(1, v) ** 2;
     if (v >= 1) F.fin = null;
+    F.hold = 0; // 마무리 도중의 급소가 적어 둔 멈칫을, 느린 화면이 풀린 뒤에 쓰지 않는다
     dt *= Math.max(p, 0.35); // 불꽃도 함께 느려진다. 큰 물결은 진짜 시간으로
   } else if (F.hold > 0) {
     p = 0;

@@ -293,6 +293,36 @@
         const w2 = hear('여느 때의 상자', 'w_chest', () => openChest(1), {after: 2, ready: true});
         ok(w2.on('w_chest').length === 1, '마무리가 없으면 바로 남');
         show(null);
+        // 각성과 궁극 오의의 창도 저절로 뜬다: 나팔이 창보다 먼저 울리지 않게
+        {
+          G.queue = ['ult'];
+          e = fall(true);
+          earTick(3);
+          kill(e);
+          G.items.length = 0;
+          G.queue.length = 0;
+          for (let i = 0; i < 6; i++) hfPace(1 / 60);
+          const w3 = hear('마무리 도중의 궁극 오의', 'w_awake+', () => {
+              openUlt();
+              for (let i = 0; i < 45; i++) hfPace(1 / 60), earTick();
+            }, {after: 1, ready: true}),
+            at = w3.log.filter(o => o.k === 'w_awake' || o.k === 'w_awake+');
+          ok(at.length === 2 && !at[0].r && at[1].r && at[1].t - at[0].t > 0.45 && at[1].t - at[0].t < 0.55, '궁극 오의의 나팔은 창이 보일 때 ' + JSON.stringify(at.map(o => [o.r, +(o.t - at[0].t).toFixed(2)])));
+          G.ult = null;
+          show(null);
+          for (let i = 0; i < 70; i++) hfPace(1 / 60);
+          earTick(3);
+        }
+        // 절약 모드에는 쿵이 없다: 소리 자리가 여덟뿐이라 무기의 소리를 밀어냈다(sfx_rules)
+        {
+          G.queue.length = G.enemies.length = 0;
+          LOW = true;
+          const m3 = put('gwihwa');
+          earTick(1);
+          hear('절약 모드의 급소', [], () => smack(m3, 1), {after: 1, not: ['i_thud']});
+          LOW = false;
+        }
+        show(null);
         G.queue.length = 0;
         G.enemies.length = 0;
       }

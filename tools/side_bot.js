@@ -13,6 +13,7 @@
     // 장치를 모르는 사람: 굴로 피하기만 · 열쇠만 찾기 · 멎기를 기다리기만(예전 세 방, v0.78) · 통을 피하기만(배, v0.79). 나머지는 경고를 피하며 돌기만(분필 동그라미에 숨지 않는다)
     NEW = {train: (h, r, v) => spTrain(h, r, v, false), house: (h, r, v) => spHouse(h, r, v, false), ball: (h, r, v) => spBall(h, r, v, false), ship: (h, r, v) => spShip(h, r, v, false)};
   meta.set.story = false;
+  meta.set.hit = 'off'; // v0.80 멈춤과 느린 화면 없이: 로봇은 장면을 세며 생각한다
   meta.ending = {seen: true, epi: Object.keys(CHARS)};
   render = () => {};
   fullOn = () => true;

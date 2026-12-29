@@ -130,7 +130,7 @@ Object.assign(SFX_LV, {
 /* 같은 소리가 다시 나기까지(초) */
 Object.assign(SFX_GAP, {i_thud: 0.11, i_finish: 0.5, 'i_finish+': 0.5, x_thud: 0.11, x_splash: 0.14, x_fall: 0.16, x_trap: 0.09, x_moth: 0.07, x_gulp: 0.2, i_gem: 0.055, i_coin: 0.07, i_graze: 0.12, i_cask: 0.09, h_barrel: 0.3, h_anvil: 0.3, h_orb: 0.3, h_pot: 0.3, s_bolt: 0.3, c_land: 0.09, w_medal: 0.5, w_tap: 0.12});
 const SFX_REST = /^[ichsexw]_/, // 이 파일의 소리
-  SFX_WAIT = /^w_(level|chest|evolve|fuse|adv|calling|bless|scene)$/, // v0.80 싸움 중에 저절로 뜨는 창의 소리
+  SFX_WAIT = /^w_(level|chest|evolve|fuse|adv|calling|awake|bless|scene)$/, // v0.80 싸움 중에 저절로 뜨는 창의 소리
   SFX_SELF = /^[cw]_(?!tap)/; // 단추를 눌러 나는 제 소리
 /* 음이 있어 배경음의 조를 따르는 것: 곡이 바뀌면 새 조로 다시 만들고, 높이를 흔들지 않는다 */
 const SFX_TUNED = {};
@@ -185,7 +185,7 @@ function sfxRestNeed(add, first) {
   near(true, 'i_bread', 'i_pouch', 'i_combo', 'w_chest', 'w_scene', 'w_medal');
   if (P.shieldCd) add('i_guard', 2);
   if (hfLv()) {
-    add('i_thud', 1); // v0.80 급소의 쿵은 늘(쩍 아래에 깔리므로 한 벌), 마무리는 엘리트가 나왔거나 보스가 얼마 남지 않았으면
+    if (!LOW) add('i_thud', 1); // v0.80 급소의 쿵은 늘(쩍 아래에 깔리므로 한 벌. 절약 모드에는 없다), 마무리는 엘리트가 나왔거나 보스가 얼마 남지 않았으면
     near(G.enemies.some(e => e.elite && !e.dead), 'i_finish');
     near(G.enemies.some(e => e.boss && !e.dead && e.hp < e.maxHp * 0.35), 'i_finish+');
   }

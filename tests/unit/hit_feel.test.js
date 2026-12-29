@@ -137,6 +137,14 @@
       ok(p && p.x === e.x && p.y === e.y, '0.1초가 지나면 진짜 자리에 그린다');
       go(0.14);
       ok(hfPose(e) === null, '0.24초 뒤에는 제 모양');
+      // 달려드는 엘리트: 진짜 몸이 멀어지면 맞은 자리에 남아 있지 않는다. 그림을 보고 피하는 사람이 엉뚱한 데서 부딪히지 않게(타첼부름은 95칸까지 벌어졌다)
+      const d = put(EL, 60, 0, {elite: true});
+      hit(d, true);
+      const q0 = hfPose(d).x;
+      d.x -= 7;
+      ok(near2(hfPose(d).x, q0, 2.5), '조금 움직인 것은 그 자리에서 떤다 ' + (hfPose(d).x - q0));
+      d.x -= 6;
+      ok(hfPose(d).x === d.x && hfPose(d).y === d.y, '10칸 넘게 움직이면 진짜 자리에 ' + (hfPose(d).x - d.x));
     }
     // 6. 되풀이해 맞을 때의 간격: 작은 괴물 0.12 · 엘리트 0.3 · 보스는 급소일 때만 0.6초
     {
@@ -245,6 +253,10 @@
       F = arena({hit: 'soft'});
       hit(put(EL, -40, 0, {elite: true}), true);
       ok(!F.hold && hfPace(1 / 60) === 1, '약하게면 멈추지 않는다');
+      // 화면 밖에서 맞은 것에는 멈추지 않는다: 까닭이 보이지 않는 멈춤이 된다. 붐빈 정도는 그래도 센다
+      F = arena();
+      hit(put(EL, W, 0, {elite: true}), true);
+      ok(!F.hold && F.load > 0, '화면 밖의 급소에 멈춤 ' + F.hold);
     }
     // 9. 최근에 맞은 수는 게임 시간으로 준다(1초에 48번이 붐빔의 첫 문턱)
     {
@@ -281,6 +293,17 @@
       ok(white({}, boss) <= 7, '보스 ' + white({}, boss));
       ok(white({}, mS) === 40, '작은 괴물은 맞을 때마다 ' + white({}, mS));
       ok(white({hit: 'off'}, mE) === 40, '끔이면 엘리트도 예전대로 ' + white({hit: 'off'}, mE));
+      // 괴물이 저마다 쓰는 값을 덮어쓰지 않는다: 제10막의 불 엘리트는 flT로 공격 모습의 시간을 잰다(덮어써서 그 모습에 붙들렸다)
+      for (const k of ['hwama', EL]) {
+        arena();
+        const e = put(k, -40, 0, {elite: true}),
+          was = {...e, flT: 0.3};
+        e.flT = 0.3;
+        for (let i = 0; i < 6; i++) hit(e, i % 2), (G.time += 0.2);
+        const mine = new Set(['hp', 'flash', 'hq', 'whT', 'kx', 'ky', 'vx', 'vy', 'x', 'y', 'aggro', 'seen']);
+        const bad = Object.keys(e).filter(q => !mine.has(q) && typeof e[q] !== 'object' && e[q] !== was[q]);
+        ok(!bad.length, `${k}: 맞은 것만으로 바뀐 값 ${bad.map(q => q + ' ' + was[q] + '→' + e[q])}`);
+      }
     }
     // 11. 정말 그려지는가: 납작한 그림은 배율이 걸린 채, 불꽃은 제 색의 줄로
     {
@@ -396,9 +419,14 @@
           return z;
         };
       ok(near2(size(0.5), 1.9, 0.01) && size(0.46) < 1.6 && size(0.46) > 1.2 && near2(size(0.41), 1), `1.9배 → 0.08초에 제 크기 ${size(0.5)} ${size(0.46)} ${size(0.41)}`);
-      // 앞의 것이 사라지면 다시 튈 수 있다
-      for (const q of G.fx) q.life = -1;
+      // 앞의 것이 사라질 때(0.5초)가 되면 다시 튈 수 있다. 절약 모드로 바뀌며 숫자를 통째로 치워도 자리가 막히지 않는다
+      arena();
+      for (let i = 0; i < 9; i++) hit(put('gwihwa', 30 + i, 0), true);
       G.fx = [];
+      go(0.2);
+      hit(put('gwihwa', 30, 0), true);
+      ok(!G.fx.some(q => q.pop), '앞의 여섯이 떠 있을 동안에는 더 튀지 않음');
+      go(0.4);
       hit(put('gwihwa', 30, 0), true);
       ok(G.fx.some(q => q.pop), '앞의 숫자가 사라진 뒤에는 다시');
     }
