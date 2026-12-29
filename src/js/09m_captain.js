@@ -33,6 +33,7 @@ const SH = {
   room: 2, // 다음에 기울 때까지 이만큼 남아야 공격을 시작한다
   hook: 0.5, // 이어 던지는 갈고리 · 이어 퍼지는 편지의 틈
   post: 0.55,
+  tell: 0.8, // 기운 동안 편지를 뿌리기 전에 팔을 들고 서 있는 시간
   slow: 58, // 편지의 빠르기
   view: 0.03 // 화면이 함께 기우는 각(「화면 흔들림」을 끄면 기울지 않는다)
 };
@@ -89,7 +90,14 @@ function shipStep(h, dt) {
       z.s = 2;
       z.t += SH.tilt;
       e.pose = 0;
-      h.post = sideN() ? 0.7 : 9; // 기운 동안에도 편지는 흩뿌린다(보통부터)
+      h.post = 9;
+      if (sideN() && !(e.stun > 0)) {
+        // 기운 동안에도 편지는 흩뿌린다(보통부터). 팔을 들고 서서 예고한다
+        h.post = SH.tell;
+        e.pose = 1;
+        warn({x: e.x, y: e.y - 26, r: 20, t: SH.tell + 0.1, dmg: 0, col: '#f0e6c8', sb: e});
+        h.pw = G.warns[G.warns.length - 1];
+      }
       h.B.forEach(q => (q.hit = 0));
       sfx('x_lean', z.d * 60);
       sfx('x_roll', -z.d * 60);
@@ -110,11 +118,14 @@ function shipStep(h, dt) {
     if (rail(P, 0) && !h.out) {
       shipSplash(h, P.x, P.y);
       hidHurt(SH.fall);
-      if (h.done || h.out) return;
-      toast(_t('난간 틈으로 떨어졌다'), 'red');
-      P.x = 0;
-      P.iframe = 1.4;
-      if (P.trail) P.trail.length = 0;
+      if (h.done) return;
+      // 마지막 체력이었어도(h.out) 이 걸음은 끝까지 셈한다: 같은 걸음에 통이 선장을 쓰러뜨리면 이긴 것이다
+      if (!h.out) {
+        toast(_t('난간 틈으로 떨어졌다'), 'red');
+        P.x = 0;
+        P.iframe = 1.4;
+        if (P.trail) P.trail.length = 0;
+      }
     }
     for (const o of G.enemies) {
       if (o.dead || o.side) continue;
@@ -143,6 +154,8 @@ function shipStep(h, dt) {
     const on = (o, m) => Math.abs(o.x - q.x) < SH.w * m && Math.abs(o.y - q.y) < SH.h * m;
     if (!e.dead && on(e, SH.big)) {
       sideCut(e);
+      h.post = 9; // 뿌리려던 편지도 거둔다
+      h.pw = null;
       e.stun = SH.stun;
       if (meta.set.shake) G.shake = 4;
       toast(_t('통이 선장을 들이받았다'), 'gold');
@@ -151,18 +164,31 @@ function shipStep(h, dt) {
       if (h.done) return;
       continue;
     }
-    if (!q.hit && P.iframe <= 0 && on(P, 0.9)) {
+    if (!q.hit && !h.out && P.iframe <= 0 && on(P, 0.9)) {
       q.hit = 1;
-      sfx('x_smash', q.x);
+      sfx('x_thud', q.x); // 통은 멀쩡하다
       hidHurt(SH.bump);
-      if (h.done || h.out) return;
+      if (h.done) return;
     }
     for (const o of G.enemies) if (!o.dead && !o.side && !o.fly && on(o, 1)) hurt(o, o.maxHp * 4, 0, 0, 0, true);
   }
-  // 기운 동안의 편지
-  if (z.s === 2 && (h.post -= dt) <= 0 && !(e.stun > 0)) {
+  // 기운 동안의 편지: 팔을 들고 서 있다가 흩뿌린다
+  if (z.s === 2 && h.pw && (h.post -= dt) <= 0) {
     h.post = 9;
+    G.warns = G.warns.filter(w => w !== h.pw);
+    h.pw = null;
+    e.pose = 0;
     shipPost(e, 6 + sideN());
+  }
+}
+/* 방이 끝난 뒤의 1.8초: 갑판은 스르르 바로 서고 통은 멎는다 */
+function shipAfter(h, dt) {
+  h.tl.k = Math.max(0, h.tl.k - dt / 0.6);
+  h.tl.s = 0;
+  for (const q of h.B) {
+    q.v *= Math.exp(-5 * dt);
+    q.x = clamp(q.x + q.v * dt, 12 - HID.ship.hw, HID.ship.hw - 12);
+    q.q += (q.v * dt) / 7;
   }
 }
 /* 편지를 둥글게 흩뿌린다. 받을 사람은 모두 죽었다 */
@@ -210,7 +236,7 @@ function shipFoe(h, e, dt) {
     e.stun -= dt;
     return [0, 0];
   }
-  if (h.tl.s === 1) return [0, 0]; // 키를 돌리라고 가리키는 동안
+  if (h.tl.s === 1 || h.pw) return [0, 0]; // 키를 돌리라고 가리키는 동안, 편지를 뿌리려고 팔을 든 동안
   if (sideActing(e, dt)) return [0, 0];
   if (!h.tl.s && h.nt - h.t > SH.room && (e.cd -= dt) <= 0) {
     e.cd = (e.hp < e.maxHp / 2 ? SH.cd2 : SH.cd) * G.mods.bossCd;
@@ -225,7 +251,7 @@ function shipFoe(h, e, dt) {
 /* 쓰러지면 키가 멎고 배는 안개로 풀리며, 편지가 모두 날아간다 */
 function shipFell(h, e) {
   h.D.push({x: e.x, y: e.y, t0: G.time, f: e.vx < 0});
-  Object.assign(h.tl, {s: 0, k: 0});
+  h.pw = null;
   h.burst = Array.from({length: 34}, (_, i) => ({x: e.x + vrnd(-14, 14), y: e.y - 30 + vrnd(-24, 24), a: -Math.PI / 2 + vrnd(-1.3, 1.3), v: vrnd(40, 130), q: i & 1}));
   particle(e.x, e.y - 24, '#a8d8cc', 36, 70, 1.2);
 }
@@ -586,7 +612,7 @@ function shipDraw(h) {
   }
   const f = LOW ? 0 : Math.floor(t * 7) & 1;
   for (const o of G.ebul) if (o.lt) o.spr = 'sd_letter' + f;
-  if (h.t < 3.2 && e && !e.dead && !h.done && H > 230) BUBQ.push({x: e.x - RCX, y: e.y - 86 - RCY, txt: _t('이 편지를 부쳐 주시오. 나는 내릴 수 없소.'), col: '#6fb8aa', a: clamp((3.2 - h.t) * 3, 0, 1) * clamp(h.t * 4 - 1, 0, 1)});
+  if (h.t < 3.2 && e && !e.dead && !h.done) BUBQ.push({x: e.x - RCX, y: e.y - 86 - RCY, txt: _t('이 편지를 부쳐 주시오. 나는 내릴 수 없소.'), col: '#6fb8aa', shy: 1, a: clamp((3.2 - h.t) * 3, 0, 1) * clamp(h.t * 4 - 1, 0, 1)});
 }
 function shipLight(h, cx, cy) {
   const {hw} = HID.ship,
@@ -614,6 +640,13 @@ function shipLight(h, cx, cy) {
     b.globalAlpha = 1;
   }
   sideDim(104, 300, '4,14,18', 0.55);
+  // 이기면 배가 안개로 풀린다
+  if (h.done === 'win' && h.D[0]) {
+    const u = clamp((G.time - h.D[0].t0 - 0.25) / 1.3, 0, 1);
+    b.fillStyle = `rgba(92,122,126,${0.62 * u})`;
+    b.fillRect(0, 0, W, H);
+    if (!LOW) for (let i = 0; i < 12; i++) hidGlow(((hash(i, 5) * (W + 160) + t * (9 + i * 2)) % (W + 160)) - 80, hash(i, 6) * H, 60 + hash(i, 7) * 50, '176,206,204', 0.2 * u);
+  }
 }
 HID.ship = {
   n: '방황하는 배',
@@ -629,6 +662,7 @@ HID.ship = {
   end: 'lose',
   start: shipStart,
   step: shipStep,
+  after: shipAfter,
   foe: shipFoe,
   fell: shipFell,
   ground: shipGround,

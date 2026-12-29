@@ -629,7 +629,7 @@ function sfxRest(M, B, K) {
     /* ── 새 방 둘(v0.79) ── */
     /* 분필이 돌바닥을 긋는다: 끽, 끽, 길게 한 번(값은 모델이 「끽」으로 알아들을 때까지 맞춘 것) */
     x_chalk: s => {
-      const x = new Sf(1.25, s),
+      const x = new Sf(1.62, s),
         K = of3(s);
       for (let t = 0.01, i = 0; i < 5; i++) {
         const d = i < 4 ? 0.14 * (0.7 + x.r() * 0.6) : 0.32,

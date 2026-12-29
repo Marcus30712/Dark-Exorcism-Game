@@ -217,6 +217,13 @@ function viyFoe(h, e, dt) {
 /* 쓰러지면 닭이 운다. 몸은 흙더미로 무너지고 졸개는 벽 틈으로 달아난다 */
 function viyFell(h, e) {
   h.D.push({x: e.x, y: e.y, t0: G.time});
+  // 달아나는 것은 그림뿐이다(괴물은 이긴 순간 모두 거둔다). 눈꺼풀을 들던 둘도 함께
+  h.run = G.enemies
+    .filter(o => !o.side && !o.dead)
+    .slice(0, 16)
+    .map(o => ({s: ESPR[o.spr] || ESPR[o.kind], x: o.x, y: o.y}));
+  if (h.gz.s) for (const s of [-1, 1]) h.run.push({s: VYA.gnome[0], g: 1, x: e.x + s * 39, y: e.y + 3});
+  h.run.forEach((o, i) => Object.assign(o, {t0: G.time, d: o.x < 0 ? -1 : 1, v: 95 + (i % 5) * 16}));
   h.gz = {s: 0, t: 9};
   particle(e.x, e.y - 24, '#5a4634', 40, 80, 1.1);
   sfx('x_cock');
@@ -577,6 +584,15 @@ function viyDraw(h) {
         drawSpr(VYA.gnome[up > 0.8 ? 2 : LOW ? 0 : (t * 9) & 1], x, y, up < 0 ? s < 0 : s > 0, false, 1, up < 0 ? clamp(1 + up / 0.7, 0, 1) : 1);
       }
   }
+  // 닭이 울면 벽 틈으로 달아난다
+  if (h.run)
+    for (const o of h.run) {
+      const u = t - o.t0,
+        x = o.x + o.d * o.v * u;
+      if (Math.abs(x) > HID.chalk.hw + 10) continue;
+      shadow(x, o.y - 1, 5);
+      drawSpr(o.g ? VYA.gnome[LOW ? 0 : (t * 11) & 1] : o.s, x, o.y - (LOW ? 0 : Math.abs(Math.sin(u * 16 + o.v)) * 2), o.d < 0, false, 1, clamp(1.5 - u, 0, 1));
+    }
   // 솟은 뿌리
   h.R = h.R.filter(r => t - r.t0 < 0.5);
   for (const r of h.R) {
@@ -602,8 +618,7 @@ function viyDraw(h) {
     b.globalAlpha = 1;
   }
   if (z.s === 2 && !h.done) for (const o of G.enemies) if (!o.dead && !o.side && viyFar(h.C, o) < 110) viyLost(R(o.x), R(o.y - 26));
-  // 눕힌 휴대폰(높이 230칸 아래)에서는 말풍선이 보스 막대 뒤에 깔린다: 할 일 글이 같은 말을 하므로 뺀다
-  if (h.say && t < h.say.t && e && !e.dead && H > 230) BUBQ.push({x: e.x - RCX, y: e.y - 78 - RCY, txt: h.say.txt, col: '#c9b93e', a: clamp((h.say.t - t) * 4, 0, 1)});
+  if (h.say && t < h.say.t && e && !e.dead) BUBQ.push({x: e.x - RCX, y: e.y - 78 - RCY, txt: h.say.txt, col: '#c9b93e', shy: 1, a: clamp((h.say.t - t) * 4, 0, 1)});
 }
 function viyLight(h, cx, cy) {
   const e = h.boss,
@@ -626,7 +641,7 @@ HID.chalk = {
   bgm: 'h06',
   hw: 118,
   hh: 176,
-  d: '졸개들이 비이의 눈꺼풀을 들어 올린다. 뜬 동안 분필 동그라미 안에 숨는다. 들키면 크게 다친다. 뜬 눈은 두 배로 아프다.',
+  d: '졸개들이 비이의 눈꺼풀을 들어 올린다. 뜬 동안 분필 동그라미 안에 숨는다. 들키면 크게 다친다. 눈을 뜬 비이는 두 배로 다친다.',
   lede: '황무지의 버려진 방앗간에서 하룻밤만 지새워 달라는 부탁입니다. 「무엇이 들어오든 분필 동그라미에서 나오지 마십시오.」',
   win: '닭이 울었다',
   end: 'lose',

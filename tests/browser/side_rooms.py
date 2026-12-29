@@ -59,8 +59,8 @@ DOOR = r"""([k,at])=>{fullOn=()=>true;meta.set.story=false;newGame('hunter',null
   for(const e of w.querySelectorAll('*'))if(e.children.length===0&&e.textContent.trim()&&e.offsetParent){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline')bad.push(`${k} 문 창: 「${e.textContent.slice(0,18)}」 옆으로 넘침`);const b=e.getBoundingClientRect();if(b.left<-1||b.right>innerWidth+1)bad.push(`${k} 문 창: 「${e.textContent.slice(0,18)}」 화면 밖`)}return bad}"""
 # 문 창은 낮은 휴대폰(667×375)을 눕혔을 때 62점, 아주 작은 휴대폰(320×568)에서 34점까지 내려 볼 수 있다(처음 세 방도 v0.76부터 그랬다)
 # 구석마다 서서: 화면에 아무것도 그리지 않은 점(투명하거나 새까만 점)의 몫. 그리는 시간은 같은 화면의 보통 막과 견준다
-EDGE = r"""k=>{const E=HID[G.hid.k],P=G.P,C=document.querySelector('#game'),x=C.getContext('2d'),out=[];for(const [a,c] of [[0,0],[-1,-1],[1,-1],[-1,1],[1,1]]){P.x=a*E.hw;P.y=c*E.hh;hud();render();const D=x.getImageData(0,0,C.width,C.height).data;let n=0;for(let i=0;i<D.length;i+=4*37)if(D[i+3]<250||D[i]+D[i+1]+D[i+2]===0)n++;out.push(+(n/(D.length/(4*37))).toFixed(3))}
-  P.x=P.y=0;const t=performance.now();for(let i=0;i<40;i++){G.time+=1/60;render()}return [out,+((performance.now()-t)/40).toFixed(2)]}"""
+EDGE = r"""k=>{if(k==='ship'){meta.set.shake=true;Object.assign(G.hid.tl,{s:2,d:1,t:1.5,k:1})}const E=HID[G.hid.k],P=G.P,C=document.querySelector('#game'),x=C.getContext('2d'),out=[];for(const [a,c] of [[0,0],[-1,-1],[1,-1],[-1,1],[1,1]]){P.x=a*E.hw;P.y=c*E.hh;hud();render();const D=x.getImageData(0,0,C.width,C.height).data;let n=0;for(let i=0;i<D.length;i+=4*37)if(D[i+3]<250||D[i]+D[i+1]+D[i+2]===0)n++;out.push(+(n/(D.length/(4*37))).toFixed(3))}
+  P.x=P.y=0;const t=performance.now();for(let i=0;i<40;i++){G.time+=1/60;render()}meta.set.shake=false;return [out,+((performance.now()-t)/40).toFixed(2)]}"""
 BASE = "()=>{G.hid=null;G.enemies.length=0;for(let i=0;i<40;i++)spawnEnemy(STAGES[G.stage].early[0]);render();const t=performance.now();for(let i=0;i<40;i++){G.time+=1/60;render()}return +((performance.now()-t)/40).toFixed(2)}"
 
 def fit(out, fonts, only=()):
