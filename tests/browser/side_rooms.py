@@ -28,12 +28,12 @@ def same(old, only=()):
         br.close()
     print('PASS side_rooms same' if not bad else f'FAIL side_rooms same {bad}'); return bad
 
-HERO = {'barber': 'professor', 'village': 'hunter', 'train': 'doctor', 'house': 'gravedigger', 'ball': 'photographer'}
+HERO = {'barber': 'professor', 'village': 'hunter', 'train': 'doctor', 'house': 'gravedigger', 'ball': 'photographer', 'chalk': 'professor', 'ship': 'hunter'}
 # 그 막을 막 끝낸 사람처럼: 레벨 · 무기 · 전직
 READY = """([k,hero,seed])=>{fullOn=()=>true;meta.set.shake=false;const at=HID[k].at;newGame(hero,null,0,'normal','normal',seed);G.queue.length=0;show(null);G.stage=at;$('#goreNote')&&($('#goreNote').hidden=true);
   const lv=[14,22,30,38,46,52,58,64,70,76][at];G.P.lvl=lv;G.P.next=1e12;for(let i=0;i<Math.min(5,Math.floor(lv/10));i++)grantTier(1,null);const W=Object.keys(WD).filter(w=>WD[w].type==='w'&&!WD[w].fuse&&(!WD[w].cls||WD[w].cls===hero)).slice(0,2+Math.min(3,at));for(const w of W)if(!G.weapons.some(q=>q.id===w))G.weapons.push({id:w,lv:Math.min(5,2+at),t:0});
   G.queue.length=0;show(null);recompute();G.P.hp=G.P.maxHp;G.skyAt=G.anomAt=G.dkAt=G.traceAt=undefined;G.shrineN=2;G.eliteT=1e9;G.bossDone=true;G.st=120;G.bossDps=BOSS_HP[at]/32;G.kills=300+at*380;G.coins=60+at*80;hidStart(k,()=>{});spReset();document.querySelector('#toast').innerHTML='';for(const q of ['#ach','#skill','.ult'])document.querySelectorAll(q).forEach(e=>e.style.visibility='hidden');return HID[k].n}"""
-PLAY = """([k,sec])=>{const f={barber:spBarber,village:spVillage,train:spTrain,house:typeof spHouse==='function'?spHouse:null,ball:typeof spBall==='function'?spBall:null}[k]||spRound;while(G.hid&&!G.hid.done&&G.hid.t<sec){G.queue.length=0;if(modal)show(null);f(G.hid,.35,6);update(1/60);}hud();render();return [G.hid&&G.hid.done,G.hid&&+G.hid.t.toFixed(1),Math.round(G.P.hp),Math.round(G.P.maxHp),G.hid&&G.hid.boss?+(G.hid.boss.hp/G.hid.boss.maxHp).toFixed(2):null,G.enemies.length]}"""
+PLAY = """([k,sec])=>{const f={barber:spBarber,village:spVillage,train:spTrain,house:typeof spHouse==='function'?spHouse:null,ball:typeof spBall==='function'?spBall:null,chalk:typeof spChalk==='function'?spChalk:null,ship:typeof spShip==='function'?spShip:null}[k]||spRound;while(G.hid&&!G.hid.done&&G.hid.t<sec){G.queue.length=0;if(modal)show(null);f(G.hid,.35,6);update(1/60);}hud();render();return [G.hid&&G.hid.done,G.hid&&+G.hid.t.toFixed(1),Math.round(G.P.hp),Math.round(G.P.maxHp),G.hid&&G.hid.boss?+(G.hid.boss.hp/G.hid.boss.maxHp).toFixed(2):null,G.enemies.length]}"""
 
 def shot(out, fonts, k, size='402x874', secs='3,8,14,20', lang='ko', eng='chromium'):
     sys.path.insert(0, fonts); import realfont

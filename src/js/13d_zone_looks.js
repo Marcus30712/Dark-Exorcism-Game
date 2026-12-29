@@ -505,7 +505,7 @@ Object.assign(ZDECO, {
    새 괴물 장판의 색이 재질과 어긋나 보이면 kind를 주고 EZMAT_FIX에 적는다. */
 const EZMAT_FIX = {fire: 'ember', miasma: 'poison'},
   // 색만 읽으면 어긋나는 것. 푸른색은 모두 얼음이 되므로 물길(바다뱀)과 푸른 불(스프링힐드 잭)을 따로 적는다
-  EZMAT_COL = {'#3a7ab0': 'water', '#2a6aff': 'blaze', '#e8a83a': 'water', '#c8a83a': 'water'}, // 꿀과 기름은 걸쭉한 물(v0.69)
+  EZMAT_COL = {'#3a7ab0': 'water', '#2a6aff': 'blaze', '#e8a83a': 'water', '#c8a83a': 'water', '#7a5a3c': 'water'}, // 꿀과 기름(v0.69), 비이가 떼어 던진 흙(v0.79)은 걸쭉한 물
   // 경고도 마찬가지. 강적·엘리트의 기술을 모두 돌려 둥근 경고의 색을 뽑고 이름과 맞지 않는 것만 골랐다(v0.50)
   WMAT_COL = {
     '#8fe8ff': 'spark', '#aef0ff': 'spark', '#7ac8ff': 'spark', '#d8faff': 'spark', // 푸른 벼락

@@ -2083,7 +2083,17 @@ function blit() {
   if (!buf.width || !buf.height || !cvs.width || !cvs.height) return;
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(buf, 0, 0, buf.width, buf.height, 0, 0, W * S * DPR, H * S * DPR);
+  const w = W * S * DPR,
+    h = H * S * DPR,
+    a = G && G.hid && HID[G.hid.k].roll ? HID[G.hid.k].roll(G.hid) : 0;
+  if (a) {
+    // v0.79 기우는 배: 다 그린 화면을 통째로 기울인다. 네 귀퉁이가 비지 않게 그만큼 키운다
+    const q = Math.cos(a) + Math.abs(Math.sin(a)) * Math.max(h / w, w / h);
+    ctx.setTransform(q * Math.cos(a), q * Math.sin(a), -q * Math.sin(a), q * Math.cos(a), w / 2, h / 2);
+    ctx.translate(-w / 2, -h / 2);
+  }
+  ctx.drawImage(buf, 0, 0, buf.width, buf.height, 0, 0, w, h);
+  if (a) ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 function hud() {

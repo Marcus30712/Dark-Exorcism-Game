@@ -69,3 +69,19 @@ function spBall(h, react, every, seek = true) {
   if (h.mus && seek && known && !h.again) return spWalk({x: f.x, y: f.y + 6}, react, every, null, 7);
   const a = Math.atan2(P.y - e.y, P.x - e.x) + 0.35 * (h.gs || 1); spWalk({x: Math.cos(a) * 92, y: Math.sin(a) * 100}, react, every, null, 4);
 }
+/* 분필 동그라미: 새로 그려지면 그리로 가서 싸우고, 들어 올리면 안에 선다. 뜬 동안은 안에서만 비켜선다 */
+function spChalk(h, react, every) {
+  const P = G.P, c = h.C, z = h.gz, a = h.t * 0.9, risk = z.s ? (x, y, t) => (viyFar(c, {x, y}) > VY.r - 3 && (z.s === 2 || t > z.t - 0.2) ? 70 : 0) : null;
+  spWalk(z.s ? {x: c.x, y: c.y} : {x: c.x + Math.cos(a) * 16, y: c.y + Math.sin(a) * 14}, react, every, risk, z.s ? 9 : 5);
+}
+/* 방황하는 배: 통이 있는 쪽의 반대편(낮은 쪽)에서 통의 줄에 서서, 선장이 통과 나 사이에 들게 한다. 통이 지나면 줄에서 비킨다.
+   lure가 거짓이면 통의 줄과 틈을 피해 거슬러 걷기만 한다 */
+function spShip(h, react, every, lure = true) {
+  const P = G.P, e = h.boss, z = h.tl, d = z.s ? z.d : -z.d, live = h.B.filter(q => Math.abs(q.v) < 40 || q.v * d > 0), near = o => Math.abs(o.y - P.y), rolling = q => z.s && (d > 0 ? q.x < P.x + 10 : q.x > P.x - 10);
+  // 통이 다가오는 줄과 낮은 쪽의 틈
+  const risk = (x, y, t) => { let c = 0; if (z.s) { for (const q of h.B) if (rolling(q) && Math.abs(q.y - y) < SH.h + 6 && !(e && !e.dead && Math.abs(e.y - q.y) < 12 && (e.x - q.x) * d > 0 && (P.x - e.x) * d > 6)) c += 34; if (x * d > HID.ship.hw - 26 && shipGap(d, y)) c += 60; } if (Math.abs(x) > HID.ship.hw - 14) c += 6; return c; };
+  let g;
+  if (lure && e && !(e.stun > 0) && live.length) { const q = live.sort((a, c) => Math.abs(a.y - e.y) + near(a) * 0.5 - Math.abs(c.y - e.y) - near(c) * 0.5)[0]; g = {x: clamp(e.x + d * 34, -88, 88), y: q.y}; if (Math.abs(e.x + d * 34) > 88) g.x = d * 60; }
+  else { const R2 = [-86, -2, 82].sort((a, c) => Math.abs(a - P.y) - Math.abs(c - P.y))[0]; g = {x: -d * 30 + Math.cos(h.t) * 20, y: R2}; }
+  spWalk(g, react, every, risk, 6);
+}

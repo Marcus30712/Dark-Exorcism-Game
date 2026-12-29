@@ -2,7 +2,7 @@
 {
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
   const S = Object.values(HID).filter(h => h.boss).map(h => h.boss);
-  ok(S.length === 5 && ['barber', 'twins', 'signal', 'horla', 'dancer'].every(id => S.includes(id)), '방마다 보스의 이름표(HID[k].boss) ' + S); // v0.78 예전 세 방에도
+  ok(S.length === 7 && ['barber', 'twins', 'signal', 'horla', 'dancer', 'viy', 'captain'].every(id => S.includes(id)), '방마다 보스의 이름표(HID[k].boss) ' + S); // v0.78 예전 세 방에도
   ok(DOGAM_IDS.length === 68 + S.length, '도감 ' + DOGAM_IDS.length);
   for (const id of S) {
     const e = EN[id], st = Object.values(HID).find(h => h.boss === id).at + 1;
@@ -24,7 +24,7 @@
   }
   for (const k in meta.seen) delete meta.seen[k];
   // 과업: 방마다 하나
-  for (const k of ['barber', 'village']) { const t = TASKS.find(t => t.id === 'hid_' + k); ok(t && t.need === 1 && t.d.includes(HID[k].n), '과업 hid_' + k); }
+  for (const k of Object.keys(HID)) { const t = TASKS.find(t => t.id === 'hid_' + k); ok(t && t.need === 1 && t.d.includes(HID[k].n), '과업 hid_' + k); }
   { meta.set.story = false; newGame('professor', null, 0, 'normal', 'normal', 5); show(null); G.queue.length = 0; G.stage = 0; G.bossDone = true; const a = meta.stats.hid_barber || 0; hidStart('barber', () => {}); sideLose(G.hid.boss, 2); for (let i = 0; i < 200 && G.hid; i++) { G.queue.length = 0; update(1 / 60); } ok(G.rs.hid_barber === 1 && G.rs.hid === 1, '한 판의 수'); endGame(false); ok((meta.stats.hid_barber || 0) === a + 1, '판이 끝나면 쌓임 ' + meta.stats.hid_barber); }
   // 「도감 완성」: 수는 도감과 같고, 이미 이룬 저장은 그대로
   { const t = TASKS.find(t => t.id === 'dogam58'); ok(t.need === DOGAM_IDS.length && t.d.includes(DOGAM_IDS.length + '종'), '도감 완성의 수 ' + t.need + ' ' + t.d);
