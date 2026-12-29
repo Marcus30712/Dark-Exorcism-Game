@@ -81,6 +81,12 @@
   eq([meta.coins, meta.unl, meta.done, meta.ps, meta.curseMax, meta.anom, meta.hub.runs, meta.hub.mak, meta.arch.runs, meta.best], [5, ['char:professor'], [], {}, 0, {}, 0, 2, [], null], '⑤ 불러온 진행으로 바뀜');
   ok(meta.set.vol === 70 && meta.set.lang === LANG && meta.tale && meta.ending && meta.extra.rr === 0, '⑤ 빠진 칸은 기본값');
   openHub(); openArch('title'); openCodex('title'); openPrep(); renderShop(); show('title');
+  // 출정 준비 창을 열어 둔 사이에 고른 퇴마사가 다시 잠겼으면 열린 퇴마사로, 기록관의 일지가 줄었으면 첫 줄로
+  meta.unl.push('char:hunter'); meta.arch.runs = [1, 2, 3, 4].map(t => ({t, cid: 'hunter', cls: '사냥꾼', mode: 'normal', diff: 'normal', stage: 0, loop: 0, kills: t, lvl: 1, time: 60, w: [], p: {}, bl: [], duo: [], dmg: [], card: [], hyung: []})); saveMeta();
+  selChar = 'hunter'; openPrep(); other(s => { s.unl = ['char:professor']; }); fire('storage', {key: SAVE_KEY});
+  ok(modal === 'prep' && selChar === 'professor', '⑤ 출정 준비: 잠긴 퇴마사로 나가지 않음 ' + modal + ' ' + selChar);
+  openArch('title'); archTab = 'log'; archAt.log = 3; renderArch(); other(s => { s.arch.runs.length = 1; }); fire('storage', {key: SAVE_KEY});
+  ok(modal === 'arch' && archTab === 'log' && archAt.log === 0, '⑤ 기록관: 없는 줄을 고른 채 두지 않음 ' + archAt.log); show('title');
 
   // ⑥ 지워지거나 깨진 칸은 따르지 않는다: 들고 있던 진행을 다음 저장 때 다시 적는다
   meta.coins = 888; saveMeta();

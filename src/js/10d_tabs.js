@@ -54,10 +54,16 @@ function metaTake(s) {
 /* 보고 있던 창의 글을 새 진행으로. 판을 하는 중의 창은 판의 것만 적혀 있어 그대로 둔다 */
 const SYNC_DRAW = {
   title: () => renderTitle(),
-  prep: () => openPrep(),
+  prep: () => {
+    renderTitle(); // 고른 퇴마사가 다시 잠겼으면 열린 퇴마사로 바꾼다
+    openPrep();
+  },
   shop: () => renderShop(),
   hub: () => renderHub(),
-  arch: () => renderArch(),
+  arch: () => {
+    archAt.log = 0; // 새 판이 앞에 끼면 줄이 밀리고, 불러온 진행에는 그 줄이 없을 수 있다
+    renderArch();
+  },
   codex: () => renderCodex(),
   settings: () => openSettings(prevScreen)
 };

@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '때리는 맛이 달라졌습니다. 맞은 괴물이 납작해지며 불꽃이 튀고, 치명타가 나면 숫자가 크게 튀어 오르며 낮은 「쿵」이 울립니다',
-  '엘리트와 보스가 쓰러지는 순간, 온 화면이 흑백으로 멎었다가 느리게 풀립니다',
-  '설정 → 「화면」의 「타격 연출」에서 약하게 하거나 끌 수 있습니다. 피해와 난이도는 그대로입니다'
+  '게임을 창 두 개에 열어 두어도 실링과 기록이 지워지지 않습니다. 예전에는 먼저 열어 둔 창이 나중 창의 것을 덮을 수 있었습니다',
+  '출정 중에 뒤로 가면 곧바로 닫히지 않습니다. 멈춘 뒤 나갈지 먼저 묻습니다',
+  '타로 카드 「은둔자」가 열립니다. 사진사로 5차 전직을 하면 받고, 이미 하신 분은 바로 쓸 수 있습니다'
 ];
 const WHATS_NEW_EN = [
-  'Blows now land with weight: struck monsters flatten and throw sparks, and a critical hit leaps up in large figures with a low thud',
-  'When an elite or a boss falls, the whole scene stops in black and white, then slowly comes back to life',
-  'Soften it or turn it off under Settings → Display → Hit effects. Damage and difficulty are unchanged'
+  'Keep the game open in two windows and your shillings and records stay safe. Before, the older window could overwrite the newer one',
+  'Going back in the middle of a night no longer closes the game at once. It pauses and asks first',
+  'The Hermit can be won at last: take the fifth Calling as the Photographer. If you already have, the card is yours now'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
