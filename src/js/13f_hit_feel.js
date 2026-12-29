@@ -108,7 +108,7 @@ function hfFall(e, small) {
     K = HFK.fin,
     big = e.boss ? 1 : 0,
     y = e.y - hfTall(e) * 0.45,
-    full = lv > 1 && !small && (big || F.rt - F.finT > K.gap);
+    full = lv > 1 && !small && (big || F.rt - F.finT > K.gap); // 5초 규칙이 보스의 마무리 도중에 쓰러진 엘리트도 거른다
   e.hfin = true;
   sfx('i_finish', e.x, !!big);
   F.big.push({x: e.x, y, r: K.r[big], t: full ? -0.1 : 0});
@@ -117,7 +117,7 @@ function hfFall(e, small) {
       v = hfRnd(60, big ? 260 : 190);
     F.sp.push({x: e.x, y, vx: Math.cos(g) * v, vy: Math.sin(g) * v, t: 0, m: hfRnd(0.25, 0.6), c: i % 3 ? '#ffd76a' : '#ffffff'});
   }
-  if (!full || (F.fin && F.fin.big && !big)) return; // 보스의 마무리 도중에 엘리트가 쓰러져도 보스의 것을 잇는다
+  if (!full) return;
   F.finT = F.rt;
   F.hold = 0;
   F.fin = {e, x: e.x, y, t: 0, big, slow: K.slow[big]};

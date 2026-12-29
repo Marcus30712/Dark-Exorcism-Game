@@ -57,9 +57,14 @@
       G.weapons.length = 0;
       G.bossDps = 50;
       hidStart(k, () => {});
-      const e = G.hid.boss || (G.hid.boss = G.enemies.find(q => q.side));
+      for (let i = 0; i < 60 * 25 && !G.hid.boss; i++) {
+        // 오를라는 15초쯤에 온다
+        G.P.iframe = 9;
+        update(1 / 60);
+      }
+      const e = G.hid.boss;
       if (!e) {
-        ok(k === 'house', k + ': 보스가 없음');
+        ok(false, k + ': 보스가 없음');
         continue;
       }
       e.x = G.P.x + 40;
