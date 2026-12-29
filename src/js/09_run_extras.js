@@ -479,7 +479,6 @@ function updCombo(dt) {
 }
 
 /* ---- 퇴마사 클럽 · 기념품 ---- */
-meta.hub = Object.assign({mak: 2, aff: {}, read: {}, ks: null, runs: 0, last: null, rx: {}}, meta.hub || {});
 const NPCS = {
   jumo: {
     g: 'Y',
@@ -863,7 +862,6 @@ function openKsSwap(back) {
 }
 
 /* ---- 기록관 ---- */
-meta.arch = Object.assign({runs: [], rec: {}, cls: {}}, meta.arch || {});
 /* 기록관 날짜: 서양식 날짜와 시각(조선판의 간지 날짜 자리) */
 function jdate(ts) {
   const d = new Date(ts),

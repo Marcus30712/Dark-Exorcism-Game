@@ -17,8 +17,9 @@ def page(src=GAME, fonts=None):
     h = re.sub(r'<link rel="preconnect"[^>]*>', '', pathlib.Path(src).read_text()); h, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>', lambda m: f'<style>{css}</style>', h); assert n == 1, '글꼴 줄을 찾지 못함'
     p = pathlib.Path(tempfile.mkdtemp()) / 'index.html'; p.write_text(h); return p.as_uri()
 class WK:
-    def __init__(s, uri, w, h, lang='ko-KR'):
-        c = W.WebContext.new_ephemeral(); c.set_preferred_languages([lang]); s.v = W.WebView.new_with_context(c); st = s.v.get_settings()
+    def __init__(s, uri, w, h, lang='ko-KR', by=None):
+        """by: 이미 연 화면. 주면 그 화면과 저장을 함께 쓰는 새 탭이 된다(v0.81)"""
+        c = by.c if by else W.WebContext.new_ephemeral(); s.c = c; c.set_preferred_languages([lang]); s.v = W.WebView.new_with_context(c); st = s.v.get_settings()
         for k in ('allow-file-access-from-file-urls', 'allow-universal-access-from-file-urls'): st.set_property(k, True)
         s.w = Gtk.OffscreenWindow(); s.v.set_size_request(w, h); s.w.add(s.v); s.w.show_all(); L = []
         s.v.connect('load-changed', lambda v, e: e == W.LoadEvent.FINISHED and L.append(1)); s.v.load_uri(uri); s.until(L); s.wait(700)

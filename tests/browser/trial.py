@@ -29,5 +29,14 @@ with sync_playwright() as p:
     # 마치기
     pg.evaluate("()=>{fullLock();meta.set.story=false;newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);G.stage=2;G.P.lvl=30;G.kills=900;G.coins=120;openTavern();}"); pg.wait_for_timeout(700)
     pg.tap("#pick1"); pg.wait_for_timeout(500); ok("체험판을 끝까지" in pg.locator("#overTitle").inner_text(), "결과 제목"); shot("7-마침")
+    # v0.81 공개 사이트의 주소 끝에 ?combo를 붙여도 개발용 「조합 시험장」이 열리지 않고 체험판 그대로다(사이트 주소에 이 판의 파일을 물려서 본다)
+    site = "https://marcus30712.github.io/Dark-Exorcism-Game/"
+    for q in ("?combo", "?seed=3&combo=1"):
+        c2 = b.new_context(locale='ko-KR', viewport={"width": 390, "height": 760}, is_mobile=True, has_touch=True, service_workers='block'); p2 = c2.new_page(); p2.on("pageerror", lambda e: errs.append(str(e)))
+        c2.route("**/*", lambda r: r.fulfill(path=str(root / "index.html"), content_type="text/html") if r.request.url.split("?")[0] == site else r.abort())
+        p2.goto(site + q); p2.wait_for_timeout(900)
+        ok(p2.locator("#title").is_visible() and not p2.locator("#lab").is_visible(), "공개 사이트 " + q + ": 시작 화면이 열림")
+        ok(not p2.locator("#labBtn").is_visible() and p2.locator("#codeBox").is_visible() and not p2.locator("#fullBox").is_visible(), "공개 사이트 " + q + ": 시험장 단추가 없고 체험판 그대로")
+        ok(p2.evaluate("()=>{const a=localStorage.getItem(SAVE_KEY);meta.coins+=7;saveMeta();const b=localStorage.getItem(SAVE_KEY);return a!==b&&JSON.parse(b).coins===meta.coins}"), "공개 사이트 " + q + ": 진행이 저장됨"); c2.close()
     ok(not errs, "오류 " + str(errs[:3])); b.close()
 print("FAIL trial | " + " | ".join(bad) if bad else "PASS trial"); sys.exit(1 if bad else 0)

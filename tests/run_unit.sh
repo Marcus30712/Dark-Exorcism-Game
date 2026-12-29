@@ -30,5 +30,6 @@ t save_guard SAVE=$F/save_broken.txt SAVE_BAK=$F/save_bak_ok.json WANT=rescue
 t save_guard SAVE=$F/save_broken.txt WANT=none
 t save_guard SAVE=$F/save_empty.txt WANT=empty   # v20.4 빈 저장
 t save_guard SAVE=$F/save_blank.txt WANT=empty
+t unlock_all SAVE=$F/save_t5_photographer.json   # v0.81 이미 이룬 과업의 상이 늘어난 것
 [ -n "$LIST" ] && exit 0
 [ $fail = 0 ] && echo "ALL PASS" || { echo "SOME FAILED"; exit 1; }

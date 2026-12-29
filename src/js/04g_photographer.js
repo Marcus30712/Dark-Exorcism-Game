@@ -584,6 +584,6 @@ const PHOTO_FUSE = [
 TASKS.push(
   T('c_photographer', '첫 건판', '점성술 천막에서 3번 기도', 'shrines', 3, {unlock: 'char:photographer'}, '사진사 해금'),
   T('t_photographer', '사진사 1차 전직', '사진사로 1차 전직', 'tier_photographer', 1, {unlock: 'w:magiclantern'}, '환등기 해금'),
-  T('t5_photographer', '거장·밤을 찍는 자가 되다', '사진사로 5차 전직', 'tier_photographer', 5, {coins: 150}, '실링 150')
+  T('t5_photographer', '거장·밤을 찍는 자가 되다', '사진사로 5차 전직', 'tier_photographer', 5, {coins: 150, unlock: 'card:munchang'}, '실링 150<br>타로 카드 · 은둔자')
 );
 MAXKEYS.add('tier_photographer');

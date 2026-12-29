@@ -25,7 +25,6 @@ function codeHash(s) {
   return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 8).toString(16).padStart(6, '0');
 }
 function fullOn() {
-  if (LAB) return true;
   if (FULL_LOADED === undefined) {
     FULL_LOADED = null;
     try {
