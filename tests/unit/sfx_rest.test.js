@@ -233,6 +233,99 @@
         earTick(1);
         rates.push(hear('연격 ' + n, 'i_combo', () => cbKill(), {after: 1, ready: true}).on('i_combo').map(o => o.rate)[0]);
       }
+      // v0.80 타격 연출: 급소의 낮은 「쿵」과 마무리. 끔이면 없고, 쓰러뜨린 직후에 뜨는 창의 소리는 창과 함께 늦게 난다
+      {
+        const c0 = P.crit,
+          EL = STAGES[0].elite,
+          put = (k, o = {}) => Object.assign(spawnEnemy(k, P.x + 40, P.y, {novr: 1}), {hp: 1e6, maxHp: 1e6}, o),
+          smack = (e, c, dot) => {
+            P.crit = c;
+            hurt(e, 10, 0, P.x, P.y, dot);
+            P.crit = c0;
+          };
+        G.enemies.length = 0;
+        G.eliteT = 1e9;
+        meta.set.hit = 'on';
+        const m = put('gwihwa');
+        earFill();
+        earTick(1);
+        hear('보통 맞음', [], () => smack(m, 0), {after: 1, not: ['i_thud']});
+        hear('불과 독', [], () => smack(m, 1, true), {after: 1, not: ['i_thud']});
+        const two = hear('급소', 'i_thud', () => (smack(m, 1), smack(put('gwihwa'), 1)), {after: 1, ready: true});
+        ok(two.on('i_thud').length === 1, '한꺼번에 여러 번 울림 ' + two.on('i_thud').length);
+        meta.set.hit = 'off';
+        earTick(1);
+        hear('끔일 때의 급소', [], () => smack(m, 1), {after: 1, not: ['i_thud']});
+        const fall = big => {
+          G.enemies.length = 0;
+          if (big) {
+            spawnBoss(STAGES[0].mid, true);
+            Object.assign(G.mid, {x: P.x + 50, y: P.y, hp: G.mid.maxHp * 0.3}); // 얼마 남지 않으면 미리 만들어 둔다
+          } else put(EL, {elite: true});
+          earFill();
+          earTick(1);
+          return big ? G.mid : G.enemies[0];
+        };
+        let e = fall();
+        hear('끔일 때의 엘리트', [], () => kill(e), {after: 1, not: ['i_finish']});
+        meta.set.hit = 'soft';
+        e = fall();
+        hear('약하게일 때의 엘리트', 'i_finish', () => kill(e), {after: 1, ready: true});
+        meta.set.hit = 'on';
+        e = fall();
+        const s1 = hear('엘리트의 마무리', 'i_finish', () => kill(e), {after: 1, ready: true});
+        ok(!s1.on('i_finish+').length, '엘리트에게 보스의 소리');
+        e = fall(true);
+        hear('보스의 마무리', 'i_finish+', () => kill(e), {after: 1, ready: true});
+        G.items.length = 0;
+        for (let i = 0; i < 6; i++) hfPace(1 / 60);
+        // 진짜 게임처럼 장면마다 소리 시계와 연출의 시계가 함께 간다
+        const w = hear('마무리 도중의 상자', 'w_chest', () => {
+            openChest(1);
+            for (let i = 0; i < 45; i++) hfPace(1 / 60), earTick();
+          }, {after: 1, ready: true}),
+          at = w.log.filter(o => o.k === 'w_chest');
+        ok(at.length === 2 && !at[0].r && at[1].r && at[1].t - at[0].t > 0.45 && at[1].t - at[0].t < 0.55, '상자의 소리는 창이 보일 때 ' + JSON.stringify(at.map(o => [o.r, +(o.t - at[0].t).toFixed(2)])));
+        show(null);
+        G.queue.length = 0;
+        for (let i = 0; i < 70; i++) hfPace(1 / 60);
+        earTick(3);
+        const w2 = hear('여느 때의 상자', 'w_chest', () => openChest(1), {after: 2, ready: true});
+        ok(w2.on('w_chest').length === 1, '마무리가 없으면 바로 남');
+        show(null);
+        // 각성과 궁극 오의의 창도 저절로 뜬다: 나팔이 창보다 먼저 울리지 않게
+        {
+          G.queue = ['ult'];
+          e = fall(true);
+          earTick(3);
+          kill(e);
+          G.items.length = 0;
+          G.queue.length = 0;
+          for (let i = 0; i < 6; i++) hfPace(1 / 60);
+          const w3 = hear('마무리 도중의 궁극 오의', 'w_awake+', () => {
+              openUlt();
+              for (let i = 0; i < 45; i++) hfPace(1 / 60), earTick();
+            }, {after: 1, ready: true}),
+            at = w3.log.filter(o => o.k === 'w_awake' || o.k === 'w_awake+');
+          ok(at.length === 2 && !at[0].r && at[1].r && at[1].t - at[0].t > 0.45 && at[1].t - at[0].t < 0.55, '궁극 오의의 나팔은 창이 보일 때 ' + JSON.stringify(at.map(o => [o.r, +(o.t - at[0].t).toFixed(2)])));
+          G.ult = null;
+          show(null);
+          for (let i = 0; i < 70; i++) hfPace(1 / 60);
+          earTick(3);
+        }
+        // 절약 모드에는 쿵이 없다: 소리 자리가 여덟뿐이라 무기의 소리를 밀어냈다(sfx_rules)
+        {
+          G.queue.length = G.enemies.length = 0;
+          LOW = true;
+          const m3 = put('gwihwa');
+          earTick(1);
+          hear('절약 모드의 급소', [], () => smack(m3, 1), {after: 1, not: ['i_thud']});
+          LOW = false;
+        }
+        show(null);
+        G.queue.length = 0;
+        G.enemies.length = 0;
+      }
       ok(rates.every((r, i) => !i || r > rates[i - 1]), '연격 소리가 단계마다 높아지지 않음 ' + rates);
       P.revive = 1;
       P.maxHp = 100;
@@ -360,6 +453,7 @@
             earStep();
             if (i % 30 === 0) top = Math.max(top, mb());
           }
+          if (process.env.SHOW) console.log(cid, set[0], top.toFixed(2) + 'MB');
           ok(top <= 14, `${cid} ${set[0]}…: 소리가 기억을 ${top.toFixed(1)}MB 씀`);
         }
       }

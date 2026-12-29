@@ -20,12 +20,17 @@ function scene(fxA){
  const P=G.P;
  G.enemies.length=0;G.projs.length=0;G.fx.length=0;G.ebul.length=0;G.zones.length=0;
  G.projs.push({x:P.x+20,y:P.y,vx:1,vy:0,kind:'ink',r:3,life:1,hit:new Set()});
- G.fx.push({t:'slash',x:P.x,y:P.y,a:0,r:20,life:0.18,max:0.18,delay:0,half:1,col:'#abcdef'});
+ G.fx.push({t:'slash',x:P.x,y:P.y,a:0,r:20,life:0.18*(meta.set.hit==='off'?1:0.6),max:0.18,delay:0,half:1,col:'#abcdef'});
  G.fx.push({t:'num',x:P.x,y:P.y-10,v:'77',life:0.5,max:0.5});
  G.ebul.push({x:P.x-20,y:P.y,col:'#ff5a8a'});
  log=[];b.globalAlpha=1;render();
  return log;}
 
+// v0.80 베는 자국: 「타격 연출」이 끔이면 예전의 가는 줄(stroke), 켬이면 초승달(fill). 초승달은 본디 0.6에서 흐려지므로 진하게일 때와의 비로 잰다
+{const cut=(hit,A)=>{meta.set.hit=hit;const op=hit==='off'?'stroke':'fill';return scene(A).filter(e=>e.op===op&&e[hit==='off'?'stroke':'fill']==='#abcdef').map(e=>e.a);};
+ for(const hit of ['off','soft','on']){const F=cut(hit,1),L=cut(hit,0.4);
+  ok(F.length>0&&F.length===L.length&&F.every((a,i)=>a>0.3&&Math.abs(L[i]/a-0.4)<1e-9),'타격 연출 '+hit+': 베기의 투명도 '+F+' → '+L);}
+ meta.set.hit='off';}
 // 진하게(1): 베기는 그대로(1), 괴물 탄은 베기 효과 뒤에.
 {const L=scene(1);
  const iSlash=L.findIndex(e=>e.op==='stroke'&&e.stroke==='#abcdef');

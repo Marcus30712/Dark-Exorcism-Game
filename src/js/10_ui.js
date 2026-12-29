@@ -703,8 +703,13 @@ function show(id) {
   if (document.activeElement && document.activeElement.blur)
     document.activeElement.blur(); /* 창이 떠도 누르고 있는 이동 손가락은 놓지 않는다(v16.3 이동 중 카드 고르기, v17.2에서 되돌림) */
   const ov = $('#overlay');
+  // v0.80 쓰러뜨린 직후에 뜨는 창(상자 · 레벨업)은 마무리를 가리지 않게 잠깐 숨어 있는다. 판은 이미 멈춰 있다
+  const late = PICK_SCREENS.has(id) ? hfWait() * 1000 : 0;
+  ov.classList.toggle('late', late > 0);
+  clearTimeout(show._l);
+  if (late) show._l = setTimeout(() => ov.classList.remove('late'), late);
   const arm = PICK_SCREENS.has(id)
-    ? ARM_MS
+    ? ARM_MS + late
     : id === 'over' && from !== 'codex'
       ? OVER_ARM
       : PREP_SCREENS.has(id)
@@ -2390,6 +2395,7 @@ function openSettings(from) {
   $('#setScale').value = s.scale;
   $('#setVfx').value = s.vfx;
   $('#setGore').value = s.gore;
+  $('#setHit').value = s.hit;
   {
     const r = $('#setRefine');
     if (r) r.value = s.refine;
@@ -2503,6 +2509,10 @@ function bindSettings() {
     }
     s.gore = ['off', 'on', 'max'].includes(v) ? v : 'on';
     trReset(); // v0.54 이미 구운 땅에서도 지운다
+    save();
+  };
+  $('#setHit').onchange = e => {
+    s.hit = ['off', 'soft', 'on'].includes(e.target.value) ? e.target.value : 'on'; // v0.80 타격 연출
     save();
   };
   $('#setRefine').onchange = e => {

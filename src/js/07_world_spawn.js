@@ -150,7 +150,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     dmg = Math.max(0, Math.min(dmg, Math.floor(cap - e[kD])));
     e[kD] += dmg;
     if (dmg <= 0) {
-      e.flash = 0.04;
+      hitFlash(e, 0.04);
       return;
     }
   }
@@ -165,10 +165,7 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     }
   }
   e.hp -= dmg;
-  if (!e.side || G.time >= (e.flT || 0)) {
-    e.flash = 0.08;
-    if (e.side) e.flT = G.time + 0.4; // v0.77 방 보스는 쉴 새 없이 맞는다: 그때마다 번쩍이면 모습이 보이지 않는다
-  }
+  hitFlash(e, 0.08);
   if (kb && !e.boss) {
     const dx = e.x - fx,
       dy = e.y - fy,
@@ -185,8 +182,9 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
     }
   }
   if (G.ps && psOwn(noCrit)) psHit(e, dmg);
-  if (meta.set.nums && G.fx.length < CAP.n)
-    G.fx.push({
+  let num = null;
+  if (meta.set.nums && G.fx.length < CAP.n) {
+    num = {
       t: 'num',
       x: e.x + vrnd(-2, 2),
       y: e.y - e.r - 2,
@@ -195,8 +193,11 @@ function hurt(e, dmg, kb = 0, fx = 0, fy = 0, noCrit) {
       max: 0.5,
       big: crit || dmg >= 80,
       crit
-    });
+    };
+    G.fx.push(num);
+  }
   sfxHit(e, crit, noCrit); // v0.58 퍽 · 쩍
+  hfHit(e, crit, noCrit, num); // v0.80 타격 연출(보기만)
   if (!noCrit && !G._dg && duoOn('yongho') && rand() < 0.08) {
     G._dg = 1;
     bolt(e.x, e.y, 14, (20 + 15 * G.stage) * P.might);
@@ -231,6 +232,7 @@ function kill(e) {
   vfxDebris(e);
   trFall(e); // v0.54 시체(보기만)
   e.dead = true;
+  if (!e.side) hfFall(e); // v0.80 마무리 한 방(보기만. 방 보스는 sideDown에서)
   if (G.tide && G.tide.src === e) G.tide = null;
   if (G.deumeu) G.deumeu = G.deumeu.filter(d => d.owner !== e);
   if (e.clT > 0) G.P.clingT = 0;
@@ -1387,7 +1389,7 @@ function bossDown(e) {
     G.rs.mak = (G.rs.mak || 0) + 1;
     setTimeout(() => toast(_t('마을에서 브랜디 한 병을 보내왔다')), 900);
   }
-  flash('255,255,255', 0.5);
+  if (!e.hfin) flash('255,255,255', 0.5); // v0.80 마무리 한 방이 대신한다
   G.dark = 0;
   G.wind = null;
   for (const g of G.gems) g.mag = true;

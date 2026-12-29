@@ -5,7 +5,7 @@
      (작은 휴대폰부터 큰 아이폰·PC까지. 홈 화면 앱은 위아래 안전 여백만큼 좁아진다. 여유가 있는 화면에서는 소개 글과 난이도 설명이 보여야 한다)
      v0.73 옆으로 밀리지 않음 · 줄이는 것(f1~f3)은 글 상자가 정말 넘칠 때만: 상자 밖으로 삐져나온 장식까지 넘침으로 세면 자리가 있는데도 설명이 사라진다(v0.71). 세 난이도 모두
   2) 퇴마사를 바꿔도 카드 높이가 그대로, 잠긴 얼굴을 본 채로 다른 창에 갔다 와도 고른 퇴마사로 돌아옴
-  3) 설정: 열여섯을 하나씩 눌러 값이 저장되고, 다시 켜도 눌린 모습이 그대로, 끝까지 내려도 「돌아가기」가 보임, 정지에서 열면 정지로 돌아감"""
+  3) 설정: 열일곱을 하나씩 눌러 값이 저장되고, 다시 켜도 눌린 모습이 그대로, 끝까지 내려도 「돌아가기」가 보임, 정지에서 열면 정지로 돌아감"""
 import sys, pathlib
 from playwright.sync_api import sync_playwright
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/tidy'); out.mkdir(parents=True, exist_ok=True)
@@ -47,7 +47,7 @@ SEE = """()=>{const v=e=>{if(!e.offsetParent)return false;const r=e.getBoundingC
  if(f){T.classList.remove(f);const need=T.offsetHeight+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)-(cp.hidden?0:cp.offsetHeight);T.classList.add(f);if(need<=o.clientHeight)bad.push('자리가 있는데 줄임 '+f+' ('+need+' ≤ '+o.clientHeight+')')}
  const b=document.getElementById('startBtn').getBoundingClientRect();
  return {bad:[...new Set(bad)],lede:v(T.querySelector('.lede')),desc:v(T.querySelector('.diffdesc')),start:Math.round(b.bottom),h:innerHeight,more:o.scrollHeight-o.clientHeight,card:Math.round(document.getElementById('charCard').getBoundingClientRect().height)}}"""
-SET = {'setVol': 'vol', 'setBgm': 'bgm', 'setLang': 'lang', 'setStory': 'story', 'setNums': 'nums', 'setJoy': 'joy', 'setScale': 'scale', 'setEnt': 'ent', 'setGore': 'gore', 'setVfx': 'vfx',
+SET = {'setVol': 'vol', 'setBgm': 'bgm', 'setLang': 'lang', 'setStory': 'story', 'setNums': 'nums', 'setJoy': 'joy', 'setScale': 'scale', 'setEnt': 'ent', 'setGore': 'gore', 'setVfx': 'vfx', 'setHit': 'hit',
        'setFxA': 'fxA', 'setShake': 'shake', 'setFlash': 'flash', 'setPerf': 'perf', 'setRefine': 'refine', 'setFps': 'fps'}
 fails, errs = [], []
 def ok(c, m):

@@ -89,8 +89,8 @@
     R = {run: [hero, seed, diff, who].join(), upg: UPG, done: false, deaths: [], minHp: Array(10).fill(1), dips: Array(10).fill(0), taken: 0, hits: 0};
     newGame(hero, null, 0, diff, 'normal', +seed);
     show(null);
-    let plan = 0, v = [0, 0], low = false;
-    for (let f = 0; f < 60 * 60 * 55 && !R.done; f++) {
+    let plan = 0, v = [0, 0], low = false, moved = true; // moved: 앞 장면에 판이 걸었는가. 타격 연출(v0.80)이 판을 멈추고 늦추는 동안에는 생각도 쉰다 → 켜든 끄든 같은 값이 나온다
+    for (let f = 0; f < 60 * 60 * 55 && !R.done; f += moved ? 1 : 0) {
       if (modal) {
         armUntil = 0;
         if (modal === 'tavern') {
@@ -103,10 +103,12 @@
       const q = G.P.hp / G.P.maxHp;
       R.minHp[G.stage] = Math.min(R.minHp[G.stage], q);
       if (!low && q < 0.35) { low = true; R.dips[G.stage]++; } else if (low && q > 0.6) low = false;
-      if (--plan <= 0) { plan = every; v = think(react, who !== 'blind'); }
+      if (moved && --plan <= 0) { plan = every; v = think(react, who !== 'blind'); }
       joy = v[0] || v[1] ? {active: true, ox: 0, oy: 0, x: v[0] * 30, y: v[1] * 30} : null;
       __t += 1000 / 60;
+      const t0 = G.time;
       frame(__t);
+      moved = G.time !== t0;
     }
     joy = null;
     R.minHp = R.minHp.map((h, i) => (R.deaths.includes(i + 1) ? 0 : +h.toFixed(2)));

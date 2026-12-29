@@ -250,13 +250,14 @@ function drawOb(k, x, y, r) {
       b.fillRect(x - 1, y - 10, 2, 3);
   }
 }
-function drawSpr(s, x, y, flip, fl, sc = 1, alpha = 1) {
+function drawSpr(s, x, y, flip, fl, sc = 1, alpha = 1, q) {
   const img = fl ? (flip ? s.hf : s.h) : flip ? s.f : s.n;
   const pd = (s.pad || 0) * sc,
     w = s.w * sc,
     h = s.hgt * sc;
   if (alpha < 1) b.globalAlpha = alpha;
-  b.drawImage(img, R(x - w / 2 - pd), R(y - h - pd), w + pd * 2, h + pd * 2);
+  if (q) b.drawImage(img, x + (R(x - w / 2 - pd) - x) * q.sx, y + (R(y - h - pd) - y) * q.sy, (w + pd * 2) * q.sx, (h + pd * 2) * q.sy); // v0.80 맞아서 납작해진 몸: 발을 두고 누른다
+  else b.drawImage(img, R(x - w / 2 - pd), R(y - h - pd), w + pd * 2, h + pd * 2);
   if (alpha < 1) b.globalAlpha = 1;
 }
 function shadow(x, y, r) {
@@ -1221,6 +1222,7 @@ function fxLayer(draw) {
   }
 }
 function drawNum(f, k) {
+  if (f.pop) return hfNum(f, k); // v0.80 급소
   b.globalAlpha = clamp(k * 2, 0, 1);
   b.font = (f.big ? '10px' : '8px') + ' Silkscreen, monospace';
   b.textAlign = 'center';
@@ -1238,6 +1240,7 @@ function render() {
   } // v17.1 2배 정밀이면 게임 좌표를 2배로 그린다
   b.imageSmoothingEnabled = false;
   if (!G) {
+    hfFilter(''); // v0.80 마무리의 흑백이 남지 않게
     drawTitleBg();
     blit();
     return;
@@ -1248,6 +1251,11 @@ function render() {
   if (G.shake > 0 && meta.set.shake) {
     cx += R(vrnd(-G.shake, G.shake));
     cy += R(vrnd(-G.shake, G.shake));
+  }
+  if (HF && HF.g === G && (HF.kx || HF.ky)) {
+    // v0.80 급소에 때린 쪽으로 살짝 밀림
+    cx += R(HF.kx);
+    cy += R(HF.ky);
   }
   RCX = cx;
   RCY = cy;
@@ -1279,7 +1287,7 @@ function render() {
   drawDeumeu(b);
   drawScars(); // v0.49 터진 자리(보이기만 함)
   for (const z of G.ezones) drawEZoneLook(z); // v0.49 괴물 장판의 새 그림(13d_zone_looks.js)
-  VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun;
+  VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun || hfLv() > 0; // v0.80 맞은 자리의 빛과 물결에도 덮이지 않게
   if (!VFX_WARN_UP) for (const w of G.warns) drawWarn(w);
   if (G.shrine) drawShrine(G.shrine);
   if (G.anom) drawAnom(G.anom);
@@ -1345,8 +1353,16 @@ function render() {
       continue;
     }
     const pk = EN[e.kind].proc;
+    const hp = e.hq && hfPose(e); // v0.80 맞아서 납작해진 몸
     if (e.boss && B4_KIND.has(e.kind)) {
+      if (hp) {
+        b.save();
+        b.translate(e.x, e.y);
+        b.scale(hp.sx, hp.sy);
+        b.translate(-e.x, -e.y);
+      }
       drawB4(e); // v0.22
+      if (hp) b.restore();
       continue;
     }
     const s = ESPR2[e.spr2 || e.kind] ? ESPR2[e.spr2 || e.kind][eliteFrame(e)] : ESPR[e.spr] || ESPR[e.kind],
@@ -1366,12 +1382,13 @@ function render() {
     }
     drawSpr(
       s,
-      e.x,
-      e.y + bob,
+      hp ? hp.x : e.x,
+      (hp ? hp.y : e.y) + bob,
       flip,
       e.flash > 0,
       esc,
-      e.clone ? 0.55 : e.fly && !e.boss && EN[e.kind].t.startsWith('ghost') ? 0.85 : 1
+      e.clone ? 0.55 : e.fly && !e.boss && EN[e.kind].t.startsWith('ghost') ? 0.85 : 1,
+      hp
     );
     if (e.frz > 0) {
       b.strokeStyle = 'rgba(143,211,255,0.8)';
@@ -1864,6 +1881,10 @@ function render() {
       } else if (f.t === 'num') drawNum(f, k);
       else if (f.t === 'slash') {
         if (f.life > f.max) continue;
+        if (hfLv()) {
+          hfSlash(f, k); // v0.80 초승달
+          continue;
+        }
         b.globalAlpha = clamp(k, 0, 1);
         b.strokeStyle = f.col || '#efe6d2';
         b.lineWidth = 3;
@@ -2000,9 +2021,12 @@ function render() {
   G.hid ? hidLight(cx, cy) : vfxLight(cx, cy);
   if (G.mods.gwimun) drawGwimun(b, cx, cy); // v21.2 불길한 카드 귀문관살
   if (G.eclipse > 0) drawEclipse(b, cx, cy); // v19.5 흑룡 어둠은 밤 어둠 위, 경고·피해 숫자·괴물 탄 아래
+  fxLayer(hfDraw); // v0.80 맞은 자리의 불꽃 · 번쩍임 · 물결. 경고와 괴물 탄을 가리지 않게 그 아래에
+  const nums = !hfStill();
+  if (nums) for (const f of G.fx) if (f.pop) drawNum(f, f.life / f.max); // 크게 튀는 급소 숫자도 경고 아래에
   //  v18.2 분위기 층: 이 아래(피해 숫자·괴물 탄·체력 막대)는 어둠 위에 또렷하게
   if (VFX_WARN_UP) for (const w of G.warns) drawWarn(w); // 밤에는 보스 경고를 어둠 위에 그린다(vfx_read)
-  for (const f of G.fx) if (f.t === 'num') drawNum(f, f.max ? f.life / f.max : 1);
+  if (nums) for (const f of G.fx) if (f.t === 'num' && !f.pop) drawNum(f, f.max ? f.life / f.max : 1);
   drawNmProps(true); // v0.69 빛나는 물건은 어둠 위에
   /* v16.2 괴물 탄은 내 효과 위에, 언제나 또렷하게 */
   for (const f of G.fx)
@@ -2062,6 +2086,7 @@ function render() {
     b.fillStyle = 'rgba(255,90,170,0.08)';
     b.fillRect(0, 0, W, H);
   }
+  hfInk(); // v0.80 마무리의 흑백 한 장면
   blit();
   drawEmblems();
   drawGuideUI();
@@ -2088,7 +2113,7 @@ function render() {
    그림 위에 따로 얹는 표지와 말풍선은 자리만 이것으로 옮긴다(turnPt) */
 function viewTurn() {
   const a = G && G.hid && HID[G.hid.k].roll ? HID[G.hid.k].roll(G.hid) : 0;
-  if (!a) return null;
+  if (!a) return hfView(); // v0.80 마무리의 당겨 보기
   const w = W * S * DPR,
     h = H * S * DPR,
     q = Math.cos(a) + Math.abs(Math.sin(a)) * Math.max(h / w, w / h);
@@ -2284,7 +2309,7 @@ function frame(now) {
   last = now;
   try {
     sfxTick(); // v0.58 효과음(소리가 꺼져 있으면 바로 끝난다)
-    stepAcc += dt;
+    stepAcc += dt * hfPace(dt); // v0.80 멈칫과 느린 화면: 걸음은 그대로이고 이 장면에 몇 걸음 갈지만 바뀐다
     for (let k = 0; k < 16 && stepAcc + 1e-9 >= STEP && G && !G.over && !modal; k++) {
       stepAcc -= STEP;
       update(STEP);

@@ -1,6 +1,7 @@
 # 어둠 퇴마록 (Dark Exorcism) — 작업 메모
 
 - 시험: `bash tests/run_unit.sh` (전부 통과해야 「통과」). 화면 확인: `python3 tests/browser/shots.py`.
+- GitHub는 단위 시험을 두 대가 나눠 돌린다(v0.80, `SHARD=1/2` · `2/2`. 마지막의 `unit`이 둘 다 통과했는지 본다). 느린 컴퓨터에 걸리면 혼자서는 제한 시간 15분을 넘겼다. `LIST=1`은 돌리지 않고 이름만 적는다.
 - 아이폰 사파리와 같은 엔진(WebKit)으로도 볼 수 있다(v0.63, `tests/browser/wk.py`, 까는 법은 파일 머리). 화면 모양을 고치면 크롬 시험 뒤에 이것으로도 본다. 늘어나는 칸(flex) 안의 그림 높이를 `%`로 적으면 사파리는 읽지 못한다 → `position:absolute;inset:0`으로 붙인다.
 - 빌드: `src/`를 고친 뒤 `python3 build.py`. **`index.html`을 직접 고치지 않는다.** 판 번호는 `src/js/05_meta_save.js`의 `GAME_VER` 한 곳. 빌드가 `sw.js` 캐시 이름과 `version.json`(앱의 업데이트 확인이 읽음)을 맞춘다.
 - 화면 글을 고친 뒤에는 `NODE_PATH=<@babel/parser가 깔린 곳>/node_modules python3 tools/i18n_keys.py`로 원문 목록(`docs/i18n/원문.json`)을 다시 뽑아야 `no_joseon` 시험이 새 글을 본다.
@@ -133,6 +134,13 @@
 - 중간 보스 2페이즈(체력 50%)는 `src/js/07n_mid_phase2.js`(그림 `MA2` → `BIG[id].p2`, 표 `BOSS[id].p2`·`midP2`, 작은 그림 `ESPR.mk_*`, v0.47). `drop`을 비워 두어 1페이즈 기술이 모두 빠진다. 변신 뒤 초당 피해 상한 6%(`bossCap`). 필살기는 어려움·불운 8부터 75%(옛것)·25%(새것). 이름 없는 피조물은 20세기 영화의 생김새(초록 피부, 목의 전극, 납작한 머리)를 쓰지 않는다.
 - 엘리트 스물의 그림은 `src/js/08d_elite_art.js`(`ELA(id, 너비, 높이, 여백, 그리기)`, 장면 셋 = 걷기 둘 + 행동, v0.48). `BIGEL`에 든 것은 늘 1배로 그리고 오른쪽을 본다. 넓이는 중간 보스의 절반쯤(`elite_art` 시험). 맞는 범위 `r`은 그대로 9.
 - 퇴마사 공격 모션은 `src/js/13c_hero_motion.js`(표 `HM_TAB` = 무기 → [동작, 든 물건], 물건 그림 `HM_ART`, 지금 동작 `G.hm`, v0.35). 보이기만 하고 판에 영향이 없어야 한다. 새 무기를 넣으면 이 표에도 넣는다(`hero_swing` 시험이 지킨다).
+- 타격 연출(v0.80, 설계 `docs/superpowers/specs/2026-12-29-hit-feel-design.md`)은 `src/js/13f_hit_feel.js`. `hurt`가 `hfHit`, `kill`과 방 보스의 `sideDown`이 `hfFall`을 부르면 `HF`(판마다 새로)에 적어 두고 `render`가 읽어 그린다. 숫자는 모두 표 `HFK`. 설정은 `meta.set.hit`(`hfLv()` 0 끔 · 1 약하게 · 2 켬).
+  - **피해 · 자리 · 게임 난수를 건드리지 않는다.** 난수는 `hfRnd`, 판을 멈추고 느리게 하는 것은 `frame()`이 모으는 시간에 `hfPace()`를 곱하는 것뿐이다(걸음의 길이와 차례는 그대로). 세 단계의 싸움 결과가 한 글자까지 같아야 하고(`hit_feel` 시험), 「끔」의 화면은 v0.79와 점 하나까지 같다(`hit_feel.py`). 밀려나는 거리를 늘리면 난이도가 바뀐다.
+  - 그리는 차례: 별 · 물결 · 불꽃(`hfDraw`) → 튀는 숫자 → 경고 → 보통 숫자 → 괴물 탄. 켜져 있으면 「분위기 효과」를 꺼도 경고가 위로 온다. 괴물 탄 곁(`hfShot`)에서는 번쩍이지 않는다.
+  - 붐비면(`HFK.busy`) 저절로 덜 그린다. 맞은 몸은 `drawSpr`의 끝 값으로 눌러 그리고(save · scale보다 싸다), 불꽃은 선이 아니라 네모로 그린다(선은 두 배 느리다).
+  - 흑백 한 장면은 캔버스의 CSS 필터다(`hfInk` → `hfFilter`). 풀리는 자리는 `render` 하나이고 판이 없어도 불린다. 그동안(`hfStill`)은 숫자와 불꽃을 그리지 않는다: 그 빛에 실루엣이 묻힌다.
+  - 강적을 쓰러뜨린 직후에 뜨는 고르기 창은 `hfWait()`만큼(0.6초까지) 숨어 있고 창의 소리도 함께 늦는다. 브라우저 시험에서 바로 그 창을 누를 때는 1.2초를 기다린다.
+  - 고치면 `python3 tests/browser/hit_feel.py <그림 폴더> <글꼴 도우미 폴더> [앞 판.html]`(7분쯤. 사파리 엔진은 끝에 `wk`)과 단위 시험 `hit_feel` · `hit_finish`.
 - 화면 가운데 큰 글씨(`toastBig`·`toastUlt`)를 새로 쓰면 `python3 tests/browser/toast_fit.py`로 휴대폰 폭에서 잘리지 않는지 잰다.
 - 펫 그림은 `src/js/07m_pets.js`(`PET_FORM[종류][모습][장면]`, 모습은 `petStage(레벨)` = 1·4·6·8에서 바뀜, v0.38). 공격 모션의 자세는 `13c`의 `HM_POSE`(팔 각도·손목·팔 길이·몸), 맞는 순간은 `HM_HIT`.
 - 배경음 28곡은 `tools/bgm/songs.py`(가락)·`synth.py`(악기)를 고친 뒤 `python3 tools/bgm.py`(1분쯤, numpy·scipy·ffmpeg)로 다시 만든다. mp3를 손으로 바꾸지 않는다. 재생은 `src/js/05d_bgm.js`(`bgmWanted` = 지금 들려야 할 곡, v0.40). 확인: `tests/browser/bgm_tool.py`·`bgm_play.py`·`bgm_perf.py`.

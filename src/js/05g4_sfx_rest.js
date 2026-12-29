@@ -145,6 +145,25 @@ function sfxRest(M, B, K) {
       clang(x, 0.24, 0.8, 1.35, 0.13);
       return whoosh(x, 0.12, 0.5, 1.1, 0.2).room(0.16, 0.5).done(0.05);
     },
+    /* v0.80 급소의 낮은 「쿵」: 둔한 몸 · 딱 · 짧은 바람 */
+    i_thud: s => {
+      const x = new Sf(0.4, s),
+        k = of3(s);
+      slam(x, 0, 1, 1.05 * k);
+      clack(x, 0.001, 0.5, 0.62 * k);
+      return x.noise({d: 0.09, e: env(0.001, 0.004, 0.02), f: path([[0, 2600 * k], [0.08, 700 * k]]), q: 0.8, v: 1}).drive(1.6).room(0.1, 0.3).done(0.05);
+    },
+    /* v0.80 마무리 한 방: 쩍, 그리고 한 박자 뒤에 쿵. 보스는 더 길게 울린다 */
+    i_finish: (s, big) => {
+      const x = new Sf(big ? 1.6 : 1.1, s);
+      slam(x, 0, 1.3, 0.8);
+      gavel(x, 0.002, 0.9, 0.55);
+      glass(x, 0.005, 0.35, 0.8, 2, 8, 0.4);
+      slam(x, 0.13, 1.2, 0.6);
+      rumble(x, 0.13, big ? 0.95 : 0.55, 0.6, 0.8);
+      if (big) clang(x, 0.14, 0.16, 0.42, 0.35);
+      return x.drive(1.5).room(big ? 0.34 : 0.24, big ? 1.2 : 0.7).done(big ? 0.16 : 0.12);
+    },
     /* ── 성좌의 부름 ── */
     /* 준비됨: 별빛이 차올라 챙 */
     c_ready: (s, big, key) => {
