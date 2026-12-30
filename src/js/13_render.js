@@ -2162,7 +2162,7 @@ function hud() {
       p: G.helper ? _t('출현') : G.jw.cd50 > 0 ? Math.ceil(G.jw.cd50) + 's' : _t('대기'),
       p2:
         G.sky && G.sky.t > 0
-          ? `<br><span style="color:${SKY[G.sky.k].col}">${SKY[G.sky.k].n}·${G.sky.n} ${Math.ceil(G.sky.t)}s</span>`
+          ? `<br><span style="color:${SKY[G.sky.k].col}">${SKY[G.sky.k].n}·${skyFx().n} ${Math.ceil(G.sky.t)}s</span>`
           : '',
       p3: G.path
         ? _t('<br><span style="color:{p}">길 끝: {s}{p2}</span>', {

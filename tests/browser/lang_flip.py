@@ -33,6 +33,11 @@ with sync_playwright() as p:
         T = g.evaluate("()=>[$('#saveCodeN').textContent,$('#saveFileN').textContent]"); ok(all(bool(HAN.search(t)) == (b == 'ko') for t in T) and '.txt' in T[1], f'{a} → {b}: 저장 안내 {T}')
         for t in ('base', 'view', 'save', 'app'):
             g.click(f'#tab-{t}'); g.wait_for_timeout(80); ok(not left(g.evaluate(SEEN), b), f'{a} → {b}: 설정 {t}에 남은 글 {left(g.evaluate(SEEN), b)}')
+        # v0.82 판 도중: 멈춤 창 → 설정에서 바꾸고 이어서 하면 위쪽 글 · 무기 칸의 풍선 글 · 가호의 이름 · 떠 있던 알림에 앞 언어가 남지 않는다
+        g.evaluate("l=>{switchLang(l);meta.set.story=false;fullOn=()=>true;damagePlayer=()=>{};newGame('professor',null,0,'normal','normal',7);G.queue.length=0;show(null);addWeapon('revolver');skyArrive();spawnElite=()=>{};refreshSlots();hud();toast(_t('막 보스')+' · '+EN.dokchief.n,'big red');openPause()}", a)
+        g.wait_for_timeout(500); g.click('#pauseSet'); g.wait_for_timeout(300); g.click(f'#setLang + .seg button[value={b}]'); g.wait_for_timeout(150); g.click('#setBack'); g.wait_for_timeout(500); g.click('#resumeBtn'); g.wait_for_timeout(150)
+        T = g.evaluate("()=>{const o=[];for(const e of document.querySelectorAll('#hud,#toast')){o.push(...e.innerText.split('\\n'));for(const x of e.querySelectorAll('[title],[alt],[aria-label]'))for(const k of ['title','alt','aria-label'])if(x.getAttribute(k))o.push(x.getAttribute(k))}return o.map(t=>t.trim()).filter(Boolean)}")
+        ok(len(T) > 6 and not left(T, b), f'{a} → {b}: 싸움 화면에 남은 글 {left(T, b)} (읽은 것 {len(T)})')
         c.close()
     br.close()
 fails += ['오류 ' + e for e in dict.fromkeys(errs)]

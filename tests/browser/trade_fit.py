@@ -2,7 +2,7 @@
 """유물상과 대장장이의 바꾸는 창(v0.75, 진짜 브라우저): 진화 짝이 읽히는가, 한 화면인가, 누른 것이 바뀌는가. 짝이 옳게 적히는지는 단위 시험 swap_mates.
   python3 tests/browser/trade_fit.py <그림 폴더> [글꼴 도우미 폴더] [너비x높이 …]   (크기를 적으면 그것만)
  1 전체 길이가 한 장이다(넘어도 되는 작은 화면과 그 값은 CAP) · 2 글이 칸 밖으로 나가거나 낱말 가운데에서 잘리지 않고, 꼬리표(「진화에 필요」 …)는 한 줄이다
- 3 실제로 누르면 그 유물을 내려놓고 고른 것을 찬다. 「그만두기」는 실링을 쓰지 않는다. PC의 번호 글쇠 · 4 창의 제목 뒤로 싸움 화면의 글자가 비치지 않는다(같은 배경을 쓰던 축복 · 상자 · 인장 · 도움말도)
+ 3 실제로 누르면 그 유물을 내려놓고 고른 것을 찬다. 「그만두기」는 실링을 쓰지 않는다. PC의 번호 글쇠 · 4 창의 제목 뒤로 싸움 화면의 글자가 비치지 않는다(축복 · 상자 · 인장 · 도움말 · 펫 고르기 · 선술집 · 멈춤 같은 싸움 중의 다른 창도)
 퇴마사 여섯마다 글이 가장 긴 유물 넷과 무기 넷으로, 짝이 있을 때 · 이미 진화했을 때 · 짝이 없을 때를 다 연다. 재는 코드는 사파리 엔진으로 재는 trade_wk.py도 쓴다"""
 import io, sys, pathlib
 from tavern_fit import PC, TOUCH, SLACK
@@ -31,7 +31,7 @@ ALL = "()=>{" + MEAS + """;const O=[],T=(name,want)=>{const m=M('pick',name),ch=
   __trade(c,[[st,3],...lw.map(k=>[k,4])],lw.map(k=>[WD[k].evo,2]),'w');T('w1 '+c+' 짝 있음',4);__trade(c,[[st,3],...lw.map((k,i)=>[k,5,5,big])],far.map(k=>[k,2]),'w');T('w1 '+c+' 진화함',4);__trade(c,[[st,3],...lw.map(k=>[k,2])],far.filter(k=>!lw.some(x=>WD[x].evo===k)).map(k=>[k,2]),'w');T('w1 '+c+' 짝 없음',4);
   __trade(c,[[st,3],...lw.slice(0,1).map(k=>[k,2])],far.map(k=>[k,2]),'w',0,1);T('w2 '+c+' 긴 것',4);__trade(c,[[st,3],...lw.map(k=>[k,2])],R,'w',1);T('w2 '+c+' 짝 보장',4)}return O}"""
 # 창의 글을 감추고, 제목이 있는 자리 뒤에 무엇이 얼마나 밝게 비치는지
-BACK = {'유물상': "__user('p')", '유물상 다음': "__user('p',2)", '대장장이': "__user('w')", '축복': 'openBless()', '상자': 'openChest(2)', '인장': 'openSeal()', '도움말': "openPause();openHelp('pause')", '수첩': "openCodex('over')"}
+BACK = {'유물상': "__user('p')", '유물상 다음': "__user('p',2)", '대장장이': "__user('w')", '축복': 'openBless()', '상자': 'openChest(2)', '인장': 'openSeal()', '도움말': "openPause();openHelp('pause')", '수첩': "openCodex('over')", '펫 고르기': 'openPet()', '선술집': 'openTavern()', '멈춤': 'openPause()', '상태창': 'openStatus()', '전직': 'openAdv()'}
 HEAD = "()=>[...document.querySelectorAll('.screen:not([hidden]) :is(.eyebrow,h2,.lede,.pknote,.hsum)')].filter(e=>e.checkVisibility()&&e.textContent.trim()).map(e=>{const q=document.createRange();q.selectNodeContents(e);const r=q.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})"
 FULLHUD = "()=>{__user('p');const b=CHARS.hunter.branches[0];for(let t=0;t<5;t++)addWeapon(b.tiers[t].skill,3);for(const k of Object.keys(BLESS).slice(0,3))G.bless[k]=1;G.P.lvl=40;G.kills=5522;G.combo=3803;recompute();refreshSlots();show(null)}"
 def shine(g, w, h):
@@ -41,6 +41,11 @@ def shine(g, w, h):
     for a, b, c, d in L:
         v = sorted(im.crop((max(0, a), max(0, b), min(w, c), min(h, d))).tobytes()); top = max(top, v[int(len(v) * .995) - 1]) if v else top
     return top
+def through(g, w, top):
+    """v0.82 창의 위쪽 띠에 싸움 화면의 글자(시계 · 막 이름 · 처치)가 비치는 만큼: 글자를 보인 것과 지운 것의 가장 큰 밝기 차이"""
+    from PIL import Image, ImageChops
+    shot = lambda: Image.open(io.BytesIO(g.screenshot(clip={'x': 0, 'y': 0, 'width': w, 'height': top}))).convert('L')
+    a = shot(); g.evaluate("()=>{document.querySelector('#hud').style.opacity=0}"); g.wait_for_timeout(50); b = shot(); g.evaluate("()=>{document.querySelector('#hud').style.opacity=''}"); return ImageChops.difference(a, b).getextrema()[1]
 def main():
     from playwright.sync_api import sync_playwright
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/trade_fit'); out.mkdir(parents=True, exist_ok=True); real = None
@@ -81,9 +86,9 @@ def main():
             c.close()
         # 제목 뒤의 싸움 화면
         for w, h, touch, safe in ((390, 844, True, (47, 0, 34, 0)), (360, 640, True, None), (1280, 720, False, None)):
-            c, g = ctx(w, h, touch, 'ko-KR', safe); row = []
-            for n, js in BACK.items(): g.evaluate(FULLHUD); g.wait_for_timeout(60); g.evaluate('()=>{' + js + '}'); g.wait_for_timeout(120); v = shine(g, w, h); row.append(f'{n} {v}'); ok(v <= 34, f'{w}x{h} {n}: 제목 뒤로 싸움 화면이 비침 (밝기 {v}, 기준 34)')
-            print(f'{w}x{h} 제목 뒤의 밝기:', ' · '.join(row), flush=True); c.close()
+            c, g = ctx(w, h, touch, 'ko-KR', safe); row = []; g.evaluate("()=>{window.requestAnimationFrame=()=>0}")  # 그림이 움직이면 글자만의 차이를 잴 수 없다
+            for n, js in BACK.items(): g.evaluate(FULLHUD); g.evaluate('()=>hud()'); g.wait_for_timeout(60); g.evaluate('()=>{' + js + '}'); g.wait_for_timeout(120); v = shine(g, w, h); d = through(g, w, 130 + (safe or [0])[0]); row.append(f'{n} {v}/{d}'); ok(v <= 34, f'{w}x{h} {n}: 제목 뒤로 싸움 화면이 비침 (밝기 {v}, 기준 34)'); ok(d <= 16, f'{w}x{h} {n}: 창의 위쪽에 싸움 화면의 글자가 비침 (차이 {d}, 기준 16)')
+            print(f'{w}x{h} 제목 뒤의 밝기/비치는 글자:', ' · '.join(row), flush=True); c.close()
         br.close()
     fails += ['오류 ' + e for e in dict.fromkeys(errs)]
     if fails: print(f'FAIL trade_fit ({len(fails)})\n  ' + '\n  '.join(fails[:60])); sys.exit(1)

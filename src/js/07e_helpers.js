@@ -156,7 +156,7 @@ function summonJW(mode, who) {
   if (!G.helper || G.helper.out) {
     const w = who || (mode === 'ally' ? 'magician' : helperPick()),
       side = rand() < 0.5 ? -1 : 1,
-      c = [...HELPERS[w].say],
+      c = HELPERS[w].say.map((_, i) => i), // v0.82 할 말은 몇째 말인지만 적어 둔다(판 도중에 언어를 바꿔도 남은 마디가 함께 바뀌게)
       q = [];
     while (q.length < 3) q.push(c.splice((vrand() * c.length) | 0, 1)[0]);
     G.helpN = (G.helpN || 0) + 1;
@@ -205,7 +205,7 @@ function updHelper(dt) {
   h.st += dt;
   // 대사: 등장 알림이 옅어진 뒤부터 세 마디를 나누어 말한다
   const i = Math.floor((h.st - 1.5) / 1.9);
-  h.say = i < 0 ? '' : h.q[Math.min(i, h.q.length - 1)] || '';
+  h.say = i < 0 ? '' : HELPERS[h.who].say[h.q[Math.min(i, h.q.length - 1)]] || '';
   if (h.out > 0) {
     // 떠남: 가던 쪽으로 속도를 올려 화면 밖으로
     h.out -= dt;

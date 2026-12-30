@@ -684,6 +684,7 @@ function show(id) {
   $('#toast').classList.remove('over');
   $('#toast').style.visibility = id ? 'hidden' : ''; // v0.39 창 뒤에 큰 알림이 비치지 않게(없애면 닫을 때 움직임이 처음부터 다시 돌아서 가리기만)
   const from = modal;
+  keyShow(id); // v0.82
   modal = id;
   quitAsk(false); // v0.68
   if (FIT_WIN[id]) $('#overlay').scrollTop = 0; // 앞에 보던 창을 내려 두었어도 맨 위에서 연다
@@ -1395,7 +1396,7 @@ function openSwap(it, back) {
     openPick(
       eye,
       isW ? _t('{n} 대신 들 무기', {n: wName(drop)}) : _t('{n} 대신 찰 유물', {n: PD[drop].name}),
-      _t('들어올 것은 Lv {lv}로 받는다. 값 {p}실링.', {lv, p: price}),
+      _t('들어올 것은 Lv {lv:로} 받는다. 값 {p}실링.', {lv, p: price}),
       [
         ...ins.map(id => {
           const D = isW ? WD[id] : PD[id],
@@ -2554,7 +2555,7 @@ function openHelp(from) {
 }
 const lockText = k => {
   const t = TASKS.find(t => t.rw.unlock === k);
-  return t ? _t('과업 「{n}」({d})로 해금', {n: t.n, d: t.d}) : '';
+  return t ? _t('해금 조건: 과업 「{n}」({d})', {n: t.n, d: t.d}) : '';
 };
 const hcard = (h, body) => `<div class="hcard"><h3>${h}</h3>${body}</div>`;
 /* 도움말 그림(v17.3): 게임이 쓰는 도트를 정수 배율로 키워 그림으로 쓴다. 장판·경고·점성술 천막은 실제 그리기 함수로 작은 장면을 그려 잘라 낸다 */
@@ -2825,10 +2826,10 @@ function renderHelp() {
           r(
             I.status,
             _t(
-              '<b>캐릭터 상태창</b>: <b>C</b>(또는 Tab) 키나 오른쪽 아래 <b>상태</b> 버튼. 지금 쓰는 무기·직업 기술·유물·축복·기념품과 능력치, 무기마다 이번 출정에서 준 피해와 비중을 본다. 칸을 누르면 자세한 글이 나온다. 열어 둔 동안 게임이 멈춘다. 일시정지 화면에서도 열 수 있다.'
+              '<b>캐릭터 상태창</b>: <b>C</b>(또는 Tab) 키나 오른쪽 아래 <b>상태</b> 버튼. 지금 쓰는 무기·직업 기술·유물·축복·기념품과 능력치, 무기마다 이번 출정에서 준 피해와 비중을 본다. 칸을 누르면 자세한 글이 나온다. 열어 둔 동안 게임이 멈춘다. 일시정지 화면에서는 <b>C</b>나 「상태창」 단추로 연다.'
             )
           ) +
-          r(I.santong, _t('레벨업 화면: 숫자 키로 고르기, <b>R</b> 카드 섞기, <b>X</b> 물리기, <b>B</b> 봉인.')) +
+          r(I.santong, _t('레벨업 화면: 숫자 키로 고르기, <b>R</b> 카드 섞기, <b>X</b> 물리기, <b>B</b> 봉인. 창의 단추는 <b>Tab</b>으로 옮겨 다니고 <b>Enter</b>나 빈칸으로 누를 수도 있다(상태창에서는 Tab이 창을 닫는다).')) +
           r(
             null,
             _t(
@@ -2925,7 +2926,7 @@ function renderHelp() {
         r(
           I.hub,
           _t(
-            '출정이 끝나면 <b>퇴마사 클럽</b>로 돌아온다. 식구와 이야기하고 브랜디를 건네 <b>기념품</b>를 받는다. 지난 출정은 <b>기록관</b>에 날짜와 함께 남는다.'
+            '출정이 끝나면 <b>퇴마사 클럽</b>으로 돌아온다. 식구와 이야기하고 브랜디를 건네 <b>기념품</b>을 받는다. 지난 출정은 <b>기록관</b>에 날짜와 함께 남는다.'
           )
         )
     );
@@ -2942,7 +2943,7 @@ function renderHelp() {
         r(
           I.tele,
           _t(
-            '보스 발밑이 붉게 깜빡이면 돌진·순간이동 같은 큰 기술을 준비 중이다. 붉은 장판과 선 예고를 먼저 피하자. 보스 체력 막대의 금색 눈금(60%, 25%)에서 필살기가 나온다. 눈금 직전에 체력을 채워 두자.'
+            '보스 발밑이 붉게 깜빡이면 돌진·순간이동 같은 큰 기술을 준비 중이다. 붉은 장판과 선 예고를 먼저 피하자. 보스 체력 막대의 금색 눈금(막 보스는 85%, 60%, 25%)에서 필살기가 나온다. 눈금 직전에 체력을 채워 두자.'
           )
         ) +
         r(I.boss, _t('「홀림」에 걸리면 보스 쪽으로 끌려간다. 반대 방향으로 계속 걸으면 버틸 수 있다.'))
@@ -3079,7 +3080,7 @@ function renderHelp() {
       _t('진화하는 법'),
       ul([
         _t('무기를 최대 레벨(5)까지 올린다.'),
-        _t('그 무기의 <b>짝 유물</b>를 하나 이상 갖는다.'),
+        _t('그 무기의 <b>짝 유물</b>을 하나 이상 갖는다.'),
         _t(
           '엘리트·중간 보스·막 보스가 떨군 <b>보물상자</b>를 열면 진화한다. 조건을 갖춘 무기가 여럿이면 한 번에 하나씩 진화한다.'
         ),
@@ -3257,7 +3258,7 @@ function renderHelp() {
     h += hcard(
       _t('퇴마사 클럽과 기념품'),
       _t(
-        '<p>출정이 끝나면 클럽으로 돌아온다. 식구들은 출정을 거듭할수록, 정이 깊어질수록 새 이야기를 들려준다(이야기 버튼에 ! 표시). 브랜디를 건네면 정이 한 칸(최대 다섯 칸) 깊어지고, 처음 건넬 때 <b>기념품</b>를 준다. 출정 준비나 클럽에서 기념품 하나를 차고 나가며, 선술집에서 바꿀 수 있다.</p>'
+        '<p>출정이 끝나면 클럽으로 돌아온다. 식구들은 출정을 거듭할수록, 정이 깊어질수록 새 이야기를 들려준다(이야기 버튼에 ! 표시). 브랜디를 건네면 정이 한 칸(최대 다섯 칸) 깊어지고, 처음 건넬 때 <b>기념품</b>을 준다. 출정 준비나 클럽에서 기념품 하나를 차고 나가며, 선술집에서 바꿀 수 있다.</p>'
       ) +
         Object.keys(NPCS)
           .map(id =>
@@ -3897,8 +3898,12 @@ addEventListener('keydown', e => {
     if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Enter') e.preventDefault();
     return;
   }
-  if (e.code === 'KeyC' || e.code === 'Tab') {
-    if (e.code === 'Tab') e.preventDefault();
+  // v0.82 Tab은 싸우는 중과 상태창에서만 상태창을 여닫는다. 다른 창(멈춤 창도)에서는 단추를 옮겨 다닌다(winTab).
+  // 쓰러지고 결과 창이 뜨기 전에도 붙든다: 넘기면 초점이 주소 칸으로 나가 그 뒤의 글쇠가 게임에 닿지 않는다
+  const tab = e.code === 'Tab' && (!modal || modal === 'status');
+  if (e.code === 'KeyC' || tab) {
+    if (tab) e.preventDefault();
+    if (e.repeat) return; // 누르고 있으면 여닫기를 되풀이하던 것
     if (modal === 'status') closeStatus();
     else if (G && !G.over && (!modal || modal === 'pause')) openStatus();
     return;
@@ -3930,7 +3935,8 @@ addEventListener('keydown', e => {
     e.preventDefault();
     sceneNext();
   }
-  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+  if (modal) winKey(e); // v0.82
+  else if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
 });
 addEventListener('keyup', e => {
   keys[e.code] = false;

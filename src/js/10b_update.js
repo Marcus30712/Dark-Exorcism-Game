@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '게임을 창 두 개에 열어 두어도 실링과 기록이 지워지지 않습니다. 지금 여러 창에 열어 두었다면 모두 다시 시작해 주세요',
-  '출정 중에 뒤로 가면 곧바로 닫히지 않습니다. 멈춘 뒤 나갈지 먼저 묻습니다',
-  '타로 카드 「은둔자」가 열립니다. 사진사로 5차 전직을 하면 받고, 이미 하신 분은 바로 쓸 수 있습니다'
+  '「상」급 퇴마 원정의 보스가 한 번 더 쓰는 필살기가 제자리(체력 95%)를 찾았습니다. 전에는 85%에서 둘이 겹쳤습니다',
+  'PC에서 Tab으로 단추를 옮겨 다니고 Enter로 누를 수 있습니다. 설정의 소리 막대는 화살표로 움직입니다',
+  '이름 셋을 바로잡았습니다: 가호 「쌍둥이와 사자」, 시약 플라스크의 진화 「생명의 영약」, 합공 「로켓 소나기」'
 ];
 const WHATS_NEW_EN = [
-  'Keep the game open in two windows and your shillings and records stay safe. If it is open in several now, restart them all',
-  'Going back in the middle of a night no longer closes the game at once. It pauses and asks first',
-  'The Hermit can be won at last: take the fifth Calling as the Photographer. If you already have, the card is yours now'
+  'In The Long Hunt, the extra deadly art of a Rank High boss now has its own place at 95% health. It used to pile up with another at 85%',
+  'On a computer, move between buttons with Tab and press them with Enter. Arrow keys move the sound sliders',
+  'Three names are set right: The Twins and the Lion, Elixir of Life (Reagent Flask) and A Shower of Rockets (fusion)'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)
@@ -44,7 +44,7 @@ function updWelcome() {
   if (verNewer(v, GAME_VER)) {
     UPD.later = v;
     toast(_t('새 판이 아직 퍼지는 중입니다. 잠시 뒤 다시 해 주세요'));
-  } else toast(_t('{v}로 바뀌었습니다. 기록은 그대로입니다', {v: GAME_VER}));
+  } else toast(_t('{v:로} 바뀌었습니다. 기록은 그대로입니다', {v: GAME_VER}));
 }
 function verNewer(a, b) {
   if (!a || !b) return false;
@@ -123,6 +123,7 @@ addEventListener('keydown', e => {
   if (!UPD.open) return;
   e.stopImmediatePropagation();
   if (e.code === 'Escape') $('#updLater').onclick();
+  else winTab(e); // v0.82 팝업의 단추 둘 사이에서만
 }, true);
 $('#updCheckBtn').onclick = () => checkUpdate(true);
 $('#updVer').textContent = GAME_VER;

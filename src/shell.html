@@ -48,7 +48,8 @@ img{max-width:100%}
 html,body{margin:0;height:100%;overflow:hidden;word-break:keep-all;overflow-wrap:break-word;font-size:14px;background:var(--ink);color:var(--paper);font-family:var(--f-body);-webkit-user-select:none;user-select:none;touch-action:none}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#overlay:focus{outline:none}/* v0.82 글쇠로 창을 굴릴 때만 초점을 받는다 */
 
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(var(--sat) + 6px) 16px 0;pointer-events:none;display:flex;flex-direction:column;gap:6px}
 .xpbar{position:relative;height:12px;background:#0b090e;border:1px solid var(--line)}
@@ -437,7 +438,7 @@ html[lang="en"] .tile{font-size:13.5px}
 /* ── v0.63 선술집 한 화면 ──
    휴대폰: 그림은 남는 높이만큼만(긴 화면에서는 크게, 짧은 화면에서는 띠). 「길 떠나기」는 늘 화면 아래에 붙어 있다
    넓은 화면: 왼쪽에 그림 · 제목 · 「길 떠나기」, 오른쪽에 물건. 낮은 화면(눕힌 휴대폰)에서는 물건을 두 줄로 세운다 */
-#overlay:has(#tavern:not([hidden])){background:rgba(10,8,14,.9);padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px))}
+#overlay:has(#tavern:not([hidden])){padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px))}
 #tavern{gap:8px;padding-block:0;min-height:100%;margin-block:0;justify-content:center}
 #tavern .tavhost{flex:1 1 78px;min-height:78px;max-height:min(49vw,200px);overflow:hidden;container-type:size}
 #tavern .tavhost img{display:block;position:absolute;inset:0;height:100%;object-fit:cover;object-position:0 27%}/* 늘어난 칸의 높이를 %로 읽지 못하는 사파리에서도 칸에 꼭 맞게(그냥 두면 얼굴 아래가 잘린다) */
@@ -624,7 +625,6 @@ html[lang="en"] #prep h2{display:none}/* 영어 제목은 이 너비에서 두 �
 /* ── v0.65 펫 고르기 · 수련장 한 화면 ──
    펫: 넓은 화면은 카드 셋이 나란히 있고 카드를 누르면 바로 정해진다(누르는 단추 .pk가 카드를 덮는다). 휴대폰은 위의 칸(.pettabs)으로 하나씩 살펴보고 아래의 「… 함께 간다」로 정한다
    수련장: 제목과 실링 한 줄 · 탭 둘 · 공통 수련은 한 줄에 두 길과 값(.up3, 붉은 테가 고른 길) · 아래에 붙은 「돌아가기」. 눕힌 휴대폰에서는 「돌아가기」까지 맨 위 한 줄 */
-#overlay:has(#petpick:not([hidden])){background:rgba(10,8,14,.9)}
 #overlay:has(#shop:not([hidden])){background:rgba(10,8,14,.8)}
 #overlay:has(#petpick:not([hidden])),#overlay:has(#shop:not([hidden])){padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 #petpick,#shop{gap:8px;padding-block:0;min-height:100%;margin-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 끝의 둘: 아이폰을 눕히면 사파리가 글자를 저절로 키우는 것을 막는다 */
@@ -1320,7 +1320,7 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 /* ── v0.68 멈춤 창 한 화면 ──
    표는 결과 창과 같은 모양(runHTML). 휴대폰은 「계속」이 맨 아래, 싸움 화면의 「정지」가 있던 자리라 그 자리를 다시 누르면 이어진다(틀에는 「계속」이 먼저 있고 order로 내린다. PC에서는 틀의 차례대로 왼쪽 첫 단추). 나머지 넷은 그 위에 한 줄.
    「출정 포기」는 두 글을 겹쳐 두고 되묻는 동안(.sure)만 바꿔 보인다 → 단추의 크기가 그대로다. 넘치면 fitWin이 f1 → f2 */
-#overlay:has(#pause:not([hidden])){background:rgba(10,8,14,.9);padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+#overlay:has(#pause:not([hidden])){padding-block:max(10px,var(--sat)) max(10px,env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 #pause{gap:10px;padding-block:0;min-height:100%;margin-block:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #pause h2{font-size:24px;line-height:1.2}
 #pause .big3 .l{font-size:13px;line-height:25px}
@@ -1379,8 +1379,8 @@ html[lang="en"] .ar-cls .vds>.vd.on,html[lang="en"] .all .ar-cls .vds>.vd{grid-t
 }
 /* ── v0.75 유물상 · 대장장이의 바꾸는 창(#pick.trade) ──
    카드는 레벨업과 같은 틀(그림 | 이름과 꼬리표 / 효과 / 진화 짝, 10_ui.js의 cardHTML)이고, 「그만두기」는 늘 맨 끝의 납작한 카드다. 꼬리표의 색: 붉은 것은 내려놓으면 진화를 잃음(.need), 초록은 내려놓아도 됨(.free), 금색은 지금 가진 것과 짝(.pair)
-   제목 뒤로 싸움 화면의 글자가 비치지 않게, 싸움 중에 뜨는 창들의 배경을 선술집처럼 짙게(위쪽은 더 짙게) 덮는다. 창을 더하면 trade_fit.py의 BACK에도 */
-#overlay:has(:is(#pick,#bless,#chest,#help,#codex):not([hidden])){background:linear-gradient(rgba(10,8,14,.97) calc(130px + var(--sat)),rgba(10,8,14,.9) calc(220px + var(--sat)))}
+   제목 뒤로 싸움 화면의 글자가 비치지 않게, 싸움 중에 뜨는 창들의 배경을 짙게(위쪽은 더 짙게) 덮는다. v0.82 펫 고르기 · 선술집 · 멈춤 창도. 창을 더하면 trade_fit.py의 BACK에도 */
+#overlay:has(:is(#pick,#bless,#chest,#help,#codex,#petpick,#tavern,#pause):not([hidden])){background:linear-gradient(rgba(10,8,14,.97) calc(130px + var(--sat)),rgba(10,8,14,.9) calc(220px + var(--sat)))}
 #pick .pknote{margin:0;color:var(--gold);font-size:14px;line-height:1.5;text-align:center;text-wrap:balance}
 #pick.trade .evo.need .et,#pick.trade .evo.free .et{padding:0 6px;background:#9c1f26;color:#fff;font-size:11px;line-height:18px;white-space:nowrap}
 #pick.trade .evo.free .et{background:#2f6b5a}

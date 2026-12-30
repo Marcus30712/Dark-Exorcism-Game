@@ -201,7 +201,14 @@ function langRunRefresh() {
   } catch (e) {}
   try {
     hud();
+    refreshSlots(); // v0.82 퇴마사 이름과 무기 칸의 풍선 글
   } catch (e) {}
+  // v0.82 떠 있던 알림과 말풍선은 앞 언어로 쓰였다. 창을 닫으면 남은 시간(길어야 3초)만큼 다시 보이므로 걷는다
+  $('#toast').innerHTML = '';
+  G.bossSay = null;
+  const guests = G.hid && Array.isArray(G.hid.C) ? G.hid.C : []; // 가면무도회의 손님들
+  for (const o of [G.ev, G.shrine, G.anom, G.trace, G.dk, G.hid, ...guests]) if (o) o.say = o.edgeSay = null;
+  for (const g of G.gfx || []) g.txt = '';
   try {
     $('#pauseStats').innerHTML = statHTML();
     $('#pauseBuild').innerHTML = buildHTML();
