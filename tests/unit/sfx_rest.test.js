@@ -514,7 +514,7 @@
       for (const [fx, k] of [['storm', 's_gust'], ['downpour', 's_bolt']]) {
         field();
         earFoes(8, 1e6);
-        G.sky = {k: 'usa', fx, n: '', t: 20, tk: 0.5};
+        G.sky = {k: 'usa', fx, t: 20, tk: 0.5};
         hear('정령의 힘 ' + fx, k, () => {}, {after: 200, step: true, ready: true});
       }
     }

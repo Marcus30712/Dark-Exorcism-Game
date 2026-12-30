@@ -2162,7 +2162,7 @@ function hud() {
       p: G.helper ? _t('출현') : G.jw.cd50 > 0 ? Math.ceil(G.jw.cd50) + 's' : _t('대기'),
       p2:
         G.sky && G.sky.t > 0
-          ? `<br><span style="color:${SKY[G.sky.k].col}">${SKY[G.sky.k].n}·${G.sky.n} ${Math.ceil(G.sky.t)}s</span>`
+          ? `<br><span style="color:${SKY[G.sky.k].col}">${SKY[G.sky.k].n}·${skyFx().n} ${Math.ceil(G.sky.t)}s</span>`
           : '',
       p3: G.path
         ? _t('<br><span style="color:{p}">길 끝: {s}{p2}</span>', {
@@ -2450,8 +2450,10 @@ if (LAB) {
   };
 }
 function start() {
+  const l = meta.set.lang;
   setLang(detectLang(), false);
-  meta.set.lang = LANG; // v0.45 정해진 언어를 기억(다음 저장 때 함께 적힘) → 다음에 열어도 같은 언어
+  meta.set.lang = LANG; // v0.45 정해진 언어를 기억 → 다음에 열어도 같은 언어
+  if (l !== LANG) saveMeta(); // v0.82 바로 적는다: 다음 저장까지 미루면, 보기만 하고 나갔다 온 사람에게 다른 언어로 열린다
   bindLangSw();
   renderTitle();
   if (LAB) openLab();

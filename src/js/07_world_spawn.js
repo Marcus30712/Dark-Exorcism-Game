@@ -1227,6 +1227,9 @@ function updDps(dt) {
     if (b.length > 20) b.shift();
   }
 }
+/* v0.82 필살기 한 번 더(불운 10 · 「상」 원정): 비어 있는 자리에 하나 더한다. 이미 있는 눈금과 겹치면 둘을 몰아 쓰거나 하나를 빠뜨린다.
+   첫 자리는 맨 위(세 번 바뀌는 보스는 95%, 나머지는 85%), 둘이 함께면 끝자락 10% */
+const ultMore = (U, D) => [...U, [D.p3 ? 0.95 : 0.85, 0.1].find(u => !U.includes(u))].sort((a, b) => b - a);
 function spawnBoss(id, isMid) {
   const s = curStg(),
     D = BOSS[id],
@@ -1248,7 +1251,7 @@ function spawnBoss(id, isMid) {
   let ults = [];
   if (!isMid) {
     ults = (D.p3 ? [0.85, 0.6, 0.25] : D.thr || [0.6, 0.25]).slice();
-    if (G.mods.extraUlt) ults.unshift(D.p3 ? 0.95 : 0.85);
+    if (G.mods.extraUlt) ults = ultMore(ults, D);
   } else if (G.mods.midUlt) ults = D.midP2 ? [0.75, 0.25] : [0.5]; // v0.47 모습마다 한 번
   const e = spawnEnemy(id, G.P.x + Math.cos(a) * R0, G.P.y + Math.sin(a) * R0, {
     boss: true,
@@ -2360,6 +2363,8 @@ const SKY = {
   }
 };
 const SKY_T = 30;
+/* v0.82 지금 받은 가호. 이름을 적어 두지 않고 표에서 읽어야 판 도중에 언어를 바꿔도 함께 바뀐다 */
+const skyFx = () => SKY[G.sky.k].fx.find(f => f.id === G.sky.fx);
 function skyOn(id) {
   return G.sky && G.sky.t > 0 && G.sky.fx === id;
 }
@@ -2373,7 +2378,7 @@ function skyArrive() {
     k = keys[(rand() * keys.length) | 0],
     god = SKY[k],
     f = god.fx[(rand() * god.fx.length) | 0];
-  G.sky = {k, fx: f.id, n: f.n, t: SKY_T, tk: 1};
+  G.sky = {k, fx: f.id, t: SKY_T, tk: 1};
   G.skyGod = {k, x: P.x + 40, y: P.y + (k === 'usa' ? 4 : -60), t: 4.5}; // v0.33 운디네는 바닥에서
   G.rs.sky = (G.rs.sky || 0) + 1;
   recompute();

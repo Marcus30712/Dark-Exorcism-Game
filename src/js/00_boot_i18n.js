@@ -32,7 +32,7 @@ let S = 3,
 
 /* ======================= 언어 (v18.0) =======================
    한국어 원문이 곧 열쇠다. _t('원문', {변수}) → 한국어면 원문, 영어면 I18N.en[원문](src/i18n/en/*.json)에 변수를 끼워 넣는다.
-   끼워 넣기 {name}, 한국어 조사 {name:을}·{name:으로}·{name:이}·{name:은}·{name:과} (마지막 글자가 한글이 아니면 받침 없음).
+   끼워 넣기 {name}, 한국어 조사 {name:을}·{name:으로}·{name:이}·{name:은}·{name:과}·{name:이라} (숫자는 읽는 소리로, 그 밖에 한글이 아닌 글자는 받침 없음).
    같은 원문이 뜻이 다를 때만 '원문|꼬리표'. 데이터 표는 applyLang()이 사전으로 덧씌운다. 설계: docs/specs/2026-10-24-다국어.md */
 const I18N = {en: {}};
 let LANG = 'ko';
@@ -40,14 +40,14 @@ let tMissed = false;
 const FD = () =>
   LANG === 'en' ? '"IM Fell English","Song Myung",Georgia,serif' : '"Song Myung", serif'; // 캔버스 제목 글꼴
 const jongOf = w => {
-  w = String(w);
+  w = String(w).replace(/\d$/, d => '영일이삼사오육칠팔구'[d]); //i18n-skip v0.82 숫자는 읽는 소리에 맞춘다(3으로 · 4로)
   const c = w.charCodeAt(w.length - 1) - 0xac00;
   return c >= 0 && c < 11172 ? c % 28 : 0;
 };
 // prettier-ignore
-const JOSA={'을':['을','를'],'를':['을','를'],'이':['이','가'],'가':['이','가'],'은':['은','는'],'는':['은','는'],'과':['과','와'],'와':['과','와']}; //i18n-skip 조사 표(번역하지 않음)
+const JOSA={'을':['을','를'],'를':['을','를'],'이':['이','가'],'가':['이','가'],'은':['은','는'],'는':['은','는'],'과':['과','와'],'와':['과','와'],'이라':['이라','라']}; //i18n-skip 조사 표(번역하지 않음)
 function fillT(s, v, ko = true) {
-  return s.replace(/\{(\w+)(?::(을|를|이|가|은|는|과|와|으로|로))?\}/g, (m, k, j) => {
+  return s.replace(/\{(\w+)(?::(을|를|이|가|은|는|과|와|으로|로|이라))?\}/g, (m, k, j) => {
     if (!v || !(k in v)) return m;
     const x = String(v[k]);
     if (!j || !ko) return x; // 영어 문구에 {x:을}이 남아도 조사를 붙이지 않음

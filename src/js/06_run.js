@@ -379,7 +379,7 @@ const FUSE = [
     id: 'f_volley',
     a: 'revolver',
     b: 'congreve',
-    n: '일제 사격',
+    n: '로켓 소나기',
     cd: 5,
     d: '5초마다 로켓 여섯 발이 하늘에서 괴물 위로 떨어진다.',
     fx(P) {
@@ -751,7 +751,7 @@ function endlessCards() {
         {
           p: (1.9 ** n).toFixed(1),
           p2: (1.3 ** n).toFixed(1),
-          p3: n * 25
+          p3: Math.round((1.25 ** n - 1) * 100) // v0.82 바퀴마다 곱으로 쌓인다(아래 M.coin)
         }
       ),
       f: () => {
@@ -861,7 +861,7 @@ function rushRound() {
           G.mods.borrow = ob;
           const e = G.boss;
           e.hp = e.maxHp = e.maxHp * g.hp;
-          if (g.ult) e.ults.unshift(0.85);
+          if (g.ult) e.ults = ultMore(e.ults, e.def); // v0.82
           toastBig(_t('{p}번째 원정 · {n}급', {p: r + 1, n: g.n}), EN[id].n);
         }
       };

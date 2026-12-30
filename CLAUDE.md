@@ -8,7 +8,11 @@
 - 코드 속 괴물·별자리·타로 이름표(id)는 조선퇴마록 것 그대로다(예: `gumiho` = 흡혈 귀부인). 화면 이름은 표의 `n`·`name`. 짝은 `docs/sources.md`와 `tools/reskin_*.py`에 있다.
 - 영어(v0.45): 화면 글을 더하거나 고치면 `src/i18n/en/*.json`에 영어를 같이 넣는다(열쇠 = 한국어 원문 그대로. `{자리표시}`와 태그를 지킨다). 빠지면 `i18n_en` 시험이 잡고, 화면에서 한글이 남거나 넘치는지는 `python3 tests/browser/lang_en.py <그림 폴더>`로 잰다. 한국어 화면의 넘침은 끝에 `ko`를 붙인다. 한 낱말이 자리에 따라 다르게 번역되면 `원문|꼬리표`. 말투는 19세기 고딕풍, 이름은 이미 있는 번역을 따른다. 번역된 글을 `「`나 한글로 가르는 코드는 쓰지 않는다. 「막 이름」은 `actT()`, 이름 따옴표는 `qt()`. 판을 낼 때 `WHATS_NEW_EN`도 고친다. 브라우저 시험은 `locale`을 꼭 적는다(안 적으면 영어로 열림).
   - 언어를 바꿀 수 있는 화면(시작 화면·설정)에 코드가 나중에 넣는 안내 글은 `el.textContent = _t(…)`가 아니라 **`l10nSay(el, () => _t(…))`**로 넣는다(v0.59, `11_lang_switch.js`). 그래야 언어를 바꿀 때 다시 써진다. 화면을 통째로 다시 그리는 자리(`renderTitle`·`openSettings`)는 그대로 두면 된다. 시험 `lang_said`, 브라우저 `lang_flip.py`.
+  - 처음 켤 때 정한 언어는 `start()`가 그 자리에서 저장한다(v0.82, `lang_stay` 시험). 켜기만 해도 저장이 적히므로, 저장이 있는지로 「예전부터 하던 사람」을 가리지 않는다(`savePlayed`).
 - 줄바꿈(v0.59): `src/shell.html`의 `html,body`에 `word-break:keep-all;overflow-wrap:break-word`를 두어 게임 전체가 띄어쓴 곳에서만 줄을 바꾼다. 새 창에 따로 적지 않는다. `overflow-wrap:anywhere`는 좁은 칸에서 영어 낱말을 자르므로 쓰지 않는다. `lang_en.py`가 95 화면과 싸움 화면의 막 이름에서 잘린 낱말을 잰다(두 언어).
+- 화면 글의 조사(v0.82): 바뀌는 값 뒤의 조사는 그냥 적지 않고 `{이름:을}`처럼 자리표시 안에 적는다(을 · 이 · 은 · 과 · 으로 · 이라. 숫자는 읽는 소리에 맞춘다: `Lv 3으로`). 꼬리표나 따옴표 뒤의 조사는 그 앞 낱말에 맞춘다. 둘 다 `josa_text` 시험이 모든 화면 글을 훑는다.
+- 이름은 겹치지 않게 짓는다(v0.82): 무기 · 진화 · 합공 · 전직 기술 · 궁극 오의의 이름이 두 언어에서 저마다 다른지, 쌍성의 가호 이름의 별자리가 맞는지, 안내서와 카드의 숫자가 규칙과 같은지는 `text_facts` 시험이 본다. 규칙의 숫자를 바꾸면 글도 함께 바꾼다.
+- 판에 적어 두는 것(`G`)에는 이름(번역되는 글)을 넣지 않고 이름표를 넣어 쓸 때마다 표에서 읽는다(v0.82, `skyFx()`). 적어 두면 판 도중에 언어를 바꿔도 그대로 남는다. 이미 그려 둔 화면 글은 `langRunRefresh`(11)에서 다시 쓰고, 3초 안에 사라지는 말풍선과 알림은 거기서 거둔다(말풍선을 새 자리에 두면 그 목록에도 넣는다). 시험 `lang_run`, 브라우저 `lang_flip.py`.
 - 「복사」 단추는 `copyText(글상자, 글, 됐을 때, 안 됐을 때)` 하나를 쓴다(v0.59, `05_meta_save.js`).
 - 규칙·수치는 조선퇴마록 v22.8과 같게 유지한다(`professor` 시험이 지킨다). 밸런스를 바꾸려면 먼저 사용자에게 묻는다. 승인된 예외(v0.38 실링): 떨어질 확률 0.875%·나무통 실링 24.5%(v0.46에 30% 더 줄임), 돈주머니 +10%, 미끼 +15%, 처치 보너스 150마리마다, 수련장 값 2배, 천칭자리 0.5실링(v0.40) (`economy` 시험이 지킨다), 유물상 · 대장장이의 셋 가운데 하나는 짝이 맞음(v0.75, `swap_mates`).
 - 예외(v0.7~, 사용자 승인): 강적의 **공격 모양**은 종마다 따로 만든다(막 보스 `src/js/07b_boss_kits.js`, 중간 보스 `07c_mid_kits.js`, 엘리트 `08c_elite_kits.js`, 그림 `07a_boss_art.js`, 초안 `docs/attack-draft.md`). 체력·피해량 숫자는 여전히 그대로.
@@ -46,6 +50,10 @@
   - 고치면 `python3 tests/browser/traces.py`로 밝기·가독성·속도를 잰다. 부서진 건물의 너비는 34칸을 넘을 수 없고, 넓을수록 드물게 나온다.
 - 저장(v0.81): **진행(`meta`)을 바꾸는 코드는 바꾼 그 자리에서 `saveMeta()`를 부른다.** 다른 탭이 저장한 것이 있으면 `metaSync()`(`10d_tabs.js`)가 들고 있던 진행을 통째로 바꾸므로, 안 적고 들고 있던 것은 사라진다(`meta_saved` 시험이 소스를 훑어 저장하지 않는 함수를 찾는다. 부르는 쪽이 저장하는 도우미는 그 시험의 `HELPERS`에 까닭과 함께 적는다). 새 저장 칸의 기본값은 `metaFill`(`05_meta_save.js`)에 한 줄: 켤 때와 받아 올 때 함께 쓴다. `meta.set`이나 `meta.hub`를 새 것으로 바꿔 끼우지 않는다(단추들이 그 칸을 붙들고 있다). 시작 화면 쪽에 새 창을 만들면 `SYNC_DRAW`에 다시 그리는 법을 적는다. 고치면 `python3 tests/browser/two_tabs.py`(진짜 탭 둘. 사파리 엔진은 끝에 `wk`).
 - 과업의 상에 `unlock`을 더하면 이미 이룬 사람에게도 켤 때 저절로 열린다(`metaFill`, v0.81). 잠긴 무기 · 카드 · 퇴마사를 더하면 여는 과업도 넣는다(`unlock_all` 시험). 상이 둘이면 글을 `실링 150<br>타로 카드 · 은둔자`처럼 두 줄로 적는다.
+- 창이 떠 있을 때의 글쇠(v0.82, `10f_win_keys.js`): 화살표 · 빈칸 · `Enter`는 브라우저에 맡기고, **`Tab`은 `winTab`이 직접 옮긴다**(맡기면 크롬은 앞 창에서 누른 단추의 자리부터 세어 주소 칸으로 나가고, 거기서 `Enter`를 누르면 새로 고쳐져 판을 잃는다). 싸우는 중과 상태창에서만 `Tab`이 상태창을 여닫는다.
+  - 새 창에 따로 할 일은 없다. 누를 수 있는 것은 `<button>`이나 `<input>`으로 만들고(글자나 그림에 `onclick`만 달면 자판으로 갈 수 없다), **누르면 새로 그려지는 단추에는 이름표(`id`)를 단다**: 이름표로 초점을 되돌리고, 그 단추를 더 누를 수 없으면 아무것도 고르지 않는다. 옆의 단추로 옮겨 주면 이어 누르던 빈칸이 다른 것을 산다(v0.82에 검토자가 찾음: 스튜를 사다가 봉인 밀랍을 사고 길을 떠났다).
+  - 창을 여닫는 것은 `show()` 하나뿐이라 `keyShow`가 거기서 불린다(걷다가 뜬 창이 저절로 내려가지 않게, 이어진 레벨업에서 앞에 고른 자리가 저절로 골라지지 않게).
+  - 초점은 글쇠를 누를 때만 옮긴다(휴대폰에는 아무 일도 없어야 한다). 고치면 `python3 tests/browser/win_keys.py`와 끝에 `wk`(진짜 글쇠를 누르는 `xdotool`이 있어야 함), 단위 시험 `win_keys`.
 - 뒤로 가기(v0.81, `10e_back.js`): 출정 중의 `click`과 `keydown`이 방문 기록에 문턱(`history.pushState`)을 둘 두고, `popstate`가 멈추고 묻는다. 나갈 때는 딛고 선 문턱까지 세어 `history.go(-1 - backOn)`. **사람이 누른 그 순간에만 둔다**: 사파리는 저절로 만든 문턱을 그 앞의 화면까지 묶어 건너뛴다. 아이폰 홈 화면 앱(앞 화면이 없음)에는 두지 않는다. 고치면 `python3 tests/browser/back_guard.py <그림 폴더>`(사파리 엔진은 끝에 `wk`). 방문 기록을 쓰는 것을 더 넣을 때는 이 파일과 함께 본다. 물음 창이 떠 있을 때 또 뒤로 가면 크롬은 그 창을 걷고 뒤로 간다(시험의 가짜 방문 기록에도 있다).
 - 조합 시험장(`?combo`)은 파일로 열었거나 `localhost`에서만 열린다(`labOk`, v0.81). 개발용 화면을 더하면 이것으로 가린다. 완전판은 `fullOn()`만이 정하고, 다른 스위치로 풀지 않는다.
 - 시작 화면과 설정(v0.57, 설계 `docs/superpowers/specs/2026-12-25-title-settings-tidy-design.md`)의 움직임은 `src/js/10c_tidy.js`, 틀과 모양은 `src/shell.html`(모양 규칙 끝의 「v0.57」 묶음).
@@ -85,7 +93,7 @@
   - 고치면 위의 `windows_fit.py` · `windows_wk.py` · `same_ui.py pause …`와 단위 시험 `pause_window`.
 - 유물상 · 대장장이의 바꾸는 창(v0.75, 설계 `docs/superpowers/specs/2026-12-28-trade-pairs-design.md`): `openSwap` → `openPick(…, trade)`(다섯째 값을 넘기면 `#pick.trade`). 카드의 틀은 레벨업과 같은 `cardHTML`. 내려놓을 것의 표시는 `swapMark`, 들어올 것의 짝은 `swapPair`, 짝이 맞는지는 `swapFits`, 짝 보장은 `swapSure`, 기다리는 것은 `swapWait`(`10_ui.js`). 진화 조건을 바꾸면 이것들과 `evoState`를 함께 본다.
   - 창 맨 위의 영어 꼬리표(`openPick`의 첫 값, `.eyebrow`)는 `_t()`를 거치지 않는다. 새로 적으면 `no_joseon`의 로마자 목록이 본다.
-  - 싸움 중에 뜨는 창을 더하면 `#overlay:has(…)`의 짙은 배경에도 넣는다(기본 74%는 위쪽의 싸움 글자가 비친다). 고치면 `python3 tests/browser/trade_fit.py <그림 폴더> <글꼴 도우미 폴더> [너비x높이 …]`(5분쯤)와 사파리 엔진의 `trade_wk.py`.
+  - 싸움 중에 뜨는 창을 더하면 `#overlay:has(…)`의 짙은 배경과 `trade_fit.py`의 `BACK`에도 넣는다(기본 74%는 위쪽의 싸움 글자가 비친다. 고르게 90%로 덮어도 시계가 보여 v0.82에 펫 고르기 · 선술집 · 멈춤 창도 이 배경으로 옮겼다). 고치면 `python3 tests/browser/trade_fit.py <그림 폴더> <글꼴 도우미 폴더> [너비x높이 …]`(5분쯤)와 사파리 엔진의 `trade_wk.py`.
 - 아이폰의 홈 화면 앱(v0.75): **화면 위쪽의 여백은 `env(safe-area-inset-top)`가 아니라 `var(--sat)`로 쓴다**(상태 표시줄 + iOS 26의 흐린 띠 36점 `--blur`). 이름표 `html.iosapp`은 `10c_tidy.js`가 `navigator.standalone`으로 붙이고, `min-height`가 맨 아래의 빈 띠를 없앤다. 고치면 `python3 tests/browser/ios_app.py <그림 폴더> <글꼴 도우미 폴더>`. 창 시험의 「앱 세움」 크기(`prep_fit.py`의 `SAFE`)도 흐린 띠까지 비운 값이다. `apple-mobile-web-app-status-bar-style`은 앱을 추가할 때만 읽히므로 바꿔도 이미 깐 사람에게는 닿지 않는다(다시 깔면 기록이 사라질 수 있다).
 - 괴물 도감의 차례는 `dogamOf`(일반 → 엘리트 → 중간 보스 → 막 보스, v0.75, `dogam_order` 시험).
 - 퇴마 수첩(v0.76, 설계 `docs/superpowers/specs/2026-12-28-bestiary-cards-design.md`): 네 탭이 머리(제목 · 센 수 · 탭)와 「돌아가기」(`.pgo`)를 함께 쓴다. 과업 · 괴이록 · 결말은 내려 보는 목록이고, 괴물 도감(`#codex.dgon`)은 **한 화면**이다: 막 줄 → 괴물 줄 → 카드. 코드는 `src/js/10c1_dogam.js`, 모양은 모양 규칙 끝의 「v0.76」 묶음.
@@ -130,7 +138,7 @@
   - 홍보 영상 `docs/assets/promo/`는 `tools/promo.py`가 만든다. 영상은 게임에 넣지 않는다.
 - 싸움터의 퇴마사는 `PX8`로 80% 크기를 다시 칠한 그림(v0.24).
 - 끝없는 밤의 규칙은 `src/js/06b_night_rules.js`의 `NIGHT` 표(고른 것은 `G.night`). 막 길이는 `STAGE_T`가 아니라 `stageLen()`으로 읽는다(조급한 밤). 2~4바퀴 이야기는 `NIGHT_STORY`, 배경은 `SCENE_PNG.n1~n3`.
-- 보스 2페이즈는 `src/js/07f_boss_phase2.js`(표 `BOSS[id].p2`, 그림 `BIG[id]`, 변신 `G.morph`, 새 기술의 예고 시간은 `p2t()`로 감싼다). 6~10막은 `07g_boss_phase2b.js`. 3단계(체력 70·40%는 `PHASE_AT`, 단계별 초당 피해 상한은 `PHASE_CAP`, v0.30)는 표 `BOSS[id].p3`·그림 `BIG[id].p3`, 1~5막은 `07h_boss_phase3.js`(v0.28), 6~10막은 `07i_boss_phase3b.js`(v0.29). `e.p2`는 변신한 횟수(0·1·2), 지금 표는 `phaseNow(e)`. 막 보스 열은 모두 큰 그림이라 「2배」 설정에서도 1배로 그린다.
+- 보스 2페이즈는 `src/js/07f_boss_phase2.js`(표 `BOSS[id].p2`, 그림 `BIG[id]`, 변신 `G.morph`, 새 기술의 예고 시간은 `p2t()`로 감싼다). 6~10막은 `07g_boss_phase2b.js`. 3단계(체력 70·40%는 `PHASE_AT`, 단계별 초당 피해 상한은 `PHASE_CAP`, v0.30. 필살기의 눈금은 85·60·25%, 「한 번 더」는 `ultMore`가 비어 있는 자리에 더한다: 불운 10과 「상」 원정이 함께 쓴다, v0.82, `rush_ults` 시험)는 표 `BOSS[id].p3`·그림 `BIG[id].p3`, 1~5막은 `07h_boss_phase3.js`(v0.28), 6~10막은 `07i_boss_phase3b.js`(v0.29). `e.p2`는 변신한 횟수(0·1·2), 지금 표는 `phaseNow(e)`. 막 보스 열은 모두 큰 그림이라 「2배」 설정에서도 1배로 그린다.
 - 퇴마사 기술의 새 그림은 `src/js/13b_skill_looks.js`(`LOOK`, 효과 종류 `halo`·`puff`·`stamp`·`scroll`·`pillar`·`stakes`). 새 기술을 넣거나 그림을 고치면 `python3 tests/browser/skill_looks.py`로 눈에 보이는지 잰다.
 - 체험판(제1~3막·원정 3번, `TRIAL_END`)과 완전판은 `src/js/05c_trial.js`(`fullOn()`·`trialStop()`·`rushEnd()`, v0.32). **완전판 코드 원문은 저장소·LOG·PR·커밋 글 어디에도 적지 않는다.** 바꿀 때는 `node tools/full_code.js <새 코드>` 뒤 빌드. 시험 틀은 완전판으로 돌고 `trial` 시험만 체험판을 본다.
 - 막 보스의 말은 `src/js/07k_boss_talk.js`의 `BOSS_SAY`(등장 `in`·변신 `p2`/`p3`·죽음 `end`, 세 마디씩. 변신은 `BOSS[id].p2.say`가 「」로 시작하면 그것까지 셋). 운디네 그림도 같은 파일(`UNDINE`). 실프·님부스와 정령 그리기(`SPIRIT`·`drawSky`)는 `07l_spirits.js`(v0.37).

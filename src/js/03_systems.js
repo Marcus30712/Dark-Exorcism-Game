@@ -418,7 +418,7 @@ function updCall(dt) {
 
 /* ---- 쌍성의 가호 ---- */
 const DUO = {
-  yongho: {a: 'cheongryong', b: 'baekho', n: '사자와 물병', d: '공격이 8% 확률로 벼락 발톱을 내리친다.'},
+  yongho: {a: 'cheongryong', b: 'baekho', n: '쌍둥이와 사자', d: '공격이 8% 확률로 벼락 발톱을 내리친다.'},
   suhwa: {a: 'jujak', b: 'hyeonmu', n: '불과 물', d: '등껍질이 피해를 막으면 둘레에 불길이 터진다. 등껍질 대기 −3초.'},
   sancheon: {a: 'sansin', b: 'seonghwang', n: '대지의 기운', d: '체력이 80% 이상이면 공격력 +25%.'},
   bokrok: {a: 'eopsin', b: 'jowang', n: '풍요', d: '실링을 주울 때 4% 확률로 빵, 2% 확률로 행운 주머니가 나온다.'},
@@ -883,7 +883,7 @@ const WD = {
     lock: 1,
     max: 5,
     evo: 'hipflask',
-    evoName: '만병통치약',
+    evoName: '생명의 영약',
     evoDesc: '끓는 영약이 괴물을 녹이고, 그 위에 선 나는 기운을 되찾는다.',
     desc: ['시약을 뿌려 그 자리의 괴물을 녹인다.', '범위 +10%', '웅덩이 +1', '피해 +, 지속 +', '웅덩이 +1, 빨라짐'],
     upd(w, dt, P) {
