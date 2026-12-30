@@ -5,7 +5,7 @@
 {
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); }, fsM = require('fs');
   const HELPERS = {
-    'meta': '선언', '{': '켤 때 읽음', 'normSet': '모양 바로잡기', 'metaSync': '받아 옴', 'metaTake': '받아 옴', 'start': '정해진 언어(다음 저장 때 함께)',
+    'meta': '선언', '{': '켤 때 읽음', 'normSet': '모양 바로잡기', 'metaSync': '받아 옴', 'metaTake': '받아 옴',
     'recordClear': 'openEndless와 endGame이 저장', 'mergeRun': 'endGame이 저장', 'archiveRun': 'endGame이 저장', 'grantReward': 'checkTasks가 저장',
     'endlessCards': '조선판의 2부에서만 쓰는 칸(이 게임에서는 불리지 않음)'
   };

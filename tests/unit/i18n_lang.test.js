@@ -5,7 +5,7 @@ delete meta.set.lang;saveHad=false;
 nav('ko-KR');ok(detectLang()==='ko','처음 + 한국어 기기 → 한국어');nav('ko');ok(detectLang()==='ko','ko → 한국어');
 nav('en-US');ok(detectLang()==='en','처음 + 영어 기기 → 영어');nav('fr-FR');ok(detectLang()==='en','처음 + 프랑스어 기기 → 영어');nav('zh-CN');ok(detectLang()==='en','처음 + 중국어 기기 → 영어');
 nav(undefined);ok(detectLang()==='ko','기기 언어를 모르면 한국어');
-saveHad=true;nav('en-US');ok(detectLang()==='ko','예전 저장이 있고 고른 적이 없으면 기기가 영어여도 한국어');
+saveHad=true;nav('en-US');ok(detectLang()==='en','저장이 있어도 한 번도 하지 않은 것이면 기기의 언어(lang_stay 시험)');meta.stats.kills=9;ok(detectLang()==='ko','해 본 적이 있는데 고른 언어가 없는 저장이면 기기가 영어여도 한국어');
 meta.set.lang='en';nav('ko-KR');ok(detectLang()==='en','고른 값이 기기보다 우선');meta.set.lang='xx';ok(detectLang()==='ko','엉뚱한 저장값은 무시');meta.set.lang='zh';ok(detectLang()==='ko','없앤 언어(zh)도 무시');
 const coins=meta.coins,ups=JSON.stringify(meta.up);
 const n0=WD.inkshot.name,d0=WD.inkshot.desc[1];

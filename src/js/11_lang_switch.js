@@ -1,8 +1,10 @@
 /* ======================= 언어 바꾸기 (v18.0 · 영어 v0.45) =======================
-   detectLang: 고른 언어(ko·en) → 예전부터 하던 사람(고른 적 없는 저장이 있음)은 한국어 그대로 → 처음이면 기기 언어가 한국어면 한국어, 아니면 영어.
+   detectLang: 고른 언어(ko·en) → 예전부터 하던 사람(해 본 적이 있는데 고른 언어가 없는 저장)은 한국어 그대로 → 처음이면 기기 언어가 한국어면 한국어, 아니면 영어.
    applyLang: 데이터 표와 화면 틀의 한국어를 사전(I18N[LANG])으로 덧씌운다. 원문은 따로 기억해 한국어로 돌아갈 때 되돌린다.
    번역이 빠짐없는지는 시험 i18n_en 이 본다. */
 const LANG_ONCE = 'dark-exorcism-lang'; // 「처음부터 다시」로 저장을 지울 때 쓰던 언어를 넘겨주는 칸(한 번 읽고 지움)
+/* v0.82 한 번이라도 해 본 저장인가. 켜기만 해도 저장이 적히므로, 저장이 있다는 것만으로는 예전부터 하던 사람인지 알 수 없다 */
+const savePlayed = () => !!(meta.coins || meta.done.length || Object.keys(meta.stats).length);
 function detectLang() {
   const s = meta.set.lang;
   if (s === 'ko' || s === 'en') return s;
@@ -11,7 +13,7 @@ function detectLang() {
     sessionStorage.removeItem(LANG_ONCE);
     if (o === 'ko' || o === 'en') return o;
   } catch (e) {}
-  if (saveHad) return 'ko';
+  if (saveHad && savePlayed()) return 'ko';
   const n = (typeof navigator !== 'undefined' && navigator.language) || 'ko';
   return /^ko/i.test(n) ? 'ko' : 'en';
 }

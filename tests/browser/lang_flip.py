@@ -15,6 +15,11 @@ SEEN = """()=>{const o=[],w=document.createTreeWalker(document.body,4);let n;whi
 left = lambda L, b: [t for t in L if (HAN.search(t) if b == 'en' else not HAN.search(t) and re.search('[A-Za-z]{4}', t) and t not in ('DARK EXORCISM', 'Copyright © 2026 Marcus30712. All rights reserved.'))]
 with sync_playwright() as p:
     br = p.chromium.launch()
+    # v0.82 처음 온 사람이 보기만 하고 나갔다 와도(새로 고침) 처음 본 언어 그대로
+    for loc, want in (('en-US', 'en'), ('fr-FR', 'en'), ('ko-KR', 'ko')):
+        c = br.new_context(locale=loc, viewport={'width': 390, 'height': 844}, service_workers='block'); c.route('**/fonts.g*/**', lambda r: r.abort()); g = c.new_page(); g.goto(URL); g.wait_for_timeout(700); L = [g.evaluate('()=>LANG')]
+        for _ in range(2): g.reload(); g.wait_for_timeout(600); L.append(g.evaluate('()=>LANG'))
+        ok(L == [want] * 3, f'{loc}로 처음 온 사람이 다시 열 때마다의 언어 {L} (기대 {want})'); c.close()
     for a, b in (('ko', 'en'), ('en', 'ko')):
         c = br.new_context(locale='ko-KR' if a == 'ko' else 'en-US', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, permissions=['clipboard-read', 'clipboard-write'], service_workers='block', accept_downloads=True)
         c.route('**/fonts.g*/**', lambda r: r.abort()); c.route('**/version.json*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"ver":"v9.9","note":["새 소식"],"note_en":["News"]}'))
