@@ -4,11 +4,11 @@
 .gitignore,gitignore,32,Git 제외 목록,
 .nojekyll,nojekyll,0,GitHub Pages가 파일을 그대로 내보내게 하는 표시,지우지 않음
 .prettierrc.json,JSON 데이터,178,코드 정렬 규칙,
-CLAUDE.md,문서(Markdown),63650,AI 작업 지침(테스트·배포·지킬 것),ChatGPT가 먼저 읽을 문서. 이름은 그대로 두고 내용 유지
+CLAUDE.md,문서(Markdown),68050,AI 작업 지침(테스트·배포·지킬 것),ChatGPT가 먼저 읽을 문서. 이름은 그대로 두고 내용 유지
 LICENSE,기타,477,라이선스 원문,임의로 바꾸지 않음
-LOG.md,문서(Markdown),335120,작업 기록(판·변경마다),변경마다 항목 추가
+LOG.md,문서(Markdown),350716,작업 기록(판·변경마다),변경마다 항목 추가
 NOTICE.md,문서(Markdown),1726,저작권·출처 고지,임의로 바꾸지 않음
-README.md,문서(Markdown),5804,저장소 소개,
+README.md,문서(Markdown),5842,저장소 소개,
 audio/bgm/b01-e5290b.mp3,소리(MP3),843566,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/b02-3dd542.mp3,소리(MP3),910022,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/b03-2a0780.mp3,소리(MP3),915351,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
@@ -19,7 +19,7 @@ audio/bgm/b07-2b1639.mp3,소리(MP3),960490,배경음(코드로 합성해 만든
 audio/bgm/b08-535bf4.mp3,소리(MP3),823191,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/b09-e8058f.mp3,소리(MP3),864569,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/b10-998e15.mp3,소리(MP3),921933,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
-audio/bgm/bgm.json,JSON 데이터,5148,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
+audio/bgm/bgm.json,JSON 데이터,5686,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/h01-3472ef.mp3,소리(MP3),960490,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/h02-c1445c.mp3,소리(MP3),926322,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/h03-f7091d.mp3,소리(MP3),864569,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
@@ -27,6 +27,9 @@ audio/bgm/h04-635dc3.mp3,소리(MP3),960490,배경음(코드로 합성해 만든
 audio/bgm/h05-6ca36b.mp3,소리(MP3),751720,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/h06-12484b.mp3,소리(MP3),1002182,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/h07-ef3a05.mp3,소리(MP3),823191,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
+audio/bgm/h08-ee7e68.mp3,소리(MP3),1047635,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
+audio/bgm/h09-4a6370.mp3,소리(MP3),960490,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
+audio/bgm/h10-54c7d7.mp3,소리(MP3),785888,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/s01-1b4a37.mp3,소리(MP3),665202,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/s02-156a00.mp3,소리(MP3),823191,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/s03-f3e62c.mp3,소리(MP3),902185,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
@@ -38,29 +41,39 @@ audio/bgm/s08-793a38.mp3,소리(MP3),576490,배경음(코드로 합성해 만든
 audio/bgm/s09-141223.mp3,소리(MP3),691533,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/s10-528f32.mp3,소리(MP3),785888,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
 audio/bgm/title-311d83.mp3,소리(MP3),720373,배경음(코드로 합성해 만든 MP3),tools/bgm 으로 다시 만듦
-build.py,파이썬,5750,빌드 스크립트(src → index.html),
+build.py,파이썬,5879,빌드 스크립트(src → index.html),
 docs/app/icon-180.png,그림(PNG),18492,앱 아이콘·링크 미리보기 그림,
 docs/app/icon-192.png,그림(PNG),2911,앱 아이콘·링크 미리보기 그림,
 docs/app/icon-512.png,그림(PNG),4902,앱 아이콘·링크 미리보기 그림,
 docs/app/icon-maskable-512.png,그림(PNG),43871,앱 아이콘·링크 미리보기 그림,
 docs/app/link-preview.png,그림(PNG),87185,앱 아이콘·링크 미리보기 그림,
-docs/assets/bestiary/dark-exorcism-bestiary-en.pdf,PDF,9663851,게임·홍보용 그림/영상/책자 자료,
-docs/assets/bestiary/dark-exorcism-bestiary-ko.pdf,PDF,8412868,게임·홍보용 그림/영상/책자 자료,
+docs/assets/bestiary/dark-exorcism-bestiary-en.pdf,PDF,10774125,게임·홍보용 그림/영상/책자 자료,
+docs/assets/bestiary/dark-exorcism-bestiary-ko.pdf,PDF,9632809,게임·홍보용 그림/영상/책자 자료,
 docs/assets/promo/dark-exorcism-en.mp4,영상(MP4),1951830,게임·홍보용 그림/영상/책자 자료,
 docs/assets/promo/dark-exorcism-en.png,그림(PNG),95137,게임·홍보용 그림/영상/책자 자료,
 docs/assets/promo/dark-exorcism-ko.mp4,영상(MP4),1953336,게임·홍보용 그림/영상/책자 자료,
 docs/assets/promo/dark-exorcism-ko.png,그림(PNG),87680,게임·홍보용 그림/영상/책자 자료,
 docs/attack-draft.md,문서(Markdown),23627,기획·출처·기록 문서,
-docs/game-facts.md,문서(Markdown),14783,기획·출처·기록 문서,
-docs/i18n/원문.json,JSON 데이터,241941,번역 원문 목록(생성물),tools/i18n_keys.py로 다시 뽑음
-docs/img/card-01-v0.79.png,그림(PNG),1142845,기획·출처·기록 문서,
-docs/img/card-02-v0.79.png,그림(PNG),1001846,기획·출처·기록 문서,
-docs/img/card-03-v0.79.png,그림(PNG),1048886,기획·출처·기록 문서,
-docs/img/card-04-v0.79.png,그림(PNG),1274129,기획·출처·기록 문서,
-docs/img/card-05-v0.79.png,그림(PNG),996514,기획·출처·기록 문서,
-docs/img/card-06-v0.79.png,그림(PNG),1126619,기획·출처·기록 문서,
+docs/game-facts.md,문서(Markdown),16351,기획·출처·기록 문서,
+docs/handover/ARCHITECTURE.md,문서(Markdown),6383,ChatGPT 인계 문서,
+docs/handover/DEVELOPMENT_STATUS.md,문서(Markdown),11062,ChatGPT 인계 문서,
+docs/handover/FILE_INVENTORY.csv,CSV 데이터,64340,ChatGPT 인계 문서,
+docs/handover/HANDOVER_TO_CHATGPT.md,문서(Markdown),5209,ChatGPT 인계 문서,
+docs/handover/KNOWN_ISSUES.md,문서(Markdown),3411,ChatGPT 인계 문서,
+docs/handover/LICENSE_AND_ASSET_REPORT.md,문서(Markdown),4071,ChatGPT 인계 문서,
+docs/handover/NEXT_DEVELOPMENT_PLAN.md,문서(Markdown),3300,ChatGPT 인계 문서,
+docs/handover/PROJECT_OVERVIEW.md,문서(Markdown),4379,ChatGPT 인계 문서,
+docs/handover/REPOSITORY_MAP.md,문서(Markdown),8128,ChatGPT 인계 문서,
+docs/handover/TEST_REPORT.md,문서(Markdown),11315,ChatGPT 인계 문서,
+docs/i18n/원문.json,JSON 데이터,246684,번역 원문 목록(생성물),tools/i18n_keys.py로 다시 뽑음
+docs/img/card-01-v0.84.png,그림(PNG),1149852,기획·출처·기록 문서,
+docs/img/card-02-v0.84.png,그림(PNG),1001846,기획·출처·기록 문서,
+docs/img/card-03-v0.84.png,그림(PNG),1049125,기획·출처·기록 문서,
+docs/img/card-04-v0.84.png,그림(PNG),1358093,기획·출처·기록 문서,
+docs/img/card-05-v0.84.png,그림(PNG),994078,기획·출처·기록 문서,
+docs/img/card-06-v0.84.png,그림(PNG),1128301,기획·출처·기록 문서,
 docs/scenario-draft.md,문서(Markdown),7963,기획·출처·기록 문서,
-docs/sources.md,문서(Markdown),35974,기획·출처·기록 문서,
+docs/sources.md,문서(Markdown),39565,기획·출처·기록 문서,
 docs/superpowers/plans/2026-12-21-dark-exorcism-v0.1.md,문서(Markdown),22790,기획·출처·기록 문서,
 docs/superpowers/plans/2026-12-22-boss-kits.md,문서(Markdown),3473,기획·출처·기록 문서,
 docs/superpowers/plans/2026-12-23-photographer-acrobat.md,문서(Markdown),12936,기획·출처·기록 문서,
@@ -78,6 +91,8 @@ docs/superpowers/plans/2026-12-28-side-acts-v0.77.md,문서(Markdown),14155,기�
 docs/superpowers/plans/2026-12-28-side-acts-v0.78.md,문서(Markdown),9619,기획·출처·기록 문서,
 docs/superpowers/plans/2026-12-29-hit-feel-v0.80.md,문서(Markdown),8770,기획·출처·기록 문서,
 docs/superpowers/plans/2026-12-29-side-acts-v0.79.md,문서(Markdown),9420,기획·출처·기록 문서,
+docs/superpowers/plans/2026-12-31-side-acts-v0.83.md,문서(Markdown),11526,기획·출처·기록 문서,
+docs/superpowers/plans/2026-12-31-side-acts-v0.84.md,문서(Markdown),9370,기획·출처·기록 문서,
 docs/superpowers/specs/2026-12-21-dark-exorcism-v0.1-design.md,문서(Markdown),13426,기획·출처·기록 문서,
 docs/superpowers/specs/2026-12-22-boss-kits-design.md,문서(Markdown),3113,기획·출처·기록 문서,
 docs/superpowers/specs/2026-12-22-endless-and-phases-design.md,문서(Markdown),1757,기획·출처·기록 문서,
@@ -105,36 +120,36 @@ docs/superpowers/specs/2026-12-27-pause-one-screen-design.md,문서(Markdown),54
 docs/superpowers/specs/2026-12-27-story-pictures-design.md,문서(Markdown),2634,기획·출처·기록 문서,
 docs/superpowers/specs/2026-12-27-title-tavern-promo-design.md,문서(Markdown),4287,기획·출처·기록 문서,
 docs/superpowers/specs/2026-12-28-bestiary-cards-design.md,문서(Markdown),6461,기획·출처·기록 문서,
-docs/superpowers/specs/2026-12-28-side-acts-design.md,문서(Markdown),21180,기획·출처·기록 문서,
+docs/superpowers/specs/2026-12-28-side-acts-design.md,문서(Markdown),30541,기획·출처·기록 문서,
 docs/superpowers/specs/2026-12-28-trade-pairs-design.md,문서(Markdown),4624,기획·출처·기록 문서,
 docs/superpowers/specs/2026-12-29-hit-feel-design.md,문서(Markdown),11304,기획·출처·기록 문서,
 docs/superpowers/specs/boss-phase2-art-draft.js,자바스크립트,12939,기획·출처·기록 문서,
 docs/superpowers/specs/boss-phase3-art-draft.js,자바스크립트,19664,기획·출처·기록 문서,
 docs/superpowers/spikes/2026-12-24-zone-spike.js,자바스크립트,8555,기획·출처·기록 문서,
-index.html,HTML,3050747,배포되는 게임 한 장(빌드 결과),직접 고치지 않음. src/를 고친 뒤 python3 build.py
+index.html,HTML,3212469,배포되는 게임 한 장(빌드 결과),직접 고치지 않음. src/를 고친 뒤 python3 build.py
 manifest.webmanifest,앱 매니페스트,697,홈 화면 앱 정보,
-src/i18n/en/1_weapons_tasks.json,JSON 데이터,42580,번역 데이터,화면 글을 바꾸면 함께 고침
+src/i18n/en/1_weapons_tasks.json,JSON 데이터,42592,번역 데이터,화면 글을 바꾸면 함께 고침
 src/i18n/en/2_people_monsters.json,JSON 데이터,54566,번역 데이터,화면 글을 바꾸면 함께 고침
 src/i18n/en/3_skills_systems.json,JSON 데이터,72955,번역 데이터,화면 글을 바꾸면 함께 고침
 src/i18n/en/4_run.json,JSON 데이터,31811,번역 데이터,화면 글을 바꾸면 함께 고침
-src/i18n/en/5_screens.json,JSON 데이터,76142,번역 데이터,화면 글을 바꾸면 함께 고침
-src/i18n/en/6_new_exorcists.json,JSON 데이터,21253,번역 데이터,화면 글을 바꾸면 함께 고침
+src/i18n/en/5_screens.json,JSON 데이터,76261,번역 데이터,화면 글을 바꾸면 함께 고침
+src/i18n/en/6_new_exorcists.json,JSON 데이터,21268,번역 데이터,화면 글을 바꾸면 함께 고침
 src/i18n/en/7_final_calling.json,JSON 데이터,11409,번역 데이터,화면 글을 바꾸면 함께 고침
 src/i18n/en/8_new_moves.json,JSON 데이터,14951,번역 데이터,화면 글을 바꾸면 함께 고침
-src/i18n/en/9_side_acts.json,JSON 데이터,11616,번역 데이터,화면 글을 바꾸면 함께 고침
+src/i18n/en/9_side_acts.json,JSON 데이터,18168,번역 데이터,화면 글을 바꾸면 함께 고침
 src/i18n/glossary.json,JSON 데이터,68,번역 데이터,화면 글을 바꾸면 함께 고침
 src/js/00_boot_i18n.js,자바스크립트,3973,시작·번역 준비·도트 그림 도구/스프라이트,
 src/js/01_sprites.js,자바스크립트,25437,시작·번역 준비·도트 그림 도구/스프라이트,
 src/js/01b_monster_art.js,자바스크립트,11312,시작·번역 준비·도트 그림 도구/스프라이트,
 src/js/01c_icons.js,자바스크립트,26015,시작·번역 준비·도트 그림 도구/스프라이트,
-src/js/02_data.js,자바스크립트,52249,게임 데이터 표·보스/중간 보스 그림,
-src/js/03_systems.js,자바스크립트,39369,전투·성장 시스템,
-src/js/04c_doctor.js,자바스크립트,19002,퇴마사(직업)·전직,
+src/js/02_data.js,자바스크립트,52797,게임 데이터 표·보스/중간 보스 그림,
+src/js/03_systems.js,자바스크립트,39470,전투·성장 시스템,
+src/js/04c_doctor.js,자바스크립트,19097,퇴마사(직업)·전직,
 src/js/04d_hunter.js,자바스크립트,20290,퇴마사(직업)·전직,
 src/js/04e_gravedigger.js,자바스크립트,20213,퇴마사(직업)·전직,
 src/js/04f_exorcists.js,자바스크립트,19946,퇴마사(직업)·전직,
-src/js/04g_photographer.js,자바스크립트,21507,퇴마사(직업)·전직,
-src/js/04h_acrobat.js,자바스크립트,22426,퇴마사(직업)·전직,
+src/js/04g_photographer.js,자바스크립트,21592,퇴마사(직업)·전직,
+src/js/04h_acrobat.js,자바스크립트,22433,퇴마사(직업)·전직,
 src/js/04i_final_calling.js,자바스크립트,20943,퇴마사(직업)·전직,
 src/js/04j_final_people.js,자바스크립트,27371,퇴마사(직업)·전직,
 src/js/05_meta_save.js,자바스크립트,29417,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
@@ -144,15 +159,15 @@ src/js/05e_personal.js,자바스크립트,11941,저장·판 번호·체험판·�
 src/js/05f_sfx_make.js,자바스크립트,11170,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
 src/js/05g1_sfx_kit.js,자바스크립트,31841,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
 src/js/05g2_sfx_skills.js,자바스크립트,35571,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
-src/js/05g3_sfx_foes.js,자바스크립트,30387,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
-src/js/05g4_sfx_rest.js,자바스크립트,53475,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
-src/js/05g_sfx_book.js,자바스크립트,39703,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
+src/js/05g3_sfx_foes.js,자바스크립트,32891,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
+src/js/05g4_sfx_rest.js,자바스크립트,63822,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
+src/js/05g_sfx_book.js,자바스크립트,39701,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
 src/js/05h_sfx_play.js,자바스크립트,19921,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
-src/js/05i_sfx_cues.js,자바스크립트,11953,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
-src/js/05j_sfx_rest_cues.js,자바스크립트,11970,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
+src/js/05i_sfx_cues.js,자바스크립트,12048,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
+src/js/05j_sfx_rest_cues.js,자바스크립트,12946,저장·판 번호·체험판·배경음/효과음·수련,GAME_VER는 05_meta_save.js 한 곳
 src/js/06_run.js,자바스크립트,55604,한 판의 진행 규칙,
 src/js/06b_night_rules.js,자바스크립트,5800,한 판의 진행 규칙,
-src/js/07_world_spawn.js,자바스크립트,89783,맵·적 생성·보스 기술/그림,
+src/js/07_world_spawn.js,자바스크립트,90749,맵·적 생성·보스 기술/그림,
 src/js/07a_boss_art.js,자바스크립트,3843,맵·적 생성·보스 기술/그림,
 src/js/07b_boss_kits.js,자바스크립트,25364,맵·적 생성·보스 기술/그림,
 src/js/07c_mid_kits.js,자바스크립트,18370,맵·적 생성·보스 기술/그림,
@@ -167,7 +182,7 @@ src/js/07k_boss_talk.js,자바스크립트,11521,맵·적 생성·보스 기술/
 src/js/07l_spirits.js,자바스크립트,5938,맵·적 생성·보스 기술/그림,
 src/js/07m_pets.js,자바스크립트,10898,맵·적 생성·보스 기술/그림,
 src/js/07n_mid_phase2.js,자바스크립트,44202,맵·적 생성·보스 기술/그림,
-src/js/08_elites_by_act.js,자바스크립트,36837,엘리트·보스·중간 보스 기술과 그림,
+src/js/08_elites_by_act.js,자바스크립트,36910,엘리트·보스·중간 보스 기술과 그림,
 src/js/08c_elite_kits.js,자바스크립트,6393,엘리트·보스·중간 보스 기술과 그림,
 src/js/08d_elite_art.js,자바스크립트,26910,엘리트·보스·중간 보스 기술과 그림,
 src/js/08e_new_moves.js,자바스크립트,12885,엘리트·보스·중간 보스 기술과 그림,
@@ -180,8 +195,8 @@ src/js/09b_act_story.js,자바스크립트,7251,판의 부가 요소(이야기·
 src/js/09c1_scene_data.js,자바스크립트,311190,판의 부가 요소(이야기·사건·곁가지 막),
 src/js/09c_scene_art.js,자바스크립트,723,판의 부가 요소(이야기·사건·곁가지 막),
 src/js/09d_events.js,자바스크립트,31126,판의 부가 요소(이야기·사건·곁가지 막),
-src/js/09e_hidden_acts.js,자바스크립트,28074,판의 부가 요소(이야기·사건·곁가지 막),
-src/js/09f_side_boss.js,자바스크립트,7319,판의 부가 요소(이야기·사건·곁가지 막),
+src/js/09e_hidden_acts.js,자바스크립트,28407,판의 부가 요소(이야기·사건·곁가지 막),
+src/js/09f_side_boss.js,자바스크립트,7469,판의 부가 요소(이야기·사건·곁가지 막),
 src/js/09g_barber.js,자바스크립트,21753,판의 부가 요소(이야기·사건·곁가지 막),
 src/js/09h_village.js,자바스크립트,18470,판의 부가 요소(이야기·사건·곁가지 막),
 src/js/09i_signalman.js,자바스크립트,14121,판의 부가 요소(이야기·사건·곁가지 막),
@@ -189,12 +204,15 @@ src/js/09j_horla.js,자바스크립트,13655,판의 부가 요소(이야기·사
 src/js/09k_dancer.js,자바스크립트,11829,판의 부가 요소(이야기·사건·곁가지 막),
 src/js/09l_viy.js,자바스크립트,34411,판의 부가 요소(이야기·사건·곁가지 막),
 src/js/09m_captain.js,자바스크립트,32389,판의 부가 요소(이야기·사건·곁가지 막),
-src/js/10_ui.js,자바스크립트,162768,화면(UI)·업데이트 알림·주막/도감,
+src/js/09n_ice_maiden.js,자바스크립트,38341,판의 부가 요소(이야기·사건·곁가지 막),
+src/js/09o_bell_thief.js,자바스크립트,41036,판의 부가 요소(이야기·사건·곁가지 막),
+src/js/09p_castle.js,자바스크립트,57708,판의 부가 요소(이야기·사건·곁가지 막),
+src/js/10_ui.js,자바스크립트,162926,화면(UI)·업데이트 알림·주막/도감,
 src/js/10a0_tavern_data.js,자바스크립트,6818,화면(UI)·업데이트 알림·주막/도감,
 src/js/10a_tavern.js,자바스크립트,1878,화면(UI)·업데이트 알림·주막/도감,
-src/js/10b_update.js,자바스크립트,6349,화면(UI)·업데이트 알림·주막/도감,
+src/js/10b_update.js,자바스크립트,6351,화면(UI)·업데이트 알림·주막/도감,
 src/js/10c0_dogam_data.js,자바스크립트,71512,화면(UI)·업데이트 알림·주막/도감,
-src/js/10c1_dogam.js,자바스크립트,18984,화면(UI)·업데이트 알림·주막/도감,
+src/js/10c1_dogam.js,자바스크립트,20066,화면(UI)·업데이트 알림·주막/도감,
 src/js/10c_tidy.js,자바스크립트,10831,화면(UI)·업데이트 알림·주막/도감,
 src/js/10d_tabs.js,자바스크립트,3884,화면(UI)·업데이트 알림·주막/도감,
 src/js/10e_back.js,자바스크립트,3830,화면(UI)·업데이트 알림·주막/도감,
@@ -206,15 +224,15 @@ src/js/12c_trace_scenes.js,자바스크립트,63349,연출(분위기·흔적·�
 src/js/12d_traces.js,자바스크립트,22196,연출(분위기·흔적·장면·시작 화면 그림),
 src/js/12e_blood.js,자바스크립트,15857,연출(분위기·흔적·장면·시작 화면 그림),
 src/js/12f_feast.js,자바스크립트,9207,연출(분위기·흔적·장면·시작 화면 그림),
-src/js/12g_torn.js,자바스크립트,10117,연출(분위기·흔적·장면·시작 화면 그림),
+src/js/12g_torn.js,자바스크립트,10236,연출(분위기·흔적·장면·시작 화면 그림),
 src/js/12h_title_data.js,자바스크립트,39992,연출(분위기·흔적·장면·시작 화면 그림),
 src/js/12i_title_bg.js,자바스크립트,13279,연출(분위기·흔적·장면·시작 화면 그림),
-src/js/13_render.js,자바스크립트,86964,그리기(렌더)·동작·타격 연출,
+src/js/13_render.js,자바스크립트,87318,그리기(렌더)·동작·타격 연출,
 src/js/13b_skill_looks.js,자바스크립트,15118,그리기(렌더)·동작·타격 연출,
 src/js/13c_hero_motion.js,자바스크립트,24300,그리기(렌더)·동작·타격 연출,
 src/js/13d_zone_looks.js,자바스크립트,52436,그리기(렌더)·동작·타격 연출,
 src/js/13e_final_looks.js,자바스크립트,25837,그리기(렌더)·동작·타격 연출,
-src/js/13f_hit_feel.js,자바스크립트,18114,그리기(렌더)·동작·타격 연출,
+src/js/13f_hit_feel.js,자바스크립트,18268,그리기(렌더)·동작·타격 연출,
 src/shell.html,HTML,141562,게임 HTML 뼈대(CSS·화면 틀),
 sw.js,자바스크립트,2161,서비스 워커(오프라인·캐시),캐시 이름은 빌드가 맞춤
 tests/REMOVED.md,문서(Markdown),3975,테스트 도구(하네스·실행 스크립트),
@@ -222,11 +240,11 @@ tests/browser/acrobat.py,파이썬,5269,브라우저(Playwright) 확인 스크�
 tests/browser/back_guard.py,파이썬,6647,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/bgm_perf.py,파이썬,2941,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/bgm_play.py,파이썬,9436,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
-tests/browser/bgm_tool.py,파이썬,3371,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
+tests/browser/bgm_tool.py,파이썬,3372,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/boss_kits.py,파이썬,5181,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/boss_talk.py,파이썬,2831,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/broken_img.py,파이썬,2825,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
-tests/browser/codex_fit.py,파이썬,22413,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
+tests/browser/codex_fit.py,파이썬,22442,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/codex_wk.py,파이썬,3478,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/color_gap.py,파이썬,2631,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/diag_ui.py,파이썬,6598,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
@@ -247,7 +265,7 @@ tests/browser/hunter.py,파이썬,4117,브라우저(Playwright) 확인 스크립
 tests/browser/hyung_prep.py,파이썬,4291,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/ios_app.py,파이썬,9166,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/joy_stuck.py,파이썬,5012,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
-tests/browser/lang_en.py,파이썬,12820,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
+tests/browser/lang_en.py,파이썬,12817,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/lang_flip.py,파이썬,6098,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/level_adv_fit.py,파이썬,20386,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/level_adv_wk.py,파이썬,1927,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
@@ -268,8 +286,8 @@ tests/browser/sfx_perf.py,파이썬,4214,브라우저(Playwright) 확인 스크�
 tests/browser/sfx_play.py,파이썬,14108,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/sheet.py,파이썬,3640,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/shots.py,파이썬,2277,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
-tests/browser/side_play.py,파이썬,6275,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
-tests/browser/side_rooms.py,파이썬,13437,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
+tests/browser/side_play.py,파이썬,6631,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
+tests/browser/side_rooms.py,파이썬,13651,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/skill_looks.py,파이썬,6513,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/story.py,파이썬,2104,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/tavern_fit.py,파이썬,11021,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
@@ -278,7 +296,7 @@ tests/browser/tavern_wk.py,파이썬,2411,브라우저(Playwright) 확인 스크
 tests/browser/tidy.py,파이썬,19729,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/title_perf.py,파이썬,1386,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/title_read.py,파이썬,5933,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
-tests/browser/toast_fit.py,파이썬,2652,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
+tests/browser/toast_fit.py,파이썬,2866,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/traces.py,파이썬,15669,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/trade_fit.py,파이썬,13605,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
 tests/browser/trade_wk.py,파이썬,2384,브라우저(Playwright) 확인 스크립트,CI에서는 돌지 않음
@@ -326,7 +344,7 @@ tests/lib/dodge_bot.js,자바스크립트,6966,테스트 도구(하네스·실�
 tests/lib/final_norm.js,자바스크립트,1568,테스트 도구(하네스·실행 스크립트),
 tests/lib/prof_numbers.js,자바스크립트,1118,테스트 도구(하네스·실행 스크립트),
 tests/lib/sfx_helpers.js,자바스크립트,4301,테스트 도구(하네스·실행 스크립트),
-tests/lib/side_player.js,자바스크립트,8432,테스트 도구(하네스·실행 스크립트),
+tests/lib/side_player.js,자바스크립트,12468,테스트 도구(하네스·실행 스크립트),
 tests/lib/tale_helpers.js,자바스크립트,1183,테스트 도구(하네스·실행 스크립트),
 tests/lib/tier6_helpers.js,자바스크립트,1908,테스트 도구(하네스·실행 스크립트),
 tests/run_unit.sh,셸 스크립트,2015,테스트 도구(하네스·실행 스크립트),
@@ -339,7 +357,7 @@ tests/unit/art_audit.test.js,자바스크립트,4224,단위 테스트,약하게 
 tests/unit/audio_resume.test.js,자바스크립트,750,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/back_guard.test.js,자바스크립트,11284,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/balance_tables.test.js,자바스크립트,4596,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/bgm_wanted.test.js,자바스크립트,6852,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/bgm_wanted.test.js,자바스크립트,6870,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/blood.test.js,자바스크립트,18612,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/boss_art.test.js,자바스크립트,3842,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/boss_four.test.js,자바스크립트,3276,단위 테스트,약하게 고치거나 지우지 않음
@@ -358,14 +376,14 @@ tests/unit/diag_outside.test.js,자바스크립트,2313,단위 테스트,약하�
 tests/unit/diag_stall.test.js,자바스크립트,1123,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/doctor.test.js,자바스크립트,6325,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/doctor_run.test.js,자바스크립트,2321,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/dogam_card.test.js,자바스크립트,11370,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/dogam_card.test.js,자바스크립트,12662,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/dogam_order.test.js,자바스크립트,2244,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/drop_reach.test.js,자바스크립트,2544,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/economy.test.js,자바스크립트,2790,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/elite2_a.test.js,자바스크립트,4325,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/elite2_b.test.js,자바스크립트,5424,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/elite2_c.test.js,자바스크립트,3678,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/elite2_codex.test.js,자바스크립트,2490,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/elite2_codex.test.js,자바스크립트,2515,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/elite2_d.test.js,자바스크립트,4694,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/elite2_e.test.js,자바스크립트,4093,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/elite2_fix.test.js,자바스크립트,3758,단위 테스트,약하게 고치거나 지우지 않음
@@ -386,7 +404,7 @@ tests/unit/fallen.test.js,자바스크립트,8824,단위 테스트,약하게 고
 tests/unit/feast.test.js,자바스크립트,9112,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/final_calling.test.js,자바스크립트,9459,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/final_looks.test.js,자바스크립트,7222,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/final_skills.test.js,자바스크립트,16087,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/final_skills.test.js,자바스크립트,16302,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/four_windows.test.js,자바스크립트,28940,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/frame_only_update.test.js,자바스크립트,1706,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/full_run.test.js,자바스크립트,2298,단위 테스트,약하게 고치거나 지우지 않음
@@ -434,12 +452,12 @@ tests/unit/mid_kits.test.js,자바스크립트,5376,단위 테스트,약하게 �
 tests/unit/mid_phase2.test.js,자바스크립트,7014,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/monster_art.test.js,자바스크립트,1911,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/monster_looks.test.js,자바스크립트,2337,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/monster_src.test.js,자바스크립트,1360,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/monster_src.test.js,자바스크립트,1385,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/new_moves.test.js,자바스크립트,10279,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/new_moves_rules.test.js,자바스크립트,18349,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/new_moves_seen.test.js,자바스크립트,6770,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/new_moves_text.test.js,자바스크립트,5244,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/new_tasks.test.js,자바스크립트,3360,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/new_tasks.test.js,자바스크립트,3411,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/night_rules.test.js,자바스크립트,5300,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/no_joseon.test.js,자바스크립트,3388,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/pause_window.test.js,자바스크립트,6130,단위 테스트,약하게 고치거나 지우지 않음
@@ -448,7 +466,7 @@ tests/unit/personal_shop.test.js,자바스크립트,3878,단위 테스트,약하
 tests/unit/personal_ui.test.js,자바스크립트,2857,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/pet_forms.test.js,자바스크립트,1179,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/pet_shop.test.js,자바스크립트,5567,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/photographer.test.js,자바스크립트,7606,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/photographer.test.js,자바스크립트,7827,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/photographer_run.test.js,자바스크립트,2363,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/prep_board.test.js,자바스크립트,4522,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/professor.test.js,자바스크립트,3295,단위 테스트,약하게 고치거나 지우지 않음
@@ -468,16 +486,19 @@ tests/unit/scene_art.test.js,자바스크립트,5472,단위 테스트,약하게 
 tests/unit/settings_tabs.test.js,자바스크립트,6862,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/sfx_make.test.js,자바스크립트,7350,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/sfx_more.test.js,자바스크립트,29462,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/sfx_rest.test.js,자바스크립트,57828,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/sfx_rest.test.js,자바스크립트,64923,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/sfx_rules.test.js,자바스크립트,29984,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/sfx_table.test.js,자바스크립트,5814,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/sfx_table.test.js,자바스크립트,6629,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/shooting_brake.test.js,자바스크립트,1292,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/side_barber.test.js,자바스크립트,11353,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/side_boss.test.js,자바스크립트,12738,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/side_codex.test.js,자바스크립트,4429,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/side_castle.test.js,자바스크립트,25058,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/side_codex.test.js,자바스크립트,4484,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/side_dancer.test.js,자바스크립트,11782,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/side_frame.test.js,자바스크립트,6811,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/side_frame.test.js,자바스크립트,7782,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/side_horla.test.js,자바스크립트,12564,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/side_reef.test.js,자바스크립트,17872,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/side_rift.test.js,자바스크립트,17974,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/side_ship.test.js,자바스크립트,19859,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/side_signal.test.js,자바스크립트,11669,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/side_village.test.js,자바스크립트,10352,단위 테스트,약하게 고치거나 지우지 않음
@@ -496,16 +517,16 @@ tests/unit/tav_swap.test.js,자바스크립트,5753,단위 테스트,약하게 �
 tests/unit/tavern_art.test.js,자바스크립트,1625,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/tavern_effect.test.js,자바스크립트,4050,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/tavern_text.test.js,자바스크립트,2250,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/text_facts.test.js,자바스크립트,4767,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/text_facts.test.js,자바스크립트,7567,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/timestep.test.js,자바스크립트,3648,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/title_bg.test.js,자바스크립트,9603,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/title_tidy.test.js,자바스크립트,8043,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/torn.test.js,자바스크립트,6225,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/torn.test.js,자바스크립트,6262,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/traces.test.js,자바스크립트,12145,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/trial.test.js,자바스크립트,5307,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/trim_roster.test.js,자바스크립트,2518,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/two_tabs.test.js,자바스크립트,12319,단위 테스트,약하게 고치거나 지우지 않음
-tests/unit/ui_v020.test.js,자바스크립트,3332,단위 테스트,약하게 고치거나 지우지 않음
+tests/unit/ui_v020.test.js,자바스크립트,3337,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/undine.test.js,자바스크립트,1321,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/unlock_all.test.js,자바스크립트,3009,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/update_check.test.js,자바스크립트,6584,단위 테스트,약하게 고치거나 지우지 않음
@@ -514,14 +535,15 @@ tests/unit/vfx_cap.test.js,자바스크립트,8162,단위 테스트,약하게 �
 tests/unit/vfx_table.test.js,자바스크립트,3994,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/win_keys.test.js,자바스크립트,8712,단위 테스트,약하게 고치거나 지우지 않음
 tests/unit/zone_looks.test.js,자바스크립트,23881,단위 테스트,약하게 고치거나 지우지 않음
-tools/README.md,문서(Markdown),5398,개발 보조 도구,
+tools/README.md,문서(Markdown),5744,개발 보조 도구,
 tools/app_icon.py,파이썬,3110,개발 보조 도구,
 tools/art_audit.js,자바스크립트,2617,개발 보조 도구,
 tools/art_hashes.js,자바스크립트,1490,개발 보조 도구,
+tools/bestiary.py,파이썬,17505,개발 보조 도구,
 tools/bgm.py,파이썬,4194,배경음 합성 도구,
-tools/bgm/songs.py,파이썬,29218,배경음 합성 도구,
+tools/bgm/songs.py,파이썬,36597,배경음 합성 도구,
 tools/bgm/synth.py,파이썬,8612,배경음 합성 도구,
-tools/cards.py,파이썬,18378,개발 보조 도구,
+tools/cards.py,파이썬,19230,개발 보조 도구,
 tools/final_fixture.js,자바스크립트,1067,개발 보조 도구,
 tools/foe_strength.js,자바스크립트,4273,개발 보조 도구,
 tools/full_code.js,자바스크립트,805,완전판 코드의 해시를 바꾸는 도구,코드 원문은 저장소에 적지 않음
@@ -550,12 +572,25 @@ tools/reskin_prose.py,파이썬,5904,조선판 → 어둠판 변환에 쓴 일�
 tools/reskin_systems.py,파이썬,1494,조선판 → 어둠판 변환에 쓴 일회성 도구,기록용. 다시 실행하지 않음
 tools/reskin_systems2.py,파이썬,5906,조선판 → 어둠판 변환에 쓴 일회성 도구,기록용. 다시 실행하지 않음
 tools/reskin_terms.py,파이썬,1711,조선판 → 어둠판 변환에 쓴 일회성 도구,기록용. 다시 실행하지 않음
-tools/run_bot.js,자바스크립트,7936,개발 보조 도구,
+tools/run_bot.js,자바스크립트,9260,개발 보조 도구,
 tools/scenes/acts.js,자바스크립트,11297,이야기·시작 화면·홍보 그림 생성 도구,
 tools/scenes/acts2.js,자바스크립트,18524,이야기·시작 화면·홍보 그림 생성 도구,
 tools/scenes/acts3.js,자바스크립트,33028,이야기·시작 화면·홍보 그림 생성 도구,
 tools/scenes/alley.js,자바스크립트,10160,이야기·시작 화면·홍보 그림 생성 도구,
-tools/scenes/bestiary_bg.py,파이썬,5747,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-1.png,그림(PNG),12787,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-10.png,그림(PNG),8995,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-2.png,그림(PNG),13891,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-3.png,그림(PNG),11718,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-4.png,그림(PNG),16285,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-4w.png,그림(PNG),12955,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-5.png,그림(PNG),14111,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-6.png,그림(PNG),13584,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-7.png,그림(PNG),11846,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-8.png,그림(PNG),11485,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/bg-9.png,그림(PNG),18202,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/cover.png,그림(PNG),28114,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary/end.png,그림(PNG),21502,이야기·시작 화면·홍보 그림 생성 도구,
+tools/scenes/bestiary_bg.py,파이썬,3597,이야기·시작 화면·홍보 그림 생성 도구,
 tools/scenes/build.py,파이썬,5590,이야기·시작 화면·홍보 그림 생성 도구,
 tools/scenes/build_ui.py,파이썬,4560,이야기·시작 화면·홍보 그림 생성 도구,
 tools/scenes/coach.js,자바스크립트,3517,이야기·시작 화면·홍보 그림 생성 도구,
@@ -570,5 +605,5 @@ tools/scenes/scenes.js,자바스크립트,995,이야기·시작 화면·홍보 �
 tools/scenes/sprites.json,JSON 데이터,41682,이야기·시작 화면·홍보 그림 생성 도구,
 tools/scenes/tavern.js,자바스크립트,5553,이야기·시작 화면·홍보 그림 생성 도구,
 tools/scenes/title.js,자바스크립트,7154,이야기·시작 화면·홍보 그림 생성 도구,
-tools/side_bot.js,자바스크립트,10731,개발 보조 도구,
-version.json,JSON 데이터,862,새 판 알림용 판 정보,빌드가 맞춤
+tools/side_bot.js,자바스크립트,10943,개발 보조 도구,
+version.json,JSON 데이터,864,새 판 알림용 판 정보,빌드가 맞춤
