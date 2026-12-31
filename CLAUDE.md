@@ -97,12 +97,13 @@
 - 아이폰의 홈 화면 앱(v0.75): **화면 위쪽의 여백은 `env(safe-area-inset-top)`가 아니라 `var(--sat)`로 쓴다**(상태 표시줄 + iOS 26의 흐린 띠 36점 `--blur`). 이름표 `html.iosapp`은 `10c_tidy.js`가 `navigator.standalone`으로 붙이고, `min-height`가 맨 아래의 빈 띠를 없앤다. 고치면 `python3 tests/browser/ios_app.py <그림 폴더> <글꼴 도우미 폴더>`. 창 시험의 「앱 세움」 크기(`prep_fit.py`의 `SAFE`)도 흐린 띠까지 비운 값이다. `apple-mobile-web-app-status-bar-style`은 앱을 추가할 때만 읽히므로 바꿔도 이미 깐 사람에게는 닿지 않는다(다시 깔면 기록이 사라질 수 있다).
 - 괴물 도감의 차례는 `dogamOf`(일반 → 엘리트 → 중간 보스 → 막 보스, v0.75, `dogam_order` 시험).
 - 퇴마 수첩(v0.76, 설계 `docs/superpowers/specs/2026-12-28-bestiary-cards-design.md`): 네 탭이 머리(제목 · 센 수 · 탭)와 「돌아가기」(`.pgo`)를 함께 쓴다. 과업 · 괴이록 · 결말은 내려 보는 목록이고, 괴물 도감(`#codex.dgon`)은 **한 화면**이다: 막 줄 → 괴물 줄 → 카드. 코드는 `src/js/10c1_dogam.js`, 모양은 모양 규칙 끝의 「v0.76」 묶음.
-  - 글은 모두(v0.79에 일흔다섯 장) 겹쳐 두고 고른 것만 보인다(`.dg-x.on`). 잴 때만 모두 겹쳐(`.all`) 가장 긴 글로 재므로 무엇을 골라도 줄과 단추가 제자리다. 그림 칸은 남는 높이를 모두 쓰고, 칸의 크기가 바뀌면 `dgDraw`가 다시 그린다. 이름은 언제나 한 줄이다(`dgNames`가 글자를 줄인다).
+  - 글은 모두(v0.84에 일흔여덟 장) 겹쳐 두고 고른 것만 보인다(`.dg-x.on`). 잴 때만 모두 겹쳐(`.all`) 가장 긴 글로 재므로 무엇을 골라도 줄과 단추가 제자리다. 그림 칸은 남는 높이를 모두 쓰고, 칸의 크기가 바뀌면 `dgDraw`가 다시 그린다. 이름은 언제나 한 줄이다(`dgNames`가 글자를 줄인다).
   - 놓는 법은 셋이다: 세로로 쌓기 / PC(너비 960점 · 높이 581점부터) / 옆으로 놓기(눕힌 휴대폰과, 너비가 높이보다 큰 960점 아래의 창). PC의 가운데 맞춤 `--dgM`은 진짜 여백(`--sat` · 아래 안전 여백)으로 셈한다: 어림값을 쓰면 눕힌 아이패드에서 「돌아가기」가 마지막 줄의 괴물을 덮는다.
   - 그림에 `decode()`를 부르지 않는다: 사파리는 푸는 동안 그 그림을 빈 것으로 그린다(처음 연 도감의 풍경이 비던 까닭. 때를 타는 고장이라 `codex_wk.py`가 열여섯 번 열어 본다).
   - 한 막에 여덟까지 들어간다(v0.77 곁가지 보스 `c: 's'`는 그 막의 맨 뒤). 여럿이 한 보스면 `BIG[id].card`가 카드의 그림을 만든다(쌍둥이).
   - 괴물을 더하면 출처를 `src`에 적고(설명 `d`에 붙이지 않는다. 첫 글자는 영어에서 대문자), 물속 · 구름 · 하늘의 것이면 `DG_AT`, 스스로 빛나면 `DG_GLOW`에도 넣는다. 일반은 키에 따라 떼(`DG_FLOCK`)로 선다. 자리와 빛은 책자(`docs/assets/bestiary`)와 같게 둔다.
-  - 배경 열한 장 `10c0_dogam_data.js`는 **손으로 고치지 않는다**: `python3 tools/scenes/bestiary_bg.py` → `python3 build.py`.
+  - 배경 열한 장 `10c0_dogam_data.js`는 **손으로 고치지 않는다**: `tools/scenes/bestiary/bg-*.png` → `python3 tools/scenes/bestiary_bg.py` → `python3 build.py`.
+  - 도감 책자(PDF 두 권, `docs/assets/bestiary`)는 v0.84부터 게임에서 만든다: `python3 tools/bestiary.py <@fontsource가 깔린 node_modules> [그림 폴더]`(5분쯤). 괴물을 더하거나 이름 · 설명 · 성나면 · 출처 · 그림을 고치면 다시 만든다. 글이 쪽을 넘치면 멈추고 몇 쪽인지 알린다. 표지와 끝쪽의 그림은 `tools/scenes/bestiary`에 있다.
   - 만나지 못한 괴물의 이름 · 설명 · 기술 · 출처는 읽어 주는 글(`aria-label`)에도 넣지 않는다.
   - 고치면 `python3 tests/browser/codex_fit.py <그림 폴더> <글꼴 도우미 폴더> [너비x높이 · 아이폰 · 아이패드 …]`(모두는 10분쯤, 적으면 그것만. 넘어도 되는 작은 화면은 `CAP`)와 사파리 엔진의 `codex_wk.py`(출력에 경고가 많으니 파일로 받아 결과 줄만 본다), 단위 시험 `dogam_card`.
 - 선술집(v0.63, 설계 `docs/superpowers/specs/2026-12-26-tavern-one-screen-design.md`)은 **한 화면**이다. 틀은 `src/shell.html`의 `#tavern`, 모양은 모양 규칙 끝의 「v0.63」 묶음, 글은 `10_ui.js`의 `openTavern()`.
@@ -155,7 +156,7 @@
   - 고치면 `python3 tests/browser/hit_feel.py <그림 폴더> <글꼴 도우미 폴더> [앞 판.html]`(7분쯤. 사파리 엔진은 끝에 `wk`)과 단위 시험 `hit_feel` · `hit_finish`.
 - 화면 가운데 큰 글씨(`toastBig`·`toastUlt`)를 새로 쓰면 `python3 tests/browser/toast_fit.py`로 휴대폰 폭에서 잘리지 않는지 잰다.
 - 펫 그림은 `src/js/07m_pets.js`(`PET_FORM[종류][모습][장면]`, 모습은 `petStage(레벨)` = 1·4·6·8에서 바뀜, v0.38). 공격 모션의 자세는 `13c`의 `HM_POSE`(팔 각도·손목·팔 길이·몸), 맞는 순간은 `HM_HIT`.
-- 배경음 28곡은 `tools/bgm/songs.py`(가락)·`synth.py`(악기)를 고친 뒤 `python3 tools/bgm.py`(1분쯤, numpy·scipy·ffmpeg)로 다시 만든다. mp3를 손으로 바꾸지 않는다. 재생은 `src/js/05d_bgm.js`(`bgmWanted` = 지금 들려야 할 곡, v0.40). 확인: `tests/browser/bgm_tool.py`·`bgm_play.py`·`bgm_perf.py`.
+- 배경음 31곡은 `tools/bgm/songs.py`(가락)·`synth.py`(악기)를 고친 뒤 `python3 tools/bgm.py`(1분쯤, numpy·scipy·ffmpeg)로 다시 만든다. mp3를 손으로 바꾸지 않는다. 재생은 `src/js/05d_bgm.js`(`bgmWanted` = 지금 들려야 할 곡, v0.40). 확인: `tests/browser/bgm_tool.py`·`bgm_play.py`·`bgm_perf.py`.
 - 한밤의 사건(막마다 30초쯤, 원정 제외)은 `src/js/09d_events.js`(표 `EVT`, 그림 `EVA`, 지금 사건 `G.ev`, v0.41). 도둑은 `EN.gobthief`(도감에 세지 않는 `helper`)로, 때릴 수 있는 괴물이라 `updEnemies`에서 `e.evt`만 따로 움직인다. 한 번 맞을 때 적어도 체력의 3%(`hurt`, 사용자 승인 v0.44). 직업 사건(v0.46)은 `EVT[k].cls`가 직업 이름인 것(교수 `pages`·의사 `sick`·사냥꾼 `track`·묘지기 `grave`·사진사 `photo`·곡예사 `hoops`)으로, `evPick`이 막 하나 걸러 하나씩 낸다. 새 퇴마사를 넣으면 직업 사건도 하나 넣는다. 때릴 수 있는 것은 `evFoe`, 걸음은 `evMove`(`class_events` 시험).
 - 판을 낼 때마다 `src/js/10b_update.js`의 `WHATS_NEW`(바뀐 점 1~3줄, 쉬운 말)를 고친다. 빌드가 `version.json`에 실어 예전 판의 업데이트 팝업에 보인다(v0.41).
 - 곁가지 막(v0.76까지의 이름은 「숨은 막」. 설계 `docs/superpowers/specs/2026-12-28-side-acts-design.md`: 방 열 개의 규칙 · 상 · 만드는 차례와 끝의 「구현 메모」). 틀은 `src/js/09e_hidden_acts.js`, 방 하나는 표 `HID[이름표]` 한 줄, 지금 방은 `G.hid`. `$('#tavGo')` → `hidGate(openPath)`. 방 가운데가 (0,0)이고 나올 때 원래 자리·물건을 돌려놓는다. 바깥 막은 `G.bossDone`이라 저절로 쉰다. 문이 열리는 막은 표의 `at`(0 = 제1막 뒤), 체험판에서도 여는 방은 `trial`. 브라우저에서 볼 때는 `fullOn=()=>true`를 먼저.
