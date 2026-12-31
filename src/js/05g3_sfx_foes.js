@@ -5,7 +5,7 @@ function sfxFoes(M, B, K) {
   'use strict';
   const {TAU, env, hump, path, Sf} = M,
     {tick, flame, boom, hits, strokes, T} = B.kit,
-    {MEOW, BIGDOG, GROWL, HOWL, WHINNY, SQUAWK, SCREAM, CRY, GROAN, BOAR, SQUEAL, CATHISS, LOWLAUGH, LADY, flat, brass, organ, chime, box, steam, bell, mouth, moan, breath, laugh, hoot, squeaks, boing, slam, clack, pawl, ticktock, clang, blade, swish, whoosh, glass, rubble, soil, flap, bubbles, splash, vent, arc, thunder, rumble} = K;
+    {MEOW, BIGDOG, GROWL, HOWL, WHINNY, SQUAWK, SCREAM, CRY, GROAN, BOAR, SQUEAL, CATHISS, LOWLAUGH, LADY, flat, brass, organ, chime, box, steam, bell, mouth, moan, breath, laugh, hoot, squeaks, boing, slam, clack, pawl, ticktock, clang, blade, swish, whoosh, glass, chain, rubble, soil, flap, bubbles, splash, vent, arc, thunder, rumble} = K;
   const of3 = s => [1, 0.95, 1.05][s % 3];
   /* 마른 굴대가 끼이익 울고, 바퀴살이 덜컥인다 */
   const axle = (x, at, d, v, k, seed) => {
@@ -243,6 +243,37 @@ function sfxFoes(M, B, K) {
         bell(x, 1.9, 659, 0.22, 0.55);
       }
       return x.room(0.26, big ? 1.6 : 1.1).done(0.18);
+    },
+    /* 얼음 처녀(v0.83): 다섯째 음을 겹친 두 목소리의 차가운 콧노래. 큰 것은 두 마디를 부르고 얼음에 금이 간다 */
+    v_maiden: (s, big) => {
+      const x = new Sf(big ? 2.7 : 1.35, s),
+        sing = (at, d, v, k, i, br = 0.16) => mouth(x, {...LADY, d, at: Math.min(0.2, d * 0.16), br}, at, v, k, s * 3 + i);
+      if (!big) {
+        const k = 0.86 * [1, 0.9, 1.1][s % 3];
+        sing(0.05, 1.05, 0.9, k, 1);
+        sing(0.09, 1.05, 0.6, k * 1.5, 2);
+        return x.room(0.4, 1.6, 0.3).done(0.14);
+      }
+      sing(0.04, 1.05, 1, 1.13, 1);
+      sing(1, 1.45, 1, 0.96, 2);
+      sing(1.04, 1.45, 0.6, 1.44, 3);
+      glass(x, 1.9, 0.35, 1.2, 2, 9, 0.45);
+      return x.room(0.38, 1.6, 0.3).done(0.18);
+    },
+    /* 종을 떼어 가는 해적(v0.83): 걸걸하게 끙 하고, 몸에 매단 종과 쇠붙이가 덜그럭거린다. 큰 것은 두 번 */
+    v_thief: (s, big) => {
+      const x = new Sf(big ? 2.4 : 1.15, s),
+        arr = (at, d, v, k, i) => mouth(x, {...GROAN, d, f0: 126, rough: 0.3, rf: 26, br: 0.14, r0: 0.9, rm: 1.15, r1: 0.62, F1a: 520, F1b: 680, F1c: 470, F2a: 1150, F2b: 1300, F2c: 1180}, at, v, k, s * 5 + i);
+      if (big) {
+        arr(0.02, 0.62, 0.9, 1.08, 1);
+        arr(0.82, 1.05, 1, 0.9, 2);
+        chain(x, 0.12, 0.3, 0.75, 8, 0.55);
+        chain(x, 0.95, 0.35, 0.72, 12, 0.85);
+      } else {
+        arr(0.02, 0.68, 1, [1, 0.92, 1.08][s % 3], 1);
+        chain(x, 0.12, 0.3, 0.75, 8, 0.55);
+      }
+      return x.drive(1.2).room(big ? 0.22 : 0.18, big ? 1 : 0.7).done(0.1);
     },
     /* 태엽 무희: 태엽이 짧게 감기고 오르골이 어긋난 왈츠를 친다(그 방의 곡과 같은 가단조). 큰 것은 태엽이 풀리며 느려진다.
        맑은 음만 또렷하면 전화벨로 들린다 → 낮은 음 둘을 어긋나게, 톱니 소리와 함께 */

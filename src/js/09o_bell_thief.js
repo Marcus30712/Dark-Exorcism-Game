@@ -87,7 +87,7 @@ function reefRope(h, n) {
 function reefToll(h, big) {
   Object.assign(h.B, {see: BT.see, s0: G.time, big});
   h.V.push({x: 0, y: -20, r: big ? BT.blast : BT.r, big, t0: G.time});
-  sfx(big ? 'x_toll' : 'x_bell');
+  sfx(big ? 'x_toll' : 'x_buoy');
 }
 function reefClang(h) {
   const e = h.boss;
@@ -110,7 +110,7 @@ function reefClang(h) {
 /* 던진 종이 떨어졌다: 그 자리에서 울려 물결이 퍼지고, 둘레의 안개가 잠깐 걷힌다 */
 function reefWaves(h, q) {
   const n = [8, 10, 12][sideN()];
-  sfx('x_bell', q.x);
+  sfx('x_buoy', q.x, false, false, 1.26);
   h.V.push({x: q.x, y: q.y - 6, r: 40, big: 0, t0: G.time});
   for (let i = 0; i < n; i++) ebul(q.x, q.y - 6, q.a + ((i + (q.k % 2) / 2) / n) * TAU, 58, {spr: 'bt_wave'});
   q.k++;
@@ -186,7 +186,7 @@ const BT_ACT = [
           reefRope(h, BT.chop);
         }]
       ]);
-      return sfx('x_creak');
+      return;
     }
     e.rope = 0;
     const n = sideN(),

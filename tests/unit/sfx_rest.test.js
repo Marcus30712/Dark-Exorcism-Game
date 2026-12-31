@@ -30,7 +30,7 @@
           ok(m && m[2] === 'm', L + ': 첫 화음을 읽지 못함');
           return m ? (((semi(m[1]) - 2) % 12) + 12) % 12 : NaN; // 라(D)에서 몇 반음
         },
-        want = {h01: root('LT'), h02: root('LB'), h03: root('LH'), h04: root('LC'), h05: root('LV'), h06: root('LM'), h07: root('LN')};
+        want = {h01: root('LT'), h02: root('LB'), h03: root('LH'), h04: root('LC'), h05: root('LV'), h06: root('LM'), h07: root('LN'), h08: root('LR'), h09: root('LF')};
       for (let i = 1; i <= 10; i++) want['s' + String(i).padStart(2, '0')] = want['b' + String(i).padStart(2, '0')] = root('L' + (i === 10 ? 'X' : i));
       for (const id in want) ok(((sfxKey(id) % 12) + 12) % 12 === want[id] && Math.abs(sfxKey(id)) <= 6, `${id}: 조 ${sfxKey(id)} (곡은 ${want[id]})`);
       ok(sfxKey('title') === 0, '시작 화면의 조');
@@ -880,6 +880,109 @@
           if (id === 'b_') ok(s.log.some(o => /^b_/.test(o.k) && o.r), nm + ': 떨어지는 소리가 없음');
         }
         hear('배: 쓰러뜨림', ['e_win+', 'v_captain+'], () => sideLose(e, 2), {after: 2, step: true, ready: true, not: ['x_out']});
+      }
+    }
+
+    // 12-5. v0.83 새 방 둘: 서리 · 얼어붙음 · 고드름 · 전나무 썰매 · 부서진 기둥 / 종 · 줄 · 도끼 · 대포 · 훔친 종 · 가라앉음
+    {
+      const inside = (k, ...more) => {
+          field();
+          G.stage = HID[k].at;
+          G.bossDone = true;
+          modal = 'tavern';
+          earFill();
+          const v = 'v_' + HID[k].boss;
+          hear(`곁가지 막 ${k} 들어감`, ['x_in', v + '+', ...more], () => hidStart(k, () => {}), {after: 80, step: true, ready: true});
+          earFill();
+          return G.hid;
+        },
+        run = (n, f, stop) => {
+          for (let i = 0; i < n && G.hid && !G.hid.done && !(stop && stop()); i++) {
+            G.P.hp = G.P.maxHp;
+            G.P.iframe = 9;
+            G.ebul.length = 0;
+            G.hid.sp = 9;
+            if (f) f();
+            earStep();
+          }
+        };
+      {
+        const h = inside('rift'),
+          e = h.boss,
+          P = G.P,
+          rest = () => {
+            e.cd = 9;
+            h.dp = 9;
+          },
+          pace = () => {
+            rest();
+            joy = {active: true, ox: 0, oy: 0, x: Math.floor(h.t * 4) % 2 ? 30 : -30, y: 0};
+          };
+        hear('빙하: 서리가 낀다', 'x_frost', () => run(300, rest, () => h.fr > 0.35), {after: 0, ready: true, not: ['x_ice']});
+        hear('빙하: 얼어붙는다', 'x_ice', () => run(200, rest, () => P.iceT > 0), {after: 0, ready: true});
+        hear('빙하: 얼음이 깨진다', 'x_thaw', () => run(120, rest, () => !(P.iceT > 0)), {after: 0, ready: true});
+        run(60, pace);
+        for (const [i, ids, nm] of [[0, ['x_sled', 'x_slide'], '가지 미끄럼'], [1, ['x_breath'], '서리 숨결'], [3, ['x_icicle'], '고드름 부르기']]) {
+          run(300, pace, () => !(e.at > 0) && !e.sl && !(e.stun > 0));
+          h.S.length = 0;
+          earTick(2);
+          const s = hear('빙하: ' + nm, ids, () => {
+            e.turn = (i + 3) % 4;
+            e.cd = 0;
+            run(80, () => ((h.dp = 9), (joy = null), (h.fr = 0)));
+          }, {after: 0, ready: true});
+          ok(s.on('v_maiden').some(o => o.k === 'v_maiden'), nm + ': 공격을 시작하는 목소리가 없음');
+        }
+        run(300, pace, () => !(e.at > 0) && !e.sl);
+        earTick(2);
+        hear('빙하: 기둥을 들이받음', 'x_pillar', () => {
+          Object.assign(e, {x: 0, y: -110, turn: 3, cd: 0});
+          h.S = [{x: 0, y: -40, t0: G.time, t: 99}];
+          run(120, () => ((h.dp = 9), (joy = null), (h.fr = 0), (P.x = 0), (P.y = 20)), () => e.stun > 0);
+        }, {after: 0, ready: true});
+        hear('빙하: 쓰러뜨림', ['e_win+', 'v_maiden+'], () => sideLose(e, 2), {after: 2, step: true, ready: true, not: ['x_out']});
+        joy = null;
+      }
+      {
+        let h = inside('reef', 'x_buoy'),
+          e = h.boss;
+        const P = G.P,
+          far = () => {
+            e.cd = 9;
+            h.B.cd = 9;
+            P.x = -90;
+            P.y = 120;
+          };
+        hear('암초: 뱃사람이 줄에 매달린다', 'x_rope', () => {
+          reefCrew(h, 34, 20);
+          run(90, far, () => h.B.n > 0);
+        }, {after: 0, ready: true});
+        hear('암초: 내가 종을 울린다', 'x_toll', () => run(2, () => ((e.cd = 9), (h.B.cd = 0), (P.x = 0), (P.y = 4))), {after: 0, ready: true});
+        G.enemies = [e];
+        for (const [i, ids, nm] of [[0, ['x_snap'], '줄을 끊는 도끼질'], [2, ['x_axe'], '나를 치는 도끼질'], [1, ['x_gun', 'b_fire'], '대포'], [3, ['x_throw', 'x_buoy', 'b_crack'], '훔친 종']]) {
+          run(300, far, () => !(e.at > 0) && !(e.stun > 0) && !h.T.length);
+          Object.assign(e, {x: 32, y: 13});
+          earTick(2);
+          const s = hear('암초: ' + nm, ids, () => {
+            e.turn = (i + 3) % 4;
+            e.cd = 0;
+            run(85, () => {
+              h.B.cd = 9;
+              h.B.t = 9;
+              h.B.rope = 90;
+              if (e.at > 0) e.cd = 9;
+              [P.x, P.y] = i === 2 ? [62, 28] : [-90, 120];
+            });
+          }, {after: 0, ready: true});
+          ok(s.on('v_thief').some(o => o.k === 'v_thief'), nm + ': 공격을 시작하는 목소리가 없음');
+        }
+        run(200, far, () => !(e.at > 0));
+        hear('암초: 줄이 다 풀려 종이 가라앉음', ['x_sink', 'x_out'], () => {
+          reefRope(h, 1e3);
+          run(2, far);
+        }, {after: 1, step: true, ready: true, not: ['e_win']});
+        h = inside('reef', 'x_buoy');
+        hear('암초: 쓰러뜨림', ['e_win+', 'v_thief+', 'x_sink'], () => sideLose(h.boss, 2), {after: 2, step: true, ready: true, not: ['x_out']});
       }
     }
 
