@@ -3,8 +3,22 @@
 > Claude → ChatGPT 개발환경 이전을 위한 인계 문서입니다. 작성일 2026-12-31.
 > 조사 기준 커밋: `87e4945032fc6ebc32ed3c63368e59eb6cf96db3` (`main`, 2026-12-30T05:00:51Z). 이 커밋의 파일과 GitHub 기록, 그리고 이날 실제로 실행한 결과만 적었습니다.
 > 확인하지 못한 것은 **미확인**, 실행하지 않은 것은 **NOT RUN**으로 적었습니다.
+> **2027-01-01에 고침**: v0.83과 v0.84가 `main`에 올라간 뒤(`b761faf`) 더해진 파일의 목록만 덧붙였습니다. 표의 수와 크기는 위의 기준 커밋 그대로입니다.
 
 전체 파일 573개, 59.1MB (git에 올라 있는 파일 기준). 파일 하나하나의 목록은 같은 폴더의 **`FILE_INVENTORY.csv`**에 있습니다(경로 · 유형 · 크기 · 역할 · 관리 메모).
+
+## v0.83 · v0.84에서 더해진 파일
+
+아래의 표와 `FILE_INVENTORY.csv`는 조사 기준 커밋(v0.82)의 것입니다. 그 뒤로 더해진 것은 다음과 같습니다.
+
+| 파일 | 무엇 |
+|---|---|
+| `src/js/09n_ice_maiden.js` · `09o_bell_thief.js` · `09p_castle.js` | 새 곁가지 막 셋(빙하의 틈 · 종 없는 암초 · 무너지는 성)의 규칙과 그림 |
+| `tests/unit/side_rift.test.js` · `side_reef.test.js` · `side_castle.test.js` | 그 방들의 단위 테스트 |
+| `audio/bgm/h08-*.mp3` · `h09-*.mp3` · `h10-*.mp3` | 그 방들의 배경음(`tools/bgm`으로 다시 만듦) |
+| `tools/bestiary.py`, `tools/scenes/bestiary/` | 괴물도감 책자를 게임에서 만드는 도구와 그 그림(풍경 11, 표지, 끝쪽) |
+| `docs/superpowers/plans/2026-12-31-side-acts-v0.83.md` · `-v0.84.md` | 만든 차례 |
+| `docs/img/card-01~06-v0.84.png` | README의 카드뉴스(v0.79의 여섯 장은 지움) |
 
 ## 폴더별 요약
 
