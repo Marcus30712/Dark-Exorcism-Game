@@ -92,8 +92,7 @@ function sideStep(e, dt) {
   if (e.dead || !G.hid) return;
   e.vx = v[0] || (G.P.x - e.x) * 1e-3; // 멈춰 있을 때는 나를 본다
   e.x = clamp(e.x + v[0] * k * dt, -E.hw, E.hw);
-  const hh = G.hid.hh || E.hh;
-  e.y = clamp(e.y + v[1] * k * dt, -hh, hh);
+  e.y = clamp(e.y + v[1] * k * dt, -hidHalf(), hidHalf());
 }
 /* 내가 쓰러졌다. 보스가 있는 방은 이 걸음이 끝날 때까지 기다린다: 같은 걸음에 함께 쓰러지면 이긴 것 */
 function hidFall() {

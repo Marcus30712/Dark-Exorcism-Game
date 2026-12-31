@@ -373,7 +373,7 @@ function pushOut(o, r) {
     // v0.52 숨은 막에는 장애물 대신 벽이 있다: 한 번에 멀리 옮겨져도(추격대) 방 안에 남는다
     const E = HID[G.hid.k];
     o.x = clamp(o.x, -E.hw, E.hw);
-    o.y = clamp(o.y, -E.hh, E.hh);
+    o.y = clamp(o.y, -hidHalf(), hidHalf());
     return;
   }
   const tx = Math.floor(o.x / OT),
@@ -1432,7 +1432,19 @@ function update(dt) {
       else if (G.mode === 'tale') taleCleared();
       else {
         const on = () => openStory('end', () => claimDk(() => claimPath(() => openChest(STAGE_CHEST + (G.mods.chestPlus || 0), () => openTavern()))));
-        G.stage === ACT1_END ? hidGate(on) : on(); // v0.84 백작이 쓰러지면 성이 바로 무너지기 시작한다: 상자와 끝 이야기보다 먼저 문이 열린다
+        if (G.stage === ACT1_END) {
+          // v0.84 백작이 쓰러지면 성이 바로 무너지기 시작한다: 상자와 끝 이야기보다 먼저 문이 열린다.
+          // 출정은 여기서 이겼으니 평정부터 적고(성 안에서 앱이 닫혀도 남게), 이 막의 짐과 험로는 푼다(보물과 길의 상은 나온 뒤에)
+          const p = G.path;
+          recordClear();
+          saveMeta();
+          G.path = G.dkC = null;
+          recompute();
+          hidGate(() => {
+            G.path = p;
+            on();
+          });
+        } else on();
       }
       if (modal) return;
     }

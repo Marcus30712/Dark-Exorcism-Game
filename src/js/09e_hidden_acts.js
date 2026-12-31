@@ -80,6 +80,8 @@ function hidWith() {
     s.tg = null;
   });
 }
+/* 방 길이의 반. 길이가 사람마다 다른 방(무너지는 성)은 h.hh에 적는다: 표의 hh를 바로 읽으면 발이 빠른 사람이 보이지 않는 벽에 막힌다(v0.84) */
+const hidHalf = () => G.hid.hh || HID[G.hid.k].hh;
 /* 방이 끝나고 있다(이겼거나 밀려나는 중) */
 const hidOver = () => !!(G.hid && (G.hid.done || G.hid.out));
 function hidClear() {
@@ -162,7 +164,7 @@ function updHid(dt) {
     P = G.P;
   if (!h.done || h.dt > 0) {
     P.x = clamp(P.x, -E.hw, E.hw);
-    P.y = clamp(P.y, -(h.hh || E.hh), h.hh || E.hh); // h.hh: 길이가 사람마다 다른 방(v0.84)
+    P.y = clamp(P.y, -hidHalf(), hidHalf());
   }
   if (h.done) {
     if (E.after) E.after(h, dt); // v0.79 끝난 뒤에도 움직이던 것이 멎는 데까지(기운 갑판)

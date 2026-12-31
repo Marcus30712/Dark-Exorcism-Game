@@ -3610,7 +3610,7 @@ $('#quitBtn').onclick = () => {
   if (!quitAt) return quitAsk(true);
   if (performance.now() - quitAt < PREP_ARM) return; // 톡톡 두 번 누른 손은 한 번으로 친다
   show(null);
-  endGame(false);
+  endGame(G.mode === 'normal' && G.stage === ACT1_END && G.bossDone); // v0.84 백작이 쓰러진 뒤(무너지는 성 안에서도)에는 그만두어도 이긴 출정이다
 };
 $('#againBtn').onclick = () => {
   if (G.mode === 'tale') {
