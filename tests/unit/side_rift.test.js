@@ -2,7 +2,7 @@
 // @include tests/lib/dodge_bot.js
 // @include tests/lib/side_player.js
 {
-  const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
+  const fails = [], ok = (c, m) => { if (!c) fails.push(m); }, __dp = damagePlayer;
   meta.set.story = false; meta.set.shake = false;
   if (typeof HID.rift === 'undefined' || !EN.maiden || typeof IM === 'undefined') ok(false, '방 HID.rift와 보스 EN.maiden');
   else {
@@ -53,6 +53,19 @@
     if (typeof spRift === 'function') { const play = (f, seed) => { const h = enter(seed, 'professor', true, 15); spReset(); G.P.hp = G.P.maxHp; let t = 0, low = 1, ice = 0, was = 0; step(60 * 61, () => { if (!h.done) { h.sp = 1e9; t = h.t; low = Math.min(low, G.P.hp / G.P.maxHp); if (G.P.iceT > 0 && !was) ice++; was = G.P.iceT > 0; f(h); } }); return [h.done, +t.toFixed(1), +low.toFixed(2), ice]; }, L = [1, 2, 3, 4, 5, 6], A = L.map(s => play(h => spRift(h, 0.35, 6), s)), B = L.map(s => play(h => spRound(h, 0.35, 6), s)), C = L.map(s => play(() => { joy = null; }, s)), med = X => X.map(x => x[1]).sort((a, c) => a - c)[3];
       ok(A.every(x => x[0] === 'win') && med(A) >= 18 && med(A) <= 45, '꾀는 사람 ' + JSON.stringify(A)); ok(med(B) > med(A) + 4, `모르고 도는 사람 ${JSON.stringify(B)}`); ok(C.every(x => x[0] !== 'win'), '가만히 선 사람 ' + JSON.stringify(C)); ok(A.every(x => x[3] <= 1), '꾀는 사람은 얼지 않음 ' + A.map(x => x[3])); }
     else ok(false, '꾀는 로봇 spRift');
+    // 12. 검토에서 찾은 것(v0.83)
+    { const h = enter(), P = G.P; calm(h); h.S = [{x: 16, y: 0, t0: G.time, t: 99}]; P.x = P.y = 0; let top = 0, far = 0; step(60 * 6, () => { calm(h); h.S[0].t = 99; go(1); top = Math.max(top, h.fr); far = Math.max(far, P.x); }); go(0); ok(top === 0 && far < 6, `기둥에 막힌 제자리걸음도 움직이는 것 ${top} ${far.toFixed(1)}`); }
+    // 녹은 뒤 0.3초는 다른 것에 다치지 않는다. 그 뒤에는 다친다
+    for (const [late, hurt] of [[0.2, 0], [0.4, 1]]) { const h = enter(), P = G.P; P.hp = P.maxHp; let t1 = null, was = 0, w = 0, lost = 0; step(60 * 8, () => { calm(h); if (was > 0 && !(P.iceT > 0) && t1 === null) (t1 = h.t), (w = P.hp); was = P.iceT || 0; if (t1 !== null) { h.fr = 0; if (h.t - t1 >= late && h.t - t1 < late + 0.02) warn({x: P.x, y: P.y, r: 30, t: 0.01, dmg: 20}); if (h.t - t1 < late + 0.06) lost = w - P.hp; } }); ok(t1 !== null && lost > 0 === !!hurt, `녹은 뒤 ${late}초에 맞으면 ${lost}`); }
+    // 비틀거리는 처녀의 몸에는 닿아도 다치지 않고, 정신을 차리면 다시 다친다
+    { const h = enter(5, 'professor', false, 60, 'easy'), e = h.boss, P = G.P; h.S = [{x: 0, y: -40, t0: G.time, t: 99}]; Object.assign(e, {x: 0, y: -120, cd: 0, turn: 3}); let n = 0, a = 0, b2 = 0; step(60 * 6, () => { h.sp = h.dp = 1e9; G.enemies = [e]; h.fr = 0; P.iframe = 0; P.hp = P.maxHp; if (e.stun > 0) (n = 1), (P.x = e.x), (P.y = e.y + 2); else if (n) (e.cd = 1e9), (P.x = e.x), (P.y = e.y + 2), n++; else (P.x = 0), (P.y = 20); const hp = P.hp; damagePlayer = (d => (...q) => { if (e.stun > 0) a++; else if (n > 2) b2++; return d(...q); })(__dp); void hp; }); damagePlayer = __dp; ok(n > 10 && !a && b2 > 0, `비틀거리는 몸 ${a} 그 뒤 ${b2}`); }
+    // 이미 무적이면(의학 전서) 얼어도 다치지 않는다. 눈송이 때문에 얼면 눈송이만큼만 다친다(한 걸음 사이에 두 번 맞지 않게)
+    { const h = enter(), P = G.P; calm(h); h.calm = 0; h.fr = 0.99; P.hp = P.maxHp; P.iframe = 1.2; step(6, () => calm(h)); ok(P.iceT > 0 && P.hp === P.maxHp, `무적이면 얼어도 멀쩡 ${P.iceT} ${P.maxHp - P.hp}`); }
+    { const lose = fr => { const h = enter(5), P = G.P; calm(h); h.calm = 0; h.S = []; P.x = P.y = 0; P.hp = P.maxHp = 1000; P.iframe = 0; h.fr = fr; riftFlake(h, 0, -14, Math.PI / 2); let ice = 0; step(40, () => { calm(h); P.x = P.y = 0; if (P.iceT > 0) ice = 1; }); return [1000 - P.hp, ice]; }, a = lose(0), c = lose(0.75); ok(a[0] > 0 && !a[1] && c[1] && c[0] < a[0] * 1.3, `눈송이로 얼면 눈송이만큼만 ${a} ${c}`); }
+    // 끝나면 떨어지던 고드름도 사라진다(공중에 멎어 있지 않게)
+    { const h = enter(); step(60 * 2.6, () => (G.P.iframe = 9)); ok(h.I.length > 0, '떨어지는 고드름'); hidEnd(false); step(3); ok(!h.I.length, '끝난 뒤에 떠 있는 고드름 ' + h.I.length); }
+    // 위쪽의 글: 서리가 찼으면 언제나 「멈추지 마라」. 비틀거릴 때의 글은 이득이 없는 일을 시키지 않는다
+    { const h = enter(), t = (fr, stun) => { h.fr = fr; h.boss.stun = stun; return HID.rift.hud(h); }; ok(t(0.9, 1) === '멈추지 마라' && t(0.9, 0) === '멈추지 마라', '서리가 찼을 때 ' + t(0.9, 1)); ok(/비틀/.test(t(0, 1)) && !/때려/.test(t(0, 1)), '비틀거릴 때 ' + t(0, 1)); }
   }
   if (fails.length) { console.log('FAIL side_rift (' + fails.length + ')\n  ' + [...new Set(fails)].slice(0, 30).join('\n  ')); process.exitCode = 1; } else console.log('PASS side_rift');
 }

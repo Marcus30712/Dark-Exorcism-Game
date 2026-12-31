@@ -157,7 +157,7 @@ function reefStep(h, dt) {
     e.x += (x - e.x) * k;
     e.y += (y - e.y) * k;
     e.kx = e.ky = 0;
-    B.n++;
+    if (!(e.frz > 0)) B.n++; // 얼어붙은 손은 줄을 풀지 못한다
   }
   if (B.n) reefRope(h, B.n * BT.pull * dt);
   // 던진 종과 포탄
@@ -171,6 +171,8 @@ function reefStep(h, dt) {
 }
 function reefAfter(h, dt) {
   h.fog = Math.max(0, h.fog - dt * 3);
+  h.C = []; // 날아오던 것은 예고와 함께 사라진다: 공중에 멎어 있지 않게
+  h.T = h.T.filter(q => q.s);
 }
 const BT_ACT = [
   // 도끼질: 종 곁에서 치켜들었다가 줄을 끊는다. 내가 가까우면 나를 크게 친다(이어 칠 때마다 다시 겨눈다)
@@ -491,7 +493,7 @@ function reefGround(h, cx, cy) {
   for (let j = -1; j < H / 13 + 2; j++)
     for (let i = -1; i < W / 34 + 2; i++) {
       const q = hash(i + Math.floor(cx / 34), j + Math.floor(cy / 13)),
-        x = i * 34 - m(cx, 34) + (j % 2) * 16 + Math.sin(t * 0.8 + q * 9) * 4,
+        x = i * 34 - m(cx, 34) + ((j + Math.floor(cy / 13)) & 1) * 16 + Math.sin(t * 0.8 + q * 9) * 4,
         y = j * 13 - m(cy, 13);
       hidF(q > 0.6 ? '#1c323c' : '#16272f', x, y, 16 + q * 12, 2);
       if (q > 0.72) hidF('#3f6470', x + 3, y - 1, 9, 1);
@@ -862,7 +864,7 @@ HID.reef = {
   hud: h => {
     const p = Math.ceil(h.B.rope),
       e = h.boss;
-    if (e && e.stun > 0) return _t('지금 때려라');
+    if (e && e.stun > 0) return _t('해적이 비틀거린다 · 줄 {p}%', {p});
     return !h.B.cd && e && Math.hypot(e.x, e.y) < BT.blast ? _t('종을 울려라 · 줄 {p}%', {p}) : _t('종을 지켜라 · 줄 {p}%', {p});
   }
 };

@@ -94,8 +94,7 @@ function riftFrost(h, dt) {
   if (h.fr < 1) return;
   // 얼어붙는다
   P.iceT = IM.ice;
-  h.fr = 1;
-  P.iframe = 0;
+  h.fr = 1; // 이미 무적이면(의학 전서) 얼기만 하고 다치지 않는다. 눈송이 때문에 얼면 눈송이만큼만 다친다
   sfx('x_ice', P.x);
   toast(_t('얼어붙었다'), 'red');
   hidHurt(IM.hit);
@@ -148,6 +147,7 @@ function riftStep(h, dt) {
 }
 function riftAfter(h, dt) {
   G.P.iceT = 0;
+  h.I = []; // 떨어지던 고드름은 예고와 함께 사라진다: 공중에 멎어 있지 않게
   h.fr = Math.max(0, h.fr - dt / 0.4);
 }
 /* 눈송이 하나 */
@@ -793,5 +793,5 @@ HID.rift = {
   ground: riftGround,
   draw: riftDraw,
   light: riftLight,
-  hud: h => (G.P.iceT > 0 ? _t('얼어붙었다') : h.boss && h.boss.stun > 0 ? _t('지금 때려라') : h.fr > 0.35 ? _t('멈추지 마라') : _t('멈추면 얼어붙는다 · 고드름 뒤로'))
+  hud: h => (G.P.iceT > 0 ? _t('얼어붙었다') : h.fr > 0.35 ? _t('멈추지 마라') : h.boss && h.boss.stun > 0 ? _t('얼음 처녀가 비틀거린다') : _t('멈추면 얼어붙는다 · 고드름 뒤로'))
 };

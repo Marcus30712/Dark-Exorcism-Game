@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '「상」급 퇴마 원정의 보스가 한 번 더 쓰는 필살기가 제자리(체력 95%)를 찾았습니다. 전에는 85%에서 둘이 겹쳤습니다',
-  'PC에서 Tab으로 단추를 옮겨 다니고 Enter로 누를 수 있습니다. 설정의 소리 막대는 화살표로 움직입니다',
-  '이름 셋을 바로잡았습니다: 가호 「쌍둥이와 사자」, 시약 플라스크의 진화 「생명의 영약」, 합공 「로켓 소나기」'
+  '제7막 뒤에 곁가지 막 「빙하의 틈」이 열립니다. 멈춰 서면 얼어붙고, 박힌 고드름 뒤에 서면 미끄러져 오던 얼음 처녀가 들이받습니다',
+  '제8막 뒤에는 「종 없는 암초」입니다. 안개 속에서 1분 동안 종을 지킵니다. 종에 부딪혀 울리면 줄에 매달린 뱃사람이 떨어집니다',
+  '사진사의 「혼이 찍힌 건판」은 4단계에서 정말로 확률이 오릅니다(12 → 14%). 전에는 적혀 있기만 했습니다'
 ];
 const WHATS_NEW_EN = [
-  'In The Long Hunt, the extra deadly art of a Rank High boss now has its own place at 95% health. It used to pile up with another at 85%',
-  'On a computer, move between buttons with Tab and press them with Enter. Arrow keys move the sound sliders',
-  'Three names are set right: The Twins and the Lion, Elixir of Life (Reagent Flask) and A Shower of Rockets (fusion)'
+  'A new side act, The Crevasse, opens after Act 7. Stand still and you freeze. Keep a fallen icicle between you and the Ice-Maiden, and she will crash into it',
+  'After Act 8 comes The Silent Reef. Guard a bell in the fog for one minute. Run into the bell and the sailors hanging on its rope fall off',
+  'The Soul on the Plate, a skill of the Photographer, now truly gains chance at level 4 (12 to 14%). Before, only the text said so'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

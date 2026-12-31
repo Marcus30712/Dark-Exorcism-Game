@@ -1288,7 +1288,7 @@ function render() {
   drawDeumeu(b);
   drawScars(); // v0.49 터진 자리(보이기만 함)
   for (const z of G.ezones) drawEZoneLook(z); // v0.49 괴물 장판의 새 그림(13d_zone_looks.js)
-  VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun || hfLv() > 0; // v0.80 맞은 자리의 빛과 물결에도 덮이지 않게
+  VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun || hfLv() > 0 || !!(G.hid && HID[G.hid.k].light); // v0.80 맞은 자리의 빛과 물결에도, v0.83 방을 덮는 안개와 어둠에도 덮이지 않게
   if (!VFX_WARN_UP) for (const w of G.warns) drawWarn(w);
   if (G.shrine) drawShrine(G.shrine);
   if (G.anom) drawAnom(G.anom);
