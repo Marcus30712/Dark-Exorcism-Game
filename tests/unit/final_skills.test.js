@@ -243,6 +243,7 @@ if (IDS.every(id => WD[id])) {
       show(null);
       const P = G.P,
         E = HID[k];
+      if (G.hid.O) G.hid.O = []; // 무너지는 성의 길은 판마다 다르다: 구멍이 마침 여기 놓이면(스무 번에 한 번쯤) 괴물은 떨어지고 나는 던져져, 몸을 뺄 일이 없다
       P.maxHp = 100;
       P.x = E.hw - 4;
       P.y = 0;
@@ -251,7 +252,7 @@ if (IDS.every(id => WD[id])) {
       G.weapons[0].esc = 0;
       tick(2, () => { P.hp = 20; });
       ok(G.hid && G.weapons[0].esc > 10, `추격대: 숨은 막 ${k}에서도 몸을 뺌 (${G.weapons[0].esc})`);
-      ok(Math.abs(P.x) <= E.hw + 1e-6 && Math.abs(P.y) <= E.hh + 1e-6, `추격대: 숨은 막 ${k}의 방 안에 남음 (${x0} → ${P.x.toFixed(0)} / ${E.hw})`);
+      ok(Math.abs(P.x) <= E.hw + 1e-6 && Math.abs(P.y) <= hidHalf() + 1e-6, `추격대: 숨은 막 ${k}의 방 안에 남음 (${x0} → ${P.x.toFixed(0)} / ${E.hw})`);
     }
   }
   // 8) 하늘과 지하: 셋 다 나온다. 지하는 일반 괴물만 느려짐
