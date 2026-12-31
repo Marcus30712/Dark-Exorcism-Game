@@ -176,6 +176,29 @@ const dgHalo = ([rgb, r, a]) =>
         }
       }
   });
+/* 그림 칸 W×H점에 얼마나 크게 그리나. k 배경 한 칸의 점 · C, R 칸에 드는 배경의 칸과 줄 · lift 발밑의 높이 · f 낮은 칸에서 줄이는 몫 · v 가장 앞에 선 것을 키우는 배수(소수는 버리고 그린다)
+   낮은 칸에서는 떼는 통째로, 홀로 선 것은 발밑을 두고 몸만 줄인다(하늘과 구름의 것은 먼저 내려온다) */
+function dgFit(id, W, H) {
+  const {width: w, height: h} = dgSpr(id).n,
+    S = dgSpots(id),
+    at = DG_AT[id],
+    k = Math.max(W / DG_W, H / DG_H),
+    C = W / k,
+    R = H / k;
+  let lift = DG_H - S[0].y,
+    f;
+  if (EN[id].c !== 'n') {
+    if (at === 'cloud' || at === 'sky') lift = Math.max(9, Math.min(lift, R - 5 - h * S[0].z));
+    f = Math.min(1, (R - 5 - lift) / (h * S[0].z), (C - 10) / (w * S[0].z));
+  } else f = Math.min(1, (R - 5) / Math.max(...S.map(s => DG_H - s.y + h * s.z)), (C - 6) / Math.max(...S.map(s => w * s.z)));
+  return {k, C, R, lift, f, v: Math.max(...S.map(s => s.z)) * f * k};
+}
+/* 화면의 한 점에 몇 점씩 그리나. 괴물은 정수 배로 키우므로 낮거나 좁은 칸에서는 더 촘촘히 그려 줄인다(안 그러면 반만 하게 작아진다). 몸이 커서 버리는 소수가 4분의 1을 넘으면 두 배로 촘촘히(거인의 갑옷, v0.84) */
+function dgDense(id, w, h, dpr) {
+  const D = Math.max(dpr || 1, h < 120 ? 4 : w < 300 || h < 220 ? 2 : 1),
+    {v} = dgFit(id, Math.round(w * D), Math.round(h * D)); // 그림판의 크기 그대로(반올림 전의 값으로 재면 2에서 모자라는 1.9995를 놓친다)
+  return Math.floor(v) / v < 0.75 ? D * 2 : D;
+}
 /* 한 장을 그린다. cv의 크기(화면의 점)에 맞춰 배경을 아래에 붙여 채우고, 넘치는 위와 양옆을 자른다. 배경을 아직 못 읽었으면 false */
 function dgPaint(cv, id, seen) {
   const e = EN[id],
@@ -185,9 +208,7 @@ function dgPaint(cv, id, seen) {
   const W = cv.width,
     H = cv.height,
     x = cv.getContext('2d'),
-    k = Math.max(W / DG_W, H / DG_H), // 배경 한 칸이 화면의 몇 점인가
-    C = W / k,
-    R = H / k, // 그림 칸에 드는 배경의 칸과 줄
+    {k, C, R, lift, f} = dgFit(id, W, H),
     src = seen ? dgSpr(id).n : dgShade(dgSpr(id).n, '#07060c', 1),
     w = src.width,
     h = src.height,
@@ -204,13 +225,6 @@ function dgPaint(cv, id, seen) {
     x.drawImage(o, 0, 0, W, H);
     x.imageSmoothingEnabled = false;
   }
-  // 낮은 칸에서는 줄인다: 떼는 통째로, 홀로 선 것은 발밑을 두고 몸만(하늘과 구름의 것은 먼저 내려온다)
-  let lift = DG_H - S[0].y,
-    f;
-  if (one) {
-    if (at === 'cloud' || at === 'sky') lift = Math.max(9, Math.min(lift, R - 5 - h * S[0].z));
-    f = Math.min(1, (R - 5 - lift) / (h * S[0].z), (C - 10) / (w * S[0].z));
-  } else f = Math.min(1, (R - 5) / Math.max(...S.map(s => DG_H - s.y + h * s.z)), (C - 6) / Math.max(...S.map(s => w * s.z)));
   const fx = one ? 1 : Math.min(1, ...S.map(s => (s.x === 90 ? 1 : (C / 2 - 1 - (w * s.z * f) / 2) / Math.abs(s.x - 90)))), // 양옆이 잘린 만큼 떼를 가운데로 모은다
     px = Math.max(1, Math.round(k)); // 그림자와 거품의 한 칸
   for (const s of S) {
@@ -294,9 +308,10 @@ function dgDraw() {
     c = s && s.querySelector('canvas');
   if (!c || !s.clientWidth || !s.clientHeight || !dgSel) return;
   if (!dgPics[10]) dgReady(); // 처음 열 때 열한 장을 모두 읽기 시작한다
-  const D = Math.max(window.devicePixelRatio || 1, s.clientHeight < 120 ? 4 : s.clientWidth < 300 || s.clientHeight < 220 ? 2 : 1); // 괴물은 정수 배로 키우므로, 낮거나 좁은 칸에서는 더 촘촘히 그려 줄인다(안 그러면 한 단계씩 뚝 작아진다)
-  c.width = Math.round(s.clientWidth * D);
-  c.height = Math.round(s.clientHeight * D);
+  const {width: w, height: h} = s.getBoundingClientRect(), // 칸의 높이는 반 점일 수 있다: clientHeight는 반올림해서, 촘촘히 그릴수록 그림이 칸과 어긋난다(v0.84)
+    D = dgDense(dgSel, w, h, window.devicePixelRatio);
+  c.width = Math.round(w * D);
+  c.height = Math.round(h * D);
   dgPaint(c, dgSel, !!meta.seen[dgSel]);
 }
 
@@ -322,10 +337,11 @@ const dgWhere = id => {
 function dgText(id) {
   const e = EN[id],
     m = meta.seen[id],
+    n = m && {k: (+m.k || 0).toLocaleString()}, // 쓰러뜨릴 수 없는 갑옷은 「따돌림」(v0.84)
     row = (k, l, t) => `<p class="dg-v"><i class="${k}">${l}</i><span>${t}</span></p>`;
   return (
     `<div class="dg-h"><img src="${dgMoon(e.c)}" alt=""><div><b>${dgCat(e.c)}</b><small>${dgWhere(id)}</small></div>` +
-    `${m ? `<em>${_t('퇴치 {k}', {k: (+m.k || 0).toLocaleString()})}</em>` : ''}<h4>${m ? e.n : '???'}</h4></div>` +
+    `${m ? `<em>${e.keep ? _t('따돌림 {k}', n) : _t('퇴치 {k}', n)}</em>` : ''}<h4>${m ? e.n : '???'}</h4></div>` +
     `<div class="dg-b"><p>${m ? e.d : _t('아직 만나지 못했다.')}</p>` +
     (m
       ? (ELITE_RAGE[id] ? row('r', _t('성나면'), ELITE_RAGE[id].d) : '') +

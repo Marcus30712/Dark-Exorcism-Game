@@ -20,7 +20,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     meta.seen = {}; for (const id of K) meta.seen[id] = {s: 1, k: 1284};
     let h = open();
     for (const id of K) {
-      const e = EN[id], t = strip(card(h, id)), want = [CAT[e.c], e.c === 's' ? dgWhere(id) : actT(STAGES[e.st - 1]), '퇴치 1,284', e.n, e.d, '출처: ' + e.src];
+      const e = EN[id], t = strip(card(h, id)), want = [CAT[e.c], e.c === 's' ? dgWhere(id) : actT(STAGES[e.st - 1]), e.keep ? '따돌림 1,284' : '퇴치 1,284', e.n, e.d, '출처: ' + e.src];
       if (ELITE_RAGE[id]) want.push('성나면', ELITE_RAGE[id].d);
       (NEWM[id] || []).forEach((m, i) => want.push(`${['보통부터', '어려움'][i]} ${qt(m.n)} ${m.d}`)); // 기술의 이름은 따옴표로 묶어 설명과 가른다(색만 달리하면 「푸른 불꽃 켜진 차례대로」처럼 이어 읽힌다)
       const miss = want.filter(w => !t.includes(strip(w))); ok(!miss.length, `${e.n}의 카드에 없는 글 ${JSON.stringify(miss)}`);
@@ -57,6 +57,14 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     for (const id in DG_AT) ok(K.includes(id) && ['sea', 'cloud', 'sky'].includes(DG_AT[id]), `자리 표 ${id} ${DG_AT[id]}`); for (const id in DG_GLOW) ok(K.includes(id), '빛무리 표 ' + id);
     for (const id of ['ineo', 'tanju', 'imugi', 'keunmegi']) ok(DG_AT[id] === 'sea', `물속 괴물 ${EN[id].n}이 땅에 서 있음`); for (const id of ['geumhyeol', 'inmyeonjo', 'haejungjo', 'mamyeongjo', 'geuseunsae', 'samdu']) ok(DG_AT[id] === 'sky', `나는 괴물 ${EN[id].n}이 땅에 서 있음`);
     for (const id of K) { const S = dgSpots(id); ok(S.length === (EN[id].c === 'n' ? 13 : 1) && S.every(s => s.x > 0 && s.x < 180 && s.y > 20 && s.y <= 149 && s.z >= 1), `${EN[id].n}의 자리 ${JSON.stringify(S[0])} (${S.length})`); }
+    // 크기: 괴물은 정수 배로 키운다. 몸이 큰 것(거인의 갑옷 · 해적 · 선장)이 소수를 버리느라 자리의 3분의 1을 비우고 작게 서지 않는다(v0.84)
+    if (typeof dgDense !== 'function' || typeof dgFit !== 'function') ok(false, '그림을 얼마나 촘촘히 그리나 dgDense · 얼마나 크게 그리나 dgFit');
+    else {
+      const LOSS = (id, w, h, D) => { const v = dgFit(id, Math.round(w * D), Math.round(h * D)).v; return Math.floor(v) / v; }; // 그림판의 크기는 반올림한 정수다
+      let worst = [1], old = 0;
+      for (const id of K) for (const [w, h] of [[560, 350], [562, 185], [640, 300], [360, 280], [398, 330], [328, 147], [420, 263], [740, 420], [900, 520], [458, 243.16], [466, 236.66], [343, 177.5], [288, 84.4]]) for (const dpr of [1, 2, 3]) { const D = dgDense(id, w, h, dpr), r = LOSS(id, w, h, D), base = Math.max(dpr, h < 120 ? 4 : w < 300 || h < 220 ? 2 : 1); if (r < worst[0]) worst = [r, EN[id].n, w, h, dpr, D]; if (LOSS(id, w, h, base) >= 0.75) { if (D !== base) old++; } else ok(D === base * 2, `${EN[id].n} ${w}×${h}: 촘촘함 ${D}`); }
+      ok(worst[0] >= 0.75, '버리는 소수가 너무 큼 ' + worst); ok(!old, '크기가 맞던 것까지 바뀜 ' + old);
+    }
     // 배경: 막 열과 바다. 모두 180×149칸 그림이고 글이 놓이는 바탕색이 있다
     const need = [...STAGES.keys()].map(i => String(i + 1)).concat('4w'); ok(need.every(k => DOGAM_BG[k]) && Object.keys(DOGAM_BG).length === need.length, '배경 ' + Object.keys(DOGAM_BG));
     for (const k in DOGAM_BG) { const [col, url] = DOGAM_BG[k], b = Buffer.from(url.split(',')[1], 'base64'); ok(/^#[0-9a-f]{6}$/.test(col) && url.startsWith('data:image/png;base64,') && b.readUInt32BE(16) === 180 && b.readUInt32BE(20) === 149, `배경 ${k}: ${col} ${b.readUInt32BE(16)}×${b.readUInt32BE(20)}`); }

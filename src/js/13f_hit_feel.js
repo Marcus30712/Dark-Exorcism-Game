@@ -207,6 +207,7 @@ function hfPose(e) {
 }
 /* 맞아서 하얗게 번쩍임(때는 e.whT: flT는 제10막의 불 엘리트가 쓴다). 강적은 쉴 새 없이 맞아, 그때마다 번쩍이면 모습이 보이지 않는다: 방 보스는 0.4초(v0.77), 엘리트와 보스는 0.32초에 한 번(끔이면 맞을 때마다) */
 function hitFlash(e, t) {
+  if (e.keep) return; // v0.84 화면을 덮는 거인의 갑옷은 하얗게 번쩍이지 않는다(쓰러뜨릴 수 없으니 맞은 티도 덜 낸다)
   const gap = e.side ? 0.4 : hfLv() && (e.boss || e.elite) ? 0.32 : 0;
   if (gap && G.time < (e.whT || 0)) return;
   e.flash = t;

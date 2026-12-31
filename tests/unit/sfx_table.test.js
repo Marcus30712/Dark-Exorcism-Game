@@ -20,6 +20,19 @@
     for (const id in SFX_LV) ok(R[id], id + ': 크기만 있고 요리법이 없음');
     for (const id in R) ok(SFX_LV[id], id + ': 요리법만 있고 크기가 없음');
     for (const id in SFX_GAP) ok(R[sfxBase(id)], id + ': 틈만 있고 소리가 없음');
+    // 요리법의 이름이 겹치면 뒤엣것이 앞엣것을 말없이 덮는다(v0.84를 만들며 이발사의 칼날과 배의 키가 그렇게 바뀔 뻔했다)
+    {
+      const fs = require('fs'),
+        seen = {};
+      for (const f of (process.env.SFX_SRC ? [process.env.SFX_SRC] : []).concat(fs.readdirSync('src/js').filter(n => /^05g\d?_/.test(n)).map(n => 'src/js/' + n)))
+        for (const [, id] of fs.readFileSync(f, 'utf8').matchAll(/^ {4}(\w+): (?:\([^)]*\)|\w+) =>/gm)) {
+          if (!R[id]) continue;
+          ok(!seen[id], `${id}: 요리법이 둘 ${seen[id]} · ${f}`);
+          seen[id] = f;
+        }
+      const lost = Object.keys(R).filter(id => !seen[id]);
+      ok(!lost.length, '소스에서 찾지 못한 요리법(이 시험이 이름을 놓침) ' + lost.slice(0, 5));
+    }
     // 크기: 어느 소리도 들리지 않을 만큼 작거나 귀가 아플 만큼 크지 않다. 진화해도 갑자기 커지거나 작아지지 않는다
     // v0.61 구슬 · 스침 · 단추는 쉴 새 없이 나므로 더 작아도 된다
     for (const id in SFX_LV) for (const v of SFX_LV[id]) ok(v >= (/^(i_gem|i_graze|w_tap)$/.test(id) ? -35 : -33.5) && v <= -22, `${id}: 크기 ${v}dB`);

@@ -228,6 +228,10 @@ function dropItem(k, x, y) {
 }
 function kill(e) {
   if (e.dead) return;
+  if (e.keep) {
+    e.hp = 1; // v0.84 쓰러지지 않는 보스(거인의 갑옷): 때리는 도중에 또 때리는 것이 겹치면 셈보다 많이 깎일 수 있어, 어느 길로 와도 여기서 막는다
+    return;
+  }
   if (typeof eliteRevive === 'function' && eliteRevive(e)) return;
   vfxDebris(e);
   trFall(e); // v0.54 시체(보기만)
@@ -369,7 +373,7 @@ function pushOut(o, r) {
     // v0.52 숨은 막에는 장애물 대신 벽이 있다: 한 번에 멀리 옮겨져도(추격대) 방 안에 남는다
     const E = HID[G.hid.k];
     o.x = clamp(o.x, -E.hw, E.hw);
-    o.y = clamp(o.y, -E.hh, E.hh);
+    o.y = clamp(o.y, -hidHalf(), hidHalf());
     return;
   }
   const tx = Math.floor(o.x / OT),
@@ -1426,10 +1430,22 @@ function update(dt) {
       G.clearT = undefined;
       if (G.mode === 'rush') rushReward();
       else if (G.mode === 'tale') taleCleared();
-      else
-        openStory('end', () =>
-          claimDk(() => claimPath(() => openChest(STAGE_CHEST + (G.mods.chestPlus || 0), () => openTavern())))
-        );
+      else {
+        const on = () => openStory('end', () => claimDk(() => claimPath(() => openChest(STAGE_CHEST + (G.mods.chestPlus || 0), () => openTavern()))));
+        if (G.stage === ACT1_END) {
+          // v0.84 백작이 쓰러지면 성이 바로 무너지기 시작한다: 상자와 끝 이야기보다 먼저 문이 열린다.
+          // 출정은 여기서 이겼으니 평정부터 적고(성 안에서 앱이 닫혀도 남게), 이 막의 짐과 험로는 푼다(보물과 길의 상은 나온 뒤에)
+          const p = G.path;
+          recordClear();
+          saveMeta();
+          G.path = G.dkC = null;
+          recompute();
+          hidGate(() => {
+            G.path = p;
+            on();
+          });
+        } else on();
+      }
       if (modal) return;
     }
   } // 막을 끝맺는 창이 열렸으면 이번 걸음은 여기서 멈춘다(같은 걸음에 주운 상자 창이 덮어쓰지 않게)
@@ -2168,6 +2184,7 @@ function updEnemies(dt, P) {
     let vx = (dx / d) * spd,
       vy = (dy / d) * spd;
     if (e.side) vx = vy = 0; // 벌써 걸었다
+    else if (e.hw) [vx, vy] = e.hw(e, spd); // v0.83 방의 괴물이 제 길로 걷는다(종으로만 가는 뱃사람)
     else if (e.evt) [vx, vy] = evMove(e, dx, dy, d, spd); // v0.41 도둑은 달아나고, v0.46 현상수배 괴물은 맴돌다 달려든다
     else if (spd > 0)
       switch (e.ai) {
@@ -2313,7 +2330,7 @@ function updEnemies(dt, P) {
       damageFrom(e.elite ? e.kind : e.ek || null, e.dmg);
       if (e.vr === 'hex') P.slowT = 1.5;
     }
-    if (!e.boss && (Math.abs(e.x - P.x) > farX + 40 || Math.abs(e.y - P.y) > farY + 40)) {
+    if (!e.boss && !e.hw && (Math.abs(e.x - P.x) > farX + 40 || Math.abs(e.y - P.y) > farY + 40)) {
       const a = Math.atan2(P.diry, P.dirx) + rnd(-1, 1),
         R0 = Math.hypot(W / 2, H / 2) + 12;
       e.x = P.x + Math.cos(a) * R0;

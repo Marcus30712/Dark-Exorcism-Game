@@ -9,6 +9,7 @@ JS = r"""()=>{window.requestAnimationFrame=()=>0;meta.set.story=false;newGame('p
  for(const k in ANOM){toastBig(_t('괴이 조사{p}',{p:_t(' · 새로 기록')}),ANOM[k].n+' — 실링 +120 · 경험치');chk('괴이 '+k);}
  for(const k in DKC){toastBig(_t('요정의 짐'),DKC[k].n+' · '+DKC[k].d);chk('짐 '+k);}
  for(const s of STAGES.slice(0,10)){const B=BOSS[s.boss];for(const P of [B,B.p2,B.p3])for(const u of P.ults||[]){toastUlt(EN[s.boss].n,u.n);chk('필살 '+u.n);}for(const id of [s.boss,s.mid]){toast(_t('중간 보스')+' · '+EN[id].n,'big red');chk(EN[id].n);}}
+ for(const k in HID){toastBig(HID[k].n,HID[k].lost||_t('문밖으로 밀려났다'),2.2);chk('곁가지 막 '+k);toastBig(HID[k].win,_t('{p} · 체력 회복',{p:hidPrize(k)}),2.2);chk('곁가지 막 이김 '+k);}
  for(const h in HELPERS){toastBig(HELPERS[h].n||h,HELPERS[h].ride,1.5);chk('조력자 '+h);}
  return o;}"""
 with sync_playwright() as p:

@@ -55,9 +55,10 @@ def syntax_check(js):
     if r.returncode: raise SystemExit('합친 스크립트 문법 오류:\n' + r.stderr[-800:])
 
 def whats_new(name='WHATS_NEW'):
-    """v0.41 업데이트 팝업의 「바뀐 점」: src/js/10b_update.js 의 WHATS_NEW 목록(따옴표 하나짜리 글 1~3줄)"""
+    """v0.41 업데이트 팝업의 「바뀐 점」: src/js/10b_update.js 의 WHATS_NEW 목록(글 1~3줄). 작은따옴표로 적은 글도, 글 속에 「'」가 있어 큰따옴표로 적은 글도 읽는다(v0.84)"""
     s = (ROOT / 'src' / 'js' / '10b_update.js').read_text(encoding='utf8')
-    return [re.sub(r'\\(.)', r'\1', t) for t in re.findall(r"'((?:[^'\\]|\\.)+)'", re.search(r'const ' + name + r' = \[(.*?)\];', s, re.S).group(1))]   # 글 속의 \' 에서 자르지 않는다(v0.77: 영어 소개가 「barber\」에서 끊겼음)
+    body = re.search(r'const ' + name + r' = \[(.*?)\];', s, re.S).group(1)
+    return [re.sub(r'\\(.)', r'\1', m.group(2)) for m in re.finditer(r"""(['"])((?:(?!\1)[^\\]|\\.)+)\1""", body)]   # 글 속의 \' 에서 자르지 않는다(v0.77: 영어 소개가 「barber\」에서 끊겼음)
 
 
 def main():

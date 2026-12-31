@@ -45,10 +45,11 @@ const hidPrize = k => (hidReward(HID[k].at).bless ? _t('별자리의 가호 하�
 function hidGate(next) {
   const k = hidOpen(G.stage);
   if (!k) return next();
-  const E = HID[k];
+  const E = HID[k],
+    by = E.by || [_t('곧장 다음 막으로'), _t('지나친다'), _t('문을 닫고 가던 길을 간다.')];
   openPick(_t('곁가지 막'), E.n, E.lede, [
-    {ic: `<span class="seal" style="background:#4a2a6a">${E.g}</span>`, badge: _t('1분 · {p}', {p: hidPrize(k)}), bc: 'hard', name: _t('들어간다'), desc: E.d + _t(' 이기면 체력을 모두 회복하고 {p:을} 받는다. 실패해도 손해는 없다.', {p: hidPrize(k)}), f: () => hidStart(k, next)},
-    {ic: '<span class="seal" style="background:#2f6b5a">→</span>', badge: _t('곧장 다음 막으로'), bc: 'door', name: _t('지나친다'), desc: _t('문을 닫고 가던 길을 간다.'), f: next}
+    {ic: `<span class="seal" style="background:#4a2a6a">${E.g}</span>`, badge: _t('1분 · {p}', {p: hidPrize(k)}), bc: 'hard', name: E.go || _t('들어간다'), desc: E.d + _t(' 이기면 체력을 모두 회복하고 {p:을} 받는다. 실패해도 손해는 없다.', {p: hidPrize(k)}), f: () => hidStart(k, next)},
+    {ic: '<span class="seal" style="background:#2f6b5a">→</span>', badge: by[0], bc: 'door', name: by[1], desc: by[2], f: next}
   ]);
   bgmLoad(E.bgm);
 }
@@ -79,6 +80,8 @@ function hidWith() {
     s.tg = null;
   });
 }
+/* 방 길이의 반. 길이가 사람마다 다른 방(무너지는 성)은 h.hh에 적는다: 표의 hh를 바로 읽으면 발이 빠른 사람이 보이지 않는 벽에 막힌다(v0.84) */
+const hidHalf = () => G.hid.hh || HID[G.hid.k].hh;
 /* 방이 끝나고 있다(이겼거나 밀려나는 중) */
 const hidOver = () => !!(G.hid && (G.hid.done || G.hid.out));
 function hidClear() {
@@ -110,7 +113,7 @@ function hidEnd(win) {
     toastBig(HID[h.k].win, _t('{p} · 체력 회복', {p: hidPrize(h.k)}), 2.2);
     sfx('e_win', undefined, true);
   } else {
-    toastBig(HID[h.k].n, _t('문밖으로 밀려났다'), 2.2);
+    toastBig(HID[h.k].n, HID[h.k].lost || _t('문밖으로 밀려났다'), 2.2);
     sfx('x_out');
   }
 }
@@ -128,6 +131,7 @@ function hidLeave() {
   hidWith();
   P.hp = h.done === 'win' ? P.maxHp : Math.min(P.maxHp, h.hp0);
   P.iframe = 1;
+  P.air = 0;
   G.hid = null;
   const rw = h.done === 'win' ? hidReward(HID[h.k].at) : {bless: 0, coins: 0};
   G.coins += rw.coins;
@@ -160,7 +164,7 @@ function updHid(dt) {
     P = G.P;
   if (!h.done || h.dt > 0) {
     P.x = clamp(P.x, -E.hw, E.hw);
-    P.y = clamp(P.y, -E.hh, E.hh);
+    P.y = clamp(P.y, -hidHalf(), hidHalf());
   }
   if (h.done) {
     if (E.after) E.after(h, dt); // v0.79 끝난 뒤에도 움직이던 것이 멎는 데까지(기운 갑판)

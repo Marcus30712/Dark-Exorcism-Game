@@ -51,6 +51,21 @@
     ok(/쓰러뜨/.test(HID.ball.d) && /10초/.test(HID.ball.d) && /가짜/.test(HID.ball.d), '무도회의 설명: ' + HID.ball.d);
     ok(/거울/.test(HID.house.d) && /열쇠/.test(HID.house.d), '저택의 설명: ' + HID.house.d);
     ok(/등/.test(HID.train.d) && /신호수/.test(HID.train.d), '열차의 설명: ' + HID.train.d);
+    // 4-4. 「분위기 효과」와 「타격 연출」을 모두 꺼도 경고는 방을 덮는 그림(안개 · 어둠 · 굴다리)보다 나중에 그린다
+    for (const k in HID)
+      for (const [v, q] of [['on', 'on'], ['off', 'off'], ['off', 'on'], ['soft', 'off']]) {
+        if (!HID[k].light) continue;
+        const L = [], l0 = HID[k].light, w0 = drawWarn, s0 = {vfx: meta.set.vfx, hit: meta.set.hit};
+        go(HID[k].at);
+        hidStart(k, () => {});
+        Object.assign(meta.set, {vfx: v, hit: q});
+        G.warns = [];
+        warn({x: 10, y: 20, r: 15, t: 1, dmg: 1});
+        HID[k].light = (...a) => { L.push('덮개'); return l0(...a); };
+        drawWarn = (...a) => { L.push('경고'); return w0(...a); };
+        try { render(); } finally { HID[k].light = l0; drawWarn = w0; Object.assign(meta.set, s0); }
+        ok(L.includes('덮개') && L.indexOf('경고') > L.indexOf('덮개'), `${k} 분위기 ${v} · 타격 ${q}: ${L}`);
+      }
     // 5. 배경음: 방 다음에는 다음 막의 곡
     for (const k in HID) ok(bgmAhead(HID[k].bgm, true) === 's' + String(((HID[k].at + 1) % 10) + 1).padStart(2, '0'), k + ' 다음 곡 ' + bgmAhead(HID[k].bgm, true));
   }

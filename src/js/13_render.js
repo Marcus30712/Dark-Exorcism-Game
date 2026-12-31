@@ -585,15 +585,17 @@ function drawHeroBody() {
     dy = -Math.round(Math.sin(t * Math.PI) * 5) * k;
     if (P.hopT < 0.05) s = F.breathe; // 내려앉는 순간 몸이 눌림
   }
+  if (P.air > 0) dy -= P.air; // v0.84 던져지는 동안
   if (P.fast && mo && P.trail && !LOW)
     P.trail.forEach(([tx, ty], i) => drawSpr(F.walk[(wf + 3 - i) % 4], tx, ty, P.face < 0, false, k, 0.28 - i * 0.08));
-  if (P.iframe > 0 && Math.floor(G.time * 20) % 2) return;
+  const ice = P.iceT > 0; // v0.83 얼음 속에서는 깜박이지 않는다
+  if (P.iframe > 0 && !ice && Math.floor(G.time * 20) % 2) return;
   if (M) {
     dx += q.bx * M.s * k;
     dy += Math.min(0, Math.round(q.by)) * k;
   }
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, false);
-  drawSpr(blHero(s), P.x + dx, P.y + dy, (M ? M.s : P.face) < 0, P.iframe > 0.3, k); // v0.55 옷에 묻은 피
+  drawSpr(blHero(s), P.x + dx, P.y + dy, (M ? M.s : P.face) < 0, P.iframe > 0.3 && !ice, k); // v0.55 옷에 묻은 피
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, true);
 }
 function drawHpBar() {
@@ -1247,7 +1249,7 @@ function render() {
   }
   const P = G.P;
   let cx = R(P.x - W / 2),
-    cy = R(P.y - H / 2);
+    cy = R(P.y - H / 2 - (G.hid && HID[G.hid.k].cam ? HID[G.hid.k].cam(G.hid) : 0)); // v0.84 앞이 더 보이게 당기는 방(무너지는 성)
   if (G.shake > 0 && meta.set.shake) {
     cx += R(vrnd(-G.shake, G.shake));
     cy += R(vrnd(-G.shake, G.shake));
@@ -1287,7 +1289,7 @@ function render() {
   drawDeumeu(b);
   drawScars(); // v0.49 터진 자리(보이기만 함)
   for (const z of G.ezones) drawEZoneLook(z); // v0.49 괴물 장판의 새 그림(13d_zone_looks.js)
-  VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun || hfLv() > 0; // v0.80 맞은 자리의 빛과 물결에도 덮이지 않게
+  VFX_WARN_UP = vfxNight() > 0.05 || G.eclipse > 0 || G.mods.gwimun || hfLv() > 0 || !!(G.hid && HID[G.hid.k].light); // v0.80 맞은 자리의 빛과 물결에도, v0.83 방을 덮는 안개와 어둠에도 덮이지 않게
   if (!VFX_WARN_UP) for (const w of G.warns) drawWarn(w);
   if (G.shrine) drawShrine(G.shrine);
   if (G.anom) drawAnom(G.anom);

@@ -279,7 +279,7 @@ function sfxBook(M) {
       strokes(x, evo ? {...SAW, n: 4, gap: 0.19, d: 0.2, am: 150} : SAW, 0, 1, evo ? 0.86 : 1);
       return x.drive(evo ? 2 : 1.1).room(0.1, 0.22).done(0.02);
     },
-    /* 알약: 유리병 속에서 달그락. 진화(만병통치약): 금박 알약이 맑게 운다 */
+    /* 알약: 유리병 속에서 달그락. 진화(금박 알약): 금박 알약이 맑게 운다 */
     pill: (s, evo) => {
       const x = new Sf(evo ? 0.66 : 0.45, s);
       hits(x, PILL);

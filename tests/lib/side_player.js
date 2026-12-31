@@ -2,8 +2,17 @@
 // 걷는 것은 진짜 조이스틱(joy)이라 이동 속도 · 느려짐이 그대로 걸린다. dodge_bot.js를 먼저 include한다
 let spPlan = 0, spV = [0, 0];
 function spReset() { spPlan = 0; spV = [0, 0]; joy = null; }
+/* 그 막을 막 끝낸 사람처럼 판을 차린다: 레벨 · 무기 · 전직(v0.83. 뱃사람처럼 체력이 막을 따라가는 졸개를 막아야 하는 방에서는 맨몸으로 잴 수 없다) */
+function spHero(hero, at, seed, diff = 'normal') {
+  newGame(hero, null, 0, diff, 'normal', seed);
+  const P = G.P, lv = [14, 22, 30, 38, 46, 52, 58, 64, 70, 76][at];
+  G.queue.length = 0; show(null); G.stage = at; P.lvl = lv; P.next = 1e12;
+  for (let i = 0; i < Math.min(5, Math.floor(lv / 10)); i++) grantTier(1, null);
+  for (const w of Object.keys(WD).filter(w => WD[w].type === 'w' && !WD[w].fuse && (!WD[w].cls || WD[w].cls === hero)).slice(0, 2 + Math.min(3, at))) if (!G.weapons.some(q => q.id === w)) G.weapons.push({id: w, lv: Math.min(5, 2 + at), t: 0});
+  G.queue.length = 0; show(null); recompute(); P.hp = P.maxHp; G.bossDone = true; G.st = 120; G.bossDps = BOSS_HP[at] / 32;
+}
 function spWalk(g, react = 0.35, every = 6, risk = null, keen = 4) {
-  const P = G.P, sp = 62 * P.spd * (P.slowT > 0 ? 0.6 : 1), E = HID[G.hid.k];
+  const P = G.P, sp = 62 * P.spd * (P.slowT > 0 ? 0.6 : 1), E = HID[G.hid.k], hh = G.hid.hh || E.hh;
   if (--spPlan <= 0) {
     spPlan = every;
     const S = dbSee(G.time, react), dg = g ? Math.hypot(g.x - P.x, g.y - P.y) : 0, gx = dg > 3 ? (g.x - P.x) / dg : 0, gy = dg > 3 ? (g.y - P.y) / dg : 0;
@@ -11,7 +20,7 @@ function spWalk(g, react = 0.35, every = 6, risk = null, keen = 4) {
     let best = null;
     for (let q = 0; q <= 16; q++)
       for (const T of q ? [0.15, 0.35, 0.7] : [0]) {
-        const a = (q / 16) * TAU, at = t => [clamp(P.x + Math.cos(a) * sp * Math.min(t, T), -E.hw, E.hw), clamp(P.y + Math.sin(a) * sp * Math.min(t, T), -E.hh, E.hh)];
+        const a = (q / 16) * TAU, at = t => [clamp(P.x + Math.cos(a) * sp * Math.min(t, T), -E.hw, E.hw), clamp(P.y + Math.sin(a) * sp * Math.min(t, T), -hh, hh)];
         let c = q ? -(Math.cos(a) * gx + Math.sin(a) * gy) * keen * Math.min(1, T * 2) * Math.min(1, dg / 12) : dg > 10 ? 0.4 : 0;
         for (const w of L) { const [x, y] = at(Math.max(0, w.t)), m = dbEdge(w, x, y); c += m < 0 ? 100 + Math.min(20, -m) * 0.5 : m < 5 ? 5 - m : 0; }
         for (const b2 of S.B)
@@ -84,4 +93,41 @@ function spShip(h, react, every, lure = true) {
   if (lure && e && !(e.stun > 0) && live.length) { const q = live.sort((a, c) => Math.abs(a.y - e.y) + near(a) * 0.5 - Math.abs(c.y - e.y) - near(c) * 0.5)[0]; g = {x: clamp(e.x + d * 34, -88, 88), y: q.y}; if (Math.abs(e.x + d * 34) > 88) g.x = d * 60; }
   else { const R2 = [-86, -2, 82].sort((a, c) => Math.abs(a - P.y) - Math.abs(c - P.y))[0]; g = {x: -d * 30 + Math.cos(h.t) * 20, y: R2}; }
   spWalk(g, react, every, risk, 6);
+}
+/* 빙하의 틈: 얼음 처녀와 나 사이에 고드름 기둥을 두고 그 뒤에서 서성인다(멈추면 서리가 낀다). 기둥이 없으면 맴돌며 기다린다.
+   lure가 거짓이면 기둥을 보지 않고 맴돌기만 한다 */
+function spRift(h, react, every, lure = true) {
+  const P = G.P, e = h.boss, d = (a, c) => Math.hypot(a.x - c.x, a.y - c.y), L = h.S.filter(q => q.t > 1.4), w = Math.sin(h.t * 4.5) * 10, still = (x, y) => (h.fr > 0.35 && Math.hypot(x - P.x, y - P.y) < 2 ? 45 : 0) + (h.S.some(q => Math.hypot(q.x - x, q.y - y) < IM.body + 3) ? 14 : 0); // 기둥은 뚫고 갈 수 없다
+  let g;
+  if (lure && e && !e.dead && !(e.stun > 0) && L.length) {
+    const q = L.sort((a, c) => d(a, P) + d(a, e) * 0.3 - d(c, P) - d(c, e) * 0.3)[0], a = Math.atan2(q.y - e.y, q.x - e.x);
+    g = {x: clamp(q.x + Math.cos(a) * 27 - Math.sin(a) * w, -110, 110), y: clamp(q.y + Math.sin(a) * 27 + Math.cos(a) * w, -166, 168)};
+  } else if (e && e.stun > 0) g = {x: e.x + Math.cos(h.t * 2) * 34, y: e.y + Math.sin(h.t * 2) * 30};
+  else g = {x: Math.cos(h.t * 0.7) * 34, y: Math.sin(h.t * 0.7) * 90};
+  spWalk(g, react, every, still, 6);
+}
+/* 종 없는 암초: 종 둘레를 돌며 뱃사람을 막다가, 울릴 수 있고 해적이 곁에 왔거나 여럿이 매달리면 종에 부딪힌다.
+   ring이 거짓이면 종을 울리지 않고(닿지도 않게) 둘레만 돈다 */
+function spReef(h, react, every, ring = true) {
+  const P = G.P, e = h.boss, B = h.B, d = Math.hypot, close = e && !e.dead && d(e.x, e.y) < BT.blast - 6, go = ring && !B.cd && !(e && e.stun > 0) && ((close && (e.at > 0 || h.t < 20 || B.rope < 60)) || close || B.n > 2);
+  const away = (x, y) => (go ? 0 : d(x, y) < BT.near + 3 ? 30 : 0);
+  let g;
+  if (go) g = {x: 0, y: 2};
+  else if (e && e.stun > 0) g = {x: e.x + Math.cos(h.t * 2) * 34, y: e.y + 12 + Math.sin(h.t * 2) * 22};
+  else { const a = h.t * 0.9; g = {x: Math.cos(a) * 44, y: 10 + Math.sin(a) * 38}; }
+  spWalk(g, react, every, away, go ? 9 : 5);
+}
+/* 무너지는 성: 앞줄의 뚫린 곳으로 비스듬히 달린다. 금 간 바닥은 밟지 않고, 등 뒤의 꺼지는 자리에서 떨어진다 */
+function spCastle(h, react, every) {
+  const P = G.P, {hw} = HID.castle, o = h.O.find(q => P.y > q.y0 - 5), shut = (x, y, m) => { for (const q of h.O) if (y > q.y0 - m && y < q.y1 + m && q.L.some(([a, c]) => x > a - m && x < c + m)) return q.k === 'col' || q.k === 'wall' || q.k === 'gate' ? 30 : 70; for (const q of h.H) if (Math.hypot(x - q.x, (y - q.y) * 1.3) < q.r + m) return 30; return 0; };
+  let g = {x: 0, y: h.gy - 40};
+  if (o) {
+    const F = [];
+    let x = -hw;
+    for (const [a, c] of [...o.L].sort((p, q) => p[0] - q[0])) { if (a - x > 24) F.push([x, a]); x = Math.max(x, c); }
+    if (hw - x > 24) F.push([x, hw]);
+    const T = F.map(([a, c]) => clamp(P.x, a + 13, c - 13)).sort((a, c) => Math.abs(a - P.x) - Math.abs(c - P.x))[0], in1 = Math.abs(T - P.x) < 4;
+    g = {x: T, y: in1 ? o.y0 - 30 : Math.min(P.y - 12, o.y1 + 14)};
+  }
+  spWalk(g, react, every, (x, y, t) => shut(x, y, 6) + (y > h.fy - h.v * t - 16 ? 70 : 0), 9);
 }
