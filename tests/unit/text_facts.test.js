@@ -32,7 +32,7 @@
   }
   // ⑥ 「절반」이라는 과업은 정말 절반이다
   for (const t of TASKS) if (/절반/.test(t.n) && t.key === 'codex') { const all = TASKS.find(x => x.id === 'dogam58').need; ok(Math.abs(t.need * 2 - all) <= 1, `과업 「${t.n}」: ${all}종 가운데 ${t.need}종`); }
-  { const a = TASKS.find(t => t.id === 'dogam30'), b = TASKS.find(t => t.id === 'dogam58'); ok(a && b && a.need === 30 && b.need === 75, '도감 과업의 조건은 그대로 ' + (a && a.need) + ' · ' + (b && b.need)); }
+  { const a = TASKS.find(t => t.id === 'dogam30'), b = TASKS.find(t => t.id === 'dogam58'); ok(a && b && a.need === 30 && b.need === 77, '도감 과업의 조건은 그대로 ' + (a && a.need) + ' · ' + (b && b.need)); }
   // ⑦ v0.83 단계를 올리면 무엇이든 정말 달라진다(「혼이 찍힌 건판」은 4단계에 「확률 +」라고 적고 아무것도 오르지 않았다. 레벨업 한 번이 헛되었다)
   {
     let n = 0;

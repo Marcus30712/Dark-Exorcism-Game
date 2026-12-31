@@ -2,7 +2,7 @@
 {
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
   const S = Object.values(HID).filter(h => h.boss).map(h => h.boss);
-  ok(S.length === 7 && ['barber', 'twins', 'signal', 'horla', 'dancer', 'viy', 'captain'].every(id => S.includes(id)), '방마다 보스의 이름표(HID[k].boss) ' + S); // v0.78 예전 세 방에도
+  ok(S.length === 9 && ['barber', 'twins', 'signal', 'horla', 'dancer', 'viy', 'captain', 'maiden', 'thief'].every(id => S.includes(id)), '방마다 보스의 이름표(HID[k].boss) ' + S); // v0.78 예전 세 방에도
   ok(DOGAM_IDS.length === 68 + S.length, '도감 ' + DOGAM_IDS.length);
   for (const id of S) {
     const e = EN[id], st = Object.values(HID).find(h => h.boss === id).at + 1;
