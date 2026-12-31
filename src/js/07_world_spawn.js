@@ -2168,6 +2168,7 @@ function updEnemies(dt, P) {
     let vx = (dx / d) * spd,
       vy = (dy / d) * spd;
     if (e.side) vx = vy = 0; // 벌써 걸었다
+    else if (e.hw) [vx, vy] = e.hw(e, spd); // v0.83 방의 괴물이 제 길로 걷는다(종으로만 가는 뱃사람)
     else if (e.evt) [vx, vy] = evMove(e, dx, dy, d, spd); // v0.41 도둑은 달아나고, v0.46 현상수배 괴물은 맴돌다 달려든다
     else if (spd > 0)
       switch (e.ai) {
@@ -2313,7 +2314,7 @@ function updEnemies(dt, P) {
       damageFrom(e.elite ? e.kind : e.ek || null, e.dmg);
       if (e.vr === 'hex') P.slowT = 1.5;
     }
-    if (!e.boss && (Math.abs(e.x - P.x) > farX + 40 || Math.abs(e.y - P.y) > farY + 40)) {
+    if (!e.boss && !e.hw && (Math.abs(e.x - P.x) > farX + 40 || Math.abs(e.y - P.y) > farY + 40)) {
       const a = Math.atan2(P.diry, P.dirx) + rnd(-1, 1),
         R0 = Math.hypot(W / 2, H / 2) + 12;
       e.x = P.x + Math.cos(a) * R0;

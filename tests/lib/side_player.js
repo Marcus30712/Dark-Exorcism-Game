@@ -2,6 +2,15 @@
 // 걷는 것은 진짜 조이스틱(joy)이라 이동 속도 · 느려짐이 그대로 걸린다. dodge_bot.js를 먼저 include한다
 let spPlan = 0, spV = [0, 0];
 function spReset() { spPlan = 0; spV = [0, 0]; joy = null; }
+/* 그 막을 막 끝낸 사람처럼 판을 차린다: 레벨 · 무기 · 전직(v0.83. 뱃사람처럼 체력이 막을 따라가는 졸개를 막아야 하는 방에서는 맨몸으로 잴 수 없다) */
+function spHero(hero, at, seed, diff = 'normal') {
+  newGame(hero, null, 0, diff, 'normal', seed);
+  const P = G.P, lv = [14, 22, 30, 38, 46, 52, 58, 64, 70, 76][at];
+  G.queue.length = 0; show(null); G.stage = at; P.lvl = lv; P.next = 1e12;
+  for (let i = 0; i < Math.min(5, Math.floor(lv / 10)); i++) grantTier(1, null);
+  for (const w of Object.keys(WD).filter(w => WD[w].type === 'w' && !WD[w].fuse && (!WD[w].cls || WD[w].cls === hero)).slice(0, 2 + Math.min(3, at))) if (!G.weapons.some(q => q.id === w)) G.weapons.push({id: w, lv: Math.min(5, 2 + at), t: 0});
+  G.queue.length = 0; show(null); recompute(); P.hp = P.maxHp; G.bossDone = true; G.st = 120; G.bossDps = BOSS_HP[at] / 32;
+}
 function spWalk(g, react = 0.35, every = 6, risk = null, keen = 4) {
   const P = G.P, sp = 62 * P.spd * (P.slowT > 0 ? 0.6 : 1), E = HID[G.hid.k];
   if (--spPlan <= 0) {
@@ -96,4 +105,15 @@ function spRift(h, react, every, lure = true) {
   } else if (e && e.stun > 0) g = {x: e.x + Math.cos(h.t * 2) * 34, y: e.y + Math.sin(h.t * 2) * 30};
   else g = {x: Math.cos(h.t * 0.7) * 34, y: Math.sin(h.t * 0.7) * 90};
   spWalk(g, react, every, still, 6);
+}
+/* 종 없는 암초: 종 둘레를 돌며 뱃사람을 막다가, 울릴 수 있고 해적이 곁에 왔거나 여럿이 매달리면 종에 부딪힌다.
+   ring이 거짓이면 종을 울리지 않고(닿지도 않게) 둘레만 돈다 */
+function spReef(h, react, every, ring = true) {
+  const P = G.P, e = h.boss, B = h.B, d = Math.hypot, close = e && !e.dead && d(e.x, e.y) < BT.blast - 6, go = ring && !B.cd && !(e && e.stun > 0) && ((close && (e.at > 0 || h.t < 20 || B.rope < 60)) || close || B.n > 2);
+  const away = (x, y) => (go ? 0 : d(x, y) < BT.near + 3 ? 30 : 0);
+  let g;
+  if (go) g = {x: 0, y: 2};
+  else if (e && e.stun > 0) g = {x: e.x + Math.cos(h.t * 2) * 34, y: e.y + 12 + Math.sin(h.t * 2) * 22};
+  else { const a = h.t * 0.9; g = {x: Math.cos(a) * 44, y: 10 + Math.sin(a) * 38}; }
+  spWalk(g, react, every, away, go ? 9 : 5);
 }
