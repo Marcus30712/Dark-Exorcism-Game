@@ -2,7 +2,7 @@
 {
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
   const S = Object.values(HID).filter(h => h.boss).map(h => h.boss);
-  ok(S.length === 9 && ['barber', 'twins', 'signal', 'horla', 'dancer', 'viy', 'captain', 'maiden', 'thief'].every(id => S.includes(id)), '방마다 보스의 이름표(HID[k].boss) ' + S); // v0.78 예전 세 방에도
+  ok(S.length === 10 && ['barber', 'twins', 'signal', 'horla', 'dancer', 'viy', 'captain', 'maiden', 'thief', 'armour'].every(id => S.includes(id)), '방마다 보스의 이름표(HID[k].boss) ' + S); // v0.78 예전 세 방에도
   ok(DOGAM_IDS.length === 68 + S.length, '도감 ' + DOGAM_IDS.length);
   for (const id of S) {
     const e = EN[id], st = Object.values(HID).find(h => h.boss === id).at + 1;
@@ -20,7 +20,7 @@
     const e = EN[id], h = Object.values(HID).find(q => q.boss === id);
     let t = dgText(id); ok(![e.n, e.d, e.src, ...e.sk.flatMap(q => [q.n, q.d])].some(x => t.includes(x)) && /\?\?\?/.test(t), id + ': 만나기 전에 새어 나온 글');
     meta.seen[id] = {s: 1, k: 3};
-    t = dgText(id); for (const x of [e.n, e.d, e.src, h.n, '곁가지 보스', '퇴치 3', ...e.sk.flatMap(q => [q.n, q.d])]) ok(t.includes(x), id + '의 카드에 없는 글: ' + x);
+    t = dgText(id); for (const x of [e.n, e.d, e.src, h.n, '곁가지 보스', e.keep ? '따돌림 3' : '퇴치 3', ...e.sk.flatMap(q => [q.n, q.d])]) ok(t.includes(x), id + '의 카드에 없는 글: ' + x);
   }
   for (const k in meta.seen) delete meta.seen[k];
   // 과업: 방마다 하나

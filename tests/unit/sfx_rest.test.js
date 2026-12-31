@@ -30,7 +30,7 @@
           ok(m && m[2] === 'm', L + ': 첫 화음을 읽지 못함');
           return m ? (((semi(m[1]) - 2) % 12) + 12) % 12 : NaN; // 라(D)에서 몇 반음
         },
-        want = {h01: root('LT'), h02: root('LB'), h03: root('LH'), h04: root('LC'), h05: root('LV'), h06: root('LM'), h07: root('LN'), h08: root('LR'), h09: root('LF')};
+        want = {h01: root('LT'), h02: root('LB'), h03: root('LH'), h04: root('LC'), h05: root('LV'), h06: root('LM'), h07: root('LN'), h08: root('LR'), h09: root('LF'), h10: root('LK')};
       for (let i = 1; i <= 10; i++) want['s' + String(i).padStart(2, '0')] = want['b' + String(i).padStart(2, '0')] = root('L' + (i === 10 ? 'X' : i));
       for (const id in want) ok(((sfxKey(id) % 12) + 12) % 12 === want[id] && Math.abs(sfxKey(id)) <= 6, `${id}: 조 ${sfxKey(id)} (곡은 ${want[id]})`);
       ok(sfxKey('title') === 0, '시작 화면의 조');
@@ -984,6 +984,64 @@
         h = inside('reef', 'x_buoy');
         hear('암초: 쓰러뜨림', ['e_win+', 'v_thief+', 'x_sink'], () => sideLose(h.boss, 2), {after: 2, step: true, ready: true, not: ['x_out']});
       }
+    }
+
+    // 12-6. v0.84 무너지는 성: 천둥과 땅울림 · 꺼지는 바닥 · 금 간 바닥 · 손 · 칼 · 투구 · 잡힘 · 무릎 · 성문
+    {
+      field();
+      G.stage = HID.castle.at;
+      G.bossDone = true;
+      modal = 'pick';
+      earFill();
+      hear('곁가지 막 castle 들어감', ['x_in', 'v_armour+', 'x_quake'], () => hidStart('castle', () => {}), {after: 130, step: true, ready: true});
+      earFill();
+      const h = G.hid,
+        e = h.boss,
+        P = G.P,
+        run = (n, f, stop) => {
+          for (let i = 0; i < n && G.hid && !G.hid.done && !(stop && stop()); i++) {
+            P.hp = P.maxHp;
+            P.iframe = 9;
+            G.ebul.length = 0;
+            h.sp = h.st = 9;
+            h.fy = Math.max(h.fy, P.y + 70);
+            if (f) f();
+            earStep();
+          }
+        },
+        rest = () => (e.cd = 9);
+      h.O = h.O.filter(o => o.k === 'gate');
+      hear('성: 바닥이 무너진다', 'x_crumble', () => run(120, rest), {after: 0, ready: true});
+      hear('성: 바닥에 금이 가고 꺼진다', ['x_crack', 'x_crumble'], () => {
+        h.O.unshift({k: 'crack', y0: P.y - 90, y1: P.y - 50, L: [[-50, 50]], gx: 80, t: null, id: 3});
+        run(90, rest);
+      }, {after: 0, ready: true});
+      h.O.shift();
+      for (const [i, id, nm] of [[0, 'x_hand', '내려치는 손'], [1, 'x_slash', '거대한 칼'], [2, 'x_casque', '검은 깃털 투구']]) {
+        run(200, rest, () => !(e.at > 0));
+        earTick(2);
+        const s = hear('성: ' + nm, id, () => {
+          e.turn = (i + 2) % 3;
+          e.cd = 0;
+          run(100, () => e.at > 0 && (e.cd = 9));
+        }, {after: 0, ready: true});
+        ok(s.on('v_armour').some(o => o.k === 'v_armour'), nm + ': 공격을 시작하는 목소리가 없음');
+      }
+      run(200, rest, () => !(e.at > 0));
+      hear('성: 갑옷이 무릎을 꿇는다', 'x_kneel', () => {
+        e.hp = 1;
+        run(3, rest);
+      }, {after: 0, ready: true});
+      hear('성: 꺼지는 바닥에 잡힌다', 'x_caught', () => {
+        P.y = h.fy + 1;
+        P.iframe = 0;
+        earStep();
+      }, {after: 0, ready: true});
+      run(60, rest);
+      hear('성: 성문을 나선다', ['e_win+', 'x_gate'], () => {
+        P.x = 0;
+        P.y = h.gy - 13;
+      }, {after: 2, step: true, ready: true, not: ['x_out']});
     }
 
     // 13. 창과 단추

@@ -244,6 +244,24 @@ function sfxFoes(M, B, K) {
       }
       return x.room(0.26, big ? 1.6 : 1.1).done(0.18);
     },
+    /* 거인의 갑옷(v0.84): 빈 투구 속에서 우는 바람 같은 낮은 신음과 쇳소리. 큰 것은 두 번 */
+    v_armour: (s, big) => {
+      const x = new Sf(big ? 2.6 : 1.4, s),
+        cry = (at, d, v, k, i) => {
+          mouth(x, {...GROAN, d, f0: 74, rough: 0.22, rf: 19, br: 0.3, r0: 0.86, rm: 1.08, r1: 0.7}, at, v, k, s * 7 + i);
+          mouth(x, {...GROAN, d, f0: 74, rough: 0.1, rf: 13, br: 0.5}, at + 0.03, 0.4 * v, 1.5 * k, s * 7 + i + 1);
+        };
+      if (big) {
+        cry(0.04, 0.95, 1, 1.05, 1);
+        cry(1, 1.25, 1.05, 0.84, 3);
+        for (const [t, k] of [[0.02, 0.7], [0.92, 0.56], [2.02, 0.62]]) clang(x, t, 0.3, k, 0.12);
+      } else {
+        cry(0.04, 0.95, 1, [1, 0.88, 1.12][s % 3], 1);
+        clang(x, 0.01, 0.3, 0.66, 0.1);
+      }
+      chain(x, 0.15, 0.25, 0.6, big ? 18 : 9, big ? 2 : 0.8);
+      return x.drive(1.3).room(0.36, big ? 1.8 : 1.3).done(0.18);
+    },
     /* 얼음 처녀(v0.83): 다섯째 음을 겹친 두 목소리의 차가운 콧노래. 큰 것은 두 마디를 부르고 얼음에 금이 간다 */
     v_maiden: (s, big) => {
       const x = new Sf(big ? 2.7 : 1.35, s),

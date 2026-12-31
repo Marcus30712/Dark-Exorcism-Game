@@ -228,6 +228,10 @@ function dropItem(k, x, y) {
 }
 function kill(e) {
   if (e.dead) return;
+  if (e.keep) {
+    e.hp = 1; // v0.84 쓰러지지 않는 보스(거인의 갑옷): 때리는 도중에 또 때리는 것이 겹치면 셈보다 많이 깎일 수 있어, 어느 길로 와도 여기서 막는다
+    return;
+  }
   if (typeof eliteRevive === 'function' && eliteRevive(e)) return;
   vfxDebris(e);
   trFall(e); // v0.54 시체(보기만)
@@ -1426,10 +1430,10 @@ function update(dt) {
       G.clearT = undefined;
       if (G.mode === 'rush') rushReward();
       else if (G.mode === 'tale') taleCleared();
-      else
-        openStory('end', () =>
-          claimDk(() => claimPath(() => openChest(STAGE_CHEST + (G.mods.chestPlus || 0), () => openTavern())))
-        );
+      else {
+        const on = () => openStory('end', () => claimDk(() => claimPath(() => openChest(STAGE_CHEST + (G.mods.chestPlus || 0), () => openTavern()))));
+        G.stage === ACT1_END ? hidGate(on) : on(); // v0.84 백작이 쓰러지면 성이 바로 무너지기 시작한다: 상자와 끝 이야기보다 먼저 문이 열린다
+      }
       if (modal) return;
     }
   } // 막을 끝맺는 창이 열렸으면 이번 걸음은 여기서 멈춘다(같은 걸음에 주운 상자 창이 덮어쓰지 않게)

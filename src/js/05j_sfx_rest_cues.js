@@ -3,7 +3,7 @@
    이름표의 앞 글자: i_ 줍기와 몸 · c_ 성좌의 부름 · h_ 조력자 · s_ 정령 · e_ 한밤의 사건 · x_ 숨은 막 · w_ 창과 단추(창이 떠 있어도 난다).
    규칙을 읽기만 하고 게임 난수(rand)를 쓰지 않는다 */
 /* 배경음의 조: 라단조에서 몇 반음(tools/bgm/songs.py의 첫 화음과 같아야 한다. 보스 곡은 그 막의 곡과 같다) */
-const SFX_KEY = {title: 0, h01: 0, h02: -5, h03: 0, h04: -3, h05: 3, h06: -2, h07: 2, h08: -1, h09: 5};
+const SFX_KEY = {title: 0, h01: 0, h02: -5, h03: 0, h04: -3, h05: 3, h06: -2, h07: 2, h08: -1, h09: 5, h10: -2};
 [5, -5, 0, 2, 2, 3, -3, 4, -4, -2].forEach((v, i) => {
   for (const c of 'sb') SFX_KEY[c + String(i + 1).padStart(2, '0')] = v;
 });
@@ -113,6 +113,15 @@ Object.assign(SFX_LV, {
   x_gun: [-25.5],
   x_throw: [-27],
   x_sink: [-25],
+  x_quake: [-24], // v0.84
+  x_crumble: [-28.5],
+  x_crack: [-26.5],
+  x_hand: [-25],
+  x_casque: [-24],
+  x_slash: [-25],
+  x_caught: [-24.5],
+  x_kneel: [-24],
+  x_gate: [-23.5],
   w_tap: [-33],
   w_on: [-31],
   w_level: [-26.5],
@@ -144,7 +153,7 @@ Object.assign(SFX_LV, {
   w_win: [-23.5]
 });
 /* 같은 소리가 다시 나기까지(초) */
-Object.assign(SFX_GAP, {i_thud: 0.11, i_finish: 0.5, 'i_finish+': 0.5, x_thud: 0.11, x_splash: 0.14, x_fall: 0.16, x_trap: 0.09, x_moth: 0.07, x_gulp: 0.2, x_icicle: 0.12, x_rope: 0.2, i_gem: 0.055, i_coin: 0.07, i_graze: 0.12, i_cask: 0.09, h_barrel: 0.3, h_anvil: 0.3, h_orb: 0.3, h_pot: 0.3, s_bolt: 0.3, c_land: 0.09, w_medal: 0.5, w_tap: 0.12});
+Object.assign(SFX_GAP, {i_thud: 0.11, i_finish: 0.5, 'i_finish+': 0.5, x_thud: 0.11, x_splash: 0.14, x_fall: 0.16, x_trap: 0.09, x_moth: 0.07, x_gulp: 0.2, x_icicle: 0.12, x_rope: 0.2, x_crumble: 0.45, x_crack: 0.3, i_gem: 0.055, i_coin: 0.07, i_graze: 0.12, i_cask: 0.09, h_barrel: 0.3, h_anvil: 0.3, h_orb: 0.3, h_pot: 0.3, s_bolt: 0.3, c_land: 0.09, w_medal: 0.5, w_tap: 0.12});
 const SFX_REST = /^[ichsexw]_/, // 이 파일의 소리
   SFX_WAIT = /^w_(level|chest|evolve|fuse|adv|calling|awake|bless|scene)$/, // v0.80 싸움 중에 저절로 뜨는 창의 소리
   SFX_SELF = /^[cw]_(?!tap)/; // 단추를 눌러 나는 제 소리
@@ -173,7 +182,7 @@ function sfxThen() {
 }
 /* sfxNeed가 부른다. first = 언제든 나는 것(무기 다음에 만든다), 그다음은 가까워진 것만. 놓친 것과 방금 쓴 것은 한동안 둔다.
    여기에 없는 때에 나는 것은 그때 만들어, 늦지 않으면(sfxWait) 낸다 */
-const SFX_HID = {train: ['x_whistle', 'x_lamp', 'x_wall', 'x_express', 'x_bell'], ball: ['x_yes', 'x_no', 'x_wind', 'x_turn'], house: ['x_key', 'x_glass', 'x_page', 'x_chair'], barber: ['x_creak', 'x_trap', 'x_fall', 'x_blade', 'x_chair'], village: ['x_moth', 'x_gulp'], chalk: ['x_chalk', 'x_lids', 'x_gaze', 'x_seen', 'x_cock'], ship: ['x_helm', 'x_lean', 'x_roll', 'x_thud', 'x_smash', 'x_splash', 'x_hook', 'x_post'], rift: ['x_frost', 'x_ice', 'x_thaw', 'x_icicle', 'x_sled', 'x_slide', 'x_pillar', 'x_breath'], reef: ['x_buoy', 'x_toll', 'x_rope', 'x_snap', 'x_axe', 'x_gun', 'x_throw', 'x_sink']};
+const SFX_HID = {train: ['x_whistle', 'x_lamp', 'x_wall', 'x_express', 'x_bell'], ball: ['x_yes', 'x_no', 'x_wind', 'x_turn'], house: ['x_key', 'x_glass', 'x_page', 'x_chair'], barber: ['x_creak', 'x_trap', 'x_fall', 'x_blade', 'x_chair'], village: ['x_moth', 'x_gulp'], chalk: ['x_chalk', 'x_lids', 'x_gaze', 'x_seen', 'x_cock'], ship: ['x_helm', 'x_lean', 'x_roll', 'x_thud', 'x_smash', 'x_splash', 'x_hook', 'x_post'], rift: ['x_frost', 'x_ice', 'x_thaw', 'x_icicle', 'x_sled', 'x_slide', 'x_pillar', 'x_breath'], reef: ['x_buoy', 'x_toll', 'x_rope', 'x_snap', 'x_axe', 'x_gun', 'x_throw', 'x_sink'], castle: ['x_quake', 'x_crumble', 'x_hand', 'x_slash', 'x_casque', 'x_crack', 'x_caught', 'x_kneel', 'x_gate']};
 function sfxRestNeed(add, first) {
   const near = (c, ...L) => {
     if (c) for (const k of L) add(k, 1), (SX.near[k] = SX.t);
@@ -227,7 +236,7 @@ function sfxRestNeed(add, first) {
   }
   const room = HID[G.hid ? G.hid.k : hidAt(G.stage)];
   if (G.hid) near(!G.hid.done, 'e_win+', 'x_out', ...SFX_HID[G.hid.k]);
-  else near(G.bossDone && room, 'x_in', ...(G.bossDone && room ? {chalk: ['x_chalk'], reef: ['x_buoy']}[hidAt(G.stage)] || [] : [])); // 들어서자마자 나는 것: 분필을 긋는 소리, 암초의 종
+  else near(G.bossDone && room, 'x_in', ...(G.bossDone && room ? {chalk: ['x_chalk'], reef: ['x_buoy'], castle: ['x_quake']}[hidAt(G.stage)] || [] : [])); // 들어서자마자 나는 것: 분필을 긋는 소리, 암초의 종, 성이 울리는 천둥
   // v0.77 방의 보스: 문 앞에서부터 첫 목소리를 만들어 둔다. 짧은 목소리와 자주 나는 것은 두 벌
   if (room && room.boss && (G.hid ? !G.hid.done : G.bossDone)) near(true, 'v_' + room.boss + '+');
   if (G.hid && room.boss && !G.hid.done) { // 보스가 나중에 오는 방(열차 · 저택)도 들어서면서부터

@@ -20,7 +20,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     meta.seen = {}; for (const id of K) meta.seen[id] = {s: 1, k: 1284};
     let h = open();
     for (const id of K) {
-      const e = EN[id], t = strip(card(h, id)), want = [CAT[e.c], e.c === 's' ? dgWhere(id) : actT(STAGES[e.st - 1]), '퇴치 1,284', e.n, e.d, '출처: ' + e.src];
+      const e = EN[id], t = strip(card(h, id)), want = [CAT[e.c], e.c === 's' ? dgWhere(id) : actT(STAGES[e.st - 1]), e.keep ? '따돌림 1,284' : '퇴치 1,284', e.n, e.d, '출처: ' + e.src];
       if (ELITE_RAGE[id]) want.push('성나면', ELITE_RAGE[id].d);
       (NEWM[id] || []).forEach((m, i) => want.push(`${['보통부터', '어려움'][i]} ${qt(m.n)} ${m.d}`)); // 기술의 이름은 따옴표로 묶어 설명과 가른다(색만 달리하면 「푸른 불꽃 켜진 차례대로」처럼 이어 읽힌다)
       const miss = want.filter(w => !t.includes(strip(w))); ok(!miss.length, `${e.n}의 카드에 없는 글 ${JSON.stringify(miss)}`);

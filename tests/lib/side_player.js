@@ -12,7 +12,7 @@ function spHero(hero, at, seed, diff = 'normal') {
   G.queue.length = 0; show(null); recompute(); P.hp = P.maxHp; G.bossDone = true; G.st = 120; G.bossDps = BOSS_HP[at] / 32;
 }
 function spWalk(g, react = 0.35, every = 6, risk = null, keen = 4) {
-  const P = G.P, sp = 62 * P.spd * (P.slowT > 0 ? 0.6 : 1), E = HID[G.hid.k];
+  const P = G.P, sp = 62 * P.spd * (P.slowT > 0 ? 0.6 : 1), E = HID[G.hid.k], hh = G.hid.hh || E.hh;
   if (--spPlan <= 0) {
     spPlan = every;
     const S = dbSee(G.time, react), dg = g ? Math.hypot(g.x - P.x, g.y - P.y) : 0, gx = dg > 3 ? (g.x - P.x) / dg : 0, gy = dg > 3 ? (g.y - P.y) / dg : 0;
@@ -20,7 +20,7 @@ function spWalk(g, react = 0.35, every = 6, risk = null, keen = 4) {
     let best = null;
     for (let q = 0; q <= 16; q++)
       for (const T of q ? [0.15, 0.35, 0.7] : [0]) {
-        const a = (q / 16) * TAU, at = t => [clamp(P.x + Math.cos(a) * sp * Math.min(t, T), -E.hw, E.hw), clamp(P.y + Math.sin(a) * sp * Math.min(t, T), -E.hh, E.hh)];
+        const a = (q / 16) * TAU, at = t => [clamp(P.x + Math.cos(a) * sp * Math.min(t, T), -E.hw, E.hw), clamp(P.y + Math.sin(a) * sp * Math.min(t, T), -hh, hh)];
         let c = q ? -(Math.cos(a) * gx + Math.sin(a) * gy) * keen * Math.min(1, T * 2) * Math.min(1, dg / 12) : dg > 10 ? 0.4 : 0;
         for (const w of L) { const [x, y] = at(Math.max(0, w.t)), m = dbEdge(w, x, y); c += m < 0 ? 100 + Math.min(20, -m) * 0.5 : m < 5 ? 5 - m : 0; }
         for (const b2 of S.B)
@@ -116,4 +116,18 @@ function spReef(h, react, every, ring = true) {
   else if (e && e.stun > 0) g = {x: e.x + Math.cos(h.t * 2) * 34, y: e.y + 12 + Math.sin(h.t * 2) * 22};
   else { const a = h.t * 0.9; g = {x: Math.cos(a) * 44, y: 10 + Math.sin(a) * 38}; }
   spWalk(g, react, every, away, go ? 9 : 5);
+}
+/* 무너지는 성: 앞줄의 뚫린 곳으로 비스듬히 달린다. 금 간 바닥은 밟지 않고, 등 뒤의 꺼지는 자리에서 떨어진다 */
+function spCastle(h, react, every) {
+  const P = G.P, {hw} = HID.castle, o = h.O.find(q => P.y > q.y0 - 5), shut = (x, y, m) => { for (const q of h.O) if (y > q.y0 - m && y < q.y1 + m && q.L.some(([a, c]) => x > a - m && x < c + m)) return q.k === 'col' || q.k === 'wall' || q.k === 'gate' ? 30 : 70; for (const q of h.H) if (Math.hypot(x - q.x, (y - q.y) * 1.3) < q.r + m) return 30; return 0; };
+  let g = {x: 0, y: h.gy - 40};
+  if (o) {
+    const F = [];
+    let x = -hw;
+    for (const [a, c] of [...o.L].sort((p, q) => p[0] - q[0])) { if (a - x > 24) F.push([x, a]); x = Math.max(x, c); }
+    if (hw - x > 24) F.push([x, hw]);
+    const T = F.map(([a, c]) => clamp(P.x, a + 13, c - 13)).sort((a, c) => Math.abs(a - P.x) - Math.abs(c - P.x))[0], in1 = Math.abs(T - P.x) < 4;
+    g = {x: T, y: in1 ? o.y0 - 30 : Math.min(P.y - 12, o.y1 + 14)};
+  }
+  spWalk(g, react, every, (x, y, t) => shut(x, y, 6) + (y > h.fy - h.v * t - 16 ? 70 : 0), 9);
 }

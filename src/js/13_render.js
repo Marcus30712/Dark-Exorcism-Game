@@ -585,6 +585,7 @@ function drawHeroBody() {
     dy = -Math.round(Math.sin(t * Math.PI) * 5) * k;
     if (P.hopT < 0.05) s = F.breathe; // 내려앉는 순간 몸이 눌림
   }
+  if (P.air > 0) dy -= P.air; // v0.84 던져지는 동안
   if (P.fast && mo && P.trail && !LOW)
     P.trail.forEach(([tx, ty], i) => drawSpr(F.walk[(wf + 3 - i) % 4], tx, ty, P.face < 0, false, k, 0.28 - i * 0.08));
   const ice = P.iceT > 0; // v0.83 얼음 속에서는 깜박이지 않는다
@@ -1248,7 +1249,7 @@ function render() {
   }
   const P = G.P;
   let cx = R(P.x - W / 2),
-    cy = R(P.y - H / 2);
+    cy = R(P.y - H / 2 - (G.hid && HID[G.hid.k].cam ? HID[G.hid.k].cam(G.hid) : 0)); // v0.84 앞이 더 보이게 당기는 방(무너지는 성)
   if (G.shake > 0 && meta.set.shake) {
     cx += R(vrnd(-G.shake, G.shake));
     cy += R(vrnd(-G.shake, G.shake));

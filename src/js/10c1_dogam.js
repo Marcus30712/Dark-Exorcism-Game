@@ -322,10 +322,11 @@ const dgWhere = id => {
 function dgText(id) {
   const e = EN[id],
     m = meta.seen[id],
+    n = m && {k: (+m.k || 0).toLocaleString()}, // 쓰러뜨릴 수 없는 갑옷은 「따돌림」(v0.84)
     row = (k, l, t) => `<p class="dg-v"><i class="${k}">${l}</i><span>${t}</span></p>`;
   return (
     `<div class="dg-h"><img src="${dgMoon(e.c)}" alt=""><div><b>${dgCat(e.c)}</b><small>${dgWhere(id)}</small></div>` +
-    `${m ? `<em>${_t('퇴치 {k}', {k: (+m.k || 0).toLocaleString()})}</em>` : ''}<h4>${m ? e.n : '???'}</h4></div>` +
+    `${m ? `<em>${e.keep ? _t('따돌림 {k}', n) : _t('퇴치 {k}', n)}</em>` : ''}<h4>${m ? e.n : '???'}</h4></div>` +
     `<div class="dg-b"><p>${m ? e.d : _t('아직 만나지 못했다.')}</p>` +
     (m
       ? (ELITE_RAGE[id] ? row('r', _t('성나면'), ELITE_RAGE[id].d) : '') +

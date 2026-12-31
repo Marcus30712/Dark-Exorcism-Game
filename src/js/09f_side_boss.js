@@ -37,6 +37,7 @@ function sideTub(e, dmg) {
   e.tub = Math.min(per * SIDE_TUB, (e.tub || 0) + per * (G.time - (e.tubT ?? G.time)));
   e.tubT = G.time;
   dmg = Math.min(dmg, e.tub);
+  if (e.keep) dmg = Math.max(0, Math.min(dmg, e.hp - 1)); // v0.84 쓰러지지 않는 보스(거인의 갑옷): 버티는 힘만 깎인다
   e.tub -= dmg;
   return dmg;
 }
@@ -91,7 +92,8 @@ function sideStep(e, dt) {
   if (e.dead || !G.hid) return;
   e.vx = v[0] || (G.P.x - e.x) * 1e-3; // 멈춰 있을 때는 나를 본다
   e.x = clamp(e.x + v[0] * k * dt, -E.hw, E.hw);
-  e.y = clamp(e.y + v[1] * k * dt, -E.hh, E.hh);
+  const hh = G.hid.hh || E.hh;
+  e.y = clamp(e.y + v[1] * k * dt, -hh, hh);
 }
 /* 내가 쓰러졌다. 보스가 있는 방은 이 걸음이 끝날 때까지 기다린다: 같은 걸음에 함께 쓰러지면 이긴 것 */
 function hidFall() {

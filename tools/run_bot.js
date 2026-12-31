@@ -3,11 +3,14 @@
 //   HERO=professor,hunter  SEED=21  DIFF=normal,hard  WHO=mid,good  UPG=3  …                           (RUN 대신 목록으로: 난이도 × 사람마다 평균. SHOW=1이면 한 판씩도)
 // 사람: good = 0.25초 뒤에 알아챔 · mid = 0.35초 · avg = 0.5초 · blind = 경고를 보지 않음.  UPG = 공통 수련(체력 · 공격력 · 이동 · 경험치)의 단계(0~5)
 // 볼 것: minHp(막마다 체력이 가장 낮았을 때, 쓰러졌으면 0) · dips(체력이 35% 아래로 내려간 횟수) · deaths(쓰러진 막들) · taken(잃은 체력을 최대 체력으로 나눈 합)
+// SIDE=1 = 곁가지 막의 문마다 들어가 요령을 아는 사람처럼 해 본다 · SIDE=0 = 모두 지나친다(v0.84). 둘을 견주면 방 열 개가 한 판을 얼마나 늘이고 쉽게(어렵게) 만드는지 보인다. 방 안의 체력은 막의 기록에 넣지 않고 side에 [이김, 초, 가장 낮은 체력]으로 따로 적는다. 적지 않으면 예전처럼 들어가서 경고만 피한다(마지막 막 뒤의 성만 지나친다)
 // 같은 판이면 늘 같은 값이 나온다. 쓰러짐은 한두 판에 하나라 거칠다 → 작은 변화는 minHp로 견준다. 여섯 퇴마사 × 씨앗 둘 × mid · good(24판)이면 넉넉하다
 // 강적 하나하나의 세기는 tools/foe_strength.js
 // @include tests/lib/tale_helpers.js
 // @include tests/lib/dodge_bot.js
+// @include tests/lib/side_player.js
 {
+  const SIDE = process.env.SIDE, ROOM = {barber: spBarber, village: spVillage, train: spTrain, house: spHouse, ball: spBall, chalk: spChalk, ship: spShip, rift: spRift, reef: spReef, castle: spCastle};
   const E = process.env, list = (v, d) => (v || d).split(','), UPG = +(E.UPG || 0);
   const STYLE = {good: [0.25, 6], mid: [0.35, 10], avg: [0.5, 15], blind: [0.5, 15]}; // [알아채기까지, 몇 장면마다 다시 생각하는가]
   meta.set.story = false;
@@ -30,7 +33,7 @@
     const h = G.P.hp;
     damage0(d);
     const q = (h - G.P.hp) / G.P.maxHp;
-    if (q > 0) { R.taken += q; R.hits++; }
+    if (q > 0 && !(SIDE && G.hid)) { R.taken += q; R.hits++; }
   };
 
   // 가고 싶은 곳: 한밤의 사건 → 물건 → 구슬
@@ -86,7 +89,7 @@
     const [react, every] = STYLE[who];
     for (const k in meta) delete meta[k];
     Object.assign(meta, JSON.parse(META));
-    R = {run: [hero, seed, diff, who].join(), upg: UPG, done: false, deaths: [], minHp: Array(10).fill(1), dips: Array(10).fill(0), taken: 0, hits: 0};
+    R = {run: [hero, seed, diff, who].join(), upg: UPG, ...(SIDE ? {side: {}} : {}), done: false, deaths: [], minHp: Array(10).fill(1), dips: Array(10).fill(0), taken: 0, hits: 0};
     newGame(hero, null, 0, diff, 'normal', +seed);
     show(null);
     let plan = 0, v = [0, 0], low = false, moved = true; // moved: 앞 장면에 판이 걸었는가. 타격 연출(v0.80)이 판을 멈추고 늦추는 동안에는 생각도 쉰다 → 켜든 끄든 같은 값이 나온다
@@ -96,15 +99,26 @@
         if (modal === 'tavern') {
           if (G.stage >= 9) R.done = true;
           else $('#tavGo').onclick();
-        } else if (modal === 'pick' && /밤의 백작/.test($('#pickTitle').textContent)) R.done = true; // 제10막 뒤의 갈림길
+        } else if (modal === 'pick' && (SIDE || G.stage >= 9) && $('#pickEye').textContent === '곁가지 막') pickFns[SIDE === '1' ? 0 : 1]();
+        else if (modal === 'pick' && /밤의 백작/.test($('#pickTitle').textContent)) R.done = true; // 제10막 뒤의 갈림길
         else if (!autoPick()) { G.queue.length = 0; show(null); }
         continue;
       }
-      const q = G.P.hp / G.P.maxHp;
-      R.minHp[G.stage] = Math.min(R.minHp[G.stage], q);
-      if (!low && q < 0.35) { low = true; R.dips[G.stage]++; } else if (low && q > 0.6) low = false;
-      if (moved && --plan <= 0) { plan = every; v = think(react, who !== 'blind'); }
-      joy = v[0] || v[1] ? {active: true, ox: 0, oy: 0, x: v[0] * 30, y: v[1] * 30} : null;
+      const q = G.P.hp / G.P.maxHp, h = SIDE && G.hid;
+      if (h) {
+        // 방 안: 그 방의 요령을 아는 로봇에게 맡긴다
+        const S = R.side[h.k] || (spReset(), (R.side[h.k] = [0, 0, 1]));
+        if (!h.done) {
+          S[1] = +h.t.toFixed(1);
+          S[2] = +Math.min(S[2], q).toFixed(2);
+          if (moved) ROOM[h.k](h, react, 9);
+        } else { S[0] = h.done === 'win' ? 1 : 0; joy = null; plan = 0; }
+      } else {
+        R.minHp[G.stage] = Math.min(R.minHp[G.stage], q);
+        if (!low && q < 0.35) { low = true; R.dips[G.stage]++; } else if (low && q > 0.6) low = false;
+        if (moved && --plan <= 0) { plan = every; v = think(react, who !== 'blind'); }
+        joy = v[0] || v[1] ? {active: true, ox: 0, oy: 0, x: v[0] * 30, y: v[1] * 30} : null;
+      }
       __t += 1000 / 60;
       const t0 = G.time;
       frame(__t);

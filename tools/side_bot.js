@@ -9,9 +9,9 @@
 // @include tests/lib/side_player.js
 {
   const E = process.env, list = (v, d) => (v || d).split(','), UPG = +(E.UPG || 0), N = +(E.N || 4), ROOMS = list(E.ROOM, 'barber,village'), WHO = list(E.WHO, 'mid,good'),
-    STYLE = {good: [0.25, 6], mid: [0.35, 9], new: [0.35, 9]}, SKILL = {barber: spBarber, village: spVillage, train: spTrain, house: spHouse, ball: spBall, chalk: spChalk, ship: spShip, rift: spRift, reef: spReef},
-    // 장치를 모르는 사람: 굴로 피하기만 · 열쇠만 찾기 · 멎기를 기다리기만(예전 세 방, v0.78) · 통을 피하기만(배, v0.79). 나머지는 경고를 피하며 돌기만(분필 동그라미에 숨지 않는다)
-    NEW = {train: (h, r, v) => spTrain(h, r, v, false), house: (h, r, v) => spHouse(h, r, v, false), ball: (h, r, v) => spBall(h, r, v, false), ship: (h, r, v) => spShip(h, r, v, false), rift: (h, r, v) => spRift(h, r, v, false), reef: (h, r, v) => spReef(h, r, v, false)};
+    STYLE = {good: [0.25, 6], mid: [0.35, 9], new: [0.35, 9]}, SKILL = {barber: spBarber, village: spVillage, train: spTrain, house: spHouse, ball: spBall, chalk: spChalk, ship: spShip, rift: spRift, reef: spReef, castle: spCastle},
+    // 장치를 모르는 사람: 굴로 피하기만 · 열쇠만 찾기 · 멎기를 기다리기만(예전 세 방, v0.78) · 통을 피하기만(배, v0.79) · 늦게 알아채며 달리기(성, v0.84). 나머지는 경고를 피하며 돌기만(분필 동그라미에 숨지 않는다)
+    NEW = {train: (h, r, v) => spTrain(h, r, v, false), house: (h, r, v) => spHouse(h, r, v, false), ball: (h, r, v) => spBall(h, r, v, false), ship: (h, r, v) => spShip(h, r, v, false), rift: (h, r, v) => spRift(h, r, v, false), reef: (h, r, v) => spReef(h, r, v, false), castle: h => spCastle(h, 0.5, 18)};
   meta.set.story = false;
   meta.set.hit = 'off'; // v0.80 멈춤과 느린 화면 없이: 로봇은 장면을 세며 생각한다
   meta.ending = {seen: true, epi: Object.keys(CHARS)};

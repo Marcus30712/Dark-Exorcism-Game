@@ -1,0 +1,61 @@
+// v0.84 무너지는 성: 백작이 쓰러지면 바로 열리는 문, 등 뒤에서 꺼지는 바닥(25%와 앞으로 던져짐), 늘 이어지는 길, 쓰러지지 않고 무릎 꿇는 갑옷, 공격 셋, 성문에 닿으면 이기고 서 있으면 짐
+// @include tests/lib/dodge_bot.js
+// @include tests/lib/side_player.js
+{
+  const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
+  meta.set.story = false; meta.set.shake = false; fullOn = () => true;
+  if (typeof HID.castle === 'undefined' || !EN.armour || typeof CS === 'undefined') ok(false, '방 HID.castle과 갑옷 EN.armour');
+  else {
+    const {hw} = HID.castle, D = (a, c) => Math.hypot(a.x - c.x, a.y - c.y);
+    const set = (seed = 7, hero = 'professor', keep, diff = 'normal') => { newGame(hero, null, 0, diff, 'normal', seed); show(null); G.queue.length = 0; if (!keep) G.weapons.length = 0; G.stage = 9; G.bossDone = true; G.st = 120; G.P.regen = 0; G.P.shieldCd = 0; };
+    const enter = (seed, hero, keep, dps, diff) => { set(seed, hero, keep, diff); G.bossDps = dps || 60; hidStart('castle', () => { G._next = 1; G._left = [G.gems.length, G.items.length]; }); G.P.iframe = 0; joy = null; return G.hid; };
+    const step = (n = 1, f) => { for (let i = 0; i < n && G.hid; i++) { if (f) f(i); G.queue.length = 0; if (modal) show(null); update(1 / 60); } };
+    const calm = h => { h.sp = h.st = 1e9; if (h.boss) h.boss.cd = 1e9; }, up = () => (joy = {active: true, ox: 0, oy: 0, x: 0, y: -30});
+    const bare = h => { h.O = []; h.H = []; }; // 장애물 없는 길
+
+    // 1. 문: 백작이 쓰러지고 막을 끝맺는 때, 상자보다 먼저 열린다. 지나치면 상자로, 그 뒤로 다시 묻지 않는다. 둘째 바퀴 · 원정 · 체험판에서는 열리지 않는다
+    { const go = (o = {}) => { set(); Object.assign(G, o); G.bossDone = false; G.stage = o.stage ?? 9; const L = [], p0 = openPick, c0 = openChest, t0 = openTavern; openPick = (e, t, l, a, ...q) => { L.push(['pick', t, a]); p0(e, t, l, a, ...q); }; openChest = (n, f) => { L.push(['chest', n, f]); }; openTavern = () => L.push(['tavern']); G.bossDone = true; G.clearT = 0.01; show(null); update(1 / 60); update(1 / 60); return [L, () => { openPick = p0; openChest = c0; openTavern = t0; }]; };
+      { const [L, end] = go(); ok(L.length === 1 && L[0][0] === 'pick' && L[0][1] === HID.castle.n && modal === 'pick', '백작이 쓰러지면 상자보다 먼저 문이 열림 ' + L.map(q => q[1]).join(',')); if (L[0] && L[0][2]) { L[0][2][1].f(); ok(!G.hid && L.length === 2 && L[1][0] === 'chest', '지나치면 상자로 ' + L.map(q => q[0])); if (L[1]) L[1][2](); ok(L.length === 3 && L[2][0] === 'tavern', '상자 뒤에는 다시 묻지 않음 ' + L.map(q => q[0])); } end(); }
+      { const [L, end] = go({loop: 1}); ok(L.every(q => q[1] !== HID.castle.n), '둘째 바퀴에는 없음'); end(); }
+      { const [L, end] = go({stage: 8}); ok(L.every(q => q[0] !== 'pick'), '다른 막은 선술집을 나설 때 그대로 ' + L.map(q => q[0])); end(); }
+      { const f = fullOn; fullOn = () => false; ok(hidOpen(9) === null, '체험판에서는 열리지 않음'); fullOn = f; }
+      ok(hidAt(9) === 'castle' && hidReward(9).coins === 20 && !hidReward(9).bless, '실링 20'); }
+    // 2. 꺼지는 바닥: 서 있으면 잡혀 25%를 잃고 앞으로 던져진다. 네 번이면 밀려난다. 손해는 없다
+    { const h = enter(), P = G.P, hp0 = h.hp0, c = G.coins, T = []; let was = 0, n0 = 0, lead = []; P.hp = P.maxHp; step(60 * 40, () => { calm(h); joy = null; if (h.n > n0) { T.push([+h.t.toFixed(1), +((was - P.hp) / P.maxHp).toFixed(3)]); n0 = h.n; } was = P.hp; if (h.fly && h.fly.t > CS.air - 0.03) lead.push(h.fy - h.fly.Y); });
+      ok(T.length >= 3 && T.slice(0, 3).every(q => Math.abs(q[1] - 0.25) < 0.01), '잡힐 때마다 25% ' + JSON.stringify(T)); ok(T[0] && T[0][0] > 2.2 && T[0][0] < 6, '처음 잡히는 때 ' + (T[0] || [])[0]); ok(lead.every(d => d > 34), '던져진 자리는 꺼지는 자리보다 앞 ' + lead.map(d => d.toFixed(0))); ok(h.done === 'lose' && !G.hid && G._next === 1 && G.coins === c && Math.abs(P.hp - hp0) < 1e-6, '밀려나도 손해 없음 ' + h.done); }
+    // 3. 던져지는 자리는 늘 설 수 있는 곳이다
+    { let bad = 0, n = 0; for (let s = 1; s <= 20; s++) { const h = enter(s); for (let i = 0; i < 12; i++) { const o = h.O[i % h.O.length]; h.fy = o.y1 + 40 + i * 6; const q = castleSafe(h, -90 + i * 16, o.y0 + (i % 4) * 14); n++; if (!castleOpen(h, q[0], q[1])) bad++; } G.hid = null; } ok(!bad && n > 200, `설 수 없는 자리 ${bad} / ${n}`); }
+    // 4. 길은 언제나 이어진다: 씨앗 200개, 지날 틈은 48칸 이상, 여섯 퇴마사의 걸음 어느 것으로도. 장애물은 방 안에만
+    { let shut = 0, thin = 99, far = 0, rows = [], kinds = new Set();
+      for (let s = 1; s <= 200; s++) { const h = enter(s, Object.keys(CHARS)[s % 6]); rows.push(h.O.length); let p = null; ok(h.O[h.O.length - 1].k === 'gate', '끝은 성문'); for (const o of h.O) { if (o.k !== 'gate') kinds.add(o.k); const free = []; let x = -hw; for (const [a, c] of [...o.L].sort((a, c) => a[0] - c[0])) { if (a > x) free.push([x, a]); x = Math.max(x, c); } if (x < hw) free.push([x, hw]); const w = Math.max(...free.map(q => q[1] - q[0])); thin = Math.min(thin, w); if (!free.some(q => o.gx > q[0] && o.gx < q[1])) shut++; if (p && Math.abs(o.gx - p.gx) > (p.y0 - o.y1) * 1.05) far++; p = o; if (o.L.some(([a, c]) => a < -hw - 0.1 || c > hw + 0.1 || c <= a)) shut++; } if (h.O.some(o => o.k !== 'gate' && (o.y0 < h.gy + 60 || o.y1 > h.y0 - 60))) shut++; G.hid = null; }
+      ok(!shut, '막히거나 벗어난 줄 ' + shut); ok(thin >= 48, '가장 좁은 틈 ' + thin.toFixed(0)); ok(!far, '다음 틈까지 옮겨 갈 수 없는 줄 ' + far); ok(kinds.size === 4, '장애물 네 가지 ' + [...kinds]); ok(Math.min(...rows) >= 9 && Math.max(...rows) <= 17, '줄의 수 ' + Math.min(...rows) + '~' + Math.max(...rows)); }
+    // 5. 기둥과 벽은 지나갈 수 없고, 구멍을 밟으면 15%와 앞으로. 금 간 바닥은 다가가면 1초 넘게 떨다가 꺼진다
+    { const h = enter(), P = G.P; calm(h); h.O = [{k: 'col', y0: h.y0 - 74, y1: h.y0 - 60, L: [[-hw, 40]], gx: 70, t: null, id: 0}]; h.fy = 1e9; step(120, () => { calm(h); h.fy = 1e9; up(); }); ok(P.y > h.y0 - 60 && P.y < h.y0 - 40, '기둥에 막힘 ' + (h.y0 - P.y).toFixed(0)); }
+    for (const k of ['pit', 'crack']) { const h = enter(), P = G.P; calm(h); const o = {k, y0: h.y0 - 140, y1: h.y0 - 100, L: [[-50, 50]], gx: -80, t: null, id: 0}; h.O = [o]; P.hp = P.maxHp; let hurtAt = null, low = 0, fell = null; step(60 * 4, i => { calm(h); h.fy = 1e9; if (P.hp < P.maxHp && hurtAt === null) (hurtAt = P.y), (low = 1 - P.hp / P.maxHp); if (k === 'crack' && o.t !== null && fell === null && o.t <= 0) fell = h.t - o._t; if (o.t !== null && o._t === undefined) o._t = h.t; if (k === 'crack' && i < 200 && o.t !== null && o.t > 0) joy = null; else up(); });
+      ok(hurtAt !== null && Math.abs(low - 0.15) < 0.01, `${k}: 빠지면 15% ${low.toFixed(2)}`); ok(P.y < o.y0, `${k}: 구멍 앞으로 던져짐 ${(o.y0 - P.y).toFixed(0)}`); if (k === 'crack') ok(fell > 0.95 && fell < 1.3, '떨다가 꺼지는 데 ' + fell); }
+    // 6. 어느 퇴마사나 같은 시간: 장애물 없이 곧장 달리면 28~32초. 달리는 사람은 잡히지 않는다. 느려지면 바닥도 느려진다
+    for (const hero of ['gravedigger', 'hunter', 'acrobat']) { const h = enter(3, hero), n = G.P; calm(h); let t = 0, near = 1e9; step(60 * 50, () => { calm(h); bare(h); up(); if (!h.done) { t = h.t; if (h.t > 3) near = Math.min(near, h.fy - n.y); } }); joy = null; ok(h.done === 'win' && t > 28 && t < 32 && !h.n, `${hero} ${h.done} ${t.toFixed(1)}초 잡힘 ${h.n}`); ok(near > 80 && near < 170, `${hero} 등 뒤의 거리 ${near.toFixed(0)}`); }
+    { const run = slow => { const h = enter(3), P = G.P; calm(h); let far = 0; step(60 * 9, () => { calm(h); bare(h); up(); P.slowT = slow ? 1 : 0; if (h.t > 5) far = Math.max(far, h.v / csWalk()); }); joy = null; return [h.n, far]; }, a = run(0), c = run(1); ok(!c[0] && c[1] < a[1] * 0.75, `느려지면 바닥도 느려짐 ${a} ${c}`); }
+    // 7. 갑옷은 쓰러지지 않는다: 버티는 힘을 다 깎으면 무릎을 꿇고 바닥이 멎는다. 힘은 다시 찬다. 닿아도 다치지 않는다
+    { const h = enter(), e = h.boss, P = G.P; calm(h); let k = 0, stop = 0, y = null, full = 0, dead = 0; step(60 * 26, () => { calm(h); bare(h); P.iframe = 9; if (h.fy - P.y < 60) P.y = h.fy - 90; hurt(e, 1e9, 0, 0, 0, true); if (e.dead || !G.enemies.includes(e)) dead = 1; if (h.kneel > 0) { k += 1 / 60; if (y !== null && Math.abs(h.fy - y) < 1e-6) stop++; } else if (k > 1 && !full) full = e.hp / e.maxHp; y = h.fy; }); ok(!dead && !h.done, '큰 피해에도 쓰러지지 않음'); ok(k >= CS.kneel - 0.1 && stop > CS.kneel * 60 - 6, `무릎 ${k.toFixed(1)}초, 멎은 장면 ${stop}`); ok(full > 0.9, '힘이 다시 참 ' + full.toFixed(2)); }
+    // 때리는 도중에 또 때리는 것(천둥 담금질)이 겹치면 셈이 끝난 뒤의 체력보다 많이 깎일 수 있다(로봇이 찾음: 15초에 저절로 이김)
+    { const h = enter(3), e = h.boss; calm(h); buildGrid(); let dead = 0; G.tmOf = {t: 'thunder'}; for (let i = 0; i < 300 && !dead; i++) { e.tub = 1e9; e.hp = 40; HSRC = 't'; try { hurt(e, 1e6, 0, 0, 0); } finally { HSRC = null; } if (e.dead || h.done || !(e.hp >= 1)) dead = i + 1; } G.tmOf = {}; ok(!dead, '겹쳐 맞아도 쓰러지지 않음 (' + dead + '번째)'); }
+    { const h = enter(4), e = h.boss; calm(h); sideLose(e, 2); kill(e); ok(!e.dead && !h.done && e.hp >= 1, '어느 길로도 쓰러지지 않음 ' + [e.dead, h.done, e.hp]); }
+    { const h = enter(), e = h.boss, P = G.P; calm(h); bare(h); step(60); P.hp = P.maxHp; P.iframe = 0; for (let i = 0; i < 30; i++) { calm(h); P.x = e.x; P.y = h.fy - 4; h.fy += 0; update(1 / 60); } ok(P.hp === P.maxHp, '몸에 닿아도 다치지 않음 ' + (P.maxHp - P.hp).toFixed(1)); }
+    // 8. 공격 셋: 예고 0.9초 넘게, 잇는 수는 난이도대로. 떨어진 손과 투구는 잠깐 길을 막고, 투구는 깃털을 흩뿌린다. 모두 복도 안에
+    for (const [diff, n] of [['easy', 1], ['normal', 2], ['hard', 3]]) for (const turn of [0, 1, 2]) {
+      const h = enter(5, 'professor', false, 60, diff), e = h.boss, P = G.P, w0 = warn, b0 = ebul, A = [], S = []; bare(h); warn = o => { if (o.dmg) A.push({...o, py: P.y}); w0(o); }; ebul = (...q) => { S.push(q); b0(...q); }; let block = 0; Object.assign(e, {cd: 0, turn: (turn + 2) % 3});
+      step(60 * 3, i => { h.sp = h.st = 1e9; h.O = []; P.iframe = 9; up(); if (i) e.cd = 1e9; if (h.H.length) block++; }); warn = w0; ebul = b0; joy = null; const nm = ['손', '칼', '투구'][turn];
+      ok(A.length === (turn === 2 ? 1 : n) && A.every(o => o.t >= 0.9), `${diff} ${nm}: ${A.length}번, 예고 ${A.map(o => o.t)}`); ok(A.every(o => (o.kind === 'line' ? o.x === -hw && o.len === hw * 2 && o.a === 0 && o.flat : Math.abs(o.x) <= hw - 20) && o.y < o.py + 4), `${diff} ${nm}: 복도 안, 앞쪽에`); if (turn === 1) ok(!block, '칼은 길을 막지 않음'); else ok(block > 40, `${diff} ${nm}: 길을 막음 ${block}`); ok(S.length === (turn === 2 ? [8, 10, 12][n - 1] : 0), `${diff} ${nm}: 깃털 ${S.length}`); }
+    // 9. 성문에 닿으면 이긴다: 체력 가득과 20실링, 들고 있던 것이 돌아온다. 잡히는 걸음에 문을 지나도 이긴 것이다
+    { set(); G.bossDps = 60; G.gems = [{x: 0, y: 0, v: 5}]; G.items = [{k: 'bread', x: 3, y: 3}]; const c = G.coins, P = G.P; hidStart('castle', () => { G._next = 1; G._left = [G.gems.length, G.items.length]; }); const h = G.hid; P.hp = P.maxHp * 0.4; step(30, () => calm(h)); G.items.push({k: 'bread', x: 0, y: h.fy + 30}); calm(h); bare(h); step(2, () => calm(h)); P.x = 0; P.y = h.gy - 11.6; h.fy = P.y + 1; step(1, () => { calm(h); up(); }); ok(h.done === 'win' && !h.n, '잡히는 걸음에 문을 지나면 이김 ' + h.done); step(60 * 2.2, () => up()); joy = null; ok(!G.hid && G._next === 1 && G.coins === c + 20 && P.hp === P.maxHp, `상 ${G.coins - c}실링 체력 ${P.hp / P.maxHp}`); ok(G._left && G._left[0] === 1 && G._left[1] === 2, '구슬과 물건이 돌아옴 ' + G._left); }
+    // 10. 나오면 남는 것이 없다. 던져지는 도중에 끝나도 몸은 땅에. 카메라도 제자리
+    for (const win of [1, 0]) { const h = enter(), P = G.P; step(60 * 5, () => { P.iframe = 9; if (h.n) P.hp = P.maxHp; }); if (win) P.y = h.gy - 14; else hidEnd(false); step(3); for (let i = 0; i < 20; i++) { step(6); if (G.hid) render(); } step(90); ok(!G.hid && !P.air && !G.enemies.some(e => e.side) && !G.warns.length && !G.ebul.length, `${win ? '이긴' : '진'} 뒤 남은 것 없음`); render(); ok(Math.abs(RCY - (P.y - H / 2)) < 2, '카메라가 제자리로'); }
+    // 11. 그 막을 끝낸 사람의 무기로: 피하며 달리는 사람은 이기고, 서 있는 사람은 진다. 화면 앞쪽이 1초 거리 넘게 보인다
+    if (typeof spCastle === 'function') { const play = (hero, f, seed) => { spHero(hero, 9, seed); hidStart('castle', () => {}); const h = G.hid; spReset(); let t = 0; step(60 * 61, () => { if (!h.done) { t = h.t; f(h); } }); joy = null; G.hid = null; return [h.done, +t.toFixed(1), h.n]; };
+      const A = Object.keys(CHARS).map((q, i) => play(q, h => spCastle(h, 0.3, 6), i + 1)), B = Object.keys(CHARS).map((q, i) => play(q, () => { joy = null; }, i + 1)); if (typeof process !== 'undefined' && process.env.SHOW) console.log([A, B].map(q => q.map(x => x.join(' ')).join(' | ')).join('\n'));
+      ok(A.filter(x => x[0] === 'win').length >= 5 && A.every(x => x[1] < 58), '달리는 사람 ' + JSON.stringify(A)); ok(B.every(x => x[0] !== 'win'), '서 있는 사람 ' + JSON.stringify(B)); }
+    else ok(false, '달리는 로봇 spCastle');
+  }
+  if (fails.length) { console.log('FAIL side_castle (' + fails.length + ')\n  ' + [...new Set(fails)].slice(0, 40).join('\n  ')); process.exitCode = 1; } else console.log('PASS side_castle');
+}

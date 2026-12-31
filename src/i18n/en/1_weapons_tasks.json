@@ -28,7 +28,7 @@
  "전보 +1": "Telegram +1",
  "전보 +1, 빨라짐": "Telegram +1, faster",
  "폭죽 로켓": "Skyrocket",
- "불꽃놀이 대단원": "Grand Finale",
+ "왕실 불꽃놀이": "The Royal Fireworks",
  "폭죽 로켓 여덟 발이 괴물 무리 위로 떨어져 크게 터진다.": "Eight skyrockets fall among the monsters and burst in splendour.",
  "폭죽 로켓을 높이 쏘아 괴물 위로 떨어뜨린다. 떨어진 자리가 터진다.": "Fired high, it falls among the monsters and bursts where it lands.",
  "로켓 +1": "Rocket +1",
@@ -78,7 +78,7 @@
  "로켓 +1, 빨라짐": "Rocket +1, faster",
  "시약 플라스크": "Reagent Flask",
  "생명의 영약": "Elixir of Life",
- "만병통치약": "Panacea",
+ "금박 알약": "The Gilded Pill",
  "끓는 영약이 괴물을 녹이고, 그 위에 선 나는 기운을 되찾는다.": "The seething elixir dissolves monsters and restores you while you stand in it.",
  "시약을 뿌려 그 자리의 괴물을 녹인다.": "Splashes reagent that dissolves the monsters where it falls.",
  "범위 +10%": "Area +10%",
@@ -338,7 +338,7 @@
  "조종과 생명의 영약이 하나로 합쳐졌다. 6초마다 약 기운 실린 종소리가 퍼져 괴물을 늦추고 체력 3%를 되찾는다.": "Passing Bell and Elixir of Life are made one. Every 6 seconds a healing chime slows the monsters and restores 3% of your health.",
  "수술과 처방": "Surgery and Physic",
  "5초마다 사방으로 메스 열여섯 자루를 흩뿌리고 체력 2%를 되찾는다.": "Every 5 seconds sixteen scalpels fly out on all sides and 2% of your health is restored.",
- "수술칼 한 벌과 만병통치약이 하나로 합쳐졌다. 두 무기 피해 +20%. 5초마다 사방으로 메스 열여섯 자루를 흩뿌리고 체력 2%를 되찾는다.": "The Surgeon's Case and Panacea are made one. Both deal 20% more damage. Every 5 seconds sixteen scalpels fly out on all sides and 2% of your health is restored.",
+ "수술칼 한 벌과 금박 알약이 하나로 합쳐졌다. 두 무기 피해 +20%. 5초마다 사방으로 메스 열여섯 자루를 흩뿌리고 체력 2%를 되찾는다.": "The Surgeon's Case and The Gilded Pill are made one. Both deal 20% more damage. Every 5 seconds sixteen scalpels fly out on all sides and 2% of your health is restored.",
  "사혈 톱": "The Bleeding Saw",
  "6초마다 톱날이 몸 둘레를 크게 한 바퀴 베고, 벤 기운으로 체력 3%를 채운다.": "Every 6 seconds the blade sweeps a great circle about you and restores 3% of your health.",
  "사혈과 절단 톱이 하나로 합쳐졌다. 두 무기 피해 +20%. 6초마다 톱날이 몸 둘레를 크게 한 바퀴 베고, 벤 기운으로 체력 3%를 채운다.": "Bloodletting and Amputation Saw are made one. Both deal 20% more damage. Every 6 seconds the blade sweeps a great circle about you and restores 3% of your health.",
@@ -590,5 +590,5 @@
  "메스를 수술칼 한 벌로 진화": "Evolve Scalpel into The Surgeon's Case",
  "의사의 새벽": "The Doctor's Dawn",
  "의사로 제10막 평정": "Clear Act X as the Doctor",
- "괴물 77종 모두 만나기": "Encounter all 77 kinds of monster"
+ "괴물 78종 모두 만나기": "Encounter all 78 kinds of monster"
 }
