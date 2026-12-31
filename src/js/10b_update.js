@@ -3,14 +3,14 @@
    출정 중에는 묻지 않는다(판을 끊지 않게). 누르면 새 index.html을 받아 새로 고친다. 저장은 그대로다. */
 /* 이번 판에서 바뀐 점(한 줄씩, 셋까지). 판을 낼 때마다 고친다 → version.json 을 거쳐 예전 판의 팝업에 보인다 */
 const WHATS_NEW = [
-  '제7막 뒤에 곁가지 막 「빙하의 틈」이 열립니다. 멈춰 서면 얼어붙고, 박힌 고드름 뒤에 서면 미끄러져 오던 얼음 처녀가 들이받습니다',
-  '제8막 뒤에는 「종 없는 암초」입니다. 안개 속에서 1분 동안 종을 지킵니다. 종에 부딪혀 울리면 줄에 매달린 뱃사람이 떨어집니다',
-  '사진사의 「혼이 찍힌 건판」은 4단계에서 정말로 확률이 오릅니다(12 → 14%). 전에는 적혀 있기만 했습니다'
+  '곁가지 막이 열 개로 모두 찼습니다. 새로 생긴 셋은 제7막 뒤 「빙하의 틈」, 제8막 뒤 「종 없는 암초」, 그리고 밤의 백작이 쓰러진 바로 뒤의 「무너지는 성」입니다',
+  '「무너지는 성」에서는 등 뒤에서 꺼지는 바닥을 따돌리고 성문까지 달립니다. 뒤쫓는 거인의 갑옷은 쓰러뜨릴 수 없습니다',
+  '사진사의 「혼이 찍힌 건판」은 4단계에서 정말로 확률이 오릅니다(12 → 14%). 이름이 거의 같던 무기 둘은 「왕실 불꽃놀이」와 「금박 알약」이 되었습니다'
 ];
 const WHATS_NEW_EN = [
-  'A new side act, The Crevasse, opens after Act 7. Stand still and you freeze. Keep a fallen icicle between you and the Ice-Maiden, and she will crash into it',
-  'After Act 8 comes The Silent Reef. Guard a bell in the fog for one minute. Run into the bell and the sailors hanging on its rope fall off',
-  'The Soul on the Plate, a skill of the Photographer, now truly gains chance at level 4 (12 to 14%). Before, only the text said so'
+  'All ten side acts are now open. The three new ones are The Crevasse after Act 7, The Silent Reef after Act 8, and The Falling Castle the moment the Count of the Night is slain',
+  "In The Falling Castle the floor gives way behind you: run for the gate. The Giant's Armour that hunts you cannot be slain",
+  'The Soul on the Plate, a skill of the Photographer, now truly gains chance at level 4 (12 to 14%). Two weapons with nearly the same names as others are now The Royal Fireworks and The Gilded Pill'
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

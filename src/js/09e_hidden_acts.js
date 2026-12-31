@@ -111,7 +111,7 @@ function hidEnd(win) {
     toastBig(HID[h.k].win, _t('{p} · 체력 회복', {p: hidPrize(h.k)}), 2.2);
     sfx('e_win', undefined, true);
   } else {
-    toastBig(HID[h.k].n, _t('문밖으로 밀려났다'), 2.2);
+    toastBig(HID[h.k].n, HID[h.k].lost || _t('문밖으로 밀려났다'), 2.2);
     sfx('x_out');
   }
 }
