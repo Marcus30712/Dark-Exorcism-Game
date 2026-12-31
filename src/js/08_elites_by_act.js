@@ -25,6 +25,7 @@ function eliteFrame(e) {
 /* 「들러붙음」(사슬 찬 유령): 퇴마사 이동 배율. 느려짐(slowT)과 곱으로만 겹친다 */
 function playerMoveMul() {
   const P = G.P;
+  if (P.iceT > 0) return 0; // v0.83 빙하의 틈: 얼어 있는 동안
   return (P.slowT > 0 ? 0.6 : 1) * (P.clingT > 0 ? 0.65 : 1);
 }
 /* 행동 전 경고(0.6~1초) — 퇴마사 쪽 피해는 없다(표시만) */

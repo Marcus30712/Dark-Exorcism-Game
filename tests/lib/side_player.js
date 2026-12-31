@@ -85,3 +85,15 @@ function spShip(h, react, every, lure = true) {
   else { const R2 = [-86, -2, 82].sort((a, c) => Math.abs(a - P.y) - Math.abs(c - P.y))[0]; g = {x: -d * 30 + Math.cos(h.t) * 20, y: R2}; }
   spWalk(g, react, every, risk, 6);
 }
+/* 빙하의 틈: 얼음 처녀와 나 사이에 고드름 기둥을 두고 그 뒤에서 서성인다(멈추면 서리가 낀다). 기둥이 없으면 맴돌며 기다린다.
+   lure가 거짓이면 기둥을 보지 않고 맴돌기만 한다 */
+function spRift(h, react, every, lure = true) {
+  const P = G.P, e = h.boss, d = (a, c) => Math.hypot(a.x - c.x, a.y - c.y), L = h.S.filter(q => q.t > 1.4), w = Math.sin(h.t * 4.5) * 10, still = (x, y) => (h.fr > 0.35 && Math.hypot(x - P.x, y - P.y) < 2 ? 45 : 0) + (h.S.some(q => Math.hypot(q.x - x, q.y - y) < IM.body + 3) ? 14 : 0); // 기둥은 뚫고 갈 수 없다
+  let g;
+  if (lure && e && !e.dead && !(e.stun > 0) && L.length) {
+    const q = L.sort((a, c) => d(a, P) + d(a, e) * 0.3 - d(c, P) - d(c, e) * 0.3)[0], a = Math.atan2(q.y - e.y, q.x - e.x);
+    g = {x: clamp(q.x + Math.cos(a) * 27 - Math.sin(a) * w, -110, 110), y: clamp(q.y + Math.sin(a) * 27 + Math.cos(a) * w, -166, 168)};
+  } else if (e && e.stun > 0) g = {x: e.x + Math.cos(h.t * 2) * 34, y: e.y + Math.sin(h.t * 2) * 30};
+  else g = {x: Math.cos(h.t * 0.7) * 34, y: Math.sin(h.t * 0.7) * 90};
+  spWalk(g, react, every, still, 6);
+}

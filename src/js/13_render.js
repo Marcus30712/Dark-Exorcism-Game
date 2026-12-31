@@ -587,13 +587,14 @@ function drawHeroBody() {
   }
   if (P.fast && mo && P.trail && !LOW)
     P.trail.forEach(([tx, ty], i) => drawSpr(F.walk[(wf + 3 - i) % 4], tx, ty, P.face < 0, false, k, 0.28 - i * 0.08));
-  if (P.iframe > 0 && Math.floor(G.time * 20) % 2) return;
+  const ice = P.iceT > 0; // v0.83 얼음 속에서는 깜박이지 않는다
+  if (P.iframe > 0 && !ice && Math.floor(G.time * 20) % 2) return;
   if (M) {
     dx += q.bx * M.s * k;
     dy += Math.min(0, Math.round(q.by)) * k;
   }
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, false);
-  drawSpr(blHero(s), P.x + dx, P.y + dy, (M ? M.s : P.face) < 0, P.iframe > 0.3, k); // v0.55 옷에 묻은 피
+  drawSpr(blHero(s), P.x + dx, P.y + dy, (M ? M.s : P.face) < 0, P.iframe > 0.3 && !ice, k); // v0.55 옷에 묻은 피
   if (M) drawHeroMotion(M, q, P.x + dx, P.y + dy, k, true);
 }
 function drawHpBar() {
