@@ -18,7 +18,7 @@ def ok(c, m):
     if not c: fails.append(m)
 db = lambda y: 20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-12)
 M = json.loads((B / 'bgm.json').read_text(encoding='utf-8')); T = M['tracks']
-want = ['title'] + [c + f'{i:02d}' for i in range(1, 11) for c in 'sb'] + [f'h{i:02d}' for i in range(1, 8)]
+want = ['title'] + [c + f'{i:02d}' for i in range(1, 11) for c in 'sb'] + [f'h{i:02d}' for i in range(1, 10)]
 ok(sorted(T) == sorted(want) and sorted(SONGS) == sorted(want), f'30곡 {set(want) ^ set(T)}')
 ok(all(T[k]['src'] == BG.src_hash() for k in T), '곡 코드가 바뀌었는데 다시 만들지 않은 곡이 있음(python3 tools/bgm.py)')
 hp = butter(4, 350, 'high', fs=SR, output='sos')
