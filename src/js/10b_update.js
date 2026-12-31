@@ -10,7 +10,7 @@ const WHATS_NEW = [
 const WHATS_NEW_EN = [
   'All ten side acts are open. New: The Crevasse (after Act 7), The Silent Reef (after Act 8) and The Falling Castle (the end of Act 10)',
   "In The Falling Castle, outrun the crumbling floor and the Giant's Armour to the gate",
-  "The Photographer's Soul on the Plate now truly grows at level 4 (12 to 14%). New weapon names: The Royal Fireworks and The Gilded Pill"
+  "The Photographer's Soul on the Plate now truly grows at level 4 (12 to 14%). New weapon names: Royal Fireworks and The Gilded Pill"
 ];
 const UPD_KEY = 'dark-exorcism-upd', // 「다시 시작하기」를 누른 새 판 번호(열린 뒤 한 번 확인하고 지움)
   UPD = {later: null, open: false}; // 「나중에」를 누른 새 판 번호(앱을 다시 열면 잊음)

@@ -196,7 +196,7 @@ function dgFit(id, W, H) {
 /* 화면의 한 점에 몇 점씩 그리나. 괴물은 정수 배로 키우므로 낮거나 좁은 칸에서는 더 촘촘히 그려 줄인다(안 그러면 반만 하게 작아진다). 몸이 커서 버리는 소수가 4분의 1을 넘으면 두 배로 촘촘히(거인의 갑옷, v0.84) */
 function dgDense(id, w, h, dpr) {
   const D = Math.max(dpr || 1, h < 120 ? 4 : w < 300 || h < 220 ? 2 : 1),
-    {v} = dgFit(id, w * D, h * D);
+    {v} = dgFit(id, Math.round(w * D), Math.round(h * D)); // 그림판의 크기 그대로(반올림 전의 값으로 재면 2에서 모자라는 1.9995를 놓친다)
   return Math.floor(v) / v < 0.75 ? D * 2 : D;
 }
 /* 한 장을 그린다. cv의 크기(화면의 점)에 맞춰 배경을 아래에 붙여 채우고, 넘치는 위와 양옆을 자른다. 배경을 아직 못 읽었으면 false */
@@ -308,9 +308,10 @@ function dgDraw() {
     c = s && s.querySelector('canvas');
   if (!c || !s.clientWidth || !s.clientHeight || !dgSel) return;
   if (!dgPics[10]) dgReady(); // 처음 열 때 열한 장을 모두 읽기 시작한다
-  const D = dgDense(dgSel, s.clientWidth, s.clientHeight, window.devicePixelRatio);
-  c.width = Math.round(s.clientWidth * D);
-  c.height = Math.round(s.clientHeight * D);
+  const {width: w, height: h} = s.getBoundingClientRect(), // 칸의 높이는 반 점일 수 있다: clientHeight는 반올림해서, 촘촘히 그릴수록 그림이 칸과 어긋난다(v0.84)
+    D = dgDense(dgSel, w, h, window.devicePixelRatio);
+  c.width = Math.round(w * D);
+  c.height = Math.round(h * D);
   dgPaint(c, dgSel, !!meta.seen[dgSel]);
 }
 

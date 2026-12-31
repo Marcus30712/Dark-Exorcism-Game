@@ -60,9 +60,9 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
     // 크기: 괴물은 정수 배로 키운다. 몸이 큰 것(거인의 갑옷 · 해적 · 선장)이 소수를 버리느라 자리의 3분의 1을 비우고 작게 서지 않는다(v0.84)
     if (typeof dgDense !== 'function' || typeof dgFit !== 'function') ok(false, '그림을 얼마나 촘촘히 그리나 dgDense · 얼마나 크게 그리나 dgFit');
     else {
-      const LOSS = (id, w, h, D) => { const v = dgFit(id, w * D, h * D).v; return Math.floor(v) / v; };
+      const LOSS = (id, w, h, D) => { const v = dgFit(id, Math.round(w * D), Math.round(h * D)).v; return Math.floor(v) / v; }; // 그림판의 크기는 반올림한 정수다
       let worst = [1], old = 0;
-      for (const id of K) for (const [w, h] of [[560, 350], [562, 185], [640, 300], [360, 280], [398, 330], [328, 147], [420, 263], [740, 420], [900, 520]]) for (const dpr of [1, 2, 3]) { const D = dgDense(id, w, h, dpr), r = LOSS(id, w, h, D), base = Math.max(dpr, h < 120 ? 4 : w < 300 || h < 220 ? 2 : 1); if (r < worst[0]) worst = [r, EN[id].n, w, h, dpr, D]; if (LOSS(id, w, h, base) >= 0.75) { if (D !== base) old++; } else ok(D === base * 2, `${EN[id].n} ${w}×${h}: 촘촘함 ${D}`); }
+      for (const id of K) for (const [w, h] of [[560, 350], [562, 185], [640, 300], [360, 280], [398, 330], [328, 147], [420, 263], [740, 420], [900, 520], [458, 243.16], [466, 236.66], [343, 177.5], [288, 84.4]]) for (const dpr of [1, 2, 3]) { const D = dgDense(id, w, h, dpr), r = LOSS(id, w, h, D), base = Math.max(dpr, h < 120 ? 4 : w < 300 || h < 220 ? 2 : 1); if (r < worst[0]) worst = [r, EN[id].n, w, h, dpr, D]; if (LOSS(id, w, h, base) >= 0.75) { if (D !== base) old++; } else ok(D === base * 2, `${EN[id].n} ${w}×${h}: 촘촘함 ${D}`); }
       ok(worst[0] >= 0.75, '버리는 소수가 너무 큼 ' + worst); ok(!old, '크기가 맞던 것까지 바뀜 ' + old);
     }
     // 배경: 막 열과 바다. 모두 180×149칸 그림이고 글이 놓이는 바탕색이 있다
